@@ -31,10 +31,11 @@ class AppTheme {
           foregroundColor: JuegaColors.lightPrimary,
           elevation: 0,
           centerTitle: false,
-          titleTextStyle: AppTypography.headlineMedium(JuegaColors.lightPrimary),
+          titleTextStyle:
+              AppTypography.headlineMedium(JuegaColors.lightPrimary),
           systemOverlayStyle: SystemUiOverlayStyle.dark,
         ),
-        cardTheme: CardTheme(
+        cardTheme: CardThemeData(
           color: JuegaColors.lightSurface,
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -48,7 +49,8 @@ class AppTheme {
             foregroundColor: JuegaColors.lightBackground,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             textStyle: AppTypography.labelLarge(JuegaColors.lightBackground),
           ),
         ),
@@ -57,7 +59,8 @@ class AppTheme {
             foregroundColor: JuegaColors.lightPrimary,
             side: const BorderSide(color: JuegaColors.lightPrimary, width: 1.5),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             textStyle: AppTypography.labelLarge(JuegaColors.lightPrimary),
           ),
         ),
@@ -74,11 +77,13 @@ class AppTheme {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: JuegaColors.lightAccent, width: 2),
+            borderSide:
+                const BorderSide(color: JuegaColors.lightAccent, width: 2),
           ),
           labelStyle: AppTypography.bodyMedium(JuegaColors.lightTextMuted),
           hintStyle: AppTypography.bodyMedium(JuegaColors.lightTextMuted),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         ),
         bottomNavigationBarTheme: const BottomNavigationBarThemeData(
           backgroundColor: JuegaColors.lightSurface,
@@ -121,7 +126,7 @@ class AppTheme {
           titleTextStyle: AppTypography.headlineMedium(JuegaColors.darkPrimary),
           systemOverlayStyle: SystemUiOverlayStyle.light,
         ),
-        cardTheme: CardTheme(
+        cardTheme: CardThemeData(
           color: JuegaColors.darkSurface,
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -135,7 +140,8 @@ class AppTheme {
             foregroundColor: JuegaColors.darkPrimary,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             textStyle: AppTypography.labelLarge(JuegaColors.darkPrimary),
           ),
         ),
@@ -144,7 +150,8 @@ class AppTheme {
             foregroundColor: JuegaColors.darkPrimary,
             side: const BorderSide(color: JuegaColors.darkBorder, width: 1.5),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             textStyle: AppTypography.labelLarge(JuegaColors.darkPrimary),
           ),
         ),
@@ -161,11 +168,13 @@ class AppTheme {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: JuegaColors.darkAccentBright, width: 2),
+            borderSide:
+                const BorderSide(color: JuegaColors.darkAccentBright, width: 2),
           ),
           labelStyle: AppTypography.bodyMedium(JuegaColors.darkTextMuted),
           hintStyle: AppTypography.bodyMedium(JuegaColors.darkTextMuted),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         ),
         bottomNavigationBarTheme: const BottomNavigationBarThemeData(
           backgroundColor: JuegaColors.darkSurface,
