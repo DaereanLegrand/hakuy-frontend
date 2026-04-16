@@ -1,0 +1,117 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../shared/services/supabase_config.dart';
+
+// ── Auth State ────────────────────────────────────────────────────────────────
+class AuthState {
+  final User? user;
+  final bool loading;
+  final String? error;
+
+  const AuthState({this.user, this.loading = false, this.error});
+
+  bool get isAuthenticated => user != null;
+
+  AuthState copyWith({User? user, bool? loading, String? error}) => AuthState(
+        user: user ?? this.user,
+        loading: loading ?? this.loading,
+        error: error,
+      );
+}
+
+// ── Auth Notifier ─────────────────────────────────────────────────────────────
+class AuthNotifier extends StateNotifier<AuthState> {
+  AuthNotifier() : super(AuthState(user: SupabaseConfig.currentUser)) {
+    // Listen to auth changes from Supabase
+    SupabaseConfig.client.auth.onAuthStateChange.listen((data) {
+      state = state.copyWith(user: data.session?.user);
+    });
+  }
+
+  final _googleSignIn = GoogleSignIn(scopes: ['email']);
+
+  // ── Email Auth ────────────────────────────────────────────
+  Future<void> signInWithEmail(String email, String password) async {
+    state = state.copyWith(loading: true);
+    try {
+      final res = await SupabaseConfig.client.auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
+      state = state.copyWith(user: res.user, loading: false);
+    } on AuthException catch (e) {
+      state = state.copyWith(loading: false, error: e.message);
+      rethrow;
+    }
+  }
+
+  Future<void> signUpWithEmail(String email, String password) async {
+    state = state.copyWith(loading: true);
+    try {
+      final res = await SupabaseConfig.client.auth.signUp(
+        email: email,
+        password: password,
+      );
+      state = state.copyWith(user: res.user, loading: false);
+    } on AuthException catch (e) {
+      state = state.copyWith(loading: false, error: e.message);
+      rethrow;
+    }
+  }
+
+  // ── Google Auth ───────────────────────────────────────────
+  Future<void> signInWithGoogle() async {
+    state = state.copyWith(loading: true);
+    try {
+      final googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) {
+        state = state.copyWith(loading: false);
+        return;
+      }
+      final googleAuth = await googleUser.authentication;
+      final res = await SupabaseConfig.client.auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: googleAuth.idToken!,
+        accessToken: googleAuth.accessToken,
+      );
+      state = state.copyWith(user: res.user, loading: false);
+    } on AuthException catch (e) {
+      state = state.copyWith(loading: false, error: e.message);
+      rethrow;
+    }
+  }
+
+  // ── Apple Auth ────────────────────────────────────────────
+  Future<void> signInWithApple() async {
+    state = state.copyWith(loading: true);
+    try {
+      // Apple Sign In triggers Supabase PKCE OAuth flow
+      await SupabaseConfig.client.auth.signInWithOAuth(
+        OAuthProvider.apple,
+        redirectTo: 'com.juega://login-callback',
+      );
+      state = state.copyWith(loading: false);
+    } on AuthException catch (e) {
+      state = state.copyWith(loading: false, error: e.message);
+      rethrow;
+    }
+  }
+
+  // ── Sign Out ───────────────────────────────────────────────
+  Future<void> signOut() async {
+    await SupabaseConfig.client.auth.signOut();
+    await _googleSignIn.signOut();
+    state = const AuthState();
+  }
+}
+
+// ── Providers ─────────────────────────────────────────────────────────────────
+final authProvider = StateNotifierProvider<AuthNotifier, AuthState>(
+  (ref) => AuthNotifier(),
+);
+
+final currentUserProvider = Provider<User?>(
+  (ref) => ref.watch(authProvider).user,
+);

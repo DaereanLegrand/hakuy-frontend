@@ -1,0 +1,255 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/router/app_router.dart';
+
+// ── Onboarding Steps ──────────────────────────────────────────────────────────
+const _steps = [
+  _OnboardingStep(
+    emoji: '🚴',
+    title: '¿Cómo te mueves por Arequipa?',
+    description: 'Tu actividad principal nos ayuda a personalizar tu experiencia.',
+    options: ['Ciclista', 'Corredor', 'Ambos'],
+    field: 'activity_type',
+  ),
+  _OnboardingStep(
+    emoji: '🎨',
+    title: '¿Cuál es tu estilo visual?',
+    description: 'Puedes cambiarlo cuando quieras en ajustes.',
+    options: ['Automático (día/noche)', 'Clásico (claro)', 'Oscuro (Dracula)'],
+    field: 'theme_preference',
+  ),
+  _OnboardingStep(
+    emoji: '🔒',
+    title: '¿Quieres que tus rutas sean públicas?',
+    description: 'Por defecto eres invisible. Solo tú ves tus trails.',
+    options: ['Privado siempre', 'Preguntarme cada vez', 'Público por defecto'],
+    field: 'privacy_default',
+  ),
+  _OnboardingStep(
+    emoji: '⏱️',
+    title: '¿Cuánto difuminar tus tiempos?',
+    description: 'Protege tu privacidad mostrando tiempos aproximados.',
+    options: ['±15 minutos', '±30 minutos', '±1 hora'],
+    field: 'time_obfuscation',
+  ),
+];
+
+class _OnboardingStep {
+  final String emoji;
+  final String title;
+  final String description;
+  final List<String> options;
+  final String field;
+  const _OnboardingStep({
+    required this.emoji,
+    required this.title,
+    required this.description,
+    required this.options,
+    required this.field,
+  });
+}
+
+// ── Screen ─────────────────────────────────────────────────────────────────────
+class OnboardingScreen extends ConsumerStatefulWidget {
+  const OnboardingScreen({super.key});
+
+  @override
+  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  final PageController _pageController = PageController();
+  int _currentPage = 0;
+  final Map<String, int> _answers = {};
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _select(String field, int index) {
+    setState(() => _answers[field] = index);
+  }
+
+  void _next() {
+    if (_currentPage < _steps.length - 1) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+    } else {
+      _finish();
+    }
+  }
+
+  Future<void> _finish() async {
+    // TODO: Save answers to Supabase users table
+    if (mounted) context.go(Routes.map);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme  = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
+    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+
+    return Scaffold(
+      backgroundColor: bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // ── Progress ──────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
+              child: Row(
+                children: List.generate(_steps.length, (i) {
+                  final active = i <= _currentPage;
+                  return Expanded(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      height: 3,
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
+                      decoration: BoxDecoration(
+                        color: active ? accent : accent.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+
+            // ── Pages ─────────────────────────────────────
+            Expanded(
+              child: PageView.builder(
+                controller: _pageController,
+                physics: const NeverScrollableScrollPhysics(),
+                onPageChanged: (i) => setState(() => _currentPage = i),
+                itemCount: _steps.length,
+                itemBuilder: (context, i) {
+                  final step = _steps[i];
+                  return _OnboardingPage(
+                    step: step,
+                    selectedIndex: _answers[step.field],
+                    onSelect: (idx) => _select(step.field, idx),
+                    isDark: isDark,
+                    accent: accent,
+                  );
+                },
+              ),
+            ),
+
+            // ── CTA Button ────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 0, 28, 32),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _answers[_steps[_currentPage].field] != null
+                      ? _next
+                      : null,
+                  child: Text(
+                    _currentPage < _steps.length - 1
+                        ? 'Siguiente'
+                        : '¡Empezar a Jugar!',
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OnboardingPage extends StatelessWidget {
+  final _OnboardingStep step;
+  final int? selectedIndex;
+  final void Function(int) onSelect;
+  final bool isDark;
+  final Color accent;
+
+  const _OnboardingPage({
+    required this.step,
+    required this.selectedIndex,
+    required this.onSelect,
+    required this.isDark,
+    required this.accent,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final text  = isDark ? JuegaColors.darkPrimary   : JuegaColors.lightPrimary;
+    final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
+    final surface = isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface;
+    final border  = isDark ? JuegaColors.darkBorder  : JuegaColors.lightBorder;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 32),
+          Text(step.emoji, style: const TextStyle(fontSize: 52))
+              .animate().scale(begin: const Offset(0.5, 0.5), duration: 500.ms, curve: Curves.easeOut),
+          const SizedBox(height: 24),
+          Text(step.title, style: AppTypography.headlineLarge(text))
+              .animate(delay: 100.ms).fadeIn().slideX(begin: -0.05),
+          const SizedBox(height: 8),
+          Text(step.description, style: AppTypography.bodyMedium(muted))
+              .animate(delay: 150.ms).fadeIn(),
+          const SizedBox(height: 40),
+
+          // ── Options ──────────────────────────────────────
+          ...List.generate(step.options.length, (i) {
+            final selected = selectedIndex == i;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: GestureDetector(
+                onTap: () => onSelect(i),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                  decoration: BoxDecoration(
+                    color: selected ? accent.withValues(alpha: 0.12) : surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: selected ? accent : border,
+                      width: selected ? 2 : 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          step.options[i],
+                          style: AppTypography.labelLarge(
+                            selected ? accent : text,
+                          ),
+                        ),
+                      ),
+                      AnimatedOpacity(
+                        opacity: selected ? 1 : 0,
+                        duration: const Duration(milliseconds: 200),
+                        child: Icon(Icons.check_circle, color: accent, size: 20),
+                      ),
+                    ],
+                  ),
+                ),
+              ).animate(delay: Duration(milliseconds: 200 + i * 80)).fadeIn().slideX(begin: 0.05),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+}
