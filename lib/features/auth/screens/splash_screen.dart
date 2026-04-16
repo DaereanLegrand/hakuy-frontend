@@ -26,12 +26,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   Future<void> _navigate() async {
     await Future.delayed(const Duration(milliseconds: 2200));
     if (!mounted) return;
-    final session = Supabase.instance.client.auth.currentSession;
-    if (session != null) {
-      context.go(Routes.map);
-    } else {
-      context.go(Routes.login);
-    }
+    
+    // [DEV MODE] Jump straight to Map instead of login to preview the UI
+    context.go(Routes.map);
   }
 
   @override

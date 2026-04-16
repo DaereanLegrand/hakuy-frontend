@@ -51,12 +51,16 @@ class ThanosaTrailPainter extends CustomPainter {
       final pt = points[i];
       final ptLatLng = LatLng(pt.latitude, pt.longitude);
 
+      // Tail duration (length) is defined by the speed at that point
+      // Slow = short tail (~100m). Fast = long sweeping tail (up to 800m).
+      final dynamicBufferMeters = (pt.speedKmh * 15.0).clamp(100.0, 800.0);
+
       // Distance behind user
       final distBehind = _distance.as(LengthUnit.Meter, ptLatLng, userPt)
-          .clamp(0.0, AppConstants.trailRenderBufferMeters);
+          .clamp(0.0, dynamicBufferMeters);
 
-      final ageRatio = distBehind / AppConstants.trailRenderBufferMeters; // 0→1
-      if (ageRatio >= 1.0) continue; // outside buffer, skip
+      final ageRatio = distBehind / dynamicBufferMeters; // 0→1
+      if (ageRatio >= 1.0) continue; // outside dynamic speed buffer, skip
 
       // Pixel size: large near user, tiny at tail
       final pixelSize = lerpDouble(

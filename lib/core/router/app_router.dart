@@ -34,18 +34,19 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: Routes.splash,
     debugLogDiagnostics: false,
+    // [DEV MODE] Auth redirect guard temporarily commented out to test UI without Supabase.
+    /*
     redirect: (context, state) {
       final session = Supabase.instance.client.auth.currentSession;
       final isAuth = session != null;
       final isAuthRoute = state.matchedLocation == Routes.login ||
           state.matchedLocation == Routes.splash;
 
-      // Not authenticated → go to login (unless already going there)
       if (!isAuth && !isAuthRoute) return Routes.login;
-      // Already authenticated → skip splash/login
       if (isAuth && isAuthRoute) return Routes.map;
       return null;
     },
+    */
     routes: [
       GoRoute(
         path: Routes.splash,

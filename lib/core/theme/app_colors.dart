@@ -16,31 +16,31 @@ class JuegaColors {
   static const Color lightTextMuted     = Color(0xFF7A7469);
 
   // ── Dark Theme (Dracula/Noche) ─────────────────────────────
-  static const Color darkBackground     = Color(0xFF0A0A0A); // negro absoluto
-  static const Color darkSurface        = Color(0xFF111111);
-  static const Color darkSurfaceAlt     = Color(0xFF1A1A1A);
-  static const Color darkPrimary        = Color(0xFFF8F8F2); // blanco Dracula
-  static const Color darkSecondary      = Color(0xFFCCCCBB);
-  static const Color darkAccent         = Color(0xFF8B0000); // rojo sangre oscuro
-  static const Color darkAccentBright   = Color(0xFFCC2200); // rojo brillante
-  static const Color darkBorder         = Color(0xFF2A2A2A);
+  static const Color darkBackground     = Color(0xFF000000); // everything black
+  static const Color darkSurface        = Color(0xFF080808);
+  static const Color darkSurfaceAlt     = Color(0xFF111111);
+  static const Color darkPrimary        = Color(0xFFFFFFFF); // white in fonts and menus
+  static const Color darkSecondary      = Color(0xFF999999);
+  static const Color darkAccent         = Color(0xFF8B0000); // red tintures blood like
+  static const Color darkAccentBright   = Color(0xFF5C0000); // darker blood
+  static const Color darkBorder         = Color(0xFF1A1A1A);
   static const Color darkTextMuted      = Color(0xFF666666);
 
   // ── Beast Mode (Override — siempre oscuro) ─────────────────
-  static const Color beastBackground    = Color(0xFF050505);
-  static const Color beastSurface       = Color(0xFF0D0D0D);
-  static const Color beastAccent        = Color(0xFFFF1A00); // rojo eléctrico
-  static const Color beastAccentGlow    = Color(0x66FF1A00); // glow semitransparente
-  static const Color beastEdge          = Color(0xFFFF3300); // borde pulsante
+  static const Color beastBackground    = Color(0xFF000000);
+  static const Color beastSurface       = Color(0xFF0A0A0A);
+  static const Color beastAccent        = Color(0xFFFF0000); // pure red
+  static const Color beastAccentGlow    = Color(0x66FF0000); // glow semitransparente
+  static const Color beastEdge          = Color(0xFFCC0000); // borde pulsante
 
   // ── Trail Colors ───────────────────────────────────────────
   // Light trail: negro → oro según intensidad
-  static const Color trailLightLow      = Color(0xFF1A1A1A);
-  static const Color trailLightHigh     = Color(0xFFC9A84C);
+  static const Color trailLightLow      = Color(0xFF000000); // black
+  static const Color trailLightHigh     = Color(0xFFC9A84C); // gold
 
-  // Dark trail: rojo sangre → rojo brillante según intensidad
-  static const Color trailDarkLow       = Color(0xFF5C0000);
-  static const Color trailDarkHigh      = Color(0xFFCC2200);
+  // Dark trail: rojo sangre → rojo sangre oscuro según intensidad
+  static const Color trailDarkLow       = Color(0xFF8B0000); // blood 
+  static const Color trailDarkHigh      = Color(0xFF4A0000); // darker blood
 
   // Beast trail: rojo eléctrico pulsante
   static const Color trailBeast         = Color(0xFFFF1A00);

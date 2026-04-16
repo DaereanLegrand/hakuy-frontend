@@ -57,10 +57,20 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       });
     }
 
-    // OSM tile URL — dark/beast use CartoDB dark tiles
-    final tileUrl = isDark
-        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-        : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+    // OSM tile URL — dark/beast requires a CUSTOM Mapbox style to achieve 
+    // the "black map with red blood blocks" aesthetic exactly as requested.
+    // Replace 'YOUR_MAPBOX_USERNAME' and 'YOUR_STYLE_ID' once you create it.
+    // For Light we use generic CartoDB light which is cream/beige/white.
+    
+    // Fallback CartoDB dark if token is missing
+    const fallbackDarkUrl = 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png';
+    const fallbackLightUrl = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+    
+    // To achieve the perfect Dracula map, use your Mapbox style:
+    const mapboxToken = 'YOUR_MAPBOX_TOKEN'; // TODO: Set mapbox access token
+    const mapboxDraculaUrl = 'https://api.mapbox.com/styles/v1/YOUR_USERNAME/YOUR_DRACULA_STYLE_ID/tiles/256/{z}/{x}/{y}@2x?access_token=$mapboxToken';
+
+    final tileUrl = isDark ? (mapboxToken.contains('YOUR') ? fallbackDarkUrl : mapboxDraculaUrl) : fallbackLightUrl;
 
     final tileSubdomains = ['a', 'b', 'c', 'd'];
 
