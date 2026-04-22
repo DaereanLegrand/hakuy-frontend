@@ -89,7 +89,7 @@ class _Podium extends StatelessWidget {
     final podiumColors = [JuegaColors.prismaLegendary, Colors.grey.shade400, Colors.brown.shade300];
 
     return SizedBox(
-      height: 140,
+      height: 180,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -121,7 +121,6 @@ class _PodiumColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-    final text  = isDark ? JuegaColors.darkPrimary   : JuegaColors.lightPrimary;
     final bg    = isDark ? JuegaColors.darkSurface   : JuegaColors.lightSurface;
 
     return Expanded(

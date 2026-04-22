@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_router.dart';
@@ -12,6 +13,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../painters/trail_painter.dart';
+import '../../../shared/widgets/premium_card.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
@@ -40,13 +42,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   Widget build(BuildContext context) {
     final trackingState = ref.watch(trackingProvider);
-    final themeState    = ref.watch(themeProvider);
     final themeData     = Theme.of(context);
     final ext           = themeData.extension<JuegaThemeExtension>()!;
     final isDark        = themeData.brightness == Brightness.dark;
     final isBeast       = ext.isBeastMode;
 
-    // Auto-follow user position when tracking
     if (_followUser && trackingState.points.isNotEmpty) {
       final last = trackingState.points.last;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -57,32 +57,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       });
     }
 
-    // OSM tile URL — dark/beast requires a CUSTOM Mapbox style to achieve 
-    // the "black map with red blood blocks" aesthetic exactly as requested.
-    // Replace 'YOUR_MAPBOX_USERNAME' and 'YOUR_STYLE_ID' once you create it.
-    // For Light we use generic CartoDB light which is cream/beige/white.
-    
-    // Fallback CartoDB dark if token is missing
     const fallbackDarkUrl = 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png';
     const fallbackLightUrl = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-    
-    // To achieve the perfect Dracula map, use your Mapbox style:
-    const mapboxToken = 'YOUR_MAPBOX_TOKEN'; // TODO: Set mapbox access token
-    const mapboxDraculaUrl = 'https://api.mapbox.com/styles/v1/YOUR_USERNAME/YOUR_DRACULA_STYLE_ID/tiles/256/{z}/{x}/{y}@2x?access_token=$mapboxToken';
-
-    final tileUrl = isDark ? (mapboxToken.contains('YOUR') ? fallbackDarkUrl : mapboxDraculaUrl) : fallbackLightUrl;
-
+    final tileUrl = isDark ? fallbackDarkUrl : fallbackLightUrl;
     final tileSubdomains = ['a', 'b', 'c', 'd'];
 
     final userLatLng = trackingState.points.isNotEmpty
-        ? LatLng(
-            trackingState.points.last.latitude,
-            trackingState.points.last.longitude,
-          )
-        : const LatLng(
-            AppConstants.defaultLatitude,
-            AppConstants.defaultLongitude,
-          );
+        ? LatLng(trackingState.points.last.latitude, trackingState.points.last.longitude)
+        : const LatLng(AppConstants.defaultLatitude, AppConstants.defaultLongitude);
 
     return Scaffold(
       body: Stack(
@@ -91,25 +73,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCenter: const LatLng(
-                AppConstants.defaultLatitude,
-                AppConstants.defaultLongitude,
-              ),
+              initialCenter: userLatLng,
               initialZoom: AppConstants.defaultMapZoom,
               onMapEvent: _onMapEvent,
-              interactionOptions: const InteractionOptions(
-                flags: InteractiveFlag.all,
-              ),
             ),
             children: [
               TileLayer(
                 urlTemplate: tileUrl,
                 subdomains: tileSubdomains,
                 userAgentPackageName: 'com.juega',
-                retinaMode: true,
               ),
-
-              // ── Trail Layer ──────────────────────────────
               if (trackingState.points.isNotEmpty)
                 _TrailLayer(
                   points: trackingState.points,
@@ -118,18 +91,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   trailColorHigh: ext.trailColorHigh,
                   isBeastMode: isBeast,
                 ),
-
-              // ── User Location Dot ────────────────────────
               MarkerLayer(
                 markers: [
                   Marker(
                     point: userLatLng,
-                    width: 24,
-                    height: 24,
+                    width: 32,
+                    height: 32,
                     child: _UserDot(
-                      color: isDark
-                          ? JuegaColors.darkAccentBright
-                          : JuegaColors.lightAccent,
+                      color: isBeast ? JuegaColors.beastAccent : (isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent),
                       isBeast: isBeast,
                     ),
                   ),
@@ -138,28 +107,35 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ],
           ),
 
-          // ── Top HUD ────────────────────────────────────────
+          // ── Premium Top HUD ───────────────────────────────
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Logo
-                  Text(
-                    'Juega!',
-                    style: AppTypography.headlineLarge(
-                      isBeast ? JuegaColors.beastAccent
-                          : isDark ? JuegaColors.darkAccentBright
-                          : JuegaColors.lightAccent,
+                  PremiumCard(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    borderRadius: 16,
+                    child: Row(
+                      children: [
+                        Text(
+                          'Juega!',
+                          style: AppTypography.headlineLarge(
+                            isBeast ? JuegaColors.beastAccent : (isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent),
+                          ),
+                        ),
+                        if (isBeast) ...[
+                          const SizedBox(width: 8),
+                          const Text('⚡ BEAST', style: TextStyle(color: JuegaColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
+                        ],
+                      ],
                     ),
                   ),
-                  // Theme toggle
-                  _MapIconButton(
-                    icon: Icons.palette_outlined,
+                  const Spacer(),
+                  _MapControlPill(
                     isDark: isDark,
                     isBeast: isBeast,
-                    onTap: () => ref.read(themeProvider.notifier).togglePreference(),
+                    onToggleTheme: () => ref.read(themeProvider.notifier).togglePreference(),
                   ),
                 ],
               ),
@@ -168,49 +144,157 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
           // ── Beast Mode edge glow ───────────────────────────
           if (isBeast)
-            IgnorePointer(
-              child: Container(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: JuegaColors.beastEdge.withValues(alpha: 0.5),
-                    width: 4,
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: JuegaColors.beastEdge.withValues(alpha: 0.3),
+                      width: 4,
+                    ),
                   ),
-                ),
+                ).animate(onPlay: (c) => c.repeat(reverse: true))
+                 .boxShadow(begin: BoxShadow(color: JuegaColors.beastAccent.withValues(alpha: 0.05), blurRadius: 10), 
+                            end: BoxShadow(color: JuegaColors.beastAccent.withValues(alpha: 0.2), blurRadius: 30)),
               ),
             ),
 
-          // ── Start Tracking FAB ─────────────────────────────
+          // ── Bottom Floating Controls ──────────────────────
           Positioned(
-            bottom: 24,
+            bottom: MediaQuery.of(context).padding.bottom + 20,
+            left: 20,
             right: 20,
-            child: _StartTrackingButton(
-              status: trackingState.status,
-              onTap: () => context.push(Routes.tracking),
+            child: Row(
+              children: [
+                if (!_followUser)
+                  _FloatingMapButton(
+                    icon: Icons.my_location,
+                    onTap: () {
+                      setState(() => _followUser = true);
+                      _mapController.move(userLatLng, AppConstants.trackingMapZoom);
+                    },
+                  ).animate().scale().fadeIn(),
+                const Spacer(),
+                _StartStopButton(
+                  status: trackingState.status,
+                  isBeast: isBeast,
+                  onTap: () => context.push(Routes.tracking),
+                ),
+              ],
             ),
           ),
-
-          // ── Re-center button ───────────────────────────────
-          if (!_followUser)
-            Positioned(
-              bottom: 96,
-              right: 20,
-              child: _MapIconButton(
-                icon: Icons.my_location,
-                isDark: isDark,
-                isBeast: isBeast,
-                onTap: () {
-                  setState(() => _followUser = true);
-                  _mapController.move(userLatLng, AppConstants.trackingMapZoom);
-                },
-              ),
-            ),
         ],
       ),
     );
   }
 }
 
-// ── Trail Layer Widget ────────────────────────────────────────────────────────
+class _MapControlPill extends StatelessWidget {
+  final bool isDark;
+  final bool isBeast;
+  final VoidCallback onToggleTheme;
+
+  const _MapControlPill({required this.isDark, required this.isBeast, required this.onToggleTheme});
+
+  @override
+  Widget build(BuildContext context) {
+    return PremiumCard(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      borderRadius: 20,
+      child: Row(
+        children: [
+          IconButton(
+            icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined, size: 20),
+            onPressed: onToggleTheme,
+            color: isDark ? Colors.white : Colors.black87,
+          ),
+          Container(width: 1, height: 20, color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.1)),
+          IconButton(
+            icon: const Icon(Icons.layers_outlined, size: 20),
+            onPressed: () {},
+            color: isDark ? Colors.white : Colors.black87,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FloatingMapButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  const _FloatingMapButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return GestureDetector(
+      onTap: onTap,
+      child: PremiumCard(
+        padding: const EdgeInsets.all(12),
+        borderRadius: 16,
+        child: Icon(icon, color: isDark ? Colors.white : Colors.black87, size: 24),
+      ),
+    );
+  }
+}
+
+class _StartStopButton extends StatelessWidget {
+  final TrackingStatus status;
+  final bool isBeast;
+  final VoidCallback onTap;
+
+  const _StartStopButton({required this.status, required this.isBeast, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = status == TrackingStatus.active;
+    final color = isBeast ? JuegaColors.beastAccent : (isActive ? JuegaColors.error : JuegaColors.lightAccent);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 72,
+        height: 72,
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 20, spreadRadius: 4),
+          ],
+        ),
+        child: Icon(
+          isActive ? Icons.stop_rounded : Icons.play_arrow_rounded,
+          color: Colors.white,
+          size: 40,
+        ),
+      ).animate(onPlay: (c) => c.repeat(reverse: true))
+       .scale(begin: const Offset(1, 1), end: const Offset(1.05, 1.05), duration: 1.seconds),
+    );
+  }
+}
+
+class _UserDot extends StatelessWidget {
+  final Color color;
+  final bool isBeast;
+  const _UserDot({required this.color, required this.isBeast});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 3),
+        boxShadow: [
+          BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 10, spreadRadius: 2),
+        ],
+      ),
+    ).animate(onPlay: (c) => c.repeat(reverse: true))
+     .scale(begin: const Offset(0.8, 0.8), end: const Offset(1.2, 1.2), duration: 1.seconds);
+  }
+}
+
 class _TrailLayer extends StatelessWidget {
   final List<dynamic> points;
   final LatLng userLatLng;
@@ -228,7 +312,6 @@ class _TrailLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // flutter_map MobileLayerTransformer gives us the coordinate projector
     return MobileLayerTransformer(
       child: CustomPaint(
         painter: ThanosaTrailPainter(
@@ -237,151 +320,10 @@ class _TrailLayer extends StatelessWidget {
           trailColorLow: trailColorLow,
           trailColorHigh: trailColorHigh,
           isBeastMode: isBeastMode,
-          pixelToLatLng: (_) => userLatLng,  // placeholder — wired via MapController
-          latLngToPixel: (_) => Offset.zero, // placeholder — wired via MapController
+          pixelToLatLng: (_) => userLatLng,
+          latLngToPixel: (_) => Offset.zero,
         ),
         size: MediaQuery.of(context).size,
-      ),
-    );
-  }
-}
-
-// ── User Dot ──────────────────────────────────────────────────────────────────
-class _UserDot extends StatefulWidget {
-  final Color color;
-  final bool isBeast;
-  const _UserDot({required this.color, required this.isBeast});
-
-  @override
-  State<_UserDot> createState() => _UserDotState();
-}
-
-class _UserDotState extends State<_UserDot>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-  late final Animation<double> _pulse;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat(reverse: true);
-    _pulse = Tween<double>(begin: 0.85, end: 1.15).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _pulse,
-      builder: (_, __) => Transform.scale(
-        scale: widget.isBeast ? _pulse.value : 1.0,
-        child: Container(
-          width: 24,
-          height: 24,
-          decoration: BoxDecoration(
-            color: widget.color,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 2.5),
-            boxShadow: [
-              BoxShadow(
-                color: widget.color.withValues(alpha: 0.5),
-                blurRadius: widget.isBeast ? 12 : 6,
-                spreadRadius: widget.isBeast ? 4 : 1,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Map Icon Button ───────────────────────────────────────────────────────────
-class _MapIconButton extends StatelessWidget {
-  final IconData icon;
-  final bool isDark;
-  final bool isBeast;
-  final VoidCallback onTap;
-
-  const _MapIconButton({
-    required this.icon,
-    required this.isDark,
-    required this.isBeast,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final bg     = isDark ? JuegaColors.darkSurface   : JuegaColors.lightSurface;
-    final border = isDark ? JuegaColors.darkBorder     : JuegaColors.lightBorder;
-    final fg     = isBeast ? JuegaColors.beastAccent
-        : isDark ? JuegaColors.darkPrimary
-        : JuegaColors.lightPrimary;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: bg.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: border),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 8),
-          ],
-        ),
-        child: Icon(icon, color: fg, size: 20),
-      ),
-    );
-  }
-}
-
-// ── Start Tracking Button ─────────────────────────────────────────────────────
-class _StartTrackingButton extends StatelessWidget {
-  final TrackingStatus status;
-  final VoidCallback onTap;
-
-  const _StartTrackingButton({required this.status, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark  = Theme.of(context).brightness == Brightness.dark;
-    final isActive = status == TrackingStatus.active;
-    final color   = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        width: 64,
-        height: 64,
-        decoration: BoxDecoration(
-          color: isActive ? JuegaColors.error : color,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: (isActive ? JuegaColors.error : color).withValues(alpha: 0.4),
-              blurRadius: 16,
-              spreadRadius: 2,
-            ),
-          ],
-        ),
-        child: Icon(
-          isActive ? Icons.stop_rounded : Icons.play_arrow_rounded,
-          color: Colors.white,
-          size: 32,
-        ),
       ),
     );
   }

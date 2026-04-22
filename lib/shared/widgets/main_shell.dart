@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/router/app_router.dart';
+import 'premium_card.dart';
 
 class MainShell extends ConsumerWidget {
   final Widget child;
@@ -10,10 +12,9 @@ class MainShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final location = GoRouterState.of(context).matchedLocation;
 
-    int _selectedIndex(String loc) {
+    int selectedIndex(String loc) {
       if (loc.startsWith(Routes.map))         return 0;
       if (loc.startsWith(Routes.feed))        return 1;
       if (loc.startsWith(Routes.leaderboard)) return 2;
@@ -23,9 +24,12 @@ class MainShell extends ConsumerWidget {
     }
 
     return Scaffold(
-      body: child,
-      bottomNavigationBar: _JuegaNavBar(
-        selectedIndex: _selectedIndex(location),
+      extendBody: true,
+      body: child.animate(key: ValueKey(location))
+          .fadeIn(duration: 300.ms, curve: Curves.easeOut)
+          .slideX(begin: 0.05, end: 0, duration: 300.ms, curve: Curves.easeOut),
+      bottomNavigationBar: _FloatingNavBar(
+        selectedIndex: selectedIndex(location),
         onTap: (i) {
           switch (i) {
             case 0: context.go(Routes.map);
@@ -40,10 +44,10 @@ class MainShell extends ConsumerWidget {
   }
 }
 
-class _JuegaNavBar extends StatelessWidget {
+class _FloatingNavBar extends StatelessWidget {
   final int selectedIndex;
   final void Function(int) onTap;
-  const _JuegaNavBar({required this.selectedIndex, required this.onTap});
+  const _FloatingNavBar({required this.selectedIndex, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -51,50 +55,56 @@ class _JuegaNavBar extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
     final muted  = isDark ? JuegaColors.darkTextMuted    : JuegaColors.lightTextMuted;
-    final bg     = isDark ? JuegaColors.darkSurface       : JuegaColors.lightSurface;
 
-    const icons = [
+    final icons = [
       (Icons.map_outlined,         Icons.map),
-      (Icons.people_outline,       Icons.people),
+      (Icons.explore_outlined,     Icons.explore),
       (Icons.emoji_events_outlined, Icons.emoji_events),
       (Icons.person_outline,       Icons.person),
       (Icons.settings_outlined,    Icons.settings),
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: bg,
-        border: Border(
-          top: BorderSide(
-            color: isDark ? JuegaColors.darkBorder : JuegaColors.lightBorder,
-            width: 1,
-          ),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 60,
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+        child: PremiumCard(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          borderRadius: 24,
+          blur: 20,
+          opacity: 0.1,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(icons.length, (i) {
               final selected = i == selectedIndex;
-              return InkWell(
+              return GestureDetector(
                 onTap: () => onTap(i),
-                borderRadius: BorderRadius.circular(12),
+                behavior: HitTestBehavior.opaque,
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
+                  duration: 300.ms,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: selected
-                      ? BoxDecoration(
-                          color: accent.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
-                        )
-                      : null,
-                  child: Icon(
-                    selected ? icons[i].$2 : icons[i].$1,
-                    color: selected ? accent : muted,
-                    size: 24,
+                  decoration: BoxDecoration(
+                    color: selected ? accent.withValues(alpha: 0.15) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        selected ? icons[i].$2 : icons[i].$1,
+                        color: selected ? accent : muted,
+                        size: 24,
+                      ),
+                      if (selected)
+                        Container(
+                          margin: const EdgeInsets.only(top: 4),
+                          width: 4,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: accent,
+                            shape: BoxShape.circle,
+                          ),
+                        ).animate().scale().fadeIn(),
+                    ],
                   ),
                 ),
               );

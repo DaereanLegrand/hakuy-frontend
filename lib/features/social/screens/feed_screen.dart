@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/widgets/premium_card.dart';
+import '../../../shared/widgets/action_button.dart';
 
 class FeedScreen extends ConsumerWidget {
   const FeedScreen({super.key});
@@ -12,42 +14,77 @@ class FeedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
-    final text   = isDark ? JuegaColors.darkPrimary     : JuegaColors.lightPrimary;
     final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
     final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
 
     return Scaffold(
       backgroundColor: bg,
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-              child: Row(
-                children: [
-                  Text('Feed', style: AppTypography.headlineLarge(text)),
-                  const Spacer(),
-                  Icon(Icons.notifications_outlined, color: muted, size: 24),
-                ],
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+              sliver: SliverToBoxAdapter(
+                child: Row(
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Juega!', style: AppTypography.displayMedium(accent)),
+                        Text('Actividad de la comunidad', style: AppTypography.bodySmall(muted)),
+                      ],
+                    ),
+                    const Spacer(),
+                    _NotificationBell(muted: muted),
+                  ],
+                ),
               ),
-            ).animate().fadeIn(duration: 300.ms),
-
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                itemCount: 8,
-                itemBuilder: (context, i) => _FeedCard(
-                  index: i,
-                  isDark: isDark,
-                  accent: accent,
-                ).animate(delay: Duration(milliseconds: i * 60)).fadeIn().slideY(begin: 0.08),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) => _FeedCard(
+                    index: i,
+                    isDark: isDark,
+                    accent: accent,
+                  ).animate(delay: Duration(milliseconds: i * 80)).fadeIn().slideY(begin: 0.1, curve: Curves.easeOutCubic),
+                  childCount: 15,
+                ),
               ),
             ),
           ],
         ),
       ),
     );
+  }
+}
+
+class _NotificationBell extends StatelessWidget {
+  final Color muted;
+  const _NotificationBell({required this.muted});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Icon(Icons.notifications_outlined, color: muted, size: 28),
+        Positioned(
+          right: 2,
+          top: 2,
+          child: Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(
+              color: JuegaColors.error,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      ],
+    ).animate(onPlay: (c) => c.repeat(reverse: true))
+     .shimmer(duration: 2.seconds, delay: 5.seconds);
   }
 }
 
@@ -60,93 +97,160 @@ class _FeedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final surface = isDark ? JuegaColors.darkSurface   : JuegaColors.lightSurface;
-    final border  = isDark ? JuegaColors.darkBorder    : JuegaColors.lightBorder;
     final text    = isDark ? JuegaColors.darkPrimary   : JuegaColors.lightPrimary;
     final muted   = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
 
-    final isChallenge = index % 3 == 2;
+    final isChallenge = index % 5 == 2;
     final isPrisma    = index % 4 == 1;
-    final emoji = isChallenge ? '🏀' : isPrisma ? '💎' : '🚴';
-    final action = isChallenge
-        ? 'te desafió a un minijuego'
-        : isPrisma
-            ? 'ganó un Prisma Épico'
-            : 'completó una ruta de ${(index + 1) * 3}.${index} km';
+    final isLevelUp   = index % 7 == 0;
+    
+    String emoji = '🚴';
+    String action = 'completó una ruta de ${(index + 2) * 4}.$index km';
+    Color? specialColor;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: border),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(
-            radius: 20,
-            backgroundColor: accent.withValues(alpha: 0.15),
-            child: Text(emoji, style: const TextStyle(fontSize: 18)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RichText(
-                  text: TextSpan(
-                    style: AppTypography.bodyMedium(text),
-                    children: [
-                      TextSpan(
-                        text: 'Usuario${index + 1} ',
-                        style: AppTypography.labelLarge(accent),
-                      ),
-                      TextSpan(text: action),
-                    ],
+    if (isChallenge) {
+      emoji = '⚽';
+      action = 'te desafió a un Duelo de Penales';
+      specialColor = JuegaColors.error;
+    } else if (isPrisma) {
+      emoji = '💎';
+      action = 'encontró un Prisma Legendario en Yanahuara';
+      specialColor = JuegaColors.prismaLegendary;
+    } else if (isLevelUp) {
+      emoji = '🔥';
+      action = 'subió al Nivel ${index + 5}!';
+      specialColor = accent;
+    }
+
+    final cardAccent = specialColor ?? accent;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: PremiumCard(
+        padding: EdgeInsets.zero,
+        borderRadius: 24,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // User Header
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: accent.withValues(alpha: 0.1),
+                    child: Text(emoji, style: const TextStyle(fontSize: 18)),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text('Hace ${index + 1}h', style: AppTypography.bodySmall(muted)),
-                if (isChallenge) ...[
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () {},
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: JuegaColors.error,
-                            side: const BorderSide(color: JuegaColors.error),
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        RichText(
+                          text: TextSpan(
+                            style: AppTypography.bodyMedium(text),
+                            children: [
+                              TextSpan(
+                                text: 'Rider_${index + 100} ',
+                                style: AppTypography.labelLarge(accent),
+                              ),
+                              TextSpan(text: action),
+                            ],
                           ),
-                          child: const Text('Rechazar'),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: accent,
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8)),
-                          ),
-                          child: const Text('Jugar'),
-                        ),
-                      ),
-                    ],
+                        Text('Hace ${index + 1}h • Arequipa, PE', style: AppTypography.bodySmall(muted)),
+                      ],
+                    ),
                   ),
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+
+            // Content Area (Image or Map Placeholder)
+            if (!isChallenge && !isLevelUp)
+              Container(
+                height: 160,
+                width: double.infinity,
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Stack(
+                  children: [
+                    Center(
+                      child: Icon(
+                        isPrisma ? Icons.diamond_outlined : Icons.map_outlined,
+                        color: muted.withValues(alpha: 0.3),
+                        size: 48,
+                      ),
+                    ),
+                    if (isPrisma)
+                      Positioned.fill(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            gradient: RadialGradient(
+                              colors: [
+                                JuegaColors.prismaLegendary.withValues(alpha: 0.2),
+                                Colors.transparent,
+                              ],
+                            ),
+                          ),
+                        ).animate(onPlay: (c) => c.repeat())
+                         .shimmer(duration: 2.seconds),
+                      ),
+                  ],
+                ),
+              ),
+
+            // Actions
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  _IconButton(icon: Icons.favorite_border, label: '${index * 3}', muted: muted),
+                  const SizedBox(width: 16),
+                  _IconButton(icon: Icons.chat_bubble_outline, label: '$index', muted: muted),
+                  const Spacer(),
+                  if (isChallenge)
+                    JuegaActionButton(
+                      label: 'Aceptar Duelo',
+                      onTap: () {},
+                      color: JuegaColors.error,
+                    )
+                  else if (isPrisma)
+                    JuegaActionButton(
+                      label: 'Ver Prisma',
+                      onTap: () {},
+                      color: JuegaColors.prismaLegendary,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+class _IconButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color muted;
+
+  const _IconButton({required this.icon, required this.label, required this.muted});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, color: muted, size: 20),
+        const SizedBox(width: 4),
+        Text(label, style: AppTypography.labelSmall(muted)),
+      ],
     );
   }
 }
