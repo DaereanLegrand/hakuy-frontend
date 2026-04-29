@@ -49,7 +49,7 @@ dependencies:
 
   # ── Storage & Prefs ───────────────────────────────────────
   shared_preferences: ^2.5.3
-  image_picker: ^1.1.2
+  file_picker: ^10.1.7
 
   # ── Utils ─────────────────────────────────────────────────
   intl: ^0.20.2
