@@ -1,4 +1,11 @@
-.PHONY: install test build run clean dev supabase-start supabase-stop supabase-status supabase-reset
+.PHONY: install test build run clean dev supabase-start supabase-stop supabase-status supabase-reset build-local
+
+# ── Configuration ─────────────────────────────────────────────────────────────
+
+# Target device. Leave empty to let Flutter auto-detect (e.g., standard emulator).
+# Run `make dev TARGET=waydroid` to automatically resolve and connect to Waydroid.
+# Run `make dev TARGET=emulator-5554` to target a specific standard emulator.
+TARGET ?=
 
 # ── Supabase ──────────────────────────────────────────────────────────────────
 
@@ -25,14 +32,28 @@ supabase-reset:
 ## Reads credentials from supabase/.env.local automatically.
 dev:
 	@if [ ! -f supabase/.env.local ]; then \
-		echo "❌  supabase/.env.local not found. Copy supabase/.env.local from the template and fill in your anon key."; \
+		echo "❌  supabase/.env.local not found. Copy from template and fill your anon key."; \
 		exit 1; \
 	fi
-	@export $$(grep -v '^#' supabase/.env.local | xargs) && \
-	flutter run \
-		--dart-define=LOCAL=true \
-		--dart-define=SUPABASE_URL=$$SUPABASE_URL \
-		--dart-define=SUPABASE_ANON_KEY=$$SUPABASE_ANON_KEY
+	@set -a; . ./supabase/.env.local; set +a; \
+	if [ "$(TARGET)" = "waydroid" ]; then \
+		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
+		adb connect "$$IP:5555"; \
+		flutter run -d "$$IP:5555" \
+			--dart-define=LOCAL=true \
+			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
+			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
+	elif [ -n "$(TARGET)" ]; then \
+		flutter run -d "$(TARGET)" \
+			--dart-define=LOCAL=true \
+			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
+			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
+	else \
+		flutter run \
+			--dart-define=LOCAL=true \
+			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
+			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
+	fi
 
 ## Run the app (no credential injection — uses compiled defaults or prod .env)
 run:
@@ -40,23 +61,23 @@ run:
 
 ## Build a debug APK against local Supabase
 build-local:
-	@export $$(grep -v '^#' supabase/.env.local | xargs) && \
+	@set -a; . ./supabase/.env.local; set +a; \
 	flutter build apk --debug \
 		--dart-define=LOCAL=true \
-		--dart-define=SUPABASE_URL=$$SUPABASE_URL \
-		--dart-define=SUPABASE_ANON_KEY=$$SUPABASE_ANON_KEY
+		--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
+		--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"
 
 ## Build a release APK (requires prod env vars set in shell)
 build:
 	flutter build apk --no-pub
 
-## Install APK via Waydroid
+## Install APK via ADB (Agnostic: Works for Waydroid, Emulator, or Physical)
 install:
-	waydroid app install build/app/outputs/flutter-apk/app-release.apk
+	adb install -r build/app/outputs/flutter-apk/app-release.apk
 
-## Launch via Waydroid
+## Launch via ADB (Agnostic: Works for Waydroid, Emulator, or Physical)
 test:
-	waydroid app launch com.juega.juega
+	adb shell monkey -p com.juega.juega -c android.intent.category.LAUNCHER 1
 
 ## Clean build artifacts
 clean:
