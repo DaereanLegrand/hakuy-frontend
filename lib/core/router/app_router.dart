@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../features/auth/providers/auth_provider.dart';
 import '../../features/auth/screens/splash_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
@@ -31,22 +31,32 @@ abstract class Routes {
 
 // ── Router Provider ───────────────────────────────────────────────────────────
 final routerProvider = Provider<GoRouter>((ref) {
+  // Watch auth state so the router refreshes whenever login/logout happens.
+  final authState = ref.watch(authProvider);
+
   return GoRouter(
     initialLocation: Routes.splash,
     debugLogDiagnostics: false,
-    // [DEV MODE] Auth redirect guard temporarily commented out to test UI without Supabase.
-    /*
+    // Redirect guard: unauthenticated users → /login, authenticated users
+    // cannot access auth-only routes (splash/login/onboarding).
     redirect: (context, state) {
-      final session = Supabase.instance.client.auth.currentSession;
-      final isAuth = session != null;
-      final isAuthRoute = state.matchedLocation == Routes.login ||
-          state.matchedLocation == Routes.splash;
+      final isAuth = authState.isAuthenticated;
+      final isLoading = authState.loading;
+
+      // Don't redirect while the auth state is still resolving.
+      if (isLoading) return null;
+
+      final loc = state.matchedLocation;
+      final isAuthRoute = loc == Routes.splash ||
+          loc == Routes.login ||
+          loc == Routes.onboarding;
 
       if (!isAuth && !isAuthRoute) return Routes.login;
-      if (isAuth && isAuthRoute) return Routes.map;
+      if (isAuth && (loc == Routes.login || loc == Routes.splash)) {
+        return Routes.map;
+      }
       return null;
     },
-    */
     routes: [
       GoRoute(
         path: Routes.splash,

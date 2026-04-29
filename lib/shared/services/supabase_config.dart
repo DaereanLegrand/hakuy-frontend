@@ -1,24 +1,48 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Central access point for the Supabase client.
 /// Call [SupabaseConfig.initialize] once in main() before runApp.
+///
+/// ── Local dev  ──────────────────────────────────────────────────────────────
+/// Run with:  make dev
+///            (or manually: flutter run --dart-define=LOCAL=true
+///                                      --dart-define=SUPABASE_URL=http://127.0.0.1:54321
+///                                      --dart-define=SUPABASE_ANON_KEY=<key from supabase start>)
+///
+/// ── Production ──────────────────────────────────────────────────────────────
+/// Run with:  flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+///                        --dart-define=SUPABASE_ANON_KEY=<prod anon key>
 class SupabaseConfig {
   SupabaseConfig._();
 
-  // ── Replace with your actual Supabase project values ──────
-  // These will be populated after you create the Supabase project at
-  // https://app.supabase.com → Project Settings → API
+  // ── Environment flags ─────────────────────────────────────────────────────
+
+  /// true when running against the local Docker Supabase stack.
+  static const bool isLocal = bool.fromEnvironment('LOCAL', defaultValue: false);
+
+  // ── Credentials (injected via --dart-define) ──────────────────────────────
+
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'https://YOUR_PROJECT.supabase.co',
+    defaultValue: 'http://127.0.0.1:54321', // local fallback
   );
 
   static const String supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
-    defaultValue: 'YOUR_ANON_KEY',
+    defaultValue: '', // will be populated from .env.local via make dev
   );
 
+  // ── Initialization ────────────────────────────────────────────────────────
+
   static Future<void> initialize() async {
+    assert(
+      supabaseAnonKey.isNotEmpty,
+      '\n\n'
+      '  ⚠️  SUPABASE_ANON_KEY is empty!\n'
+      '  Run `make dev` instead of `flutter run` to inject credentials from .env.local\n\n',
+    );
+
     await Supabase.initialize(
       url: supabaseUrl,
       anonKey: supabaseAnonKey,
@@ -27,17 +51,24 @@ class SupabaseConfig {
         autoRefreshToken: true,
       ),
       realtimeClientOptions: const RealtimeClientOptions(
-        logLevel: RealtimeLogLevel.info,
+        logLevel: kDebugMode ? RealtimeLogLevel.info : RealtimeLogLevel.error,
       ),
     );
+
+    if (kDebugMode) {
+      // ignore: avoid_print
+      print('[Supabase] Initialized → $supabaseUrl (local: $isLocal)');
+    }
   }
 
-  /// Shorthand for the Supabase client instance
+  // ── Shorthand accessors ───────────────────────────────────────────────────
+
+  /// The Supabase client instance.
   static SupabaseClient get client => Supabase.instance.client;
 
-  /// Shorthand for the current authenticated user
+  /// The currently authenticated user, or null.
   static User? get currentUser => client.auth.currentUser;
 
-  /// Shorthand for the current session
+  /// The current session, or null.
   static Session? get currentSession => client.auth.currentSession;
 }
