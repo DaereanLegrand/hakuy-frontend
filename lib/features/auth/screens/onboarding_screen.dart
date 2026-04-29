@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
+import '../../profile/providers/profile_provider.dart';
 
 // ── Onboarding Steps ──────────────────────────────────────────────────────────
 const _steps = [
@@ -89,7 +90,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
-    // TODO: Save answers to Supabase users table
+    const activityMap = ['bike', 'run', 'both'];
+    const themeMap = ['auto', 'light', 'dark'];
+    const privacyMap = [false, false, true];
+    const obfuscationMap = [15, 30, 60];
+
+    final updates = <String, dynamic>{
+      'activity_type': activityMap[_answers['activity_type'] ?? 0],
+      'theme_preference': themeMap[_answers['theme_preference'] ?? 0],
+      'is_public_by_default': privacyMap[_answers['privacy_default'] ?? 0],
+      'time_obfuscation_minutes': obfuscationMap[_answers['time_obfuscation'] ?? 1],
+      'onboarding_complete': true,
+    };
+
+    await ref.read(profileProvider.notifier).updateProfile(updates);
     if (mounted) context.go(Routes.map);
   }
 

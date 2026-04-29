@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_router.dart';
+import '../../../shared/services/supabase_config.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -26,9 +27,24 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   Future<void> _navigate() async {
     await Future.delayed(const Duration(milliseconds: 2200));
     if (!mounted) return;
-    
-    // [DEV MODE] Jump straight to Map instead of login to preview the UI
-    context.go(Routes.map);
+
+    final user = SupabaseConfig.currentUser;
+    if (user == null) {
+      context.go(Routes.login);
+      return;
+    }
+
+    try {
+      final profile = await SupabaseConfig.client
+          .from('profiles')
+          .select('onboarding_complete')
+          .eq('id', user.id)
+          .single();
+      final done = (profile['onboarding_complete'] as bool?) ?? false;
+      context.go(done ? Routes.map : Routes.onboarding);
+    } catch (_) {
+      context.go(Routes.onboarding);
+    }
   }
 
   @override

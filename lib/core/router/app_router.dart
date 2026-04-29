@@ -52,9 +52,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           loc == Routes.onboarding;
 
       if (!isAuth && !isAuthRoute) return Routes.login;
-      if (isAuth && (loc == Routes.login || loc == Routes.splash)) {
-        return Routes.map;
-      }
       return null;
     },
     routes: [
