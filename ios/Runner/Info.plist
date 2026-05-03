@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Juega necesita acceder a tu ubicación para mostrar tu posición en el mapa y registrar tus rutas.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Juega necesita acceder a tu ubicación en segundo plano para registrar tus rutas mientras entrenas.</string>
 </dict>
 </plist>

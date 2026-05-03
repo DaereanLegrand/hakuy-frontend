@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -40,9 +39,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           .select('onboarding_complete')
           .eq('id', user.id)
           .single();
+      if (!mounted) return;
       final done = (profile['onboarding_complete'] as bool?) ?? false;
       context.go(done ? Routes.map : Routes.onboarding);
     } catch (_) {
+      if (!mounted) return;
       context.go(Routes.onboarding);
     }
   }

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,16 +7,25 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/action_button.dart';
+import '../providers/social_feed_provider.dart';
 
 class FeedScreen extends ConsumerWidget {
   const FeedScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(socialFeedProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
     final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
     final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+
+    // Fetch on first build
+    if (state.items.isEmpty && !state.loading && state.error == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read(socialFeedProvider.notifier).fetchFeed();
+      });
+    }
 
     return Scaffold(
       backgroundColor: bg,
@@ -41,19 +51,55 @@ class FeedScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, i) => _FeedCard(
-                    index: i,
-                    isDark: isDark,
-                    accent: accent,
-                  ).animate(delay: Duration(milliseconds: i * 80)).fadeIn().slideY(begin: 0.1, curve: Curves.easeOutCubic),
-                  childCount: 15,
+            if (state.loading && state.items.isEmpty)
+              SliverFillRemaining(
+                child: Center(
+                  child: CircularProgressIndicator(color: accent),
+                ),
+              )
+            else if (state.error != null && state.items.isEmpty)
+              SliverFillRemaining(
+                child: Center(
+                  child: Text('Error: ${state.error}', style: AppTypography.bodyMedium(muted)),
+                ),
+              )
+            else if (state.items.isEmpty)
+              SliverFillRemaining(
+                child: Center(
+                  child: Text('Aún no hay actividad', style: AppTypography.bodyMedium(muted)),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, i) {
+                      if (i >= state.items.length) {
+                        // Load more trigger / loading indicator
+                        if (state.hasMore) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            ref.read(socialFeedProvider.notifier).loadMore();
+                          });
+                        }
+                        return state.hasMore
+                            ? Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Center(child: CircularProgressIndicator(color: accent)),
+                              )
+                            : const SizedBox.shrink();
+                      }
+                      final item = state.items[i];
+                      return _FeedCard(
+                        item: item,
+                        isDark: isDark,
+                        accent: accent,
+                      ).animate(delay: Duration(milliseconds: (i % 20) * 80)).fadeIn().slideY(begin: 0.1, curve: Curves.easeOutCubic);
+                    },
+                    childCount: state.items.length + 1,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -89,40 +135,19 @@ class _NotificationBell extends StatelessWidget {
 }
 
 class _FeedCard extends StatelessWidget {
-  final int index;
+  final FeedItem item;
   final bool isDark;
   final Color accent;
 
-  const _FeedCard({required this.index, required this.isDark, required this.accent});
+  const _FeedCard({required this.item, required this.isDark, required this.accent});
 
   @override
   Widget build(BuildContext context) {
     final text    = isDark ? JuegaColors.darkPrimary   : JuegaColors.lightPrimary;
     final muted   = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
+    final cardAccent = item.accentColor;
 
-    final isChallenge = index % 5 == 2;
-    final isPrisma    = index % 4 == 1;
-    final isLevelUp   = index % 7 == 0;
-    
-    String emoji = '🚴';
-    String action = 'completó una ruta de ${(index + 2) * 4}.$index km';
-    Color? specialColor;
-
-    if (isChallenge) {
-      emoji = '⚽';
-      action = 'te desafió a un Duelo de Penales';
-      specialColor = JuegaColors.error;
-    } else if (isPrisma) {
-      emoji = '💎';
-      action = 'encontró un Prisma Legendario en Yanahuara';
-      specialColor = JuegaColors.prismaLegendary;
-    } else if (isLevelUp) {
-      emoji = '🔥';
-      action = 'subió al Nivel ${index + 5}!';
-      specialColor = accent;
-    }
-
-    final cardAccent = specialColor ?? accent;
+    final timeAgo = _formatTimeAgo(item.createdAt);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -137,11 +162,23 @@ class _FeedCard extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: accent.withValues(alpha: 0.1),
-                    child: Text(emoji, style: const TextStyle(fontSize: 18)),
-                  ),
+                  if (item.avatarUrl != null)
+                    ClipOval(
+                      child: CachedNetworkImage(
+                        imageUrl: item.avatarUrl!,
+                        width: 40,
+                        height: 40,
+                        fit: BoxFit.cover,
+                        placeholder: (_, __) => CircleAvatar(backgroundColor: cardAccent.withValues(alpha: 0.1), radius: 20),
+                        errorWidget: (_, __, ___) => CircleAvatar(backgroundColor: cardAccent.withValues(alpha: 0.1), radius: 20, child: Text(item.emoji)),
+                      ),
+                    )
+                  else
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: cardAccent.withValues(alpha: 0.1),
+                      child: Text(item.emoji, style: const TextStyle(fontSize: 18)),
+                    ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -152,14 +189,14 @@ class _FeedCard extends StatelessWidget {
                             style: AppTypography.bodyMedium(text),
                             children: [
                               TextSpan(
-                                text: 'Rider_${index + 100} ',
+                                text: '${item.displayName ?? 'Anónimo'} ',
                                 style: AppTypography.labelLarge(accent),
                               ),
-                              TextSpan(text: action),
+                              TextSpan(text: item.actionText),
                             ],
                           ),
                         ),
-                        Text('Hace ${index + 1}h • Arequipa, PE', style: AppTypography.bodySmall(muted)),
+                        Text('$timeAgo • Arequipa, PE', style: AppTypography.bodySmall(muted)),
                       ],
                     ),
                   ),
@@ -167,8 +204,8 @@ class _FeedCard extends StatelessWidget {
               ),
             ),
 
-            // Content Area (Image or Map Placeholder)
-            if (!isChallenge && !isLevelUp)
+            // Content Area
+            if (item.type == 'prisma_earned')
               Container(
                 height: 160,
                 width: double.infinity,
@@ -181,27 +218,52 @@ class _FeedCard extends StatelessWidget {
                   children: [
                     Center(
                       child: Icon(
-                        isPrisma ? Icons.diamond_outlined : Icons.map_outlined,
+                        Icons.diamond_outlined,
                         color: muted.withValues(alpha: 0.3),
                         size: 48,
                       ),
                     ),
-                    if (isPrisma)
-                      Positioned.fill(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            gradient: RadialGradient(
-                              colors: [
-                                JuegaColors.prismaLegendary.withValues(alpha: 0.2),
-                                Colors.transparent,
-                              ],
-                            ),
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          gradient: RadialGradient(
+                            colors: [
+                              cardAccent.withValues(alpha: 0.2),
+                              Colors.transparent,
+                            ],
                           ),
-                        ).animate(onPlay: (c) => c.repeat())
-                         .shimmer(duration: 2.seconds),
-                      ),
+                        ),
+                      ).animate(onPlay: (c) => c.repeat())
+                       .shimmer(duration: 2.seconds),
+                    ),
                   ],
+                ),
+              )
+            else if (item.type == 'minigame_won')
+              Container(
+                height: 120,
+                width: double.infinity,
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Center(
+                  child: Icon(Icons.emoji_events, color: cardAccent.withValues(alpha: 0.5), size: 48),
+                ),
+              )
+            else
+              Container(
+                height: 160,
+                width: double.infinity,
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Center(
+                  child: Icon(Icons.map_outlined, color: muted.withValues(alpha: 0.3), size: 48),
                 ),
               ),
 
@@ -210,21 +272,15 @@ class _FeedCard extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  _IconButton(icon: Icons.favorite_border, label: '${index * 3}', muted: muted),
+                  _IconButton(icon: Icons.favorite_border, label: '0', muted: muted),
                   const SizedBox(width: 16),
-                  _IconButton(icon: Icons.chat_bubble_outline, label: '$index', muted: muted),
+                  _IconButton(icon: Icons.chat_bubble_outline, label: '0', muted: muted),
                   const Spacer(),
-                  if (isChallenge)
-                    JuegaActionButton(
-                      label: 'Aceptar Duelo',
-                      onTap: () {},
-                      color: JuegaColors.error,
-                    )
-                  else if (isPrisma)
+                  if (item.type == 'prisma_earned')
                     JuegaActionButton(
                       label: 'Ver Prisma',
                       onTap: () {},
-                      color: JuegaColors.prismaLegendary,
+                      color: cardAccent,
                     ),
                 ],
               ),
@@ -233,6 +289,15 @@ class _FeedCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _formatTimeAgo(DateTime dt) {
+    final now = DateTime.now();
+    final diff = now.difference(dt);
+    if (diff.inDays > 0) return 'Hace ${diff.inDays}d';
+    if (diff.inHours > 0) return 'Hace ${diff.inHours}h';
+    if (diff.inMinutes > 0) return 'Hace ${diff.inMinutes}m';
+    return 'Ahora';
   }
 }
 

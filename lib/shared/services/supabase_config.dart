@@ -6,13 +6,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 ///
 /// ── Local dev  ──────────────────────────────────────────────────────────────
 /// Run with:  make dev
-///            (or manually: flutter run --dart-define=LOCAL=true
-///                                      --dart-define=SUPABASE_URL=http://127.0.0.1:54321
-///                                      --dart-define=SUPABASE_ANON_KEY=<key from supabase start>)
-///
-/// ── Production ──────────────────────────────────────────────────────────────
-/// Run with:  flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-///                        --dart-define=SUPABASE_ANON_KEY=<prod anon key>
+  ///            (or manually: flutter run --dart-define=LOCAL=true
+  ///                                      --dart-define=SUPABASE_URL=http://127.0.0.1:54321
+  ///                                      --dart-define=SUPABASE_ANON_KEY=[key from supabase start])
+  ///
+  /// ── Production ──────────────────────────────────────────────────────────────
+  /// Run with:  flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+  ///                        --dart-define=SUPABASE_ANON_KEY=[prod anon key]
 class SupabaseConfig {
   SupabaseConfig._();
 
@@ -43,8 +43,10 @@ class SupabaseConfig {
       '  Run `make dev` instead of `flutter run` to inject credentials from .env.local\n\n',
     );
 
+    final url = effectiveUrl;
+
     await Supabase.initialize(
-      url: supabaseUrl,
+      url: url,
       anonKey: supabaseAnonKey,
       authOptions: const FlutterAuthClientOptions(
         authFlowType: AuthFlowType.pkce,
@@ -59,6 +61,21 @@ class SupabaseConfig {
       // ignore: avoid_print
       print('[Supabase] Initialized → $supabaseUrl (local: $isLocal)');
     }
+  }
+
+  // ── Shorthand accessors ───────────────────────────────────────────────────
+
+  // ── Production helper ─────────────────────────────────────────────────────
+
+  /// Returns the appropriate Supabase URL based on environment.
+  /// Local dev: http://127.0.0.1:54321 (or dart-define override)
+  /// Production: https://juega-api.qallariy.lat
+  static String get effectiveUrl {
+    if (isLocal) return supabaseUrl;
+    // If a non-default URL was injected via dart-define, use it;
+    // otherwise fall back to the production domain.
+    if (supabaseUrl != 'http://127.0.0.1:54321') return supabaseUrl;
+    return 'https://juega-api.qallariy.lat';
   }
 
   // ── Shorthand accessors ───────────────────────────────────────────────────

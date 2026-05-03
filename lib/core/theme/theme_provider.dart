@@ -4,7 +4,6 @@ import 'app_theme.dart';
 
 // ── Keys ─────────────────────────────────────────────────────────────────────
 const _kThemePreferenceKey = 'theme_preference';
-const _kBeastModeActiveKey = 'beast_mode_active';
 
 // ── State ─────────────────────────────────────────────────────────────────────
 class ThemeState {

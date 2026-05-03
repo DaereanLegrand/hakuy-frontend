@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -12,7 +15,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../tracking/engine/tracking_engine.dart';
+import '../../profile/providers/profile_provider.dart';
 import '../painters/trail_painter.dart';
+import '../providers/map_data_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
@@ -25,34 +30,314 @@ class MapScreen extends ConsumerStatefulWidget {
 class _MapScreenState extends ConsumerState<MapScreen> {
   final _mapController = MapController();
   bool _followUser = true;
+  LatLng? _gpsPosition;
+  StreamSubscription<Position>? _positionSub;
+
+  // Tracks prisma IDs currently playing the coin-flip collect animation
+  final Set<String> _collectingPrismaIds = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _initLocation();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(mapDataProvider.notifier).fetchAll();
+      ref.read(profileProvider.notifier).fetchProfile();
+    });
+  }
+
+  Future<void> _initLocation() async {
+    final granted = await _requestLocationPermission();
+    if (!granted) return;
+    await _getCurrentPosition();
+    _startPositionStream();
+  }
+
+  Future<bool> _requestLocationPermission() async {
+    try {
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      return permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<void> _getCurrentPosition() async {
+    try {
+      final pos = await Geolocator.getCurrentPosition();
+      if (mounted) {
+        setState(() => _gpsPosition = LatLng(pos.latitude, pos.longitude));
+      }
+    } catch (e) {
+      // GPS unavailable — keep null
+    }
+  }
+
+  void _startPositionStream() {
+    _positionSub = Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: 10,
+      ),
+    ).listen(
+      (pos) {
+        if (mounted) {
+          final latLng = LatLng(pos.latitude, pos.longitude);
+          setState(() => _gpsPosition = latLng);
+          _checkProximity(latLng);
+        }
+      },
+      onError: (e) {
+        // Stream error (e.g. permission revoked) — silently stop updating
+      },
+    );
+  }
+
+  void _checkProximity(LatLng userPos) {
+    final mapData = ref.read(mapDataProvider);
+    for (final prisma in mapData.prismas) {
+      if (mapData.isPrismaOnCooldown(prisma.id)) continue;
+      if (_collectingPrismaIds.contains(prisma.id)) continue;
+      final dist = Geolocator.distanceBetween(
+        userPos.latitude,
+        userPos.longitude,
+        prisma.location.latitude,
+        prisma.location.longitude,
+      );
+      if (dist <= 50.0) {
+        _triggerPrismaCollect(prisma.id, prisma.shardValue, prisma.respawnHours);
+      }
+    }
+  }
+
+  void _triggerPrismaCollect(String prismaId, int shardValue, int respawnHours) {
+    if (_collectingPrismaIds.contains(prismaId)) return;
+    // Redundant guard: provider cooldown may already be registered
+    final mapData = ref.read(mapDataProvider);
+    if (mapData.isPrismaOnCooldown(prismaId)) return;
+    setState(() => _collectingPrismaIds.add(prismaId));
+
+    // Play coin-flip animation for ~1.2s, then persist collection + lock
+    Future.delayed(const Duration(milliseconds: 1200), () async {
+      if (!mounted) return;
+      await ref.read(mapDataProvider.notifier).collectPrisma(prismaId, shardValue, respawnHours);
+      if (mounted) {
+        setState(() => _collectingPrismaIds.remove(prismaId));
+      }
+    });
+  }
+
+  String _prismaDisplayName(String rarity) {
+    switch (rarity) {
+      case 'oro':    return 'Oro';
+      case 'plata':  return 'Plata';
+      case 'bronce': return 'Bronce';
+      default:       return rarity.toUpperCase();
+    }
+  }
+
+  void _showPrismaSheet(PrismaItem prisma, {PrismaCooldown? cooldown, required double distanceM}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final text   = isDark ? JuegaColors.darkPrimary   : JuegaColors.lightPrimary;
+    final muted  = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
+    final surface= isDark ? JuegaColors.darkSurface   : JuegaColors.lightSurface;
+    final isLocked = cooldown != null && !cooldown.isExpired;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: muted.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  _PrismaMarker(rarity: prisma.rarity, isGhosted: isLocked),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Prisma ${_prismaDisplayName(prisma.rarity)}', style: AppTypography.headlineSmall(text)),
+                        Text(
+                          isLocked ? 'Ya recolectado' : 'Disponible para recolectar',
+                          style: AppTypography.bodySmall(muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text('Distancia:', style: AppTypography.labelLarge(muted)),
+              const SizedBox(height: 4),
+              Text(
+                distanceM >= 1000
+                    ? '${(distanceM / 1000).toStringAsFixed(2)} km'
+                    : '${distanceM.toStringAsFixed(0)} m',
+                style: AppTypography.headlineLarge(text),
+              ),
+              if (isLocked) ...[
+                const SizedBox(height: 16),
+                Text('Disponible en:', style: AppTypography.labelLarge(muted)),
+                const SizedBox(height: 4),
+                Text(
+                  () {
+                    final hrs = cooldown.remaining.inHours;
+                    final mins = cooldown.remaining.inMinutes.remainder(60);
+                    return hrs > 0 ? '${hrs}h ${mins}m' : '${mins}m';
+                  }(),
+                  style: AppTypography.headlineLarge(text),
+                ),
+              ],
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void dispose() {
+    _positionSub?.cancel();
     _mapController.dispose();
     super.dispose();
   }
 
   void _onMapEvent(MapEvent event) {
-    // If user drags map, stop following
     if (event is MapEventMove && event.source != MapEventSource.mapController) {
       setState(() => _followUser = false);
     }
   }
 
+  void _showPitStopSheet(PitStop pit) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final text   = isDark ? JuegaColors.darkPrimary   : JuegaColors.lightPrimary;
+    final muted  = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
+    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final surface= isDark ? JuegaColors.darkSurface   : JuegaColors.lightSurface;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: muted.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      pit.type == 'ranked' ? Icons.emoji_events : Icons.local_cafe,
+                      color: accent,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(pit.name, style: AppTypography.headlineSmall(text)),
+                        Text(
+                          pit.type == 'ranked' ? 'Pit Stop Competitivo' : 'Pit Stop Casual',
+                          style: AppTypography.bodySmall(muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (pit.challengeDescription != null) ...[
+                Text('Desafío:', style: AppTypography.labelLarge(accent)),
+                const SizedBox(height: 4),
+                Text(pit.challengeDescription!, style: AppTypography.bodyMedium(text)),
+                const SizedBox(height: 16),
+              ],
+              Text('Radio: ${pit.radiusM.toInt()}m', style: AppTypography.bodySmall(muted)),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final trackingState = ref.watch(trackingProvider);
+    final mapDataState  = ref.watch(mapDataProvider);
     final themeData     = Theme.of(context);
     final ext           = themeData.extension<JuegaThemeExtension>()!;
     final isDark        = themeData.brightness == Brightness.dark;
     final isBeast       = ext.isBeastMode;
 
-    if (_followUser && trackingState.points.isNotEmpty) {
-      final last = trackingState.points.last;
+    // Listen to tracking updates for proximity checks during active rides
+    ref.listen<TrackingState>(trackingProvider, (prev, next) {
+      if (next.points.isNotEmpty) {
+        final last = next.points.last;
+        _checkProximity(LatLng(last.latitude, last.longitude));
+      }
+    });
+
+    // Real user coordinates only — null when no GPS permission or no fix.
+    final LatLng? realUserLatLng = trackingState.points.isNotEmpty
+        ? LatLng(trackingState.points.last.latitude, trackingState.points.last.longitude)
+        : _gpsPosition;
+
+    final profileState = ref.watch(profileProvider);
+    final prismaShards = (profileState.profile?['prisma_shards'] as num?)?.toInt() ?? 0;
+
+    if (_followUser && realUserLatLng != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _mapController.move(
-          LatLng(last.latitude, last.longitude),
-          AppConstants.trackingMapZoom,
+          realUserLatLng,
+          trackingState.points.isNotEmpty ? AppConstants.trackingMapZoom : AppConstants.defaultMapZoom,
         );
       });
     }
@@ -62,9 +347,64 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final tileUrl = isDark ? fallbackDarkUrl : fallbackLightUrl;
     final tileSubdomains = ['a', 'b', 'c', 'd'];
 
-    final userLatLng = trackingState.points.isNotEmpty
-        ? LatLng(trackingState.points.last.latitude, trackingState.points.last.longitude)
-        : const LatLng(AppConstants.defaultLatitude, AppConstants.defaultLongitude);
+    final mapCenter = realUserLatLng ?? const LatLng(AppConstants.defaultLatitude, AppConstants.defaultLongitude);
+
+    // Concentric radius circle colors — white/golden light, black/red dark
+    final radiusFillOuter = isDark
+        ? JuegaColors.darkSurface.withValues(alpha: 0.22)
+        : JuegaColors.lightSurface.withValues(alpha: 0.20);
+    final radiusStrokeOuter = isDark
+        ? JuegaColors.darkAccent.withValues(alpha: 0.55)
+        : JuegaColors.lightAccent.withValues(alpha: 0.55);
+    final radiusFillInner = isDark
+        ? JuegaColors.darkSurface.withValues(alpha: 0.28)
+        : JuegaColors.lightSurface.withValues(alpha: 0.26);
+    final radiusStrokeInner = isDark
+        ? JuegaColors.darkAccent.withValues(alpha: 0.75)
+        : JuegaColors.lightAccent.withValues(alpha: 0.75);
+
+    // Build public trail polylines (group by ride_id)
+    final publicTrailPolylines = _buildPublicTrailPolylines(mapDataState.publicTrails, ext);
+
+    // Build pit stop markers
+    final pitStopMarkers = mapDataState.pitStops.map((p) => Marker(
+      point: p.location,
+      width: 40,
+      height: 48,
+      child: _PitStopMarker(
+        type: p.type,
+        name: p.name,
+        onTap: () => _showPitStopSheet(p),
+      ),
+    )).toList();
+
+    // Build prisma markers (normal + ghosted/cooldown)
+    final prismaMarkers = mapDataState.prismas.map((p) {
+      final isOnCooldown = mapDataState.isPrismaOnCooldown(p.id);
+      final isCollecting = _collectingPrismaIds.contains(p.id);
+      final dist = realUserLatLng != null
+          ? Geolocator.distanceBetween(
+              realUserLatLng.latitude,
+              realUserLatLng.longitude,
+              p.location.latitude,
+              p.location.longitude,
+            )
+          : 0.0;
+      return Marker(
+        point: p.location,
+        width: 36,
+        height: 36,
+        child: _PrismaMarker(
+          rarity: p.rarity,
+          isGhosted: isOnCooldown && !isCollecting,
+          isCollecting: isCollecting,
+          onTap: () {
+            final cd = mapDataState.getPrismaCooldown(p.id);
+            _showPrismaSheet(p, cooldown: cd, distanceM: dist);
+          },
+        ),
+      );
+    }).toList();
 
     return Scaffold(
       body: Stack(
@@ -73,7 +413,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCenter: userLatLng,
+              initialCenter: mapCenter,
               initialZoom: AppConstants.defaultMapZoom,
               onMapEvent: _onMapEvent,
             ),
@@ -83,27 +423,69 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 subdomains: tileSubdomains,
                 userAgentPackageName: 'com.juega',
               ),
+              // Outer radius: 50m — prisma collection range
+              if (realUserLatLng != null)
+                CircleLayer(
+                  circles: [
+                    CircleMarker(
+                      point: realUserLatLng,
+                      radius: 50,
+                      useRadiusInMeter: true,
+                      color: radiusFillOuter,
+                      borderColor: radiusStrokeOuter,
+                      borderStrokeWidth: 1.5,
+                    ),
+                  ],
+                ),
+              // Inner radius: 30m — pit-stop proximity range
+              if (realUserLatLng != null)
+                CircleLayer(
+                  circles: [
+                    CircleMarker(
+                      point: realUserLatLng,
+                      radius: 30,
+                      useRadiusInMeter: true,
+                      color: radiusFillInner,
+                      borderColor: radiusStrokeInner,
+                      borderStrokeWidth: 2,
+                    ),
+                  ],
+                ),
+              // Public trails from other riders
+              if (publicTrailPolylines.isNotEmpty)
+                PolylineLayer(
+                  polylines: publicTrailPolylines,
+                ),
+              // User's own live trail
               if (trackingState.points.isNotEmpty)
                 _TrailLayer(
                   points: trackingState.points,
-                  userLatLng: userLatLng,
+                  userLatLng: realUserLatLng!,
                   trailColorLow: ext.trailColorLow,
                   trailColorHigh: ext.trailColorHigh,
                   isBeastMode: isBeast,
                 ),
-              MarkerLayer(
-                markers: [
-                  Marker(
-                    point: userLatLng,
-                    width: 32,
-                    height: 32,
-                    child: _UserDot(
-                      color: isBeast ? JuegaColors.beastAccent : (isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent),
-                      isBeast: isBeast,
+              // Pit stops
+              if (pitStopMarkers.isNotEmpty)
+                MarkerLayer(markers: pitStopMarkers),
+              // Prismas
+              if (prismaMarkers.isNotEmpty)
+                MarkerLayer(markers: prismaMarkers),
+              // User location dot — only when we have real coordinates
+              if (realUserLatLng != null)
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: realUserLatLng,
+                      width: 32,
+                      height: 32,
+                      child: _UserDot(
+                        color: isBeast ? JuegaColors.beastAccent : (isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent),
+                        isBeast: isBeast,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
 
@@ -132,6 +514,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     ),
                   ),
                   const Spacer(),
+                  // Shard counter
+                  PremiumCard(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    borderRadius: 16,
+                    child: Row(
+                      children: [
+                        Icon(Icons.diamond, size: 16, color: isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent),
+                        const SizedBox(width: 6),
+                        Text(
+                          '$prismaShards',
+                          style: AppTypography.labelLarge(isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   _MapControlPill(
                     isDark: isDark,
                     isBeast: isBeast,
@@ -166,12 +564,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             right: 20,
             child: Row(
               children: [
-                if (!_followUser)
+                if (!_followUser && realUserLatLng != null)
                   _FloatingMapButton(
                     icon: Icons.my_location,
                     onTap: () {
                       setState(() => _followUser = true);
-                      _mapController.move(userLatLng, AppConstants.trackingMapZoom);
+                      _mapController.move(realUserLatLng, AppConstants.trackingMapZoom);
                     },
                   ).animate().scale().fadeIn(),
                 const Spacer(),
@@ -186,6 +584,30 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         ],
       ),
     );
+  }
+
+  List<Polyline> _buildPublicTrailPolylines(List<PublicTrailSegment> segments, JuegaThemeExtension ext) {
+    // Group segments by ride_id
+    final byRide = <String, List<PublicTrailSegment>>{};
+    for (final s in segments) {
+      byRide.putIfAbsent(s.rideId, () => []).add(s);
+    }
+
+    final polylines = <Polyline>[];
+    for (final entry in byRide.entries) {
+      // Sort by segment_index or just keep order (API already ordered)
+      final points = entry.value.map((s) => s.point).toList();
+      if (points.length < 2) continue;
+
+      polylines.add(Polyline(
+        points: points,
+        color: ext.trailColorLow.withValues(alpha: 0.4),
+        strokeWidth: 3,
+        borderColor: ext.trailColorHigh.withValues(alpha: 0.2),
+        borderStrokeWidth: 1,
+      ));
+    }
+    return polylines;
   }
 }
 
@@ -292,6 +714,191 @@ class _UserDot extends StatelessWidget {
       ),
     ).animate(onPlay: (c) => c.repeat(reverse: true))
      .scale(begin: const Offset(0.8, 0.8), end: const Offset(1.2, 1.2), duration: 1.seconds);
+  }
+}
+
+class _PitStopMarker extends StatelessWidget {
+  final String type;
+  final String name;
+  final VoidCallback onTap;
+  const _PitStopMarker({required this.type, required this.name, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final isRanked = type == 'ranked';
+    final color = isRanked ? JuegaColors.prismaLegendary : JuegaColors.lightAccent;
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+              boxShadow: [
+                BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 8),
+              ],
+            ),
+            child: Icon(
+              isRanked ? Icons.emoji_events : Icons.local_cafe,
+              color: Colors.white,
+              size: 18,
+            ),
+          ),
+          // Tooltip arrow
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrismaMarker extends StatefulWidget {
+  final String rarity;
+  final bool isGhosted;
+  final bool isCollecting;
+  final VoidCallback? onTap;
+
+  const _PrismaMarker({
+    required this.rarity,
+    this.isGhosted = false,
+    this.isCollecting = false,
+    this.onTap,
+  });
+
+  @override
+  State<_PrismaMarker> createState() => _PrismaMarkerState();
+}
+
+class _PrismaMarkerState extends State<_PrismaMarker> with SingleTickerProviderStateMixin {
+  late AnimationController _flipController;
+  late Animation<double> _flipAnimation;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _flipController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+    _flipAnimation = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 25),
+      TweenSequenceItem(tween: Tween(begin: 0.0, end: -1.0), weight: 25),
+      TweenSequenceItem(tween: Tween(begin: -1.0, end: 0.0), weight: 25),
+      TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 25),
+    ]).animate(CurvedAnimation(parent: _flipController, curve: Curves.easeInOut));
+    _fadeAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(parent: _flipController, curve: const Interval(0.6, 1.0, curve: Curves.easeOut)),
+    );
+    if (widget.isCollecting) {
+      _flipController.forward();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _PrismaMarker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isCollecting && !oldWidget.isCollecting) {
+      _flipController.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _flipController.dispose();
+    super.dispose();
+  }
+
+  Color get _baseColor {
+    switch (widget.rarity) {
+      case 'bronce': return const Color(0xFF8B4513); // brown
+      case 'plata':  return const Color(0xFFC0C0C0); // silver
+      case 'oro':    return const Color(0xFFFFD700); // gold
+      default:       return const Color(0xFF8B4513);
+    }
+  }
+
+  Duration get _pulseDuration {
+    switch (widget.rarity) {
+      case 'bronce': return const Duration(seconds: 3);
+      case 'plata':  return const Duration(seconds: 2);
+      case 'oro':    return const Duration(seconds: 1);
+      default:       return const Duration(seconds: 3);
+    }
+  }
+
+  Widget _buildMarkerContent() {
+    final color = _baseColor;
+    final base = Container(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: widget.isGhosted ? 0.15 : 0.2),
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: color.withValues(alpha: widget.isGhosted ? 0.40 : 1.0),
+          width: widget.isGhosted ? 1 : 2,
+        ),
+        boxShadow: widget.isGhosted
+            ? null
+            : [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 12, spreadRadius: 2)],
+      ),
+      child: Center(
+        child: Icon(
+          Icons.diamond,
+          color: color.withValues(alpha: widget.isGhosted ? 0.45 : 1.0),
+          size: 16,
+        ),
+      ),
+    );
+
+    if (widget.isGhosted || widget.isCollecting) return base;
+
+    return base
+        .animate(onPlay: (c) => c.repeat(reverse: true))
+        .scale(
+          begin: const Offset(0.85, 0.85),
+          end: const Offset(1.15, 1.15),
+          duration: _pulseDuration,
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.isCollecting) {
+      return AnimatedBuilder(
+        animation: _flipController,
+        builder: (context, child) {
+          return Opacity(
+            opacity: _fadeAnimation.value,
+              child: Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.identity()..setEntry(0, 0, _flipAnimation.value),
+              child: child,
+            ),
+          );
+        },
+        child: _buildMarkerContent(),
+      );
+    }
+
+    if (widget.onTap != null) {
+      return GestureDetector(
+        onTap: widget.onTap,
+        child: _buildMarkerContent(),
+      );
+    }
+
+    return _buildMarkerContent();
   }
 }
 

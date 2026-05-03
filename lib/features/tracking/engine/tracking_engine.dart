@@ -1,12 +1,13 @@
 import 'dart:async';
-import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/theme_provider.dart';
+import '../../../shared/services/supabase_config.dart';
 import '../models/track_point.dart';
 
 // ── Tracking State ────────────────────────────────────────────────────────────
@@ -21,6 +22,8 @@ class TrackingState {
   final double distanceMeters;
   final Duration elapsed;
   final bool beastModeActive;
+  final String? error;
+  final bool saving;               // true while persisting ride
 
   const TrackingState({
     this.status         = TrackingStatus.idle,
@@ -31,6 +34,8 @@ class TrackingState {
     this.distanceMeters  = 0,
     this.elapsed         = Duration.zero,
     this.beastModeActive = false,
+    this.error,
+    this.saving = false,
   });
 
   bool get isMoving => currentSpeedKmh >= AppConstants.minMovingSpeedKmh;
@@ -44,6 +49,8 @@ class TrackingState {
     double? distanceMeters,
     Duration? elapsed,
     bool? beastModeActive,
+    String? error,
+    bool? saving,
   }) =>
       TrackingState(
         status:           status           ?? this.status,
@@ -54,6 +61,8 @@ class TrackingState {
         distanceMeters:   distanceMeters   ?? this.distanceMeters,
         elapsed:          elapsed          ?? this.elapsed,
         beastModeActive:  beastModeActive  ?? this.beastModeActive,
+        error:            error,
+        saving:           saving           ?? this.saving,
       );
 }
 
@@ -69,8 +78,8 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
 
   // Kalman filter state
   double _lat = 0, _lng = 0;
-  double _kalmanQ = 3;          // process noise
-  double _kalmanR = 10;         // measurement noise
+  final double _kalmanQ = 3;          // process noise
+  final double _kalmanR = 10;         // measurement noise
   double _kalmanP = 1;
   double _kalmanK = 0;
 
@@ -84,6 +93,17 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   // Beast mode thresholds (loaded from leaderboard, fallback to constants)
   double _beastSpeedThreshold = AppConstants.defaultBeastModeSpeedKmh;
   double _beastSlopeThreshold = AppConstants.defaultBeastModeSlopePct;
+
+  // Ride metadata
+  DateTime? _startedAt;
+  double _maxSpeedKmh = 0;
+  double _elevationGainM = 0;
+  double _lastElevationForGain = 0;
+
+  // Batch buffer for trail_segments
+  final List<TrackPoint> _pendingSegments = [];
+  static const int _batchSize = 20;
+  String? _currentRideId;
 
   // ── Permissions ───────────────────────────────────────────
   Future<bool> _checkPermissions() async {
@@ -99,11 +119,20 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   Future<void> startTracking() async {
     if (!await _checkPermissions()) return;
 
+    _startedAt = DateTime.now();
+    _maxSpeedKmh = 0;
+    _elevationGainM = 0;
+    _lastElevationForGain = 0;
+    _pendingSegments.clear();
+    _currentRideId = null;
+
     state = state.copyWith(
       status: TrackingStatus.active,
       points: [],
       distanceMeters: 0,
       elapsed: Duration.zero,
+      error: null,
+      saving: false,
     );
 
     // GPS stream
@@ -142,6 +171,8 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     if (_speedWindow.length > 3) _speedWindow.removeAt(0);
     final smoothSpeed = _speedWindow.reduce((a, b) => a + b) / _speedWindow.length;
 
+    if (smoothSpeed > _maxSpeedKmh) _maxSpeedKmh = smoothSpeed;
+
     // ── Slope from barometer ───────────────────────────────
     double slope = 0;
     if (state.points.isNotEmpty && _lastAltitude != 0) {
@@ -156,6 +187,12 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     }
     _lastAltitude = _currentAltitude;
 
+    // Elevation gain (only positive changes)
+    if (_currentAltitude > _lastElevationForGain) {
+      _elevationGainM += _currentAltitude - _lastElevationForGain;
+    }
+    _lastElevationForGain = _currentAltitude;
+
     // ── Intensity score ────────────────────────────────────
     final speedNorm = (smoothSpeed / _beastSpeedThreshold).clamp(0.0, 1.0);
     final slopeNorm = (slope.abs() / _beastSlopeThreshold).clamp(0.0, 1.0);
@@ -166,6 +203,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
         slope.abs() >= _beastSlopeThreshold;
     if (isBeast != state.beastModeActive) {
       _ref.read(themeProvider.notifier).setBeastMode(isBeast);
+      if (isBeast) _triggerBeastFeedback();
     }
 
     // ── Distance ───────────────────────────────────────────
@@ -196,6 +234,56 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       distanceMeters:   newDist,
       beastModeActive:  isBeast,
     );
+
+    // ── Batch trail_segments ───────────────────────────────
+    _pendingSegments.add(point);
+    if (_pendingSegments.length >= _batchSize && _currentRideId != null) {
+      _flushSegmentBatch(_currentRideId!);
+    }
+  }
+
+  // ── Beast Feedback ────────────────────────────────────────
+  void _triggerBeastFeedback() async {
+    // NOTE: Haptics removed — can distract rider at high speed.
+    // Re-enable here if a subtler feedback is designed later.
+    //
+    // TODO: Add audio asset (e.g. assets/audio/beast_mode.mp3)
+    // final player = AudioPlayer();
+    // await player.play(AssetSource('audio/beast_mode.mp3'));
+  }
+
+  // ── Flush segment batch to Supabase ─────────────────────
+  Future<void> _flushSegmentBatch(String rideId) async {
+    if (_pendingSegments.isEmpty) return;
+    final batch = List<TrackPoint>.from(_pendingSegments);
+    _pendingSegments.clear();
+
+    final expiresAt = DateTime.now().add(Duration(days: AppConstants.trailExpiryDays));
+    final rows = batch.asMap().entries.map((e) {
+      final i = e.key;
+      final p = e.value;
+      return {
+        'ride_id': rideId,
+        'segment_index': state.points.length - batch.length + i,
+        'point': {
+          'type': 'Point',
+          'coordinates': [p.longitude, p.latitude],
+        },
+        'speed_kmh': p.speedKmh,
+        'slope_pct': p.slopePct,
+        'intensity': p.intensity,
+        'recorded_at': p.timestamp.toIso8601String(),
+        'expires_at': expiresAt.toIso8601String(),
+      };
+    }).toList();
+
+    try {
+      await SupabaseConfig.client.from('trail_segments').insert(rows);
+    } catch (e) {
+      if (kDebugMode) print('[Tracking] Batch insert error: $e');
+      // Re-queue failed segments so they can be retried
+      _pendingSegments.insertAll(0, batch);
+    }
   }
 
   // ── Stop / Pause ──────────────────────────────────────────
@@ -209,9 +297,99 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     await _positionSub?.cancel();
     await _barometerSub?.cancel();
     _timer?.cancel();
+
+    // Save ride if we have points
+    if (state.points.isNotEmpty) {
+      state = state.copyWith(saving: true);
+      await _persistRide();
+    }
+
     _speedWindow.clear();
+    _pendingSegments.clear();
     _ref.read(themeProvider.notifier).setBeastMode(false);
-    state = state.copyWith(status: TrackingStatus.idle);
+    state = state.copyWith(status: TrackingStatus.idle, saving: false);
+  }
+
+  // ── Persist ride to Supabase ─────────────────────────────
+  Future<void> _persistRide() async {
+    final user = SupabaseConfig.currentUser;
+    if (user == null || _startedAt == null) return;
+
+    final endedAt = DateTime.now();
+    final duration = endedAt.difference(_startedAt!);
+    final expiresAt = endedAt.add(Duration(days: AppConstants.trailExpiryDays));
+
+    // Build LineString GeoJSON for route
+    final coordinates = state.points.map((p) => [p.longitude, p.latitude]).toList();
+
+    final ridePayload = {
+      'user_id': user.id,
+      'route': {
+        'type': 'LineString',
+        'coordinates': coordinates,
+      },
+      'started_at': _startedAt!.toIso8601String(),
+      'ended_at': endedAt.toIso8601String(),
+      'distance_m': state.distanceMeters,
+      'duration_s': duration.inSeconds,
+      'is_public': false, // TODO: read from user profile preference
+      'avg_speed_kmh': state.points.isEmpty
+          ? 0
+          : state.points.map((p) => p.speedKmh).reduce((a, b) => a + b) / state.points.length,
+      'max_speed_kmh': _maxSpeedKmh,
+      'elevation_gain_m': _elevationGainM,
+      'status': 'casual',
+      'beast_mode_triggered': state.beastModeActive || state.points.any((p) => p.intensity >= 1.0),
+      'expires_at': expiresAt.toIso8601String(),
+    };
+
+    try {
+      final res = await SupabaseConfig.client
+          .from('rides')
+          .insert(ridePayload)
+          .select('id')
+          .single();
+
+      final rideId = res['id'] as String;
+      _currentRideId = rideId;
+
+      // Flush any remaining segments
+      await _flushSegmentBatch(rideId);
+
+      // Flush all remaining points as final batch
+      final remaining = List<TrackPoint>.from(state.points);
+      _pendingSegments.addAll(remaining);
+      await _flushSegmentBatch(rideId);
+
+      // Insert social feed event
+      await _insertRideCompleteFeedEvent(rideId, state.distanceMeters);
+
+      if (kDebugMode) print('[Tracking] Ride saved: $rideId');
+    } catch (e) {
+      if (kDebugMode) print('[Tracking] Ride save error: $e');
+      state = state.copyWith(error: 'No se pudo guardar la ruta: $e');
+    }
+  }
+
+  // ── Social Feed Event ────────────────────────────────────
+  Future<void> _insertRideCompleteFeedEvent(String rideId, double distanceM) async {
+    final user = SupabaseConfig.currentUser;
+    if (user == null) return;
+
+    try {
+      await SupabaseConfig.client.from('social_feed').insert({
+        'user_id': user.id,
+        'type': 'ride_complete',
+        'payload': {
+          'ride_id': rideId,
+          'distance_m': distanceM,
+          'duration_s': state.elapsed.inSeconds,
+        },
+        'is_public': false, // TODO: respect user privacy setting
+      });
+    } catch (e) {
+      if (kDebugMode) print('[Tracking] Feed insert error: $e');
+    }
   }
 
   // ── Beast Mode Thresholds ─────────────────────────────────

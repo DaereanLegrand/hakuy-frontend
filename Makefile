@@ -55,6 +55,13 @@ dev:
 			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
 	fi
 
+## Run the app pointing at production Supabase.
+## Requires PROD_ANON_KEY to be set in your shell environment.
+prod:
+	flutter run --no-pub \
+		--dart-define=SUPABASE_URL=https://juega-api.qallariy.lat \
+		--dart-define=SUPABASE_ANON_KEY="$$PROD_ANON_KEY"
+
 ## Run the app (no credential injection — uses compiled defaults or prod .env)
 run:
 	flutter run --no-pub
@@ -67,9 +74,12 @@ build-local:
 		--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
 		--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"
 
-## Build a release APK (requires prod env vars set in shell)
+## Build a release APK pointing at production Supabase.
+## Requires PROD_ANON_KEY to be set in your shell environment.
 build:
-	flutter build apk --no-pub
+	flutter build apk --no-pub --release \
+		--dart-define=SUPABASE_URL=https://juega-api.qallariy.lat \
+		--dart-define=SUPABASE_ANON_KEY="$$PROD_ANON_KEY"
 
 ## Install APK via ADB (Agnostic: Works for Waydroid, Emulator, or Physical)
 install:

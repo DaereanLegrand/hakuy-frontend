@@ -1,0 +1,135 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../shared/services/supabase_config.dart';
+
+// ── Model ─────────────────────────────────────────────────────────────────────
+class LeaderboardEntry {
+  final String userId;
+  final String? displayName;
+  final String? avatarUrl;
+  final double maxSpeedKmh;
+  final double totalDistanceM;
+  final double totalElevationM;
+  final int prismaCount;
+  final int shardTotal;
+  final int rank;
+  final bool beastModeUnlocked;
+
+  const LeaderboardEntry({
+    required this.userId,
+    this.displayName,
+    this.avatarUrl,
+    required this.maxSpeedKmh,
+    required this.totalDistanceM,
+    required this.totalElevationM,
+    required this.prismaCount,
+    required this.shardTotal,
+    required this.rank,
+    required this.beastModeUnlocked,
+  });
+
+  factory LeaderboardEntry.fromJson(Map<String, dynamic> json) {
+    // Join with profiles may return nested profile object
+    final profile = json['profiles'] as Map<String, dynamic>?;
+    return LeaderboardEntry(
+      userId: json['user_id'] as String,
+      displayName: profile?['display_name'] as String? ?? json['display_name'] as String? ?? 'Anónimo',
+      avatarUrl: profile?['avatar_url'] as String? ?? json['avatar_url'] as String?,
+      maxSpeedKmh: (json['max_speed_kmh'] as num?)?.toDouble() ?? 0,
+      totalDistanceM: (json['total_distance_m'] as num?)?.toDouble() ?? 0,
+      totalElevationM: (json['total_elevation_m'] as num?)?.toDouble() ?? 0,
+      prismaCount: (json['prisma_count'] as num?)?.toInt() ?? 0,
+      shardTotal: (json['shard_total'] as num?)?.toInt() ?? 0,
+      rank: 0, // computed dynamically in Dart
+      beastModeUnlocked: json['beast_mode_unlocked'] as bool? ?? false,
+    );
+  }
+
+  /// Dynamic score used for ranking.
+  /// Weights: speed 25%, distance 25%, elevation 20%, prisma count 15%, shards 15%
+  double get score {
+    return (maxSpeedKmh * 0.25) +
+           (totalDistanceM / 1000 * 0.25) +
+           (totalElevationM * 0.20) +
+           (prismaCount * 10 * 0.15) +
+           (shardTotal * 0.15);
+  }
+
+  LeaderboardEntry withRank(int newRank) => LeaderboardEntry(
+    userId: userId,
+    displayName: displayName,
+    avatarUrl: avatarUrl,
+    maxSpeedKmh: maxSpeedKmh,
+    totalDistanceM: totalDistanceM,
+    totalElevationM: totalElevationM,
+    prismaCount: prismaCount,
+    shardTotal: shardTotal,
+    rank: newRank,
+    beastModeUnlocked: beastModeUnlocked,
+  );
+}
+
+// ── State ─────────────────────────────────────────────────────────────────────
+class LeaderboardState {
+  final List<LeaderboardEntry> entries;
+  final bool loading;
+  final String? error;
+
+  const LeaderboardState({
+    this.entries = const [],
+    this.loading = false,
+    this.error,
+  });
+
+  LeaderboardState copyWith({
+    List<LeaderboardEntry>? entries,
+    bool? loading,
+    String? error,
+  }) =>
+      LeaderboardState(
+        entries: entries ?? this.entries,
+        loading: loading ?? this.loading,
+        error: error,
+      );
+}
+
+// ── Notifier ──────────────────────────────────────────────────────────────────
+class LeaderboardNotifier extends StateNotifier<LeaderboardState> {
+  LeaderboardNotifier() : super(const LeaderboardState());
+
+  Future<void> fetchMonthlyLeaderboard() async {
+    state = state.copyWith(loading: true, error: null);
+    try {
+      final now = DateTime.now();
+      final yearMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+
+      final res = await SupabaseConfig.client
+          .from('monthly_leaderboard')
+          .select('*, profiles(display_name, avatar_url)')
+          .eq('year_month', yearMonth)
+          .limit(100);
+
+      final rows = res as List<dynamic>? ?? [];
+      var entries = rows
+          .map((r) => LeaderboardEntry.fromJson(r as Map<String, dynamic>))
+          .toList();
+
+      // ── Dynamic ranking ───────────────────────────────────
+      // Sort by computed score descending, then assign sequential ranks
+      entries.sort((a, b) => b.score.compareTo(a.score));
+      entries = entries.asMap().entries.map((e) {
+        return e.value.withRank(e.key + 1);
+      }).toList();
+
+      state = state.copyWith(entries: entries, loading: false);
+    } catch (e) {
+      if (kDebugMode) print('[Leaderboard] Error: $e');
+      state = state.copyWith(loading: false, error: e.toString());
+    }
+  }
+}
+
+final leaderboardProvider = StateNotifierProvider<LeaderboardNotifier, LeaderboardState>(
+  (ref) => LeaderboardNotifier(),
+);
