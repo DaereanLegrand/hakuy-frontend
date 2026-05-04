@@ -17,6 +17,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../profile/providers/profile_provider.dart';
+import '../../../shared/services/supabase_config.dart';
 import '../painters/trail_painter.dart';
 import '../providers/map_data_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
@@ -46,7 +47,55 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(mapDataProvider.notifier).fetchAll();
       ref.read(profileProvider.notifier).fetchProfile();
+      _checkRecovery();
     });
+  }
+
+  void _checkRecovery() {
+    final recoveryId = ref.read(pendingRecoveryRideIdProvider);
+    if (recoveryId == null) return;
+
+    // Clear the pending flag immediately so dialog only shows once
+    ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: JuegaColors.darkSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Ruta en progreso',
+          style: AppTypography.headlineSmall(JuegaColors.darkPrimary)),
+        content: Text('Tienes una ruta que no se terminó. ¿Quieres continuarla?',
+          style: AppTypography.bodyMedium(JuegaColors.darkTextMuted)),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              // Discard the abandoned ride
+              await SupabaseConfig.client
+                  .from('rides')
+                  .delete()
+                  .eq('id', recoveryId);
+            },
+            child: Text('Descartar',
+              style: AppTypography.labelMedium(JuegaColors.error)),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              // Resume the ride
+              final ok = await ref.read(trackingProvider.notifier).resumeRide(recoveryId);
+              if (ok && mounted) {
+                context.push(Routes.tracking);
+              }
+            },
+            child: Text('Continuar',
+              style: AppTypography.labelMedium(JuegaColors.lightAccent)),
+          ),
+        ],
+      ),
+    );
   }
 
   // [MAPS-003] _initLocation — requests GPS permission and starts position stream.
@@ -457,6 +506,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 urlTemplate: tileUrl,
                 subdomains: tileSubdomains,
                 userAgentPackageName: 'com.juega',
+                retinaMode: true,
               ),
               // Outer radius: 50m — prisma collection range
               if (realUserLatLng != null)

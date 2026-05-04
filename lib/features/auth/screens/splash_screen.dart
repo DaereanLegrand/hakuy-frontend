@@ -8,6 +8,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_router.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../../tracking/engine/tracking_engine.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -41,6 +42,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           .single();
       if (!mounted) return;
       final done = (profile['onboarding_complete'] as bool?) ?? false;
+
+      // Check for active (in-progress) ride that survived a crash
+      if (done) {
+        final activeRideId = await TrackingNotifier.checkForActiveRide();
+        if (activeRideId != null && mounted) {
+          ref.read(pendingRecoveryRideIdProvider.notifier).state = activeRideId;
+        }
+      }
+
+      if (!mounted) return;
       context.go(done ? Routes.map : Routes.onboarding);
     } catch (_) {
       if (!mounted) return;

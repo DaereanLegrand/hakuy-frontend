@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,7 +28,27 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
 
   Future<void> _stop() async {
     await ref.read(trackingProvider.notifier).stopTracking();
-    if (mounted) context.pop();
+    if (!mounted) return;
+
+    final state = ref.read(trackingProvider);
+
+    if (state.error != null) {
+      // Save failed — show error, let user retry
+      return;
+    }
+
+    // Only navigate to summary if a ride was actually saved
+    if (state.lastRide != null) {
+      if (kDebugMode) print('[TrackingScreen] Navigating to ride-summary');
+      context.pushReplacement('/ride-summary');
+    } else {
+      if (kDebugMode) print('[TrackingScreen] No lastRide, popping to map');
+      context.pop();
+    }
+  }
+
+  void _retrySave() {
+    ref.read(trackingProvider.notifier).stopTracking();
   }
 
   @override
@@ -181,28 +202,97 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
 
                 const SizedBox(height: 48),
 
+                // ── Error Banner ──────────────────────────────
+                if (state.error != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    child: Column(
+                      children: [
+                        PremiumCard(
+                          padding: const EdgeInsets.all(16),
+                          borderRadius: 16,
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.warning_amber_rounded, color: JuegaColors.warning, size: 20),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(state.error!, style: AppTypography.bodySmall(JuegaColors.warning)),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              SizedBox(
+                                width: double.infinity,
+                                child: GestureDetector(
+                                  onTap: _retrySave,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: JuegaColors.warning),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Center(
+                                      child: Text('REINTENTAR',
+                                        style: AppTypography.labelMedium(JuegaColors.warning)),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+                    ),
+                  ),
+
                 // ── Bottom Action ─────────────────────────────
                 Padding(
                   padding: const EdgeInsets.fromLTRB(40, 0, 40, 40),
                   child: AnimatedOpacity(
-                    opacity: state.isMoving ? 0.4 : 1.0,
+                    opacity: (state.isMoving || state.saving) ? 0.4 : 1.0,
                     duration: 400.ms,
                     child: GestureDetector(
-                      onTap: state.isMoving ? null : _stop,
+                      onTap: (state.isMoving || state.saving) ? null : _stop,
                       child: Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(vertical: 20),
                         decoration: BoxDecoration(
-                          color: state.isMoving ? Colors.transparent : JuegaColors.error,
+                          color: (state.isMoving || state.saving) ? Colors.transparent : JuegaColors.error,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: JuegaColors.error, width: 2),
                         ),
                         child: Center(
-                          child: Text(
-                            state.isMoving ? 'DETENTE PARA FINALIZAR' : 'FINALIZAR RUTA',
-                            style: AppTypography.labelLarge(
-                              state.isMoving ? JuegaColors.error : Colors.white,
-                            ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (state.saving) ...[
+                                SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: JuegaColors.error,
+                                  ),
+                                ).animate(onPlay: (c) => c.repeat())
+                                  .rotate(duration: 1.seconds),
+                                const SizedBox(width: 12),
+                              ],
+                              Text(
+                                state.saving
+                                    ? 'FINALIZANDO...'
+                                    : state.isMoving
+                                        ? 'DETENTE PARA FINALIZAR'
+                                        : 'FINALIZAR RUTA',
+                                style: AppTypography.labelLarge(
+                                  (state.isMoving || state.saving)
+                                      ? JuegaColors.error
+                                      : Colors.white,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),

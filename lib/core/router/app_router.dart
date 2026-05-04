@@ -7,6 +7,7 @@ import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
 import '../../features/map/screens/map_screen.dart';
 import '../../features/tracking/screens/tracking_screen.dart';
+import '../../features/tracking/screens/ride_summary_screen.dart';
 import '../../features/social/screens/feed_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/leaderboard/screens/leaderboard_screen.dart';
@@ -16,16 +17,17 @@ import '../../shared/widgets/main_shell.dart';
 
 // ── Route Names ───────────────────────────────────────────────────────────────
 abstract class Routes {
-  static const splash      = '/';
-  static const login       = '/login';
-  static const onboarding  = '/onboarding';
-  static const map         = '/map';
-  static const tracking    = '/tracking';
-  static const feed        = '/feed';
-  static const profile     = '/profile';
-  static const leaderboard = '/leaderboard';
-  static const settings    = '/settings';
-  static const minigame    = '/minigame/:gameType';
+  static const splash       = '/';
+  static const login        = '/login';
+  static const onboarding   = '/onboarding';
+  static const map          = '/map';
+  static const tracking     = '/tracking';
+  static const rideSummary  = '/ride-summary';
+  static const feed         = '/feed';
+  static const profile      = '/profile';
+  static const leaderboard  = '/leaderboard';
+  static const settings     = '/settings';
+  static const minigame     = '/minigame/:gameType';
 }
 
 // ── Router Provider ───────────────────────────────────────────────────────────
@@ -69,6 +71,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.tracking,
         builder: (_, __) => const TrackingScreen(),
+      ),
+      GoRoute(
+        path: Routes.rideSummary,
+        builder: (_, __) => const RideSummaryScreen(),
       ),
       GoRoute(
         path: Routes.minigame,

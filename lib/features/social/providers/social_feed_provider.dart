@@ -183,6 +183,50 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
       state = state.copyWith(loading: false, error: e.toString());
     }
   }
+
+  // [FEED-007] Inserts a ride_complete entry into the social feed.
+  Future<void> insertRideFeedEvent({
+    required String rideId,
+    required double distanceM,
+    required int durationS,
+    required bool isPublic,
+  }) async {
+    final user = SupabaseConfig.currentUser;
+    if (user == null) return;
+
+    await SupabaseConfig.client.from('social_feed').insert({
+      'user_id': user.id,
+      'type': 'ride_complete',
+      'payload': {
+        'ride_id': rideId,
+        'distance_m': distanceM,
+        'duration_s': durationS,
+      },
+      'is_public': isPublic,
+    });
+  }
+
+  // [FEED-008] Inserts a prisma_earned entry into the social feed.
+  Future<void> insertPrismaFeedEvent({
+    required String prismaId,
+    required int shardValue,
+    required String rarity,
+    required bool isPublic,
+  }) async {
+    final user = SupabaseConfig.currentUser;
+    if (user == null) return;
+
+    await SupabaseConfig.client.from('social_feed').insert({
+      'user_id': user.id,
+      'type': 'prisma_earned',
+      'payload': {
+        'prisma_id': prismaId,
+        'shard_value': shardValue,
+        'rarity': rarity,
+      },
+      'is_public': isPublic,
+    });
+  }
 }
 
 // [FEED-006]

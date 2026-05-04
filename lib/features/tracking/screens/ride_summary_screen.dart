@@ -1,0 +1,382 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../shared/widgets/premium_card.dart';
+import '../engine/tracking_engine.dart';
+import '../../profile/providers/profile_provider.dart';
+import '../../social/providers/social_feed_provider.dart';
+
+class RideSummaryScreen extends ConsumerStatefulWidget {
+  const RideSummaryScreen({super.key});
+
+  @override
+  ConsumerState<RideSummaryScreen> createState() => _RideSummaryScreenState();
+}
+
+class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
+  final _nameController = TextEditingController();
+  final _descController = TextEditingController();
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _publish() async {
+    final name = _nameController.text.trim();
+    final desc = _descController.text.trim();
+
+    if (kDebugMode) print('[RideSummary] Publish: name="$name" desc="$desc"');
+
+    setState(() { _saving = true; _error = null; });
+    await ref.read(trackingProvider.notifier).makeRidePublic(name: name, description: desc);
+    if (!mounted) return;
+
+    final err = ref.read(trackingProvider).error;
+    if (err != null) {
+      setState(() { _saving = false; _error = err; });
+      return;
+    }
+
+    ref.read(socialFeedProvider.notifier).fetchFeed(refresh: true);
+    ref.read(profileProvider.notifier).fetchRideStats();
+
+    if (mounted) context.pop();
+  }
+
+  Future<void> _savePrivate() async {
+    final name = _nameController.text.trim();
+    final desc = _descController.text.trim();
+
+    if (kDebugMode) print('[RideSummary] SavePrivate: name="$name" desc="$desc"');
+
+    await ref.read(trackingProvider.notifier).saveRidePrivate(name: name, description: desc);
+    if (!mounted) return;
+
+    ref.read(profileProvider.notifier).fetchRideStats();
+    if (mounted) context.pop();
+  }
+
+  Future<void> _discard() async {
+    if (kDebugMode) print('[RideSummary] Discard');
+    ref.read(trackingProvider.notifier).discardRide();
+    if (mounted) context.pop();
+  }
+
+  Future<void> _confirmDiscard() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: JuegaColors.darkSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('¿Descartar ruta?',
+          style: AppTypography.headlineSmall(JuegaColors.darkPrimary)),
+        content: Text('La ruta se eliminará permanentemente y no se podrá recuperar.',
+          style: AppTypography.bodyMedium(JuegaColors.darkTextMuted)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text('Cancelar',
+              style: AppTypography.labelMedium(JuegaColors.darkTextMuted)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text('Descartar',
+              style: AppTypography.labelMedium(JuegaColors.error)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await _discard();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(trackingProvider);
+    final ride = state.lastRide;
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg     = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
+    final accent = isDark ? JuegaColors.darkAccent : JuegaColors.lightAccent;
+    final text   = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
+    final muted  = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
+
+    if (ride == null) {
+      return Scaffold(
+        backgroundColor: bg,
+        body: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text('No hay ruta para mostrar', style: AppTypography.bodyLarge(muted)),
+                const SizedBox(height: 24),
+                _ActionButton(
+                  label: 'Volver',
+                  icon: Icons.arrow_back,
+                  color: accent,
+                  filled: true,
+                  loading: false,
+                  onTap: () => context.pop(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final distanceKm  = ride.distanceMeters / 1000;
+    final duration    = Duration(seconds: ride.durationSeconds);
+    final durFormatted = '${duration.inMinutes}:${duration.inSeconds.remainder(60).toString().padLeft(2, '0')}';
+
+    return Scaffold(
+      backgroundColor: bg,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          child: Column(
+            children: [
+              Text('¡RUTA COMPLETADA!',
+                style: AppTypography.displayMedium(accent),
+                textAlign: TextAlign.center,
+              ).animate().fadeIn().slideY(begin: -0.1),
+              const SizedBox(height: 24),
+
+              // ── Name Field ────────────────────────────────
+              PremiumCard(
+                padding: const EdgeInsets.all(16),
+                borderRadius: 20,
+                child: TextField(
+                  controller: _nameController,
+                  maxLength: 100,
+                  style: AppTypography.bodyLarge(text),
+                  decoration: InputDecoration(
+                    hintText: 'Nombre de la ruta (opcional)',
+                    hintStyle: AppTypography.bodyMedium(muted),
+                    counterStyle: AppTypography.labelSmall(muted),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ).animate(delay: 100.ms).fadeIn().slideY(begin: 0.1),
+
+              const SizedBox(height: 12),
+
+              // ── Description Field ─────────────────────────
+              PremiumCard(
+                padding: const EdgeInsets.all(16),
+                borderRadius: 20,
+                child: TextField(
+                  controller: _descController,
+                  maxLength: 250,
+                  maxLines: 3,
+                  style: AppTypography.bodyMedium(text),
+                  decoration: InputDecoration(
+                    hintText: 'Descripción (opcional)',
+                    hintStyle: AppTypography.bodyMedium(muted),
+                    counterStyle: AppTypography.labelSmall(muted),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ).animate(delay: 200.ms).fadeIn().slideY(begin: 0.1),
+
+              const SizedBox(height: 24),
+
+              // ── Stats Grid ───────────────────────────────
+              PremiumCard(
+                padding: const EdgeInsets.all(24),
+                borderRadius: 32,
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        _StatTile(icon: Icons.route, label: 'DISTANCIA', value: '${distanceKm.toStringAsFixed(2)} km', accent: accent, text: text, muted: muted),
+                        Container(width: 1, height: 64, color: muted.withValues(alpha: 0.15)),
+                        _StatTile(icon: Icons.timer, label: 'DURACIÓN', value: durFormatted, accent: accent, text: text, muted: muted),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        _StatTile(icon: Icons.speed, label: 'VEL. MEDIA', value: '${ride.avgSpeedKmh.toStringAsFixed(1)} km/h', accent: accent, text: text, muted: muted),
+                        Container(width: 1, height: 64, color: muted.withValues(alpha: 0.15)),
+                        _StatTile(icon: Icons.speed, label: 'VEL. MÁXIMA', value: '${ride.maxSpeedKmh.toStringAsFixed(1)} km/h', accent: accent, text: text, muted: muted),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        _StatTile(icon: Icons.terrain, label: 'ELEVACIÓN', value: '+${ride.elevationGainM.toStringAsFixed(0)} m', accent: accent, text: text, muted: muted),
+                        Container(width: 1, height: 64, color: muted.withValues(alpha: 0.15)),
+                        _StatTile(
+                          icon: Icons.local_fire_department,
+                          label: 'MODO BESTIA',
+                          value: ride.beastModeTriggered ? 'Sí' : 'No',
+                          accent: ride.beastModeTriggered ? JuegaColors.beastAccent : accent,
+                          text: text, muted: muted,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ).animate(delay: 300.ms).fadeIn().slideY(begin: 0.2),
+
+              const SizedBox(height: 32),
+
+              // ── Error Banner ─────────────────────────────
+              if (_error != null) ...[
+                PremiumCard(
+                  padding: const EdgeInsets.all(16),
+                  borderRadius: 16,
+                  child: Row(
+                    children: [
+                      Icon(Icons.warning_amber_rounded, color: JuegaColors.warning),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(_error!, style: AppTypography.bodySmall(JuegaColors.warning)),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+
+              // ── Action Buttons ───────────────────────────
+              _ActionButton(
+                label: 'Publicar',
+                icon: Icons.public,
+                color: accent,
+                filled: true,
+                loading: _saving,
+                onTap: _saving ? null : _publish,
+              ),
+              const SizedBox(height: 12),
+              _ActionButton(
+                label: 'Guardar para mí',
+                icon: Icons.lock_outline,
+                color: muted,
+                filled: false,
+                loading: false,
+                onTap: _saving ? null : _savePrivate,
+              ),
+              const SizedBox(height: 12),
+              _ActionButton(
+                label: 'Descartar',
+                icon: Icons.delete_outline,
+                color: JuegaColors.error,
+                filled: false,
+                loading: false,
+                onTap: _saving ? null : _confirmDiscard,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color accent;
+  final Color text;
+  final Color muted;
+
+  const _StatTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.accent,
+    required this.text,
+    required this.muted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        children: [
+          Icon(icon, color: accent, size: 20),
+          const SizedBox(height: 8),
+          Text(value, style: AppTypography.headlineLarge(text), textAlign: TextAlign.center),
+          const SizedBox(height: 4),
+          Text(label, style: AppTypography.labelSmall(muted), textAlign: TextAlign.center),
+        ],
+      ),
+    ).animate().fadeIn();
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final Color color;
+  final bool filled;
+  final bool loading;
+  final VoidCallback? onTap;
+
+  const _ActionButton({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.filled,
+    required this.loading,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(
+          color: filled ? color : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color, width: filled ? 0 : 1.5),
+        ),
+        child: Center(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (loading) ...[
+                SizedBox(
+                  width: 18, height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: filled ? Colors.white : color,
+                  ),
+                ).animate(onPlay: (c) => c.repeat()).rotate(duration: 1.seconds),
+                const SizedBox(width: 12),
+              ] else ...[
+                Icon(icon, color: filled ? Colors.white : color, size: 20),
+                const SizedBox(width: 10),
+              ],
+              Text(
+                label,
+                style: AppTypography.labelLarge(filled ? Colors.white : color),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ).animate().fadeIn().slideY(begin: 0.1);
+  }
+}
