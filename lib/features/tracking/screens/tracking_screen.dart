@@ -96,7 +96,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                   child: Row(
                     children: [
-                      _StatItemSmall(label: 'ALTITUD', value: '2,335m', isDark: isDark, accent: accent),
+                      _StatItemSmall(label: 'ALTITUD', value: '${state.currentAltitude.toStringAsFixed(0)}m', isDark: isDark, accent: accent),
                       const Spacer(),
                       PremiumCard(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

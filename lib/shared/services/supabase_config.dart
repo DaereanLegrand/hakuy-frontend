@@ -29,12 +29,13 @@ class SupabaseConfig {
 
   // [SUPA-003] Initialization — sets up Supabase client with PKCE auth flow and auto-refresh tokens.
   static Future<void> initialize() async {
-    assert(
-      supabaseAnonKey.isNotEmpty,
-      '\n\n'
-      '  ⚠️  SUPABASE_ANON_KEY is empty!\n'
-      '  Run `make dev` instead of `flutter run` to inject credentials from .env.local\n\n',
-    );
+    if (supabaseAnonKey.isEmpty) {
+      throw StateError(
+        '\n\n'
+        '  ⚠️  SUPABASE_ANON_KEY is not set!\n'
+        '  Run `make dev` instead of `flutter run` to inject credentials from .env.local\n\n',
+      );
+    }
 
     final url = effectiveUrl;
 
@@ -60,7 +61,10 @@ class SupabaseConfig {
   static String get effectiveUrl {
     if (isLocal) return supabaseUrl;
     if (supabaseUrl != 'http://127.0.0.1:54321') return supabaseUrl;
-    return 'https://juega-api.qallariy.lat';
+    throw StateError(
+      'SUPABASE_URL is not configured for production. '
+      'Set SUPABASE_URL via --dart-define or .env.local, or set LOCAL=true for development.',
+    );
   }
 
   // [SUPA-005] The Supabase client instance.

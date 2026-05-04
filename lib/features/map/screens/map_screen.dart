@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   final _mapController = MapController();
   bool _followUser = true;
   LatLng? _gpsPosition;
+  LatLng? _lastMovedToPosition;
   StreamSubscription<Position>? _positionSub;
 
   // Tracks prisma IDs currently playing the coin-flip collect animation
@@ -177,7 +179,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     }
   }
 
-  // [MAPS-008] _triggerPrismaCollect — plays 1.2s coin-flip animation, then persists collection and updates shard counter.
+  // [MAPS-008] _triggerPrismaCollect — persists collection immediately, plays coin-flip animation independently.
   void _triggerPrismaCollect(String prismaId, int shardValue, int respawnHours) {
     if (_collectingPrismaIds.contains(prismaId)) return;
     // Redundant guard: provider cooldown may already be registered
@@ -189,12 +191,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     if (kDebugMode) print('[MapScreen] 🔄 _triggerPrismaCollect $prismaId ($shardValue shards, ${respawnHours}h respawn)');
     setState(() => _collectingPrismaIds.add(prismaId));
 
-    // Play coin-flip animation for ~1.2s, then persist collection + lock
-    Future.delayed(const Duration(milliseconds: 1200), () async {
-      if (!mounted) return;
-      await ref.read(mapDataProvider.notifier).collectPrisma(prismaId, shardValue, respawnHours);
-      // Update local profile state so the shard counter reflects the new total instantly
+    // Persist immediately — do not couple to animation
+    ref.read(mapDataProvider.notifier).collectPrisma(prismaId, shardValue, respawnHours)
+        .then((_) {
+      // Only increment local shards after DB write succeeds
       ref.read(profileProvider.notifier).incrementLocalShards(shardValue);
+    });
+
+    // Coin-flip animation runs independently for ~1.2s
+    Future.delayed(const Duration(milliseconds: 1200), () {
       if (mounted) {
         if (kDebugMode) print('[MapScreen] 🏁 collection animation done, clearing _collectingPrismaIds for $prismaId');
         setState(() => _collectingPrismaIds.remove(prismaId));
@@ -392,14 +397,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final isDark        = themeData.brightness == Brightness.dark;
     final isBeast       = ext.isBeastMode;
 
-    // Listen to tracking updates for proximity checks during active rides
-    ref.listen<TrackingState>(trackingProvider, (prev, next) {
-      if (next.points.isNotEmpty) {
-        final last = next.points.last;
-        _checkProximity(LatLng(last.latitude, last.longitude));
-      }
-    });
-
     // Real user coordinates only — null when no GPS permission or no fix.
     final LatLng? realUserLatLng = trackingState.points.isNotEmpty
         ? LatLng(trackingState.points.last.latitude, trackingState.points.last.longitude)
@@ -409,12 +406,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final prismaShards = (profileState.profile?['prisma_shards'] as num?)?.toInt() ?? 0;
 
     if (_followUser && realUserLatLng != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _mapController.move(
-          realUserLatLng,
-          trackingState.points.isNotEmpty ? AppConstants.trackingMapZoom : AppConstants.defaultMapZoom,
-        );
-      });
+      // Only move map if position changed by meaningful threshold to avoid
+      // registering post-frame callbacks on every rebuild
+      final lastMoved = _lastMovedToPosition;
+      if (lastMoved == null ||
+          Geolocator.distanceBetween(
+            lastMoved.latitude, lastMoved.longitude,
+            realUserLatLng.latitude, realUserLatLng.longitude,
+          ) >= 5.0) {
+        _lastMovedToPosition = realUserLatLng;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _mapController.move(
+            realUserLatLng,
+            trackingState.points.isNotEmpty ? AppConstants.trackingMapZoom : AppConstants.defaultMapZoom,
+          );
+        });
+      }
     }
 
     const fallbackDarkUrl = 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png';
@@ -653,7 +660,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   // [MAPS-013] _buildPublicTrailPolylines — groups trail segments by ride_id into Polyline layers.
+  // Memoized using list identity (Riverpod creates new references only on state changes).
+  List<PublicTrailSegment>? _cachedPublicTrailSegments;
+  List<Polyline>? _cachedPublicTrailPolylines;
+
   List<Polyline> _buildPublicTrailPolylines(List<PublicTrailSegment> segments, JuegaThemeExtension ext) {
+    if (identical(segments, _cachedPublicTrailSegments) && _cachedPublicTrailPolylines != null) {
+      return _cachedPublicTrailPolylines!;
+    }
     final byRide = <String, List<PublicTrailSegment>>{};
     for (final s in segments) {
       byRide.putIfAbsent(s.rideId, () => []).add(s);
@@ -672,6 +686,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         borderStrokeWidth: 1,
       ));
     }
+    _cachedPublicTrailSegments = segments;
+    _cachedPublicTrailPolylines = polylines;
     return polylines;
   }
 }
@@ -1056,6 +1072,7 @@ class _TrailLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final camera = MapCamera.of(context);
     return MobileLayerTransformer(
       child: CustomPaint(
         painter: ThanosaTrailPainter(
@@ -1064,8 +1081,15 @@ class _TrailLayer extends StatelessWidget {
           trailColorLow: trailColorLow,
           trailColorHigh: trailColorHigh,
           isBeastMode: isBeastMode,
-          pixelToLatLng: (_) => userLatLng,
-          latLngToPixel: (_) => Offset.zero,
+          pixelToLatLng: (offset) {
+            final pxPoint = camera.pixelOrigin + math.Point<double>(offset.dx, offset.dy);
+            return camera.unproject(pxPoint);
+          },
+          latLngToPixel: (latLng) {
+            final pxPoint = camera.project(latLng);
+            final pos = pxPoint - camera.pixelOrigin;
+            return Offset(pos.x, pos.y);
+          },
         ),
         size: MediaQuery.of(context).size,
       ),

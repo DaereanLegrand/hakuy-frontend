@@ -14,7 +14,9 @@ LatLng parseGeography(dynamic raw) {
   if (raw is Map<String, dynamic>) {
     final coords = raw['coordinates'] as List<dynamic>?;
     if (coords != null && coords.length >= 2) {
-      return LatLng((coords[1] as num).toDouble(), (coords[0] as num).toDouble());
+      final lat = (coords[1] as num).toDouble();
+      final lng = (coords[0] as num).toDouble();
+      return LatLng(lat, lng);
     }
     return const LatLng(0, 0);
   }
@@ -23,7 +25,10 @@ LatLng parseGeography(dynamic raw) {
   if (raw is String) {
     try {
       final hex = raw.trim();
-      if (hex.length < 50) return const LatLng(0, 0);
+      // Minimum valid EWKB Point: 1(byteOrder)+1(header)+4(type)+8(x)+8(y)=42 hex chars
+      if (hex.length < 42) return const LatLng(0, 0);
+      // Guard against odd-length hex strings to prevent RangeError in substring
+      if (hex.length % 2 != 0) return const LatLng(0, 0);
 
       final bytes = <int>[];
       for (int i = 0; i < hex.length; i += 2) {
@@ -135,7 +140,7 @@ class PrismaCooldown {
 
   DateTime get availableAt => collectedAt.add(Duration(hours: respawnHours));
 
-  bool get isExpired => DateTime.now().isAfter(availableAt);
+  bool get isExpired => DateTime.now().toUtc().isAfter(availableAt);
 
   Duration get remaining => availableAt.difference(DateTime.now());
 }
@@ -388,20 +393,20 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
     final updatedCooldowns = Map<String, PrismaCooldown>.from(state.prismaCooldowns);
     updatedCooldowns[prismaId] = PrismaCooldown(
       prismaId: prismaId,
-      collectedAt: collectedAt.toLocal(),
+      collectedAt: collectedAt,
       respawnHours: respawnHours,
     );
     state = state.copyWith(prismaCooldowns: updatedCooldowns);
 
     try {
-      // 2. Upsert collection log (unique constraint handles overwrite)
+      // 2. Upsert collection log — use composite unique constraint for conflict detection
       if (kDebugMode) print('[MapData] 💾 Upserting collection log for $prismaId');
       await SupabaseConfig.client.from('user_prisma_collections').upsert({
         'user_id': user.id,
         'prisma_id': prismaId,
         'collected_at': collectedAt.toIso8601String(),
         'shard_value': shardValue,
-      });
+      }, onConflict: 'user_id, prisma_id');
 
       // 3. Increment profile shards
       if (kDebugMode) print('[MapData] 💎 Incrementing shards by $shardValue');

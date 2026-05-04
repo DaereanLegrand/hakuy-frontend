@@ -24,8 +24,8 @@ class JuegaColors {
   static const Color darkSurfaceAlt     = Color(0xFF111111);
   static const Color darkPrimary        = Color(0xFFFFFFFF); // white in fonts and menus
   static const Color darkSecondary      = Color(0xFF999999);
-  static const Color darkAccent         = Color(0xFF8B0000); // red tintures blood like
-  static const Color darkAccentBright   = Color(0xFF5C0000); // darker blood
+  static const Color darkAccent         = Color(0xFF5C0000); // darker blood
+  static const Color darkAccentBright   = Color(0xFF8B0000); // red tintures blood like
   static const Color darkBorder         = Color(0xFF1A1A1A);
   static const Color darkTextMuted      = Color(0xFF666666);
 

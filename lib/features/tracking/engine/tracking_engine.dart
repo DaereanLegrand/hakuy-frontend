@@ -60,6 +60,7 @@ class TrackingState {
   final double currentSlopePct;
   final double currentIntensity;
   final double distanceMeters;
+  final double currentAltitude;
   final Duration elapsed;
   final bool beastModeActive;
   final String? error;
@@ -73,6 +74,7 @@ class TrackingState {
     this.currentSlopePct = 0,
     this.currentIntensity = 0,
     this.distanceMeters  = 0,
+    this.currentAltitude = 0,
     this.elapsed         = Duration.zero,
     this.beastModeActive = false,
     this.error,
@@ -89,6 +91,7 @@ class TrackingState {
     double? currentSlopePct,
     double? currentIntensity,
     double? distanceMeters,
+    double? currentAltitude,
     Duration? elapsed,
     bool? beastModeActive,
     String? error,
@@ -103,6 +106,7 @@ class TrackingState {
         currentSlopePct:  currentSlopePct  ?? this.currentSlopePct,
         currentIntensity: currentIntensity ?? this.currentIntensity,
         distanceMeters:   distanceMeters   ?? this.distanceMeters,
+        currentAltitude:  currentAltitude  ?? this.currentAltitude,
         elapsed:          elapsed          ?? this.elapsed,
         beastModeActive:  beastModeActive  ?? this.beastModeActive,
         error:            error            ?? this.error,
@@ -142,9 +146,13 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
 
   // Ride metadata (in-memory only until save)
   DateTime? _startedAt;
+  DateTime? _lastResumeTime;
+  Duration _accumulatedElapsed = Duration.zero;
   double _maxSpeedKmh = 0;
   double _elevationGainM = 0;
   double _lastElevationForGain = 0;
+  bool _elevationSeeded = false;
+  bool _beastModeEverTriggered = false;
 
   // ── Permissions ───────────────────────────────────────────
   Future<bool> _checkPermissions() async {
@@ -160,10 +168,19 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   Future<void> startTracking() async {
     if (!await _checkPermissions()) return;
 
+    // Guard against duplicate calls — cancel any existing subscriptions
+    await _positionSub?.cancel();
+    await _barometerSub?.cancel();
+    _timer?.cancel();
+
     _startedAt = DateTime.now();
+    _lastResumeTime = DateTime.now();
+    _accumulatedElapsed = Duration.zero;
     _maxSpeedKmh = 0;
     _elevationGainM = 0;
     _lastElevationForGain = 0;
+    _elevationSeeded = false;
+    _beastModeEverTriggered = false;
     _kalmanSeeded = false;
     _speedTimeWindow.clear();
     _lat = 0; _lng = 0;
@@ -197,10 +214,11 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
           }
         });
 
-    final startTime = DateTime.now();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (state.status == TrackingStatus.active) {
-        state = state.copyWith(elapsed: DateTime.now().difference(startTime));
+      if (state.status == TrackingStatus.active && _lastResumeTime != null) {
+        state = state.copyWith(
+          elapsed: _accumulatedElapsed + DateTime.now().difference(_lastResumeTime!),
+        );
       }
     });
 
@@ -252,7 +270,10 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     }
     _lastAltitude = _currentAltitude;
 
-    if (_currentAltitude > _lastElevationForGain) {
+    if (!_elevationSeeded && _currentAltitude != 0) {
+      _lastElevationForGain = _currentAltitude;
+      _elevationSeeded = true;
+    } else if (_currentAltitude > _lastElevationForGain) {
       _elevationGainM += _currentAltitude - _lastElevationForGain;
     }
     _lastElevationForGain = _currentAltitude;
@@ -262,6 +283,9 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     final intensity = (speedNorm * 0.6 + slopeNorm * 0.4).clamp(0.0, 1.0);
 
     final isBeast = smoothSpeed >= _beastSpeedThreshold || slope.abs() >= _beastSlopeThreshold;
+    if (isBeast && !_beastModeEverTriggered) {
+      _beastModeEverTriggered = true;
+    }
     if (isBeast != state.beastModeActive) {
       _ref.read(themeProvider.notifier).setBeastMode(isBeast);
     }
@@ -283,13 +307,20 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       points: [...state.points, point],
       currentSpeedKmh: smoothSpeed, currentSlopePct: slope,
       currentIntensity: intensity, distanceMeters: newDist,
+      currentAltitude: _currentAltitude,
       beastModeActive: isBeast,
     );
   }
 
   // ── Stop / Pause ──────────────────────────────────────────
-  void pauseTracking() => state = state.copyWith(status: TrackingStatus.paused);
-  void resumeTracking() => state = state.copyWith(status: TrackingStatus.active);
+  void pauseTracking() {
+    _accumulatedElapsed = state.elapsed;
+    state = state.copyWith(status: TrackingStatus.paused);
+  }
+  void resumeTracking() {
+    _lastResumeTime = DateTime.now();
+    state = state.copyWith(status: TrackingStatus.active);
+  }
 
   Future<void> stopTracking() async {
     if (kDebugMode) print('[Tracking] Stopping, points count=${state.points.length}');
@@ -306,11 +337,11 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     if (state.points.isNotEmpty) {
       state = state.copyWith(lastRide: RideSummary(
         distanceMeters: state.distanceMeters,
-        durationSeconds: endedAt.difference(_startedAt!).inSeconds,
+        durationSeconds: state.elapsed.inSeconds,
         avgSpeedKmh: avgSpeed,
         maxSpeedKmh: _maxSpeedKmh,
         elevationGainM: _elevationGainM,
-        beastModeTriggered: state.beastModeActive,
+        beastModeTriggered: _beastModeEverTriggered,
         startedAt: _startedAt!,
         endedAt: endedAt,
         points: List.from(state.points),
@@ -329,8 +360,8 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     );
 
     // Clear local in-progress flag
-    SharedPreferences.getInstance().then(
-      (p) => p.setBool('tracking_in_progress', false));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('tracking_in_progress', false);
 
     if (kDebugMode) print('[Tracking] Stopped, lastRide=${state.lastRide != null ? "present" : "null"}');
   }

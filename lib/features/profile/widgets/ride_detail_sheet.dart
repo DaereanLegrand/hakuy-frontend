@@ -12,36 +12,37 @@ import '../providers/profile_provider.dart';
 /// Set [isOwner] to true to show edit/delete buttons.
 void showRideDetail(BuildContext context, WidgetRef ref, String rideId, {bool isOwner = false}) {
   final isDark = Theme.of(context).brightness == Brightness.dark;
-  final accent = isDark ? JuegaColors.darkAccent : JuegaColors.lightAccent;
+  final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
   final muted  = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
 
   showDialog(
     context: context,
-    builder: (ctx) => _RideDetailContent(
-      rideId: rideId, isOwner: isOwner, ref: ref,
-      accent: accent, muted: muted, isDark: isDark,
+    builder: (ctx) => ProviderScope(
+      child: _RideDetailContent(
+        rideId: rideId, isOwner: isOwner,
+        accent: accent, muted: muted, isDark: isDark,
+      ),
     ),
   );
 }
 
-class _RideDetailContent extends StatefulWidget {
+class _RideDetailContent extends ConsumerStatefulWidget {
   final String rideId;
   final bool isOwner;
-  final WidgetRef ref;
   final Color accent;
   final Color muted;
   final bool isDark;
 
   const _RideDetailContent({
-    required this.rideId, required this.isOwner, required this.ref,
+    required this.rideId, required this.isOwner,
     required this.accent, required this.muted, required this.isDark,
   });
 
   @override
-  State<_RideDetailContent> createState() => _RideDetailContentState();
+  ConsumerState<_RideDetailContent> createState() => _RideDetailContentState();
 }
 
-class _RideDetailContentState extends State<_RideDetailContent> {
+class _RideDetailContentState extends ConsumerState<_RideDetailContent> {
   Map<String, dynamic>? _ride;
   List<String>? _photoUrls;
   bool _loading = true;
@@ -85,27 +86,35 @@ class _RideDetailContentState extends State<_RideDetailContent> {
   Widget build(BuildContext context) {
     final muted = widget.muted;
     final accent = widget.accent;
+    final isDark = widget.isDark;
+    final bg = isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface;
 
     return Dialog(
-      backgroundColor: JuegaColors.darkSurface,
+      backgroundColor: bg,
       insetPadding: const EdgeInsets.all(24),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.85,
           minWidth: 300,
+          maxWidth: 500,
         ),
         child: PremiumCard(
           padding: const EdgeInsets.all(20),
           borderRadius: 24,
           child: _loading
-              ? const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
+              ? SizedBox(
+                  height: 120,
+                  child: Center(
+                    child: CircularProgressIndicator(color: accent),
+                  ),
+                )
               : _error != null
                   ? _ErrorView(error: _error!, onRetry: _fetch, muted: muted)
                   : _ride == null
                       ? _NotFoundView(muted: muted)
                       : _RideContent(
                           ride: _ride!, photoUrls: _photoUrls, isOwner: widget.isOwner,
-                          ref: widget.ref, accent: accent, muted: muted, isDark: widget.isDark,
+                          ref: ref, accent: accent, muted: muted, isDark: widget.isDark,
                           onRefresh: _fetch,
                         ),
         ),
@@ -264,16 +273,22 @@ class _RideContent extends StatelessWidget {
                 child: _DialogButton(label: 'Eliminar', icon: Icons.delete_outline, color: JuegaColors.error,
                   onTap: () async {
                     final navigator = Navigator.of(context);
-                    final conf = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
-                      backgroundColor: JuegaColors.darkSurface,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      title: Text('¿Eliminar ruta?', style: AppTypography.headlineSmall(JuegaColors.darkPrimary)),
-                      content: Text('Se eliminará permanentemente.', style: AppTypography.bodyMedium(JuegaColors.darkTextMuted)),
-                      actions: [
-                        TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Cancelar', style: AppTypography.labelMedium(muted))),
-                        TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Eliminar', style: AppTypography.labelMedium(JuegaColors.error))),
-                      ],
-                    ));
+                    final conf = await showDialog<bool>(context: context, builder: (c) {
+                      final isDarkC = Theme.of(c).brightness == Brightness.dark;
+                      final bgC = isDarkC ? JuegaColors.darkSurface : JuegaColors.lightSurface;
+                      final textC = isDarkC ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
+                      final mutedC = isDarkC ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
+                      return AlertDialog(
+                        backgroundColor: bgC,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        title: Text('¿Eliminar ruta?', style: AppTypography.headlineSmall(textC)),
+                        content: Text('Se eliminará permanentemente.', style: AppTypography.bodyMedium(mutedC)),
+                        actions: [
+                          TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Cancelar', style: AppTypography.labelMedium(mutedC))),
+                          TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Eliminar', style: AppTypography.labelMedium(JuegaColors.error))),
+                        ],
+                      );
+                    });
                     if (conf == true) {
                       await ref.read(profileProvider.notifier).deleteRide(rideId);
                       if (context.mounted) navigator.pop();
@@ -357,15 +372,15 @@ Future<void> _showEditRideDialog(BuildContext context, WidgetRef ref, String rid
   final nameCtrl = TextEditingController(text: name);
   final descCtrl = TextEditingController(text: desc);
   final isDark = Theme.of(context).brightness == Brightness.dark;
-  final accent = isDark ? JuegaColors.darkAccent : JuegaColors.lightAccent;
+  final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
   final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
 
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: JuegaColors.darkSurface,
+      backgroundColor: isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: Text('Editar ruta', style: AppTypography.headlineSmall(JuegaColors.darkPrimary)),
+      title: Text('Editar ruta', style: AppTypography.headlineSmall(isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary)),
       content: ConstrainedBox(constraints: const BoxConstraints(minWidth: 300), child: Column(mainAxisSize: MainAxisSize.min, children: [
         TextField(
           controller: nameCtrl, maxLength: 100,

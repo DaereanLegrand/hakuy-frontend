@@ -112,31 +112,34 @@ class _Podium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
-    final podiumColors = [Colors.grey.shade400, JuegaColors.prismaLegendary, Colors.brown.shade300];
-    final heights = [90.0, 120.0, 70.0];
 
-    // Reorder to show 2nd, 1st, 3rd
-    final ordered = entries.length >= 3
-        ? [entries[1], entries[0], entries[2]]
-        : entries;
+    // Build podium columns based on number of entries
+    final List<_PodiumColumn> podiumColumns;
+    if (entries.length == 1) {
+      // Single entry: centered, gold
+      podiumColumns = [
+        _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, isDark: isDark, textColor: text),
+      ];
+    } else if (entries.length == 2) {
+      // Two entries: 2nd on left (silver), 1st in center (gold)
+      podiumColumns = [
+        _PodiumColumn(entry: entries[1], height: 90.0, color: Colors.grey.shade400, isDark: isDark, textColor: text),
+        _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, isDark: isDark, textColor: text),
+      ];
+    } else {
+      // Three or more: show 2nd, 1st, 3rd
+      podiumColumns = [
+        _PodiumColumn(entry: entries[1], height: 90.0, color: Colors.grey.shade400, isDark: isDark, textColor: text),
+        _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, isDark: isDark, textColor: text),
+        _PodiumColumn(entry: entries[2], height: 70.0, color: Colors.brown.shade300, isDark: isDark, textColor: text),
+      ];
+    }
 
     return SizedBox(
       height: 220,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
-        children: ordered.asMap().entries.map((entry) {
-          final i = entry.key;
-          final e = entry.value;
-          return Expanded(
-            child: _PodiumColumn(
-              entry: e,
-              height: heights[i],
-              color: podiumColors[i],
-              isDark: isDark,
-              textColor: text,
-            ),
-          );
-        }).toList(),
+        children: podiumColumns.map((col) => Expanded(child: col)).toList(),
       ),
     );
   }
@@ -184,7 +187,9 @@ class _PodiumColumn extends StatelessWidget {
           ),
         const SizedBox(height: 4),
         Text(
-          entry.displayName?.substring(0, entry.displayName!.length.clamp(1, 8)) ?? 'Anónimo',
+          (entry.displayName?.isNotEmpty == true
+              ? entry.displayName!.substring(0, entry.displayName!.length.clamp(1, 8))
+              : 'Anónimo'),
           style: AppTypography.labelSmall(muted),
           textAlign: TextAlign.center,
         ),

@@ -103,6 +103,7 @@ class LeaderboardNotifier extends StateNotifier<LeaderboardState> {
 
   // [LEAD-004]
   Future<void> fetchMonthlyLeaderboard() async {
+    if (state.loading) return;
     state = state.copyWith(loading: true, error: null);
     try {
       final now = DateTime.now();

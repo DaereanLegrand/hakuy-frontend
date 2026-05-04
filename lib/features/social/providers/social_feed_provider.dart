@@ -165,12 +165,14 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
     state = state.copyWith(loading: true);
     try {
       final lastItem = state.items.last;
+      // Use compound cursor (timestamp + id) to avoid losing same-timestamp items
       final res = await SupabaseConfig.client
           .from('social_feed')
           .select('*, profiles(display_name, avatar_url)')
           .eq('is_public', true)
-          .lt('created_at', lastItem.createdAt.toIso8601String())
+          .or('created_at.lt.${lastItem.createdAt.toIso8601String()},and(created_at.eq.${lastItem.createdAt.toIso8601String()},id.lt.${lastItem.id})')
           .order('created_at', ascending: false)
+          .order('id', ascending: false)
           .limit(_pageSize);
 
       final rows = res as List<dynamic>? ?? [];

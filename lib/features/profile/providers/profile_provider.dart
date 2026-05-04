@@ -105,6 +105,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     if (user == null) return;
 
     try {
+      // Fetch recent rides for display (limited to 20)
       final res = await SupabaseConfig.client
           .from('rides')
           .select('id, name, distance_m, duration_s, avg_speed_kmh, max_speed_kmh, '
@@ -113,9 +114,15 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
           .order('started_at', ascending: false)
           .limit(20);
 
+      // Fetch actual total ride count (no limit on the count query)
+      final countRes = await SupabaseConfig.client
+          .from('rides')
+          .select('id')
+          .eq('user_id', user.id);
+
       final rows = res as List<dynamic>? ?? [];
       final typed = rows.map((r) => r as Map<String, dynamic>).toList();
-      final totalRides = typed.length;
+      final totalRides = (countRes as List<dynamic>?)?.length ?? typed.length;
       final totalDistanceM = typed.fold<double>(
         0.0,
         (sum, r) => sum + ((r['distance_m'] as num?)?.toDouble() ?? 0.0),

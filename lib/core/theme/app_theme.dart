@@ -197,7 +197,6 @@ class AppTheme {
   // BEAST MODE THEME (overrides dark)
   // ══════════════════════════════════════════════════════════════════════════
   static ThemeData get beast => dark.copyWith(
-        scaffoldBackgroundColor: JuegaColors.beastBackground,
         colorScheme: dark.colorScheme.copyWith(
           surface: JuegaColors.beastSurface,
           secondary: JuegaColors.beastAccent,

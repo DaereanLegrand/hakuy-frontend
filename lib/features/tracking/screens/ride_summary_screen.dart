@@ -142,7 +142,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg     = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
-    final accent = isDark ? JuegaColors.darkAccent : JuegaColors.lightAccent;
+    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
     final text   = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
     final muted  = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
 
