@@ -95,12 +95,14 @@ class SocialFeedState {
   final bool loading;
   final String? error;
   final bool hasMore;
+  final bool initialized;
 
   const SocialFeedState({
     this.items = const [],
     this.loading = false,
     this.error,
     this.hasMore = true,
+    this.initialized = false,
   });
 
   SocialFeedState copyWith({
@@ -108,12 +110,14 @@ class SocialFeedState {
     bool? loading,
     String? error,
     bool? hasMore,
+    bool? initialized,
   }) =>
       SocialFeedState(
         items: items ?? this.items,
         loading: loading ?? this.loading,
         error: error,
         hasMore: hasMore ?? this.hasMore,
+        initialized: initialized ?? this.initialized,
       );
 }
 
@@ -145,6 +149,7 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
       state = state.copyWith(
         items: items,
         loading: false,
+        initialized: true,
         hasMore: items.length >= _pageSize,
       );
     } catch (e) {

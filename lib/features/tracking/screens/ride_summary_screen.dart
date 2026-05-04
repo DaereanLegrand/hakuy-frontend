@@ -1,12 +1,15 @@
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:file_picker/file_picker.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/premium_card.dart';
+import '../../profile/widgets/ride_detail_sheet.dart';
 import '../engine/tracking_engine.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../../social/providers/social_feed_provider.dart';
@@ -23,6 +26,8 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   final _descController = TextEditingController();
   bool _saving = false;
   String? _error;
+  List<({String name, Uint8List bytes})> _photos = [];
+  bool _uploadingPhotos = false;
 
   @override
   void dispose() {
@@ -31,19 +36,40 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     super.dispose();
   }
 
+  Future<void> _pickPhotos() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.image,
+      allowMultiple: true,
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty) return;
+
+    setState(() {
+      for (final file in result.files) {
+        if (file.bytes != null) {
+          _photos.add((name: file.name, bytes: file.bytes!));
+        }
+      }
+    });
+  }
+
+  void _removePhoto(int index) {
+    setState(() => _photos.removeAt(index));
+  }
+
   Future<void> _publish() async {
     final name = _nameController.text.trim();
     final desc = _descController.text.trim();
 
-    if (kDebugMode) print('[RideSummary] Publish: name="$name" desc="$desc"');
+    if (kDebugMode) print('[RideSummary] Publish: name="$name" desc="$desc" photos=${_photos.length}');
 
-    setState(() { _saving = true; _error = null; });
-    await ref.read(trackingProvider.notifier).makeRidePublic(name: name, description: desc);
+    setState(() { _saving = true; _uploadingPhotos = _photos.isNotEmpty; _error = null; });
+    await ref.read(trackingProvider.notifier).makeRidePublic(name: name, description: desc, photos: _photos);
     if (!mounted) return;
 
     final err = ref.read(trackingProvider).error;
     if (err != null) {
-      setState(() { _saving = false; _error = err; });
+      setState(() { _saving = false; _uploadingPhotos = false; _error = err; });
       return;
     }
 
@@ -57,10 +83,17 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     final name = _nameController.text.trim();
     final desc = _descController.text.trim();
 
-    if (kDebugMode) print('[RideSummary] SavePrivate: name="$name" desc="$desc"');
+    if (kDebugMode) print('[RideSummary] SavePrivate: name="$name" desc="$desc" photos=${_photos.length}');
 
-    await ref.read(trackingProvider.notifier).saveRidePrivate(name: name, description: desc);
+    setState(() { _saving = true; _uploadingPhotos = _photos.isNotEmpty; });
+    await ref.read(trackingProvider.notifier).saveRidePrivate(name: name, description: desc, photos: _photos);
     if (!mounted) return;
+
+    final err = ref.read(trackingProvider).error;
+    if (err != null) {
+      setState(() { _saving = false; _uploadingPhotos = false; _error = err; });
+      return;
+    }
 
     ref.read(profileProvider.notifier).fetchRideStats();
     if (mounted) context.pop();
@@ -138,10 +171,6 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
       );
     }
 
-    final distanceKm  = ride.distanceMeters / 1000;
-    final duration    = Duration(seconds: ride.durationSeconds);
-    final durFormatted = '${duration.inMinutes}:${duration.inSeconds.remainder(60).toString().padLeft(2, '0')}';
-
     return Scaffold(
       backgroundColor: bg,
       body: SafeArea(
@@ -157,7 +186,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
               // ── Name Field ────────────────────────────────
               PremiumCard(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(4),
                 borderRadius: 20,
                 child: TextField(
                   controller: _nameController,
@@ -168,7 +197,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                     hintStyle: AppTypography.bodyMedium(muted),
                     counterStyle: AppTypography.labelSmall(muted),
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   ),
                 ),
               ).animate(delay: 100.ms).fadeIn().slideY(begin: 0.1),
@@ -177,7 +206,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
               // ── Description Field ─────────────────────────
               PremiumCard(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(4),
                 borderRadius: 20,
                 child: TextField(
                   controller: _descController,
@@ -189,10 +218,101 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                     hintStyle: AppTypography.bodyMedium(muted),
                     counterStyle: AppTypography.labelSmall(muted),
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   ),
                 ),
               ).animate(delay: 200.ms).fadeIn().slideY(begin: 0.1),
+
+              const SizedBox(height: 12),
+
+              // ── Photos Section ────────────────────────────
+              PremiumCard(
+                padding: const EdgeInsets.all(16),
+                borderRadius: 20,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.photo_library_outlined, color: accent, size: 20),
+                        const SizedBox(width: 8),
+                        Text('Fotos', style: AppTypography.labelMedium(accent)),
+                        const Spacer(),
+                        GestureDetector(
+                          onTap: _pickPhotos,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: accent.withValues(alpha: 0.4)),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.add_photo_alternate_outlined, color: accent, size: 16),
+                                const SizedBox(width: 6),
+                                Text('Añadir', style: AppTypography.labelSmall(accent)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_photos.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 80,
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: _photos.length,
+                          itemBuilder: (_, i) => Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Image.memory(
+                                    _photos[i].bytes,
+                                    width: 80, height: 80,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 2, right: 2,
+                                  child: GestureDetector(
+                                    onTap: () => _removePhoto(i),
+                                    child: Container(
+                                      width: 22, height: 22,
+                                      decoration: BoxDecoration(
+                                        color: JuegaColors.error,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(Icons.close, size: 14, color: Colors.white),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (_uploadingPhotos) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          SizedBox(
+                            width: 14, height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: accent),
+                          ),
+                          const SizedBox(width: 8),
+                          Text('Subiendo fotos...', style: AppTypography.bodySmall(muted)),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ).animate(delay: 250.ms).fadeIn().slideY(begin: 0.1),
 
               const SizedBox(height: 24),
 
@@ -200,38 +320,14 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
               PremiumCard(
                 padding: const EdgeInsets.all(24),
                 borderRadius: 32,
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        _StatTile(icon: Icons.route, label: 'DISTANCIA', value: '${distanceKm.toStringAsFixed(2)} km', accent: accent, text: text, muted: muted),
-                        Container(width: 1, height: 64, color: muted.withValues(alpha: 0.15)),
-                        _StatTile(icon: Icons.timer, label: 'DURACIÓN', value: durFormatted, accent: accent, text: text, muted: muted),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    Row(
-                      children: [
-                        _StatTile(icon: Icons.speed, label: 'VEL. MEDIA', value: '${ride.avgSpeedKmh.toStringAsFixed(1)} km/h', accent: accent, text: text, muted: muted),
-                        Container(width: 1, height: 64, color: muted.withValues(alpha: 0.15)),
-                        _StatTile(icon: Icons.speed, label: 'VEL. MÁXIMA', value: '${ride.maxSpeedKmh.toStringAsFixed(1)} km/h', accent: accent, text: text, muted: muted),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    Row(
-                      children: [
-                        _StatTile(icon: Icons.terrain, label: 'ELEVACIÓN', value: '+${ride.elevationGainM.toStringAsFixed(0)} m', accent: accent, text: text, muted: muted),
-                        Container(width: 1, height: 64, color: muted.withValues(alpha: 0.15)),
-                        _StatTile(
-                          icon: Icons.local_fire_department,
-                          label: 'MODO BESTIA',
-                          value: ride.beastModeTriggered ? 'Sí' : 'No',
-                          accent: ride.beastModeTriggered ? JuegaColors.beastAccent : accent,
-                          text: text, muted: muted,
-                        ),
-                      ],
-                    ),
-                  ],
+                child: RideStatsDisplay(
+                  distanceMeters: ride.distanceMeters,
+                  durationSeconds: ride.durationSeconds,
+                  avgSpeedKmh: ride.avgSpeedKmh,
+                  maxSpeedKmh: ride.maxSpeedKmh,
+                  elevationGainM: ride.elevationGainM,
+                  beastModeTriggered: ride.beastModeTriggered,
+                  accent: accent, text: text, muted: muted,
                 ),
               ).animate(delay: 300.ms).fadeIn().slideY(begin: 0.2),
 
@@ -287,39 +383,6 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
         ),
       ),
     );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color accent;
-  final Color text;
-  final Color muted;
-
-  const _StatTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.accent,
-    required this.text,
-    required this.muted,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Icon(icon, color: accent, size: 20),
-          const SizedBox(height: 8),
-          Text(value, style: AppTypography.headlineLarge(text), textAlign: TextAlign.center),
-          const SizedBox(height: 4),
-          Text(label, style: AppTypography.labelSmall(muted), textAlign: TextAlign.center),
-        ],
-      ),
-    ).animate().fadeIn();
   }
 }
 

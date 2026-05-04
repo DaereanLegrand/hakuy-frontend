@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/action_button.dart';
+import '../../profile/widgets/ride_detail_sheet.dart';
 import '../providers/social_feed_provider.dart';
 
 class FeedScreen extends ConsumerWidget {
@@ -20,8 +21,8 @@ class FeedScreen extends ConsumerWidget {
     final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
     final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
 
-    // Fetch on first build
-    if (state.items.isEmpty && !state.loading && state.error == null) {
+    // Fetch on first build only
+    if (!state.initialized && state.items.isEmpty && !state.loading && state.error == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(socialFeedProvider.notifier).fetchFeed();
       });
@@ -51,7 +52,7 @@ class FeedScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            if (state.loading && state.items.isEmpty)
+            if (!state.initialized || (state.loading && state.items.isEmpty))
               SliverFillRemaining(
                 child: Center(
                   child: CircularProgressIndicator(color: accent),
@@ -94,6 +95,9 @@ class FeedScreen extends ConsumerWidget {
                         item: item,
                         isDark: isDark,
                         accent: accent,
+                        onTapRide: item.type == 'ride_complete'
+                            ? () => showRideDetail(context, ref, item.payload['ride_id'] as String)
+                            : null,
                       ).animate(delay: Duration(milliseconds: (i % 20) * 80)).fadeIn().slideY(begin: 0.1, curve: Curves.easeOutCubic);
                     },
                     childCount: state.items.length + 1,
@@ -138,8 +142,9 @@ class _FeedCard extends StatelessWidget {
   final FeedItem item;
   final bool isDark;
   final Color accent;
+  final VoidCallback? onTapRide;
 
-  const _FeedCard({required this.item, required this.isDark, required this.accent});
+  const _FeedCard({required this.item, required this.isDark, required this.accent, this.onTapRide});
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +154,9 @@ class _FeedCard extends StatelessWidget {
 
     final timeAgo = _formatTimeAgo(item.createdAt);
 
-    return Padding(
+    return GestureDetector(
+      onTap: onTapRide,
+      child: Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: PremiumCard(
         padding: EdgeInsets.zero,
@@ -288,6 +295,7 @@ class _FeedCard extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 

@@ -43,11 +43,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       if (!mounted) return;
       final done = (profile['onboarding_complete'] as bool?) ?? false;
 
-      // Check for active (in-progress) ride that survived a crash
+      // Check for active ride via local SharedPreferences flag
       if (done) {
-        final activeRideId = await TrackingNotifier.checkForActiveRide();
-        if (activeRideId != null && mounted) {
-          ref.read(pendingRecoveryRideIdProvider.notifier).state = activeRideId;
+        final hasActive = await TrackingNotifier.hasActiveRide();
+        if (hasActive && mounted) {
+          ref.read(pendingRecoveryRideIdProvider.notifier).state = 'recovery';
         }
       }
 

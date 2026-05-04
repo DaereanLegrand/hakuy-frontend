@@ -17,7 +17,6 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../profile/providers/profile_provider.dart';
-import '../../../shared/services/supabase_config.dart';
 import '../painters/trail_painter.dart';
 import '../providers/map_data_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
@@ -55,7 +54,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final recoveryId = ref.read(pendingRecoveryRideIdProvider);
     if (recoveryId == null) return;
 
-    // Clear the pending flag immediately so dialog only shows once
     ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
 
     showDialog(
@@ -72,23 +70,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           TextButton(
             onPressed: () async {
               Navigator.of(ctx).pop();
-              // Discard the abandoned ride
-              await SupabaseConfig.client
-                  .from('rides')
-                  .delete()
-                  .eq('id', recoveryId);
+              // Just clear the local flag
+              ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
             },
             child: Text('Descartar',
               style: AppTypography.labelMedium(JuegaColors.error)),
           ),
           TextButton(
-            onPressed: () async {
+            onPressed: () {
               Navigator.of(ctx).pop();
-              // Resume the ride
-              final ok = await ref.read(trackingProvider.notifier).resumeRide(recoveryId);
-              if (ok && mounted) {
-                context.push(Routes.tracking);
-              }
+              if (mounted) context.push(Routes.tracking);
             },
             child: Text('Continuar',
               style: AppTypography.labelMedium(JuegaColors.lightAccent)),

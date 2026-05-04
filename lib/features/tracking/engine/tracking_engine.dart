@@ -1,9 +1,14 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/theme_provider.dart';
@@ -11,7 +16,7 @@ import '../../../shared/services/supabase_config.dart';
 import '../../social/providers/social_feed_provider.dart';
 import '../models/track_point.dart';
 
-// ── Helper: speed entry with timestamp ──────────────────────────────────────────
+// ── Helper: speed entry with timestamp ─────────────────────────────────────────
 class _SpeedEntry {
   final DateTime t;
   final double s;
@@ -19,9 +24,8 @@ class _SpeedEntry {
 }
 
 // ── Ride Summary Model ─────────────────────────────────────────────────────────
-// [TRACK-000] Data class holding a completed ride's stats for the post-ride UI.
 class RideSummary {
-  final String rideId;
+  final String rideId; // set by DB insert, empty until save/publish
   final double distanceMeters;
   final int durationSeconds;
   final double avgSpeedKmh;
@@ -30,9 +34,10 @@ class RideSummary {
   final bool beastModeTriggered;
   final DateTime startedAt;
   final DateTime endedAt;
+  final List<TrackPoint> points;
 
   const RideSummary({
-    required this.rideId,
+    this.rideId = '',
     required this.distanceMeters,
     required this.durationSeconds,
     required this.avgSpeedKmh,
@@ -41,14 +46,13 @@ class RideSummary {
     required this.beastModeTriggered,
     required this.startedAt,
     required this.endedAt,
+    required this.points,
   });
 }
 
 // ── Tracking State ────────────────────────────────────────────────────────────
-// [TRACK-001]
 enum TrackingStatus { idle, active, paused }
 
-// [TRACK-002]
 class TrackingState {
   final TrackingStatus status;
   final List<TrackPoint> points;
@@ -101,14 +105,13 @@ class TrackingState {
         distanceMeters:   distanceMeters   ?? this.distanceMeters,
         elapsed:          elapsed          ?? this.elapsed,
         beastModeActive:  beastModeActive  ?? this.beastModeActive,
-        error:            error,
+        error:            error            ?? this.error,
         saving:           saving           ?? this.saving,
         lastRide:         clearLastRide ? null : (lastRide ?? this.lastRide),
       );
 }
 
 // ── Tracking Engine ───────────────────────────────────────────────────────────
-// [TRACK-003]
 class TrackingNotifier extends StateNotifier<TrackingState> {
   TrackingNotifier(this._ref) : super(const TrackingState());
 
@@ -133,23 +136,17 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   double _lastAltitude = 0;
   double _currentAltitude = 0;
 
-  // Beast mode thresholds (loaded from leaderboard, fallback to constants)
+  // Beast mode thresholds
   double _beastSpeedThreshold = AppConstants.defaultBeastModeSpeedKmh;
   double _beastSlopeThreshold = AppConstants.defaultBeastModeSlopePct;
 
-  // Ride metadata
+  // Ride metadata (in-memory only until save)
   DateTime? _startedAt;
   double _maxSpeedKmh = 0;
   double _elevationGainM = 0;
   double _lastElevationForGain = 0;
 
-  // Batch buffer for trail_segments
-  final List<TrackPoint> _pendingSegments = [];
-  static const int _batchSize = 20;
-  String? _currentRideId;
-
   // ── Permissions ───────────────────────────────────────────
-  // [TRACK-004]
   Future<bool> _checkPermissions() async {
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
@@ -160,51 +157,31 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 
   // ── Start ─────────────────────────────────────────────────
-  // [TRACK-005]
   Future<void> startTracking() async {
     if (!await _checkPermissions()) return;
-
-    final user = SupabaseConfig.currentUser;
-    if (user == null) return;
 
     _startedAt = DateTime.now();
     _maxSpeedKmh = 0;
     _elevationGainM = 0;
     _lastElevationForGain = 0;
-    _pendingSegments.clear();
     _kalmanSeeded = false;
     _speedTimeWindow.clear();
     _lat = 0; _lng = 0;
 
-    // Create ride row immediately for crash recovery
-    try {
-      final res = await SupabaseConfig.client
-          .from('rides')
-          .insert({
-            'user_id': user.id,
-            'started_at': _startedAt!.toIso8601String(),
-            'is_public': false,
-            'status': 'casual',
-          })
-          .select('id')
-          .single();
-      _currentRideId = res['id'] as String;
-      if (kDebugMode) print('[Tracking] Ride created early: $_currentRideId');
-    } catch (e) {
-      if (kDebugMode) print('[Tracking] Failed to create ride early: $e');
-      _currentRideId = null;
-    }
+    // Mark in-progress locally
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('tracking_in_progress', true);
+    await prefs.setString('tracking_started_at', _startedAt!.toIso8601String());
 
     state = state.copyWith(
       status: TrackingStatus.active,
-      points: [],
+      points: const [],
       distanceMeters: 0,
       elapsed: Duration.zero,
       error: null,
       saving: false,
     );
 
-    // GPS stream
     _positionSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.bestForNavigation,
@@ -212,11 +189,14 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       ),
     ).listen(_onPosition);
 
-    // Barometer stream for slope
     _barometerSub = barometerEventStream(samplingPeriod: SensorInterval.normalInterval)
-        .listen((e) => _currentAltitude = e.pressure);
+        .listen((e) {
+          _currentAltitude = _pressureToAltitude(e.pressure);
+          if (kDebugMode) {
+            print('[Tracking] Barometer: ${e.pressure.toStringAsFixed(1)} hPa → ${_currentAltitude.toStringAsFixed(1)} m');
+          }
+        });
 
-    // Elapsed timer
     final startTime = DateTime.now();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (state.status == TrackingStatus.active) {
@@ -228,14 +208,12 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 
   // ── Position Handler ──────────────────────────────────────
-  // [TRACK-006]
   void _onPosition(Position pos) {
     if (kDebugMode) {
       print('[Tracking] Raw GPS: lat=${pos.latitude.toStringAsFixed(6)} lng=${pos.longitude.toStringAsFixed(6)} '
           'speed=${(pos.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${pos.accuracy}m');
     }
 
-    // ── Kalman Filter ──────────────────────────────────────
     if (!_kalmanSeeded) {
       _lat = pos.latitude;
       _lng = pos.longitude;
@@ -250,32 +228,23 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       _kalmanP  = (1 - _kalmanK) * _kalmanP;
     }
 
-    if (kDebugMode) {
-      print('[Tracking] Kalman filtered: lat=${_lat.toStringAsFixed(6)} lng=${_lng.toStringAsFixed(6)}');
-    }
-
-    // ── Speed: 5-second rolling average ────────────────────
+    // 5-second rolling speed
     final now = DateTime.now();
-    final rawSpeed = pos.speed * 3.6; // m/s -> km/h
+    final rawSpeed = pos.speed * 3.6;
     _speedTimeWindow.add(_SpeedEntry(now, rawSpeed));
     _speedTimeWindow.removeWhere((e) => now.difference(e.t).inSeconds > 5);
     final smoothSpeed = _speedTimeWindow.isEmpty
         ? rawSpeed
         : _speedTimeWindow.map((e) => e.s).reduce((a, b) => a + b) / _speedTimeWindow.length;
 
-    if (kDebugMode) {
-      print('[Tracking] Speed window: ${_speedTimeWindow.length} entries, smooth=$smoothSpeed');
-    }
-
+    if (kDebugMode) print('[Tracking] Speed window: ${_speedTimeWindow.length} entries, smooth=$smoothSpeed');
     if (smoothSpeed > _maxSpeedKmh) _maxSpeedKmh = smoothSpeed;
 
-    // ── Slope from barometer ───────────────────────────────
+    // Slope from barometer
     double slope = 0;
     if (state.points.isNotEmpty && _lastAltitude != 0) {
       final lastPt = state.points.last;
-      final dx = Geolocator.distanceBetween(
-        lastPt.latitude, lastPt.longitude, _lat, _lng,
-      );
+      final dx = Geolocator.distanceBetween(lastPt.latitude, lastPt.longitude, _lat, _lng);
       if (dx > 1) {
         final dh = _currentAltitude - _lastAltitude;
         slope = (dh / dx) * 100;
@@ -283,114 +252,45 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     }
     _lastAltitude = _currentAltitude;
 
-    // Elevation gain (only positive changes)
     if (_currentAltitude > _lastElevationForGain) {
       _elevationGainM += _currentAltitude - _lastElevationForGain;
     }
     _lastElevationForGain = _currentAltitude;
 
-    // ── Intensity score ────────────────────────────────────
     final speedNorm = (smoothSpeed / _beastSpeedThreshold).clamp(0.0, 1.0);
     final slopeNorm = (slope.abs() / _beastSlopeThreshold).clamp(0.0, 1.0);
     final intensity = (speedNorm * 0.6 + slopeNorm * 0.4).clamp(0.0, 1.0);
 
-    // ── Beast Mode detection ───────────────────────────────
-    final isBeast = smoothSpeed >= _beastSpeedThreshold ||
-        slope.abs() >= _beastSlopeThreshold;
+    final isBeast = smoothSpeed >= _beastSpeedThreshold || slope.abs() >= _beastSlopeThreshold;
     if (isBeast != state.beastModeActive) {
       _ref.read(themeProvider.notifier).setBeastMode(isBeast);
-      if (isBeast) _triggerBeastFeedback();
     }
 
-    // ── Distance ───────────────────────────────────────────
     double newDist = state.distanceMeters;
     if (state.points.isNotEmpty) {
       final last = state.points.last;
-      final delta = Geolocator.distanceBetween(
-        last.latitude, last.longitude, _lat, _lng,
-      );
+      final delta = Geolocator.distanceBetween(last.latitude, last.longitude, _lat, _lng);
       newDist += delta;
-      if (kDebugMode) {
-        print('[Tracking] Distance delta=${delta.toStringAsFixed(1)}m total=${newDist.toStringAsFixed(1)}m');
-      }
+      if (kDebugMode) print('[Tracking] Distance delta=${delta.toStringAsFixed(1)}m total=${newDist.toStringAsFixed(1)}m');
     }
 
     final point = TrackPoint(
-      latitude:  _lat,
-      longitude: _lng,
-      altitude:  _currentAltitude,
-      speedKmh:  smoothSpeed,
-      slopePct:  slope,
-      intensity: intensity,
-      timestamp: now,
+      latitude: _lat, longitude: _lng, altitude: _currentAltitude,
+      speedKmh: smoothSpeed, slopePct: slope, intensity: intensity, timestamp: now,
     );
 
-    final updated = [...state.points, point];
     state = state.copyWith(
-      points:           updated,
-      currentSpeedKmh:  smoothSpeed,
-      currentSlopePct:  slope,
-      currentIntensity: intensity,
-      distanceMeters:   newDist,
-      beastModeActive:  isBeast,
+      points: [...state.points, point],
+      currentSpeedKmh: smoothSpeed, currentSlopePct: slope,
+      currentIntensity: intensity, distanceMeters: newDist,
+      beastModeActive: isBeast,
     );
-
-    // ── Batch trail_segments ───────────────────────────────
-    _pendingSegments.add(point);
-    if (_pendingSegments.length >= _batchSize && _currentRideId != null) {
-      _flushSegmentBatch(_currentRideId!);
-    }
-  }
-
-  // ── Beast Feedback ────────────────────────────────────────
-  // [TRACK-007]
-  void _triggerBeastFeedback() async {}
-
-  // ── Flush segment batch to Supabase ─────────────────────
-  // [TRACK-008]
-  Future<void> _flushSegmentBatch(String rideId) async {
-    if (_pendingSegments.isEmpty) return;
-    final batch = List<TrackPoint>.from(_pendingSegments);
-    _pendingSegments.clear();
-
-    final expiresAt = DateTime.now().add(Duration(days: AppConstants.trailExpiryDays));
-    final rows = batch.asMap().entries.map((e) {
-      final i = e.key;
-      final p = e.value;
-      return {
-        'ride_id': rideId,
-        'segment_index': state.points.length - batch.length + i,
-        'point': {
-          'type': 'Point',
-          'coordinates': [p.longitude, p.latitude],
-        },
-        'speed_kmh': p.speedKmh,
-        'slope_pct': p.slopePct,
-        'intensity': p.intensity,
-        'recorded_at': p.timestamp.toIso8601String(),
-        'expires_at': expiresAt.toIso8601String(),
-      };
-    }).toList();
-
-    try {
-      await SupabaseConfig.client.from('trail_segments').insert(rows);
-      if (kDebugMode) print('[Tracking] Flushed ${rows.length} segments for ride $rideId');
-    } catch (e) {
-      if (kDebugMode) print('[Tracking] Batch insert error: $e');
-      _pendingSegments.insertAll(0, batch);
-    }
   }
 
   // ── Stop / Pause ──────────────────────────────────────────
-  // [TRACK-009]
-  void pauseTracking() =>
-      state = state.copyWith(status: TrackingStatus.paused);
+  void pauseTracking() => state = state.copyWith(status: TrackingStatus.paused);
+  void resumeTracking() => state = state.copyWith(status: TrackingStatus.active);
 
-  // [TRACK-010]
-  void resumeTracking() =>
-      state = state.copyWith(status: TrackingStatus.active);
-
-  // [TRACK-011]
   Future<void> stopTracking() async {
     if (kDebugMode) print('[Tracking] Stopping, points count=${state.points.length}');
 
@@ -398,320 +298,231 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     await _barometerSub?.cancel();
     _timer?.cancel();
 
-    if (state.points.isNotEmpty) {
-      state = state.copyWith(saving: true);
-      await _persistRide();
-    }
-
-    _speedTimeWindow.clear();
-    _pendingSegments.clear();
-    _ref.read(themeProvider.notifier).setBeastMode(false);
-    state = state.copyWith(
-      status: TrackingStatus.idle,
-      saving: false,
-      lastRide: state.lastRide,
-    );
-
-    if (kDebugMode) print('[Tracking] Stopped, lastRide=${state.lastRide != null ? "present" : "null"}');
-  }
-
-  // ── Persist ride to Supabase ─────────────────────────────
-  // [TRACK-012]
-  Future<void> _persistRide() async {
-    final user = SupabaseConfig.currentUser;
-    if (user == null || _startedAt == null) {
-      if (kDebugMode) print('[Tracking] _persistRide aborted: user=$user startedAt=$_startedAt');
-      return;
-    }
-
+    // Compute ride summary in-memory
     final endedAt = DateTime.now();
-    final duration = endedAt.difference(_startedAt!);
-    final expiresAt = endedAt.add(Duration(days: AppConstants.trailExpiryDays));
-    final avgSpeed = state.points.isEmpty
-        ? 0.0
+    final avgSpeed = state.points.isEmpty ? 0.0
         : state.points.map((p) => p.speedKmh).reduce((a, b) => a + b) / state.points.length;
-    final coordinates = state.points.map((p) => [p.longitude, p.latitude]).toList();
 
-    if (kDebugMode) {
-      print('[Tracking] _persistRide: dist=${state.distanceMeters}m dur=${duration.inSeconds}s '
-          'avgSpeed=$avgSpeed maxSpeed=$_maxSpeedKmh elevation=$_elevationGainM '
-          'points=${state.points.length} currentRideId=$_currentRideId');
-    }
-
-    final rideData = {
-      'route': { 'type': 'LineString', 'coordinates': coordinates },
-      'ended_at': endedAt.toIso8601String(),
-      'distance_m': state.distanceMeters,
-      'duration_s': duration.inSeconds,
-      'avg_speed_kmh': avgSpeed,
-      'max_speed_kmh': _maxSpeedKmh,
-      'elevation_gain_m': _elevationGainM,
-      'beast_mode_triggered': state.beastModeActive || state.points.any((p) => p.intensity >= 1.0),
-      'expires_at': expiresAt.toIso8601String(),
-    };
-
-    try {
-      if (_currentRideId != null) {
-        await SupabaseConfig.client
-            .from('rides')
-            .update(rideData)
-            .eq('id', _currentRideId!);
-        if (kDebugMode) print('[Tracking] Ride updated: $_currentRideId');
-      } else {
-        final res = await SupabaseConfig.client
-            .from('rides')
-            .insert({
-              ...rideData,
-              'user_id': user.id,
-              'started_at': _startedAt!.toIso8601String(),
-              'is_public': false,
-              'status': 'casual',
-            })
-            .select('id')
-            .single();
-        _currentRideId = res['id'] as String;
-        if (kDebugMode) print('[Tracking] Ride inserted (fallback): $_currentRideId');
-      }
-
-      // Flush remaining segments
-      await _flushSegmentBatch(_currentRideId!);
-      final remaining = List<TrackPoint>.from(state.points);
-      _pendingSegments.addAll(remaining);
-      await _flushSegmentBatch(_currentRideId!);
-
-      // Populate lastRide
+    if (state.points.isNotEmpty) {
       state = state.copyWith(lastRide: RideSummary(
-        rideId: _currentRideId!,
         distanceMeters: state.distanceMeters,
-        durationSeconds: duration.inSeconds,
+        durationSeconds: endedAt.difference(_startedAt!).inSeconds,
         avgSpeedKmh: avgSpeed,
         maxSpeedKmh: _maxSpeedKmh,
         elevationGainM: _elevationGainM,
         beastModeTriggered: state.beastModeActive,
         startedAt: _startedAt!,
         endedAt: endedAt,
+        points: List.from(state.points),
       ));
-
-      if (kDebugMode) print('[Tracking] lastRide set: rideId=$_currentRideId');
-    } catch (e) {
-      if (kDebugMode) print('[Tracking] Ride save error: $e');
-      state = state.copyWith(error: 'No se pudo guardar la ruta: $e');
+      if (kDebugMode) print('[Tracking] lastRide computed: dist=${state.distanceMeters}m');
     }
+
+    _speedTimeWindow.clear();
+    _ref.read(themeProvider.notifier).setBeastMode(false);
+
+    state = state.copyWith(
+      status: TrackingStatus.idle,
+      saving: false,
+      lastRide: state.lastRide,
+      error: state.error,
+    );
+
+    // Clear local in-progress flag
+    SharedPreferences.getInstance().then(
+      (p) => p.setBool('tracking_in_progress', false));
+
+    if (kDebugMode) print('[Tracking] Stopped, lastRide=${state.lastRide != null ? "present" : "null"}');
   }
 
-  // ── Post-Ride Actions ─────────────────────────────────────
-  // [TRACK-013] Publishes the ride: marks is_public=true, inserts feed, updates metadata.
-  Future<void> makeRidePublic({String name = '', String description = ''}) async {
-    final ride = state.lastRide;
-    if (ride == null) return;
+  // ── Bulk segment insert ────────────────────────────────────
+  Future<void> _insertAllSegments(String rideId, List<TrackPoint> points) async {
+    if (points.isEmpty) return;
+    final expiresAt = DateTime.now().add(Duration(days: AppConstants.trailExpiryDays));
+    const batchSize = 20;
 
-    if (kDebugMode) print('[Tracking] makeRidePublic: ${ride.rideId} name="$name" desc="$description"');
+    for (int i = 0; i < points.length; i += batchSize) {
+      final batch = points.skip(i).take(batchSize);
+      final rows = batch.toList().asMap().entries.map((e) {
+        final p = e.value;
+        return {
+          'ride_id': rideId,
+          'segment_index': i + e.key,
+          'point': 'POINT(${p.longitude} ${p.latitude})',
+          'speed_kmh': p.speedKmh,
+          'slope_pct': p.slopePct,
+          'intensity': p.intensity,
+          'recorded_at': p.timestamp.toIso8601String(),
+          'expires_at': expiresAt.toIso8601String(),
+        };
+      }).toList();
+
+      try {
+        await SupabaseConfig.client.from('trail_segments').insert(rows);
+      } catch (e) {
+        if (kDebugMode) print('[Tracking] Segment batch insert error: $e');
+        throw e; // rethrow so caller knows save failed
+      }
+    }
+    if (kDebugMode) print('[Tracking] Inserted ${points.length} segments for ride $rideId');
+  }
+
+  // ── Publish ─────────────────────────────────────────────────
+  Future<void> makeRidePublic({
+    String name = '',
+    String description = '',
+    List<({String name, Uint8List bytes})> photos = const [],
+  }) async {
+    final ride = state.lastRide;
+    final user = SupabaseConfig.currentUser;
+    if (ride == null || user == null) return;
+
+    if (kDebugMode) print('[Tracking] makeRidePublic: name="$name" desc="$description" photos=${photos.length}');
 
     state = state.copyWith(saving: true);
     try {
-      await SupabaseConfig.client
-          .from('rides')
-          .update({'is_public': true, 'name': name, 'description': description})
-          .eq('id', ride.rideId);
+      final coordsStr = ride.points.map((p) => '${p.longitude} ${p.latitude}').join(',');
+      final routeWkt = 'LINESTRING($coordsStr)';
+      final expiresAt = ride.endedAt.add(Duration(days: AppConstants.trailExpiryDays));
+
+      final res = await SupabaseConfig.client.from('rides').insert({
+        'user_id': user.id,
+        'route': routeWkt,
+        'started_at': ride.startedAt.toIso8601String(),
+        'ended_at': ride.endedAt.toIso8601String(),
+        'distance_m': ride.distanceMeters,
+        'duration_s': ride.durationSeconds,
+        'is_public': true,
+        'avg_speed_kmh': ride.avgSpeedKmh,
+        'max_speed_kmh': ride.maxSpeedKmh,
+        'elevation_gain_m': ride.elevationGainM,
+        'status': 'casual',
+        'beast_mode_triggered': ride.beastModeTriggered,
+        'expires_at': expiresAt.toIso8601String(),
+        'name': name,
+        'description': description,
+      }).select('id').single();
+
+      final rideId = res['id'] as String;
+      await _insertAllSegments(rideId, ride.points);
 
       await _ref.read(socialFeedProvider.notifier).insertRideFeedEvent(
-        rideId: ride.rideId,
-        distanceM: ride.distanceMeters,
-        durationS: ride.durationSeconds,
-        isPublic: true,
+        rideId: rideId, distanceM: ride.distanceMeters,
+        durationS: ride.durationSeconds, isPublic: true,
       );
 
+      await _uploadRidePhotos(rideId, photos);
+
       state = state.copyWith(saving: false, clearLastRide: true);
-      if (kDebugMode) print('[Tracking] Ride published successfully');
+      if (kDebugMode) print('[Tracking] Ride published: $rideId');
     } catch (e) {
       if (kDebugMode) print('[Tracking] makeRidePublic error: $e');
       state = state.copyWith(saving: false, error: 'No se pudo publicar la ruta: $e');
     }
   }
 
-  // [TRACK-014] Keeps the ride private, updates metadata.
-  Future<void> saveRidePrivate({String name = '', String description = ''}) async {
+  // ── Save Private ────────────────────────────────────────────
+  Future<void> saveRidePrivate({
+    String name = '',
+    String description = '',
+    List<({String name, Uint8List bytes})> photos = const [],
+  }) async {
     final ride = state.lastRide;
-    if (ride == null) {
+    final user = SupabaseConfig.currentUser;
+    if (ride == null || user == null) {
       state = state.copyWith(clearLastRide: true);
       return;
     }
 
-    if (kDebugMode) print('[Tracking] saveRidePrivate: ${ride.rideId} name="$name" desc="$description"');
+    if (kDebugMode) print('[Tracking] saveRidePrivate: name="$name" desc="$description" photos=${photos.length}');
 
     state = state.copyWith(saving: true);
     try {
-      await SupabaseConfig.client
-          .from('rides')
-          .update({'name': name, 'description': description})
-          .eq('id', ride.rideId);
+      final coordsStr = ride.points.map((p) => '${p.longitude} ${p.latitude}').join(',');
+      final routeWkt = 'LINESTRING($coordsStr)';
+      final expiresAt = ride.endedAt.add(Duration(days: AppConstants.trailExpiryDays));
+
+      final res = await SupabaseConfig.client.from('rides').insert({
+        'user_id': user.id,
+        'route': routeWkt,
+        'started_at': ride.startedAt.toIso8601String(),
+        'ended_at': ride.endedAt.toIso8601String(),
+        'distance_m': ride.distanceMeters,
+        'duration_s': ride.durationSeconds,
+        'is_public': false,
+        'avg_speed_kmh': ride.avgSpeedKmh,
+        'max_speed_kmh': ride.maxSpeedKmh,
+        'elevation_gain_m': ride.elevationGainM,
+        'status': 'casual',
+        'beast_mode_triggered': ride.beastModeTriggered,
+        'expires_at': expiresAt.toIso8601String(),
+        'name': name,
+        'description': description,
+      }).select('id').single();
+
+      final rideId = res['id'] as String;
+      await _insertAllSegments(rideId, ride.points);
+      await _uploadRidePhotos(rideId, photos);
 
       state = state.copyWith(saving: false, clearLastRide: true);
-      if (kDebugMode) print('[Tracking] Ride saved privately');
+      if (kDebugMode) print('[Tracking] Ride saved privately: $rideId');
     } catch (e) {
       if (kDebugMode) print('[Tracking] saveRidePrivate error: $e');
       state = state.copyWith(saving: false, error: 'No se pudo guardar la ruta: $e');
     }
   }
 
-  // [TRACK-015] Discards the ride: deletes from DB (cascades trail_segments).
-  Future<void> discardRide() async {
-    final ride = state.lastRide;
-    if (ride == null) return;
-
-    if (kDebugMode) print('[Tracking] discardRide: ${ride.rideId}');
-
-    state = state.copyWith(saving: true);
-    try {
-      await SupabaseConfig.client
-          .from('rides')
-          .delete()
-          .eq('id', ride.rideId);
-
-      state = state.copyWith(saving: false, clearLastRide: true);
-      if (kDebugMode) print('[Tracking] Ride discarded');
-    } catch (e) {
-      if (kDebugMode) print('[Tracking] discardRide error: $e');
-      state = state.copyWith(saving: false, error: 'No se pudo descartar la ruta: $e');
-    }
+  // ── Discard ─────────────────────────────────────────────────
+  void discardRide() {
+    if (kDebugMode) print('[Tracking] discardRide');
+    state = state.copyWith(clearLastRide: true);
   }
 
-  // ── Crash Recovery ────────────────────────────────────────
-  // [TRACK-016] Resumes a ride that was in progress (app crashed / was killed).
-  Future<bool> resumeRide(String rideId) async {
-    if (!await _checkPermissions()) return false;
-
-    if (kDebugMode) print('[Tracking] Resuming ride: $rideId');
-
-    try {
-      // Get ride info
-      final rideRes = await SupabaseConfig.client
-          .from('rides')
-          .select('started_at, max_speed_kmh, elevation_gain_m')
-          .eq('id', rideId)
-          .single();
-
-      _startedAt = DateTime.parse(rideRes['started_at'] as String);
-      _maxSpeedKmh = (rideRes['max_speed_kmh'] as num?)?.toDouble() ?? 0;
-      _elevationGainM = (rideRes['elevation_gain_m'] as num?)?.toDouble() ?? 0;
-      _currentRideId = rideId;
-      _pendingSegments.clear();
-      _kalmanSeeded = false;
-      _speedTimeWindow.clear();
-
-      // Load segments to compute distance and get last position
-      final segments = await SupabaseConfig.client
-          .from('trail_segments')
-          .select('point, speed_kmh')
-          .eq('ride_id', rideId)
-          .order('segment_index');
-
-      double totalDist = 0;
-      List<double>? prevCoords;
-      double maxSpeed = _maxSpeedKmh;
-
-      for (final seg in (segments as List<dynamic>? ?? [])) {
-        final pointJson = (seg as Map<String, dynamic>)['point'] as Map<String, dynamic>?;
-        final coords = (pointJson?['coordinates'] as List<dynamic>?)?.cast<num>();
-        if (coords == null || coords.length < 2) continue;
-
-        final lat = coords[1].toDouble();
-        final lng = coords[0].toDouble();
-        final speed = (seg['speed_kmh'] as num?)?.toDouble() ?? 0;
-
-        if (prevCoords != null) {
-          totalDist += Geolocator.distanceBetween(
-            prevCoords[1].toDouble(), prevCoords[0].toDouble(),
-            lat, lng,
-          );
-        }
-        prevCoords = [lng, lat];
-        if (speed > maxSpeed) maxSpeed = speed;
-
-        // Seed Kalman with last position
-        _lat = lat;
-        _lng = lng;
-      }
-
-      _kalmanSeeded = segments.isNotEmpty;
-      _maxSpeedKmh = maxSpeed;
-
-      state = state.copyWith(
-        status: TrackingStatus.active,
-        points: [],
-        distanceMeters: totalDist,
-        elapsed: DateTime.now().difference(_startedAt!),
-        error: null,
-        saving: false,
-      );
-
-      // Start GPS stream
-      _positionSub = Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.bestForNavigation,
-          distanceFilter: 5,
-        ),
-      ).listen(_onPosition);
-
-      _barometerSub = barometerEventStream(samplingPeriod: SensorInterval.normalInterval)
-          .listen((e) => _currentAltitude = e.pressure);
-
-      final startTime = DateTime.now();
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (state.status == TrackingStatus.active) {
-          state = state.copyWith(elapsed: DateTime.now().difference(startTime));
-        }
+  // ── Photo Upload ────────────────────────────────────────────
+  Future<void> _uploadRidePhotos(
+    String rideId,
+    List<({String name, Uint8List bytes})> photos,
+  ) async {
+    if (photos.isEmpty) return;
+    final uuid = const Uuid();
+    for (final photo in photos) {
+      final ext = photo.name.split('.').last;
+      final fileName = '${uuid.v4()}.$ext';
+      final path = '$rideId/$fileName';
+      final publicUrl = SupabaseConfig.client.storage.from('ride_photos').getPublicUrl(path);
+      await SupabaseConfig.client.storage.from('ride_photos')
+          .uploadBinary(path, photo.bytes, fileOptions: const FileOptions(upsert: true));
+      await SupabaseConfig.client.from('ride_photos').insert({
+        'ride_id': rideId, 'photo_url': publicUrl,
       });
-
-      if (kDebugMode) print('[Tracking] Ride resumed: dist=$totalDist elapsed=${state.elapsed}');
-      return true;
-    } catch (e) {
-      if (kDebugMode) print('[Tracking] Resume ride error: $e');
-      return false;
     }
+    if (kDebugMode) print('[Tracking] Uploaded ${photos.length} photos for ride $rideId');
   }
 
-  // [TRACK-017] Checks for an active (in-progress) ride for the current user.
-  static Future<String?> checkForActiveRide() async {
-    final user = SupabaseConfig.currentUser;
-    if (user == null) return null;
-
-    try {
-      final res = await SupabaseConfig.client
-          .from('rides')
-          .select('id')
-          .eq('user_id', user.id)
-          .filter('ended_at', 'is', null)
-          .order('started_at', ascending: false)
-          .limit(1)
-          .maybeSingle();
-
-      if (res != null) {
-        final id = res['id'] as String?;
-        if (kDebugMode) print('[Tracking] Found active ride: $id');
-        return id;
-      }
-      return null;
-    } catch (e) {
-      if (kDebugMode) print('[Tracking] checkForActiveRide error: $e');
-      return null;
-    }
+  // ── Local Resume Check ──────────────────────────────────────
+  static Future<bool> hasActiveRide() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('tracking_in_progress') ?? false;
   }
 
-  // ── Beast Mode Thresholds ─────────────────────────────────
-  // [TRACK-018]
+  // ── Beast Mode Thresholds ───────────────────────────────────
   void updateBeastThresholds(double speedKmh, double slopePct) {
     _beastSpeedThreshold = speedKmh;
     _beastSlopeThreshold = slopePct;
   }
 
-  // ── Distance formatter ────────────────────────────────────
+  // ── Pressure to Altitude ────────────────────────────────────
+  static double _pressureToAltitude(double pressureHpa) {
+    if (pressureHpa <= 0) return 0;
+    return 44330.0 * (1.0 - math.pow(pressureHpa / 1013.25, 1.0 / 5.255));
+  }
+
+  // ── Formatters ──────────────────────────────────────────────
   static String formatDistance(double meters) {
     if (meters >= 1000) return '${(meters / 1000).toStringAsFixed(2)} km';
     return '${meters.toStringAsFixed(0)} m';
   }
 
-  // ── Duration formatter ────────────────────────────────────
   static String formatDuration(Duration d) {
     final h = d.inHours;
     final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
@@ -728,12 +539,9 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 }
 
-// ── Provider ──────────────────────────────────────────────────────────────────
-// [TRACK-019]
-final trackingProvider =
-    StateNotifierProvider<TrackingNotifier, TrackingState>(
+// ── Providers ────────────────────────────────────────────────────────────────
+final trackingProvider = StateNotifierProvider<TrackingNotifier, TrackingState>(
   (ref) => TrackingNotifier(ref),
 );
 
-// [TRACK-020] Holds a pending recovery ride ID between splash and map screens.
 final pendingRecoveryRideIdProvider = StateProvider<String?>((ref) => null);
