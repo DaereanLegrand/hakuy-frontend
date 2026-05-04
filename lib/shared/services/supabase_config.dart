@@ -1,40 +1,33 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Central access point for the Supabase client.
-/// Call [SupabaseConfig.initialize] once in main() before runApp.
+// [SUPA-000] SupabaseConfig — central initialization and accessor for Supabase client.
 ///
-/// ── Local dev  ──────────────────────────────────────────────────────────────
 /// Run with:  make dev
-  ///            (or manually: flutter run --dart-define=LOCAL=true
-  ///                                      --dart-define=SUPABASE_URL=http://127.0.0.1:54321
-  ///                                      --dart-define=SUPABASE_ANON_KEY=[key from supabase start])
-  ///
-  /// ── Production ──────────────────────────────────────────────────────────────
-  /// Run with:  flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-  ///                        --dart-define=SUPABASE_ANON_KEY=[prod anon key]
+///   (or manually: flutter run --dart-define=LOCAL=true
+///                             --dart-define=SUPABASE_URL=http://127.0.0.1:54321
+///                             --dart-define=SUPABASE_ANON_KEY=[key from supabase start])
+///
+/// Production: flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+///                         --dart-define=SUPABASE_ANON_KEY=[prod anon key]
 class SupabaseConfig {
   SupabaseConfig._();
 
-  // ── Environment flags ─────────────────────────────────────────────────────
-
-  /// true when running against the local Docker Supabase stack.
+  // [SUPA-001] Environment flag — true when running against local Docker Supabase stack.
   static const bool isLocal = bool.fromEnvironment('LOCAL', defaultValue: false);
 
-  // ── Credentials (injected via --dart-define) ──────────────────────────────
-
+  // [SUPA-002] Credentials injected via --dart-define
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'http://127.0.0.1:54321', // local fallback
+    defaultValue: 'http://127.0.0.1:54321',
   );
 
   static const String supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
-    defaultValue: '', // will be populated from .env.local via make dev
+    defaultValue: '',
   );
 
-  // ── Initialization ────────────────────────────────────────────────────────
-
+  // [SUPA-003] Initialization — sets up Supabase client with PKCE auth flow and auto-refresh tokens.
   static Future<void> initialize() async {
     assert(
       supabaseAnonKey.isNotEmpty,
@@ -63,29 +56,19 @@ class SupabaseConfig {
     }
   }
 
-  // ── Shorthand accessors ───────────────────────────────────────────────────
-
-  // ── Production helper ─────────────────────────────────────────────────────
-
-  /// Returns the appropriate Supabase URL based on environment.
-  /// Local dev: http://127.0.0.1:54321 (or dart-define override)
-  /// Production: https://juega-api.qallariy.lat
+  // [SUPA-004] Returns the appropriate Supabase URL based on environment.
   static String get effectiveUrl {
     if (isLocal) return supabaseUrl;
-    // If a non-default URL was injected via dart-define, use it;
-    // otherwise fall back to the production domain.
     if (supabaseUrl != 'http://127.0.0.1:54321') return supabaseUrl;
     return 'https://juega-api.qallariy.lat';
   }
 
-  // ── Shorthand accessors ───────────────────────────────────────────────────
-
-  /// The Supabase client instance.
+  // [SUPA-005] The Supabase client instance.
   static SupabaseClient get client => Supabase.instance.client;
 
-  /// The currently authenticated user, or null.
+  // [SUPA-006] The currently authenticated user, or null.
   static User? get currentUser => client.auth.currentUser;
 
-  /// The current session, or null.
+  // [SUPA-007] The current session, or null.
   static Session? get currentSession => client.auth.currentSession;
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/services/supabase_config.dart';
 
 // ── Model ─────────────────────────────────────────────────────────────────────
+// [FEED-001]
 class FeedItem {
   final String id;
   final String userId;
@@ -88,6 +89,7 @@ class FeedItem {
 }
 
 // ── State ─────────────────────────────────────────────────────────────────────
+// [FEED-002]
 class SocialFeedState {
   final List<FeedItem> items;
   final bool loading;
@@ -116,11 +118,13 @@ class SocialFeedState {
 }
 
 // ── Notifier ──────────────────────────────────────────────────────────────────
+// [FEED-003]
 class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
   SocialFeedNotifier() : super(const SocialFeedState());
 
   static const int _pageSize = 20;
 
+  // [FEED-004]
   Future<void> fetchFeed({bool refresh = false}) async {
     if (state.loading) return;
 
@@ -149,6 +153,7 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
     }
   }
 
+  // [FEED-005]
   Future<void> loadMore() async {
     if (state.loading || !state.hasMore) return;
 
@@ -180,6 +185,7 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
   }
 }
 
+// [FEED-006]
 final socialFeedProvider = StateNotifierProvider<SocialFeedNotifier, SocialFeedState>(
   (ref) => SocialFeedNotifier(),
 );

@@ -6,6 +6,7 @@ import 'app_theme.dart';
 const _kThemePreferenceKey = 'theme_preference';
 
 // ── State ─────────────────────────────────────────────────────────────────────
+// [THEME-001]
 class ThemeState {
   final JuegaThemeMode userPreference;
   final bool beastModeActive;
@@ -37,6 +38,7 @@ class ThemeState {
 }
 
 // ── Notifier ──────────────────────────────────────────────────────────────────
+// [THEME-002]
 class ThemeNotifier extends StateNotifier<ThemeState> {
   ThemeNotifier()
       : super(const ThemeState(
@@ -80,11 +82,13 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
 }
 
 // ── Providers ─────────────────────────────────────────────────────────────────
+// [THEME-003]
 final themeProvider = StateNotifierProvider<ThemeNotifier, ThemeState>(
   (ref) => ThemeNotifier(),
 );
 
 /// Convenience — resolves to the active ThemeData
+// [THEME-004]
 final activeThemeDataProvider = Provider((ref) {
   final state = ref.watch(themeProvider);
   return switch (state.effectiveTheme) {

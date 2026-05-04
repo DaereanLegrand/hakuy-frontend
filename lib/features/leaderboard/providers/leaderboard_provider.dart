@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/services/supabase_config.dart';
 
 // ── Model ─────────────────────────────────────────────────────────────────────
+// [LEAD-001]
 class LeaderboardEntry {
   final String userId;
   final String? displayName;
@@ -71,6 +72,7 @@ class LeaderboardEntry {
 }
 
 // ── State ─────────────────────────────────────────────────────────────────────
+// [LEAD-002]
 class LeaderboardState {
   final List<LeaderboardEntry> entries;
   final bool loading;
@@ -95,9 +97,11 @@ class LeaderboardState {
 }
 
 // ── Notifier ──────────────────────────────────────────────────────────────────
+// [LEAD-003]
 class LeaderboardNotifier extends StateNotifier<LeaderboardState> {
   LeaderboardNotifier() : super(const LeaderboardState());
 
+  // [LEAD-004]
   Future<void> fetchMonthlyLeaderboard() async {
     state = state.copyWith(loading: true, error: null);
     try {
@@ -130,6 +134,7 @@ class LeaderboardNotifier extends StateNotifier<LeaderboardState> {
   }
 }
 
+// [LEAD-005]
 final leaderboardProvider = StateNotifierProvider<LeaderboardNotifier, LeaderboardState>(
   (ref) => LeaderboardNotifier(),
 );

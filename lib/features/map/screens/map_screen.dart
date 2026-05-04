@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +21,7 @@ import '../painters/trail_painter.dart';
 import '../providers/map_data_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
 
+// [MAPS-001] MapScreen — main interactive map with prisma/pit-stop markers, trail overlay, cooldowns, and shard counter.
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
 
@@ -27,6 +29,7 @@ class MapScreen extends ConsumerStatefulWidget {
   ConsumerState<MapScreen> createState() => _MapScreenState();
 }
 
+// [MAPS-002] _MapScreenState — manages GPS position, proximity checks, prisma collection, and map follow mode.
 class _MapScreenState extends ConsumerState<MapScreen> {
   final _mapController = MapController();
   bool _followUser = true;
@@ -46,6 +49,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     });
   }
 
+  // [MAPS-003] _initLocation — requests GPS permission and starts position stream.
   Future<void> _initLocation() async {
     final granted = await _requestLocationPermission();
     if (!granted) return;
@@ -53,6 +57,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _startPositionStream();
   }
 
+  // [MAPS-004] _requestLocationPermission — checks and requests GPS permission.
   Future<bool> _requestLocationPermission() async {
     try {
       LocationPermission permission = await Geolocator.checkPermission();
@@ -66,6 +71,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     }
   }
 
+  // [MAPS-005] _getCurrentPosition — gets a single GPS fix to seed the map position.
   Future<void> _getCurrentPosition() async {
     try {
       final pos = await Geolocator.getCurrentPosition();
@@ -77,6 +83,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     }
   }
 
+  // [MAPS-006] _startPositionStream — subscribes to GPS updates, triggers proximity checks.
   void _startPositionStream() {
     _positionSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
@@ -97,40 +104,65 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
+  // [MAPS-007] _checkProximity — iterates all prismas; triggers collection if within 50m and not on cooldown.
   void _checkProximity(LatLng userPos) {
     final mapData = ref.read(mapDataProvider);
+    if (kDebugMode && mapData.prismas.isNotEmpty) {
+      print('[MapScreen] _checkProximity — ${mapData.prismas.length} prismas, ${mapData.prismaCooldowns.length} cooldowns loaded');
+      for (final p in mapData.prismas) {
+        final cd = mapData.prismaCooldowns[p.id];
+        final onCd = cd != null ? 'cooldown(expired=${cd.isExpired}, remaining=${cd.remaining.inMinutes}m)' : 'none';
+        print('[MapScreen]   prisma ${p.id.substring(0,8)} ${p.rarity} respawn=${p.respawnHours}h cooldown=$onCd');
+      }
+    }
     for (final prisma in mapData.prismas) {
-      if (mapData.isPrismaOnCooldown(prisma.id)) continue;
-      if (_collectingPrismaIds.contains(prisma.id)) continue;
+      if (mapData.isPrismaOnCooldown(prisma.id)) {
+        if (kDebugMode) print('[MapScreen]   ⏭ skip ${prisma.rarity}: on cooldown');
+        continue;
+      }
+      if (_collectingPrismaIds.contains(prisma.id)) {
+        if (kDebugMode) print('[MapScreen]   ⏭ skip ${prisma.rarity}: already collecting');
+        continue;
+      }
       final dist = Geolocator.distanceBetween(
         userPos.latitude,
         userPos.longitude,
         prisma.location.latitude,
         prisma.location.longitude,
       );
+      if (kDebugMode) print('[MapScreen]   ${prisma.rarity} dist=${dist.toStringAsFixed(1)}m');
       if (dist <= 50.0) {
         _triggerPrismaCollect(prisma.id, prisma.shardValue, prisma.respawnHours);
       }
     }
   }
 
+  // [MAPS-008] _triggerPrismaCollect — plays 1.2s coin-flip animation, then persists collection and updates shard counter.
   void _triggerPrismaCollect(String prismaId, int shardValue, int respawnHours) {
     if (_collectingPrismaIds.contains(prismaId)) return;
     // Redundant guard: provider cooldown may already be registered
     final mapData = ref.read(mapDataProvider);
-    if (mapData.isPrismaOnCooldown(prismaId)) return;
+    if (mapData.isPrismaOnCooldown(prismaId)) {
+      if (kDebugMode) print('[MapScreen] ⚠️ _triggerPrismaCollect BLOCKED: cooldown guard');
+      return;
+    }
+    if (kDebugMode) print('[MapScreen] 🔄 _triggerPrismaCollect $prismaId ($shardValue shards, ${respawnHours}h respawn)');
     setState(() => _collectingPrismaIds.add(prismaId));
 
     // Play coin-flip animation for ~1.2s, then persist collection + lock
     Future.delayed(const Duration(milliseconds: 1200), () async {
       if (!mounted) return;
       await ref.read(mapDataProvider.notifier).collectPrisma(prismaId, shardValue, respawnHours);
+      // Update local profile state so the shard counter reflects the new total instantly
+      ref.read(profileProvider.notifier).incrementLocalShards(shardValue);
       if (mounted) {
+        if (kDebugMode) print('[MapScreen] 🏁 collection animation done, clearing _collectingPrismaIds for $prismaId');
         setState(() => _collectingPrismaIds.remove(prismaId));
       }
     });
   }
 
+  // [MAPS-009] _prismaDisplayName — maps rarity code to Spanish display name.
   String _prismaDisplayName(String rarity) {
     switch (rarity) {
       case 'oro':    return 'Oro';
@@ -140,6 +172,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     }
   }
 
+  // [MAPS-010] _showPrismaSheet — shows a bottom sheet with prisma details, distance, and cooldown status.
   void _showPrismaSheet(PrismaItem prisma, {PrismaCooldown? cooldown, required double distanceM}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final text   = isDark ? JuegaColors.darkPrimary   : JuegaColors.lightPrimary;
@@ -226,12 +259,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     super.dispose();
   }
 
+  // [MAPS-011] _onMapEvent — disables follow-user mode on manual pan.
   void _onMapEvent(MapEvent event) {
     if (event is MapEventMove && event.source != MapEventSource.mapController) {
       setState(() => _followUser = false);
     }
   }
 
+  // [MAPS-012] _showPitStopSheet — shows pit-stop details in a bottom sheet.
   void _showPitStopSheet(PitStop pit) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final text   = isDark ? JuegaColors.darkPrimary   : JuegaColors.lightPrimary;
@@ -514,20 +549,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     ),
                   ),
                   const Spacer(),
-                  // Shard counter
-                  PremiumCard(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    borderRadius: 16,
-                    child: Row(
-                      children: [
-                        Icon(Icons.diamond, size: 16, color: isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent),
-                        const SizedBox(width: 6),
-                        Text(
-                          '$prismaShards',
-                          style: AppTypography.labelLarge(isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary),
-                        ),
-                      ],
-                    ),
+                  // Shard counter — bounces on change
+                  _ShardCounter(
+                    count: prismaShards,
+                    isDark: isDark,
                   ),
                   const SizedBox(width: 8),
                   _MapControlPill(
@@ -586,8 +611,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
+  // [MAPS-013] _buildPublicTrailPolylines — groups trail segments by ride_id into Polyline layers.
   List<Polyline> _buildPublicTrailPolylines(List<PublicTrailSegment> segments, JuegaThemeExtension ext) {
-    // Group segments by ride_id
     final byRide = <String, List<PublicTrailSegment>>{};
     for (final s in segments) {
       byRide.putIfAbsent(s.rideId, () => []).add(s);
@@ -595,7 +620,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
     final polylines = <Polyline>[];
     for (final entry in byRide.entries) {
-      // Sort by segment_index or just keep order (API already ordered)
       final points = entry.value.map((s) => s.point).toList();
       if (points.length < 2) continue;
 
@@ -611,6 +635,73 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 }
 
+// [MAPS-014] _ShardCounter — premium card showing prisma_shards with spring-bounce animation on increase.
+class _ShardCounter extends StatefulWidget {
+  final int count;
+  final bool isDark;
+  const _ShardCounter({required this.count, required this.isDark});
+
+  @override
+  State<_ShardCounter> createState() => _ShardCounterState();
+}
+
+class _ShardCounterState extends State<_ShardCounter> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
+    _scale = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.50), weight: 22),
+      TweenSequenceItem(tween: Tween(begin: 1.50, end: 0.82), weight: 18),
+      TweenSequenceItem(tween: Tween(begin: 0.82, end: 1.10), weight: 28),
+      TweenSequenceItem(tween: Tween(begin: 1.10, end: 1.0), weight: 32),
+    ]).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+  }
+
+  @override
+  void didUpdateWidget(covariant _ShardCounter oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.count > oldWidget.count) {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isBouncing = _controller.isAnimating;
+    final iconColor = widget.isDark
+        ? (isBouncing ? JuegaColors.prismaLegendary : JuegaColors.darkAccentBright)
+        : (isBouncing ? JuegaColors.prismaLegendary : JuegaColors.lightAccent);
+    final textColor = widget.isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
+
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) => Transform.scale(scale: _scale.value, child: child),
+      child: PremiumCard(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        borderRadius: 16,
+        child: Row(
+          children: [
+            Icon(Icons.diamond, size: 16, color: iconColor),
+            const SizedBox(width: 6),
+            Text('${widget.count}', style: AppTypography.labelLarge(textColor)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// [MAPS-015] _MapControlPill — theme toggle + layers button in the top-right HUD.
 class _MapControlPill extends StatelessWidget {
   final bool isDark;
   final bool isBeast;
@@ -642,6 +733,7 @@ class _MapControlPill extends StatelessWidget {
   }
 }
 
+// [MAPS-016] _FloatingMapButton — recenter button that restores follow-user mode.
 class _FloatingMapButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
@@ -661,6 +753,7 @@ class _FloatingMapButton extends StatelessWidget {
   }
 }
 
+// [MAPS-017] _StartStopButton — large circular button that navigates to the tracking screen.
 class _StartStopButton extends StatelessWidget {
   final TrackingStatus status;
   final bool isBeast;
@@ -696,6 +789,7 @@ class _StartStopButton extends StatelessWidget {
   }
 }
 
+// [MAPS-018] _UserDot — pulsing user location marker on the map.
 class _UserDot extends StatelessWidget {
   final Color color;
   final bool isBeast;
@@ -717,6 +811,7 @@ class _UserDot extends StatelessWidget {
   }
 }
 
+// [MAPS-019] _PitStopMarker — map marker for casual/ranked pit stops.
 class _PitStopMarker extends StatelessWidget {
   final String type;
   final String name;
@@ -748,7 +843,6 @@ class _PitStopMarker extends StatelessWidget {
               size: 18,
             ),
           ),
-          // Tooltip arrow
           Container(
             width: 8,
             height: 8,
@@ -763,6 +857,7 @@ class _PitStopMarker extends StatelessWidget {
   }
 }
 
+// [MAPS-020] _PrismaMarker — map marker for prismas with pulse animation, coin-flip collect animation, and ghosted cooldown state.
 class _PrismaMarker extends StatefulWidget {
   final String rarity;
   final bool isGhosted;
@@ -902,6 +997,7 @@ class _PrismaMarkerState extends State<_PrismaMarker> with SingleTickerProviderS
   }
 }
 
+// [MAPS-021] _TrailLayer — wraps the Thanos pixel-dissolve trail painter for user's live trail.
 class _TrailLayer extends StatelessWidget {
   final List<dynamic> points;
   final LatLng userLatLng;

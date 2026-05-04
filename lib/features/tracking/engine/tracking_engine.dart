@@ -11,8 +11,10 @@ import '../../../shared/services/supabase_config.dart';
 import '../models/track_point.dart';
 
 // ── Tracking State ────────────────────────────────────────────────────────────
+// [TRACK-001]
 enum TrackingStatus { idle, active, paused }
 
+// [TRACK-002]
 class TrackingState {
   final TrackingStatus status;
   final List<TrackPoint> points;
@@ -67,6 +69,7 @@ class TrackingState {
 }
 
 // ── Tracking Engine ───────────────────────────────────────────────────────────
+// [TRACK-003]
 class TrackingNotifier extends StateNotifier<TrackingState> {
   TrackingNotifier(this._ref) : super(const TrackingState());
 
@@ -106,6 +109,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   String? _currentRideId;
 
   // ── Permissions ───────────────────────────────────────────
+  // [TRACK-004]
   Future<bool> _checkPermissions() async {
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
@@ -116,6 +120,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 
   // ── Start ─────────────────────────────────────────────────
+  // [TRACK-005]
   Future<void> startTracking() async {
     if (!await _checkPermissions()) return;
 
@@ -157,6 +162,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 
   // ── Position Handler ──────────────────────────────────────
+  // [TRACK-006]
   void _onPosition(Position pos) {
     // ── Kalman Filter ──────────────────────────────────────
     _kalmanP += _kalmanQ;
@@ -243,6 +249,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 
   // ── Beast Feedback ────────────────────────────────────────
+  // [TRACK-007]
   void _triggerBeastFeedback() async {
     // NOTE: Haptics removed — can distract rider at high speed.
     // Re-enable here if a subtler feedback is designed later.
@@ -253,6 +260,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 
   // ── Flush segment batch to Supabase ─────────────────────
+  // [TRACK-008]
   Future<void> _flushSegmentBatch(String rideId) async {
     if (_pendingSegments.isEmpty) return;
     final batch = List<TrackPoint>.from(_pendingSegments);
@@ -287,12 +295,15 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 
   // ── Stop / Pause ──────────────────────────────────────────
+  // [TRACK-009]
   void pauseTracking() =>
       state = state.copyWith(status: TrackingStatus.paused);
 
+  // [TRACK-010]
   void resumeTracking() =>
       state = state.copyWith(status: TrackingStatus.active);
 
+  // [TRACK-011]
   Future<void> stopTracking() async {
     await _positionSub?.cancel();
     await _barometerSub?.cancel();
@@ -311,6 +322,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 
   // ── Persist ride to Supabase ─────────────────────────────
+  // [TRACK-012]
   Future<void> _persistRide() async {
     final user = SupabaseConfig.currentUser;
     if (user == null || _startedAt == null) return;
@@ -372,6 +384,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 
   // ── Social Feed Event ────────────────────────────────────
+  // [TRACK-013]
   Future<void> _insertRideCompleteFeedEvent(String rideId, double distanceM) async {
     final user = SupabaseConfig.currentUser;
     if (user == null) return;
@@ -393,6 +406,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 
   // ── Beast Mode Thresholds ─────────────────────────────────
+  // [TRACK-014]
   void updateBeastThresholds(double speedKmh, double slopePct) {
     _beastSpeedThreshold = speedKmh;
     _beastSlopeThreshold = slopePct;
@@ -422,6 +436,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
 }
 
 // ── Provider ──────────────────────────────────────────────────────────────────
+// [TRACK-015]
 final trackingProvider =
     StateNotifierProvider<TrackingNotifier, TrackingState>(
   (ref) => TrackingNotifier(ref),

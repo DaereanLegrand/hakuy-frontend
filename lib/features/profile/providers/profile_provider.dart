@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../auth/providers/auth_provider.dart';
 
+// [PROF-001] RideStats — aggregated ride statistics for a user.
 class RideStats {
   final int totalRides;
   final double totalDistanceM;
@@ -13,6 +14,7 @@ class RideStats {
   const RideStats({this.totalRides = 0, this.totalDistanceM = 0});
 }
 
+// [PROF-002] ProfileState — holds the user's profile data, ride stats, and loading/error state.
 class ProfileState {
   final Map<String, dynamic>? profile;
   final RideStats rideStats;
@@ -40,11 +42,13 @@ class ProfileState {
       );
 }
 
+// [PROF-003] ProfileNotifier — manages profile CRUD, ride stats, and avatar upload.
 class ProfileNotifier extends StateNotifier<ProfileState> {
   ProfileNotifier(this._ref) : super(const ProfileState());
 
   final Ref _ref;
 
+  // [PROF-004] fetchProfile — loads the current user's profile from Supabase.
   Future<void> fetchProfile() async {
     final user = _ref.read(currentUserProvider);
     if (user == null) return;
@@ -62,6 +66,16 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     }
   }
 
+  // [PROF-005] incrementLocalShards — optimistically adds shards to the local profile state.
+  /// Called after prisma collection to update the counter without a full DB re-fetch.
+  void incrementLocalShards(int amount) {
+    final current = (state.profile?['prisma_shards'] as num?)?.toInt() ?? 0;
+    state = state.copyWith(
+      profile: {...?state.profile, 'prisma_shards': current + amount},
+    );
+  }
+
+  // [PROF-006] updateProfile — persists profile updates to Supabase and merges locally.
   Future<void> updateProfile(Map<String, dynamic> updates) async {
     final user = _ref.read(currentUserProvider);
     if (user == null) return;
@@ -81,6 +95,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     }
   }
 
+  // [PROF-007] fetchRideStats — aggregates ride statistics for the current user.
   Future<void> fetchRideStats() async {
     final user = _ref.read(currentUserProvider);
     if (user == null) return;
@@ -106,6 +121,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     }
   }
 
+  // [PROF-008] uploadAvatar — uploads a profile picture to Supabase Storage.
   Future<void> uploadAvatar(String fileName, Uint8List bytes) async {
     final user = _ref.read(currentUserProvider);
     if (user == null) return;
@@ -140,6 +156,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
   }
 }
 
+// [PROF-009] profileProvider — Riverpod provider for profile state.
 final profileProvider = StateNotifierProvider<ProfileNotifier, ProfileState>(
   (ref) => ProfileNotifier(ref),
 );

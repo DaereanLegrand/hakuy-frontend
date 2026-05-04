@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 /// Juega! unified color palette
+// [COLOR-001]
 class JuegaColors {
   JuegaColors._();
 
+  // [COLOR-002]
   // ── Light Theme (Clásico/Día) ──────────────────────────────
   static const Color lightBackground    = Color(0xFFF5F0E8); // crema cálido
   static const Color lightSurface       = Color(0xFFFDFBF7);
@@ -15,6 +17,7 @@ class JuegaColors {
   static const Color lightBorder        = Color(0xFFD4CCBB);
   static const Color lightTextMuted     = Color(0xFF7A7469);
 
+  // [COLOR-002]
   // ── Dark Theme (Dracula/Noche) ─────────────────────────────
   static const Color darkBackground     = Color(0xFF000000); // everything black
   static const Color darkSurface        = Color(0xFF080808);
@@ -26,6 +29,7 @@ class JuegaColors {
   static const Color darkBorder         = Color(0xFF1A1A1A);
   static const Color darkTextMuted      = Color(0xFF666666);
 
+  // [COLOR-002]
   // ── Beast Mode (Override — siempre oscuro) ─────────────────
   static const Color beastBackground    = Color(0xFF000000);
   static const Color beastSurface       = Color(0xFF0A0A0A);
@@ -33,6 +37,7 @@ class JuegaColors {
   static const Color beastAccentGlow    = Color(0x66FF0000); // glow semitransparente
   static const Color beastEdge          = Color(0xFFCC0000); // borde pulsante
 
+  // [COLOR-002]
   // ── Trail Colors ───────────────────────────────────────────
   // Light trail: negro → oro según intensidad
   static const Color trailLightLow      = Color(0xFF000000); // black
@@ -45,12 +50,14 @@ class JuegaColors {
   // Beast trail: rojo eléctrico pulsante
   static const Color trailBeast         = Color(0xFFFF1A00);
 
+  // [COLOR-002]
   // ── Nations (V1.5 ready) ───────────────────────────────────
   static const Color nationCondor       = Color(0xFF1A6B8A); // azul cielo andino
   static const Color nationPuma         = Color(0xFFB8430A); // naranja jaguar
   static const Color nationSerpiente    = Color(0xFF2D7A2D); // verde selva
   static const Color nationVicuna       = Color(0xFF8B6914); // dorado vicuña
 
+  // [COLOR-002]
   // ── Prisma Rarities ────────────────────────────────────────
   static const Color prismaCommon       = Color(0xFF9E9E9E);
   static const Color prismaRare         = Color(0xFF1976D2);
