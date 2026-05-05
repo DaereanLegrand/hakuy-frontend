@@ -1,10 +1,11 @@
-.PHONY: install test build run clean dev supabase-start supabase-stop supabase-status supabase-reset build-local
+.PHONY: install test build run clean dev supabase-start supabase-stop supabase-status supabase-reset build-local ipa-local ipa
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 
 # Target device. Leave empty to let Flutter auto-detect (e.g., standard emulator).
 # Run `make dev TARGET=waydroid` to automatically resolve and connect to Waydroid.
 # Run `make dev TARGET=emulator-5554` to target a specific standard emulator.
+# Run `make dev TARGET=ios` to build an unsigned .ipa for AltStore sideloading.
 TARGET ?=
 
 # ── Supabase ──────────────────────────────────────────────────────────────────
@@ -28,15 +29,27 @@ supabase-reset:
 
 # ── Flutter ───────────────────────────────────────────────────────────────────
 
-## Run the app pointing at the local Supabase stack.
+## Run/build the app pointing at the local Supabase stack.
 ## Reads credentials from supabase/.env.local automatically.
+## TARGET=ios  → build unsigned .ipa for AltStore
+## TARGET=waydroid → run on Waydroid
+## TARGET=<device> → run on specific Android device
 dev:
 	@if [ ! -f supabase/.env.local ]; then \
 		echo "❌  supabase/.env.local not found. Copy from template and fill your anon key."; \
 		exit 1; \
 	fi
 	@set -a; . ./supabase/.env.local; set +a; \
-	if [ "$(TARGET)" = "waydroid" ]; then \
+	if [ "$(TARGET)" = "ios" ]; then \
+		flutter build ios --release --no-codesign \
+			--dart-define=LOCAL=true \
+			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
+			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" && \
+		cd build/ios && rm -rf Payload && mkdir Payload && \
+		cp -R iphoneos/Runner.app Payload/ && \
+		zip -r -y ipa/juega.ipa Payload && rm -rf Payload && \
+		echo "✅  IPA built: build/ios/ipa/juega.ipa"; \
+	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
 		adb connect "$$IP:5555"; \
 		flutter run -d "$$IP:5555" \
@@ -66,20 +79,44 @@ prod:
 run:
 	flutter run --no-pub
 
-## Build a debug APK against local Supabase
+## Build against local Supabase.
+## TARGET=ios  → unsigned .ipa   (AltStore)
+## (default)   → debug APK       (Android)
 build-local:
 	@set -a; . ./supabase/.env.local; set +a; \
-	flutter build apk --debug \
-		--dart-define=LOCAL=true \
-		--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
-		--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"
+	if [ "$(TARGET)" = "ios" ]; then \
+		flutter build ios --release --no-codesign \
+			--dart-define=LOCAL=true \
+			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
+			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" && \
+		cd build/ios && rm -rf Payload && mkdir Payload && \
+		cp -R iphoneos/Runner.app Payload/ && \
+		zip -r -y ipa/juega.ipa Payload && rm -rf Payload && \
+		echo "✅  IPA built: build/ios/ipa/juega.ipa"; \
+	else \
+		flutter build apk --debug \
+			--dart-define=LOCAL=true \
+			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
+			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
+	fi
 
-## Build a release APK pointing at production Supabase.
-## Requires PROD_ANON_KEY to be set in your shell environment.
-build:
-	flutter build apk --no-pub --release \
-		--dart-define=SUPABASE_URL=https://juega-api.qallariy.lat \
-		--dart-define=SUPABASE_ANON_KEY="$$PROD_ANON_KEY"
+	@if [ "$(TARGET)" = "ios" ]; then \
+		flutter build ios --release --no-codesign && \
+		cd build/ios && rm -rf Payload && mkdir Payload && \
+		cp -R iphoneos/Runner.app Payload/ && \
+		zip -r -y ipa/juega.ipa Payload && rm -rf Payload && \
+		echo "✅  IPA built: build/ios/ipa/juega.ipa"; \
+	else \
+		flutter build apk --no-pub; \
+	fi
+
+## Build unsigned .ipa with local Supabase (shorthand)
+ipa-local:
+	@$(MAKE) build-local TARGET=ios
+
+## Build unsigned release .ipa (shorthand)
+ipa:
+	@$(MAKE) build TARGET=ios
 
 ## Install APK via ADB (Agnostic: Works for Waydroid, Emulator, or Physical)
 install:
@@ -92,4 +129,5 @@ test:
 ## Clean build artifacts
 clean:
 	rm -rf ./build/app/outputs/flutter-apk/app-release.apk \
-		./build/app/outputs/flutter-apk/app-debug.apk
+		./build/app/outputs/flutter-apk/app-debug.apk \
+		./build/ios/ipa
