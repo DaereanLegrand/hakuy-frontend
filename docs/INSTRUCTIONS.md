@@ -199,6 +199,34 @@ flutter analyze         # Static analysis
 
 DB access: `ssh pc psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres"`
 
+### Version Bump Workflow
+
+**Every time you build an IPA for iOS testing, bump the build number** in `pubspec.yaml`:
+
+```bash
+# Read current version
+grep '^version:' pubspec.yaml
+# Example: version: 1.0.0+2
+
+# Increment the +N number manually:
+#   version: 1.0.0+2  →  version: 1.0.0+3
+```
+
+This ensures:
+1. Each installed build has a unique version, so you know which one is on the device
+2. AltStore / iOS won't refuse to install over a same-version build
+3. Debug logs can be correlated to a specific build
+
+**Note about `.ipa` in Documents:** AltStore caches the `.ipa` file (~13MB) inside the app's sandboxed `Documents/` directory during installation. This is normal AltStore behavior and not a bug — the file is used for app refresh/sideload verification. It does NOT consume user-visible storage and is isolated to the app's own container.
+
+| Command | Purpose |
+|---------|---------|
+| `make dev TARGET=ios` | Build IPA with LOCAL=true + dart-define (uses `.env.local`) |
+| `make build-local TARGET=ios` | Same as above, without running |
+| `make ipa-local` | Shorthand for `make build-local TARGET=ios` |
+| `make clean` | Remove old APK/IPA from `build/` |
+| `make ios-logs` | Stream iOS device logs (requires `libimobiledevice` installed) |
+
 ---
 
 ## 7. Documentation Cross-Reference

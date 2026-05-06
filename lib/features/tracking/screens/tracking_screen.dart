@@ -24,7 +24,10 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(trackingProvider.notifier).startTracking();
+      final state = ref.read(trackingProvider);
+      if (state.status != TrackingStatus.active) {
+        ref.read(trackingProvider.notifier).startTracking();
+      }
     });
   }
 

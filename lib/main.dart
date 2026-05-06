@@ -13,7 +13,13 @@ import 'shared/services/supabase_config.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await AppLogger.init();
+  try {
+    await AppLogger.init();
+  } catch (_) {
+    // Logger failed to initialize — non-fatal, app continues without file logging
+    // ignore: avoid_print
+    print('[App] Logger init failed — continuing without file logging');
+  }
 
   await initializeDateFormatting('es');
 
@@ -37,11 +43,12 @@ Future<void> main() async {
   FlutterError.onError = (details) {
     crashLog.error('Flutter error: ${details.exception}\n${details.stack}');
     AppLogger.markCrash(details.exception.toString());
+    FlutterError.presentError(details);
   };
   PlatformDispatcher.instance.onError = (error, stack) {
     crashLog.error('Unhandled error: $error\n$stack');
     AppLogger.markCrash(error.toString());
-    return true;
+    return false;
   };
 
   runApp(

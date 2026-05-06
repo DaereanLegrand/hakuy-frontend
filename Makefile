@@ -100,16 +100,6 @@ build-local:
 			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
 	fi
 
-	@if [ "$(TARGET)" = "ios" ]; then \
-		flutter build ios --release --no-codesign && \
-		cd build/ios && rm -rf Payload && mkdir Payload && \
-		cp -R iphoneos/Runner.app Payload/ && \
-		zip -r -y ipa/juega.ipa Payload && rm -rf Payload && \
-		echo "✅  IPA built: build/ios/ipa/juega.ipa"; \
-	else \
-		flutter build apk --no-pub; \
-	fi
-
 ## Build unsigned .ipa with local Supabase (shorthand)
 ipa-local:
 	@$(MAKE) build-local TARGET=ios

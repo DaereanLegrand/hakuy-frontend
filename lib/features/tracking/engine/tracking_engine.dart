@@ -173,7 +173,14 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
 
   // ── Start ─────────────────────────────────────────────────
   Future<void> startTracking() async {
-    if (!await _checkPermissions()) return;
+    _log.sync('startTracking() entry');
+
+    final hasPermission = await _checkPermissions();
+    if (!hasPermission) {
+      _log.sync('startTracking() blocked — permissions denied');
+      return;
+    }
+    _log.sync('startTracking() — permissions OK');
 
     // Guard against duplicate calls — cancel any existing subscriptions
     await _positionSub?.cancel();
@@ -196,6 +203,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('tracking_in_progress', true);
     await prefs.setString('tracking_started_at', _startedAt!.toIso8601String());
+    _log.sync('startTracking() — prefs written, about to update state');
 
     state = state.copyWith(
       status: TrackingStatus.active,
@@ -207,6 +215,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     );
 
     try {
+      _log.sync('startTracking() — about to start GPS stream');
       _positionSub = Geolocator.getPositionStream(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.bestForNavigation,
@@ -219,18 +228,25 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
           state = state.copyWith(error: 'Error del GPS: $e');
         },
       );
+      _log.sync('startTracking() — GPS stream started');
 
-      _barometerSub = barometerEventStream(samplingPeriod: SensorInterval.normalInterval)
-          .listen(
-            (e) {
-              _currentAltitude = _pressureToAltitude(e.pressure);
-              _log.info('Barometer: ${e.pressure.toStringAsFixed(1)} hPa → ${_currentAltitude.toStringAsFixed(1)} m');
-            },
-            onError: (e) {
-              _log.warn('Barometer stream error (altitude disabled): $e');
-              // Barometer not available on this device — altitude stays 0 (non-fatal)
-            },
-          );
+      // Barometer — wrapped defensively; non-fatal if it fails
+      try {
+        _barometerSub = barometerEventStream(samplingPeriod: SensorInterval.normalInterval)
+            .listen(
+              (e) {
+                _currentAltitude = _pressureToAltitude(e.pressure);
+                _log.info('Barometer: ${e.pressure.toStringAsFixed(1)} hPa → ${_currentAltitude.toStringAsFixed(1)} m');
+              },
+              onError: (e) {
+                _log.warn('Barometer stream error (altitude disabled): $e');
+              },
+            );
+        _log.sync('startTracking() — barometer stream started');
+      } catch (baroError) {
+        _log.warn('Barometer init failed (altitude disabled): $baroError');
+        _barometerSub = null;
+      }
 
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (state.status == TrackingStatus.active && _lastResumeTime != null) {
@@ -240,13 +256,14 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
         }
       });
 
-      _log.info('GPS stream started');
+      _log.sync('startTracking() — all streams started successfully');
     } catch (e) {
       _log.error('Failed to start streams: $e');
       state = state.copyWith(
         status: TrackingStatus.idle,
         error: 'No se pudo iniciar el seguimiento: $e',
       );
+      _log.sync('startTracking() — CAUGHT ERROR, returning to idle');
     }
   }
 
