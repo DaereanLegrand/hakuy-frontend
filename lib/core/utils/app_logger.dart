@@ -111,18 +111,15 @@ class AppLogger {
   }
 
   void _writeSync(String line) {
+    if (_filePath == null) return;
     try {
-      _sink?.write(line);
-    } catch (_) {
-      try {
-        File(_filePath!).writeAsStringSync(line, mode: FileMode.append);
-      } catch (_) {}
-    }
+      File(_filePath!).writeAsStringSync(line, mode: FileMode.append);
+    } catch (_) {}
   }
 
   void sync(String message) {
     _flush();
-    _writeSync('[$ts()] [SYNC] [$_tag] $message\n');
+    _writeSync('[${ts()}] [SYNC] [$_tag] $message\n');
     try { _sink?.flush(); } catch (_) {}
   }
 

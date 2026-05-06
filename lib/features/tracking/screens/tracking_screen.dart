@@ -257,15 +257,15 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(40, 0, 40, 40),
                   child: AnimatedOpacity(
-                    opacity: (state.isMoving || state.saving) ? 0.4 : 1.0,
+                    opacity: state.saving ? 0.4 : 1.0,
                     duration: 400.ms,
                     child: GestureDetector(
-                      onTap: (state.isMoving || state.saving) ? null : _stop,
+                      onTap: state.saving ? null : _stop,
                       child: Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(vertical: 20),
                         decoration: BoxDecoration(
-                          color: (state.isMoving || state.saving) ? Colors.transparent : JuegaColors.error,
+                          color: state.saving ? Colors.transparent : JuegaColors.error,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: JuegaColors.error, width: 2),
                         ),
@@ -288,11 +288,9 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                               Text(
                                 state.saving
                                     ? 'FINALIZANDO...'
-                                    : state.isMoving
-                                        ? 'DETENTE PARA FINALIZAR'
-                                        : 'FINALIZAR RUTA',
+                                    : 'FINALIZAR RUTA',
                                 style: AppTypography.labelLarge(
-                                  (state.isMoving || state.saving)
+                                  state.saving
                                       ? JuegaColors.error
                                       : Colors.white,
                                 ),
