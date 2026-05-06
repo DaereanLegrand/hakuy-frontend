@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,11 +15,14 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../painters/trail_painter.dart';
 import '../providers/map_data_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
+
+final _log = AppLogger('MapScreen');
 
 // [MAPS-001] MapScreen — main interactive map with prisma/pit-stop markers, trail overlay, cooldowns, and shard counter.
 class MapScreen extends ConsumerStatefulWidget {
@@ -149,21 +151,21 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   // [MAPS-007] _checkProximity — iterates all prismas; triggers collection if within 50m and not on cooldown.
   void _checkProximity(LatLng userPos) {
     final mapData = ref.read(mapDataProvider);
-    if (kDebugMode && mapData.prismas.isNotEmpty) {
-      print('[MapScreen] _checkProximity — ${mapData.prismas.length} prismas, ${mapData.prismaCooldowns.length} cooldowns loaded');
+    if (mapData.prismas.isNotEmpty) {
+      _log.info('_checkProximity — ${mapData.prismas.length} prismas, ${mapData.prismaCooldowns.length} cooldowns loaded');
       for (final p in mapData.prismas) {
         final cd = mapData.prismaCooldowns[p.id];
         final onCd = cd != null ? 'cooldown(expired=${cd.isExpired}, remaining=${cd.remaining.inMinutes}m)' : 'none';
-        print('[MapScreen]   prisma ${p.id.substring(0,8)} ${p.rarity} respawn=${p.respawnHours}h cooldown=$onCd');
+        _log.info('  prisma ${p.id.substring(0,8)} ${p.rarity} respawn=${p.respawnHours}h cooldown=$onCd');
       }
     }
     for (final prisma in mapData.prismas) {
       if (mapData.isPrismaOnCooldown(prisma.id)) {
-        if (kDebugMode) print('[MapScreen]   ⏭ skip ${prisma.rarity}: on cooldown');
+        _log.info('  ⏭ skip ${prisma.rarity}: on cooldown');
         continue;
       }
       if (_collectingPrismaIds.contains(prisma.id)) {
-        if (kDebugMode) print('[MapScreen]   ⏭ skip ${prisma.rarity}: already collecting');
+        _log.info('  ⏭ skip ${prisma.rarity}: already collecting');
         continue;
       }
       final dist = Geolocator.distanceBetween(
@@ -172,7 +174,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         prisma.location.latitude,
         prisma.location.longitude,
       );
-      if (kDebugMode) print('[MapScreen]   ${prisma.rarity} dist=${dist.toStringAsFixed(1)}m');
+      _log.info('  ${prisma.rarity} dist=${dist.toStringAsFixed(1)}m');
       if (dist <= 50.0) {
         _triggerPrismaCollect(prisma.id, prisma.shardValue, prisma.respawnHours);
       }
@@ -185,10 +187,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     // Redundant guard: provider cooldown may already be registered
     final mapData = ref.read(mapDataProvider);
     if (mapData.isPrismaOnCooldown(prismaId)) {
-      if (kDebugMode) print('[MapScreen] ⚠️ _triggerPrismaCollect BLOCKED: cooldown guard');
+      _log.warn('⚠️ _triggerPrismaCollect BLOCKED: cooldown guard');
       return;
     }
-    if (kDebugMode) print('[MapScreen] 🔄 _triggerPrismaCollect $prismaId ($shardValue shards, ${respawnHours}h respawn)');
+    _log.info('🔄 _triggerPrismaCollect $prismaId ($shardValue shards, ${respawnHours}h respawn)');
     setState(() => _collectingPrismaIds.add(prismaId));
 
     // Persist immediately — do not couple to animation
@@ -201,7 +203,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     // Coin-flip animation runs independently for ~1.2s
     Future.delayed(const Duration(milliseconds: 1200), () {
       if (mounted) {
-        if (kDebugMode) print('[MapScreen] 🏁 collection animation done, clearing _collectingPrismaIds for $prismaId');
+        _log.info('🏁 collection animation done, clearing _collectingPrismaIds for $prismaId');
         setState(() => _collectingPrismaIds.remove(prismaId));
       }
     });

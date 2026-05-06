@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,10 +7,13 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/theme_provider.dart';
+import 'core/utils/app_logger.dart';
 import 'shared/services/supabase_config.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await AppLogger.init();
 
   await initializeDateFormatting('es');
 
@@ -26,6 +31,18 @@ Future<void> main() async {
   ));
 
   await SupabaseConfig.initialize();
+
+  // Global error handlers — catch all unhandled errors
+  final crashLog = AppLogger('Crash');
+  FlutterError.onError = (details) {
+    crashLog.error('Flutter error: ${details.exception}\n${details.stack}');
+    AppLogger.markCrash(details.exception.toString());
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    crashLog.error('Unhandled error: $error\n$stack');
+    AppLogger.markCrash(error.toString());
+    return true;
+  };
 
   runApp(
     const ProviderScope(

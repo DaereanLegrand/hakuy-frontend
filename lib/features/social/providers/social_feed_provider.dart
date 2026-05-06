@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
 
 // ── Model ─────────────────────────────────────────────────────────────────────
@@ -124,6 +124,8 @@ class SocialFeedState {
 // ── Notifier ──────────────────────────────────────────────────────────────────
 // [FEED-003]
 class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
+  final _log = AppLogger('SocialFeed');
+
   SocialFeedNotifier() : super(const SocialFeedState());
 
   static const int _pageSize = 20;
@@ -153,7 +155,7 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
         hasMore: items.length >= _pageSize,
       );
     } catch (e) {
-      if (kDebugMode) print('[SocialFeed] Error: $e');
+      _log.error('Error: $e');
       state = state.copyWith(loading: false, error: e.toString());
     }
   }
@@ -186,7 +188,7 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
         hasMore: newItems.length >= _pageSize,
       );
     } catch (e) {
-      if (kDebugMode) print('[SocialFeed] Load more error: $e');
+      _log.error('Load more error: $e');
       state = state.copyWith(loading: false, error: e.toString());
     }
   }

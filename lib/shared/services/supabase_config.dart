@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../core/utils/app_logger.dart';
 
 // [SUPA-000] SupabaseConfig — central initialization and accessor for Supabase client.
 ///
@@ -12,6 +13,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 ///                         --dart-define=SUPABASE_ANON_KEY=[prod anon key]
 class SupabaseConfig {
   SupabaseConfig._();
+
+  static final _log = AppLogger('Supabase');
 
   // [SUPA-001] Environment flag — true when running against local Docker Supabase stack.
   static const bool isLocal = bool.fromEnvironment('LOCAL', defaultValue: false);
@@ -47,14 +50,11 @@ class SupabaseConfig {
         autoRefreshToken: true,
       ),
       realtimeClientOptions: const RealtimeClientOptions(
-        logLevel: kDebugMode ? RealtimeLogLevel.info : RealtimeLogLevel.error,
+        logLevel: RealtimeLogLevel.info,
       ),
     );
 
-    if (kDebugMode) {
-      // ignore: avoid_print
-      print('[Supabase] Initialized → $supabaseUrl (local: $isLocal)');
-    }
+    _log.info('Initialized → $supabaseUrl (local: $isLocal)');
   }
 
   // [SUPA-004] Returns the appropriate Supabase URL based on environment.

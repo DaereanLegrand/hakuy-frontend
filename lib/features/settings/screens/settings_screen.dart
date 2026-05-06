@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../auth/providers/auth_provider.dart';
+import 'debug_log_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -136,6 +137,30 @@ class SettingsScreen extends ConsumerWidget {
                       await ref.read(authProvider.notifier).signOut();
                       if (context.mounted) context.go('/login');
                     },
+                  ),
+                ],
+              ).animate(delay: 150.ms).fadeIn(),
+
+              const SizedBox(height: 20),
+
+              // ── Depuración ─────────────────────────────────
+              _SectionHeader(label: 'Depuración', muted: muted),
+              const SizedBox(height: 8),
+              _SettingsCard(
+                isDark: isDark,
+                surface: surface,
+                border: border,
+                children: [
+                  _SettingsRow(
+                    label: 'Registro de depuración',
+                    value: 'Ver',
+                    icon: Icons.bug_report_outlined,
+                    accent: accent,
+                    text: text,
+                    muted: muted,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const DebugLogScreen()),
+                    ),
                   ),
                 ],
               ).animate(delay: 150.ms).fadeIn(),

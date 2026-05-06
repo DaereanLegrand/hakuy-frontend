@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../../shared/widgets/premium_card.dart';
 
@@ -18,6 +18,8 @@ class TrackingScreen extends ConsumerStatefulWidget {
 }
 
 class _TrackingScreenState extends ConsumerState<TrackingScreen> {
+  final _log = AppLogger('TrackingScreen');
+
   @override
   void initState() {
     super.initState();
@@ -39,10 +41,10 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
 
     // Only navigate to summary if a ride was actually saved
     if (state.lastRide != null) {
-      if (kDebugMode) print('[TrackingScreen] Navigating to ride-summary');
+      _log.info('Navigating to ride-summary');
       context.pushReplacement('/ride-summary');
     } else {
-      if (kDebugMode) print('[TrackingScreen] No lastRide, popping to map');
+      _log.info('No lastRide, popping to map');
       context.pop();
     }
   }

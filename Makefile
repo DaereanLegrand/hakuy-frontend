@@ -131,3 +131,21 @@ clean:
 	rm -rf ./build/app/outputs/flutter-apk/app-release.apk \
 		./build/app/outputs/flutter-apk/app-debug.apk \
 		./build/ios/ipa
+
+# ── Debugging ──────────────────────────────────────────────────────────────────
+
+## Stream Android logs filtered to Flutter + crashes.
+android-logs:
+	adb logcat -v time -s flutter,AndroidRuntime
+
+## Stream iOS device system logs (requires connected iPhone + libimobiledevice).
+ios-logs:
+	idevicesyslog
+
+## Run on Android with debug mode and DevTools.
+android-debug:
+	@set -a; . ./supabase/.env.local; set +a; \
+	flutter run --debug \
+		--dart-define=LOCAL=true \
+		--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
+		--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"

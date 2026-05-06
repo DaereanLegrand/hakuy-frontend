@@ -1,6 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
 
 // ── Model ─────────────────────────────────────────────────────────────────────
@@ -99,6 +99,8 @@ class LeaderboardState {
 // ── Notifier ──────────────────────────────────────────────────────────────────
 // [LEAD-003]
 class LeaderboardNotifier extends StateNotifier<LeaderboardState> {
+  final _log = AppLogger('Leaderboard');
+
   LeaderboardNotifier() : super(const LeaderboardState());
 
   // [LEAD-004]
@@ -129,7 +131,7 @@ class LeaderboardNotifier extends StateNotifier<LeaderboardState> {
 
       state = state.copyWith(entries: entries, loading: false);
     } catch (e) {
-      if (kDebugMode) print('[Leaderboard] Error: $e');
+      _log.error('Error: $e');
       state = state.copyWith(loading: false, error: e.toString());
     }
   }

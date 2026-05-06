@@ -1,8 +1,12 @@
-import 'package:flutter/foundation.dart';
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
+
+final _log = AppLogger('MapData');
 
 // [MAPD-001] parseGeography — Parses a PostGIS geography column value.
 /// Handles both GeoJSON (`{"type":"Point","coordinates":[lng,lat]}`)
@@ -242,9 +246,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
       final publicTrails = await _fetchPublicTrails();
       final cooldowns = await _fetchPrismaCooldowns(prismas);
 
-      if (kDebugMode) {
-        print('[MapData] Loaded ${pitStops.length} pit stops, ${prismas.length} prismas, ${publicTrails.length} trail segments');
-      }
+      _log.info('Loaded ${pitStops.length} pit stops, ${prismas.length} prismas, ${publicTrails.length} trail segments');
 
       state = state.copyWith(
         pitStops: pitStops,
@@ -254,7 +256,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
         loading: false,
       );
     } catch (e) {
-      if (kDebugMode) print('[MapData] fetchAll error: $e');
+      _log.error('fetchAll error: $e');
       state = state.copyWith(loading: false, error: e.toString());
     }
   }
@@ -271,7 +273,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
       final rows = res as List<dynamic>? ?? [];
       return rows.map((r) => PitStop.fromJson(r as Map<String, dynamic>)).toList();
     } catch (e) {
-      if (kDebugMode) print('[MapData] Pit stops error: $e');
+      _log.warn('Pit stops error: $e');
       return state.pitStops;
     }
   }
@@ -288,7 +290,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
       final rows = res as List<dynamic>? ?? [];
       return rows.map((r) => PrismaItem.fromJson(r as Map<String, dynamic>)).toList();
     } catch (e) {
-      if (kDebugMode) print('[MapData] Prismas error: $e');
+      _log.warn('Prismas error: $e');
       return state.prismas;
     }
   }
@@ -298,13 +300,13 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
   Future<Map<String, PrismaCooldown>> _fetchPrismaCooldowns(List<PrismaItem> prismas) async {
     final user = SupabaseConfig.currentUser;
     if (user == null || prismas.isEmpty) {
-      if (kDebugMode) print('[MapData] _fetchPrismaCooldowns: user=$user, prismas.length=${prismas.length} → returning empty');
+      _log.info('_fetchPrismaCooldowns: user=$user, prismas.length=${prismas.length} → returning empty');
       return {};
     }
 
     try {
       final prismaIds = prismas.map((p) => p.id).toList();
-      if (kDebugMode) print('[MapData] _fetchPrismaCooldowns: querying ${prismaIds.length} prismas for user ${user.id.substring(0,8)}');
+      _log.info('_fetchPrismaCooldowns: querying ${prismaIds.length} prismas for user ${user.id.substring(0,8)}');
 
       final res = await SupabaseConfig.client
           .from('user_prisma_collections')
@@ -313,14 +315,14 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
           .inFilter('prisma_id', prismaIds);
 
       final rows = res as List<dynamic>? ?? [];
-      if (kDebugMode) print('[MapData] _fetchPrismaCooldowns: got ${rows.length} collection records from DB');
+      _log.info('_fetchPrismaCooldowns: got ${rows.length} collection records from DB');
 
       final map = <String, PrismaCooldown>{};
       for (final row in rows) {
         final prismaId = row['prisma_id'] as String?;
         final collectedAt = DateTime.tryParse(row['collected_at'] as String? ?? '');
         if (prismaId == null || collectedAt == null) {
-          if (kDebugMode) print('[MapData]   ⚠️ skipping row: prismaId=$prismaId collectedAt=${row['collected_at']}');
+          _log.warn('  ⚠️ skipping row: prismaId=$prismaId collectedAt=${row['collected_at']}');
           continue;
         }
         final prisma = prismas.firstWhere(
@@ -328,7 +330,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
           orElse: () => const PrismaItem(id: '', location: LatLng(0, 0), rarity: 'common', shardValue: 0, respawnHours: 1),
         );
         if (prisma.id.isEmpty) {
-          if (kDebugMode) print('[MapData]   ⚠️ skipping: prisma $prismaId not found in local list');
+          _log.warn('  ⚠️ skipping: prisma $prismaId not found in local list');
           continue;
         }
         map[prismaId] = PrismaCooldown(
@@ -336,11 +338,11 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
           collectedAt: collectedAt,
           respawnHours: prisma.respawnHours,
         );
-        if (kDebugMode) print('[MapData]   🔒 loaded cooldown: ${prismaId.substring(0,8)} ${prisma.rarity} collected=${collectedAt.toIso8601String()} respawn=${prisma.respawnHours}h expired=${map[prismaId]!.isExpired}');
+        _log.info('  🔒 loaded cooldown: ${prismaId.substring(0,8)} ${prisma.rarity} collected=${collectedAt.toIso8601String()} respawn=${prisma.respawnHours}h expired=${map[prismaId]!.isExpired}');
       }
       return map;
     } catch (e) {
-      if (kDebugMode) print('[MapData] Cooldown fetch error: $e');
+      _log.warn('Cooldown fetch error: $e');
       return state.prismaCooldowns;
     }
   }
@@ -357,7 +359,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
       final rows = res as List<dynamic>? ?? [];
       return rows.map((r) => PublicTrailSegment.fromJson(r as Map<String, dynamic>)).toList();
     } catch (e) {
-      if (kDebugMode) print('[MapData] Public trails error: $e');
+      _log.warn('Public trails error: $e');
       return state.publicTrails;
     }
   }
@@ -367,13 +369,13 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
   /// On critical DB failure, the optimistic cooldown is reverted.
   Future<void> collectPrisma(String prismaId, int shardValue, int respawnHours) async {
     if (_collecting.contains(prismaId)) {
-      if (kDebugMode) print('[MapData] ⚠️ collectPrisma skipped: $prismaId already being collected');
+      _log.info('⚠️ collectPrisma skipped: $prismaId already being collected');
       return;
     }
 
     // Safety: reject if this prisma is already on cooldown
     if (state.isPrismaOnCooldown(prismaId)) {
-      if (kDebugMode) print('[MapData] ⚠️ collectPrisma BLOCKED: $prismaId is on cooldown');
+      _log.info('⚠️ collectPrisma BLOCKED: $prismaId is on cooldown');
       return;
     }
 
@@ -381,7 +383,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
 
     final user = SupabaseConfig.currentUser;
     if (user == null) {
-      if (kDebugMode) print('[MapData] ⚠️ collectPrisma skipped: no authenticated user');
+      _log.info('⚠️ collectPrisma skipped: no authenticated user');
       _collecting.remove(prismaId);
       return;
     }
@@ -389,7 +391,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
     final collectedAt = DateTime.now().toUtc();
 
     // 1. Optimistic UI — register local cooldown FIRST so the marker ghosts immediately
-    if (kDebugMode) print('[MapData] 🔒 Setting cooldown for $prismaId (respawn: ${respawnHours}h, value: +$shardValue)');
+    _log.info('🔒 Setting cooldown for $prismaId (respawn: ${respawnHours}h, value: +$shardValue)');
     final updatedCooldowns = Map<String, PrismaCooldown>.from(state.prismaCooldowns);
     updatedCooldowns[prismaId] = PrismaCooldown(
       prismaId: prismaId,
@@ -400,7 +402,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
 
     try {
       // 2. Upsert collection log — use composite unique constraint for conflict detection
-      if (kDebugMode) print('[MapData] 💾 Upserting collection log for $prismaId');
+      _log.info('💾 Upserting collection log for $prismaId');
       await SupabaseConfig.client.from('user_prisma_collections').upsert({
         'user_id': user.id,
         'prisma_id': prismaId,
@@ -409,7 +411,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
       }, onConflict: 'user_id, prisma_id');
 
       // 3. Increment profile shards
-      if (kDebugMode) print('[MapData] 💎 Incrementing shards by $shardValue');
+      _log.info('💎 Incrementing shards by $shardValue');
       final profileRes = await SupabaseConfig.client
           .from('profiles')
           .select('prisma_shards')
@@ -432,12 +434,12 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
           'is_public': false,
         });
       } catch (feedError) {
-        if (kDebugMode) print('[MapData] ⚠️ social_feed insert failed (non-critical): $feedError');
+        _log.warn('⚠️ social_feed insert failed (non-critical): $feedError');
       }
 
-      if (kDebugMode) print('[MapData] ✅ Collected prisma $prismaId (+$shardValue shards)');
+      _log.info('✅ Collected prisma $prismaId (+$shardValue shards)');
     } catch (e) {
-      if (kDebugMode) print('[MapData] ❌ collectPrisma DB error — reverting cooldown: $e');
+      _log.error('collectPrisma DB error — reverting cooldown: $e');
       // On critical DB failure, revert the optimistic cooldown so the user can retry
       final reverted = Map<String, PrismaCooldown>.from(state.prismaCooldowns);
       reverted.remove(prismaId);

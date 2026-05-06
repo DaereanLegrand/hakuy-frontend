@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -12,9 +11,12 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/theme_provider.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../social/providers/social_feed_provider.dart';
 import '../models/track_point.dart';
+
+final _log = AppLogger('Tracking');
 
 // ── Helper: speed entry with timestamp ─────────────────────────────────────────
 class _SpeedEntry {
@@ -156,12 +158,17 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
 
   // ── Permissions ───────────────────────────────────────────
   Future<bool> _checkPermissions() async {
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
+    try {
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      return permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always;
+    } catch (e) {
+      _log.warn('Permission check failed: $e');
+      return false;
     }
-    return permission != LocationPermission.denied &&
-        permission != LocationPermission.deniedForever;
   }
 
   // ── Start ─────────────────────────────────────────────────
@@ -199,45 +206,61 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       saving: false,
     );
 
-    _positionSub = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.bestForNavigation,
-        distanceFilter: 5,
-      ),
-    ).listen(_onPosition);
+    try {
+      _positionSub = Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+          distanceFilter: 5,
+        ),
+      ).listen(
+        _onPosition,
+        onError: (e) {
+          _log.error('GPS stream error: $e');
+          state = state.copyWith(error: 'Error del GPS: $e');
+        },
+      );
 
-    _barometerSub = barometerEventStream(samplingPeriod: SensorInterval.normalInterval)
-        .listen((e) {
-          _currentAltitude = _pressureToAltitude(e.pressure);
-          if (kDebugMode) {
-            print('[Tracking] Barometer: ${e.pressure.toStringAsFixed(1)} hPa → ${_currentAltitude.toStringAsFixed(1)} m');
-          }
-        });
+      _barometerSub = barometerEventStream(samplingPeriod: SensorInterval.normalInterval)
+          .listen(
+            (e) {
+              _currentAltitude = _pressureToAltitude(e.pressure);
+              _log.info('Barometer: ${e.pressure.toStringAsFixed(1)} hPa → ${_currentAltitude.toStringAsFixed(1)} m');
+            },
+            onError: (e) {
+              _log.warn('Barometer stream error (altitude disabled): $e');
+              // Barometer not available on this device — altitude stays 0 (non-fatal)
+            },
+          );
 
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (state.status == TrackingStatus.active && _lastResumeTime != null) {
-        state = state.copyWith(
-          elapsed: _accumulatedElapsed + DateTime.now().difference(_lastResumeTime!),
-        );
-      }
-    });
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (state.status == TrackingStatus.active && _lastResumeTime != null) {
+          state = state.copyWith(
+            elapsed: _accumulatedElapsed + DateTime.now().difference(_lastResumeTime!),
+          );
+        }
+      });
 
-    if (kDebugMode) print('[Tracking] GPS stream started');
+      _log.info('GPS stream started');
+    } catch (e) {
+      _log.error('Failed to start streams: $e');
+      state = state.copyWith(
+        status: TrackingStatus.idle,
+        error: 'No se pudo iniciar el seguimiento: $e',
+      );
+    }
   }
 
   // ── Position Handler ──────────────────────────────────────
   void _onPosition(Position pos) {
-    if (kDebugMode) {
-      print('[Tracking] Raw GPS: lat=${pos.latitude.toStringAsFixed(6)} lng=${pos.longitude.toStringAsFixed(6)} '
-          'speed=${(pos.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${pos.accuracy}m');
-    }
+    _log.info('Raw GPS: lat=${pos.latitude.toStringAsFixed(6)} lng=${pos.longitude.toStringAsFixed(6)} '
+        'speed=${(pos.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${pos.accuracy}m');
 
     if (!_kalmanSeeded) {
       _lat = pos.latitude;
       _lng = pos.longitude;
       _kalmanSeeded = true;
       _kalmanP = 1;
-      if (kDebugMode) print('[Tracking] Kalman seeded: lat=$_lat lng=$_lng');
+      _log.info('Kalman seeded: lat=$_lat lng=$_lng');
     } else {
       _kalmanP += _kalmanQ;
       _kalmanK  = _kalmanP / (_kalmanP + _kalmanR);
@@ -255,7 +278,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
         ? rawSpeed
         : _speedTimeWindow.map((e) => e.s).reduce((a, b) => a + b) / _speedTimeWindow.length;
 
-    if (kDebugMode) print('[Tracking] Speed window: ${_speedTimeWindow.length} entries, smooth=$smoothSpeed');
+    _log.info('Speed window: ${_speedTimeWindow.length} entries, smooth=$smoothSpeed');
     if (smoothSpeed > _maxSpeedKmh) _maxSpeedKmh = smoothSpeed;
 
     // Slope from barometer
@@ -295,7 +318,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       final last = state.points.last;
       final delta = Geolocator.distanceBetween(last.latitude, last.longitude, _lat, _lng);
       newDist += delta;
-      if (kDebugMode) print('[Tracking] Distance delta=${delta.toStringAsFixed(1)}m total=${newDist.toStringAsFixed(1)}m');
+      _log.info('Distance delta=${delta.toStringAsFixed(1)}m total=${newDist.toStringAsFixed(1)}m');
     }
 
     final point = TrackPoint(
@@ -323,7 +346,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 
   Future<void> stopTracking() async {
-    if (kDebugMode) print('[Tracking] Stopping, points count=${state.points.length}');
+    _log.info('Stopping, points count=${state.points.length}');
 
     await _positionSub?.cancel();
     await _barometerSub?.cancel();
@@ -346,7 +369,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
         endedAt: endedAt,
         points: List.from(state.points),
       ));
-      if (kDebugMode) print('[Tracking] lastRide computed: dist=${state.distanceMeters}m');
+      _log.info('lastRide computed: dist=${state.distanceMeters}m');
     }
 
     _speedTimeWindow.clear();
@@ -363,7 +386,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('tracking_in_progress', false);
 
-    if (kDebugMode) print('[Tracking] Stopped, lastRide=${state.lastRide != null ? "present" : "null"}');
+    _log.info('Stopped, lastRide=${state.lastRide != null ? "present" : "null"}');
   }
 
   // ── Bulk segment insert ────────────────────────────────────
@@ -391,11 +414,11 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       try {
         await SupabaseConfig.client.from('trail_segments').insert(rows);
       } catch (e) {
-        if (kDebugMode) print('[Tracking] Segment batch insert error: $e');
+        _log.error('Segment batch insert error: $e');
         throw e; // rethrow so caller knows save failed
       }
     }
-    if (kDebugMode) print('[Tracking] Inserted ${points.length} segments for ride $rideId');
+    _log.info('Inserted ${points.length} segments for ride $rideId');
   }
 
   // ── Publish ─────────────────────────────────────────────────
@@ -408,7 +431,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     final user = SupabaseConfig.currentUser;
     if (ride == null || user == null) return;
 
-    if (kDebugMode) print('[Tracking] makeRidePublic: name="$name" desc="$description" photos=${photos.length}');
+    _log.info('makeRidePublic: name="$name" desc="$description" photos=${photos.length}');
 
     state = state.copyWith(saving: true);
     try {
@@ -445,9 +468,9 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       await _uploadRidePhotos(rideId, photos);
 
       state = state.copyWith(saving: false, clearLastRide: true);
-      if (kDebugMode) print('[Tracking] Ride published: $rideId');
+      _log.info('Ride published: $rideId');
     } catch (e) {
-      if (kDebugMode) print('[Tracking] makeRidePublic error: $e');
+      _log.error('makeRidePublic error: $e');
       state = state.copyWith(saving: false, error: 'No se pudo publicar la ruta: $e');
     }
   }
@@ -465,7 +488,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       return;
     }
 
-    if (kDebugMode) print('[Tracking] saveRidePrivate: name="$name" desc="$description" photos=${photos.length}');
+    _log.info('saveRidePrivate: name="$name" desc="$description" photos=${photos.length}');
 
     state = state.copyWith(saving: true);
     try {
@@ -496,16 +519,16 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       await _uploadRidePhotos(rideId, photos);
 
       state = state.copyWith(saving: false, clearLastRide: true);
-      if (kDebugMode) print('[Tracking] Ride saved privately: $rideId');
+      _log.info('Ride saved privately: $rideId');
     } catch (e) {
-      if (kDebugMode) print('[Tracking] saveRidePrivate error: $e');
+      _log.error('saveRidePrivate error: $e');
       state = state.copyWith(saving: false, error: 'No se pudo guardar la ruta: $e');
     }
   }
 
   // ── Discard ─────────────────────────────────────────────────
   void discardRide() {
-    if (kDebugMode) print('[Tracking] discardRide');
+    _log.info('discardRide');
     state = state.copyWith(clearLastRide: true);
   }
 
@@ -527,7 +550,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
         'ride_id': rideId, 'photo_url': publicUrl,
       });
     }
-    if (kDebugMode) print('[Tracking] Uploaded ${photos.length} photos for ride $rideId');
+    _log.info('Uploaded ${photos.length} photos for ride $rideId');
   }
 
   // ── Local Resume Check ──────────────────────────────────────
