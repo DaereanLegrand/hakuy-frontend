@@ -1,4 +1,4 @@
-.PHONY: install test build run clean dev supabase-start supabase-stop supabase-status supabase-reset build-local ipa-local ipa
+.PHONY: install test build run clean dev supabase-start supabase-stop supabase-status supabase-reset build-local ipa-local ipa ios-install
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 
@@ -103,6 +103,27 @@ build-local:
 ## Build unsigned .ipa with local Supabase (shorthand)
 ipa-local:
 	@$(MAKE) build-local TARGET=ios
+
+# ── iOS Device Install ───────────────────────────────────────────────────────
+
+## Build .ipa on macvm, pull it back, and sideload via AltServer.
+## Requires: ssh macvm, scp, altserver, and Anisette server running locally.
+## Override defaults via env or make vars:
+##   IOS_UDID, APPLE_ID, APPLE_PASSWORD
+IOS_UDID      ?= 00008110-000254960A79401E
+APPLE_ID      ?= burner.dom@icloud.com
+APPLE_PASSWORD ?=
+
+ios-install:
+	ssh macvm "zsh -c 'source ~/.zprofile; source ~/.zshrc 2>/dev/null; export PATH; cd /Users/daerean/Codes/juega-app-2 && make SHELL=/bin/zsh build-local TARGET=ios'"
+	mkdir -p ./build/ios/ipa
+	scp macvm:/Users/daerean/Codes/juega-app-2/build/ios/ipa/juega.ipa ./build/ios/ipa/
+	@if [ -z "$(APPLE_PASSWORD)" ]; then \
+		echo "❌  APPLE_PASSWORD is not set. Export it or pass it via make:  make ios-install APPLE_PASSWORD=..."; \
+		exit 1; \
+	fi
+	ALTSERVER_ANISETTE_SERVER="http://127.0.0.1:6969" \
+	altserver -u $(IOS_UDID) -a $(APPLE_ID) -p $(APPLE_PASSWORD) ./build/ios/ipa/juega.ipa
 
 ## Install APK via ADB (Agnostic: Works for Waydroid, Emulator, or Physical)
 install:
