@@ -114,10 +114,6 @@ build-local:
 ipa-local:
 	@$(MAKE) build-local TARGET=ios
 
-## Build unsigned release .ipa (shorthand)
-ipa:
-	@$(MAKE) build TARGET=ios
-
 ## Install APK via ADB (Agnostic: Works for Waydroid, Emulator, or Physical)
 install:
 	adb install -r build/app/outputs/flutter-apk/app-release.apk
