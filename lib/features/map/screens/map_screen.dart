@@ -8,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_router.dart';
@@ -74,8 +75,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           TextButton(
             onPressed: () async {
               Navigator.of(ctx).pop();
-              // Just clear the local flag
               ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
+              // Clear the SharedPreferences flag so the dialog won't reappear
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setBool('tracking_in_progress', false);
             },
             child: Text('Descartar',
               style: AppTypography.labelMedium(JuegaColors.error)),
