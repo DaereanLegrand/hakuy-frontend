@@ -30,7 +30,9 @@ class FeedScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: bg,
-      body: SafeArea(bottom: false, child: CustomScrollView(
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
@@ -103,7 +105,7 @@ class FeedScreen extends ConsumerWidget {
                 ),
               ),
           ],
-      ),
+        ),
       ),
     );
   }

@@ -240,10 +240,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
                       ],
                     )
                   : ListView.separated(
-                      padding: EdgeInsets.fromLTRB(
-                        16, 16, 16,
-                        16 + MediaQuery.of(context).padding.bottom + 80,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                       itemCount: state.zones.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {

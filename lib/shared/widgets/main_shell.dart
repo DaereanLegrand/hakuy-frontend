@@ -6,31 +6,12 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/router/app_router.dart';
 import 'premium_card.dart';
 
-class MainShell extends ConsumerStatefulWidget {
+class MainShell extends ConsumerWidget {
   final Widget child;
   const MainShell({super.key, required this.child});
 
   @override
-  ConsumerState<MainShell> createState() => _MainShellState();
-}
-
-class _MainShellState extends ConsumerState<MainShell> {
-  final _navBarKey = GlobalKey();
-  double _bottomNavBarHeight = 80;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final box = _navBarKey.currentContext?.findRenderObject() as RenderBox?;
-      if (box != null && box.hasSize) {
-        setState(() => _bottomNavBarHeight = box.size.height);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).matchedLocation;
 
     int selectedIndex(String loc) {
@@ -44,26 +25,20 @@ class _MainShellState extends ConsumerState<MainShell> {
 
     return Scaffold(
       extendBody: true,
-      body: Padding(
-        padding: EdgeInsets.only(bottom: _bottomNavBarHeight),
-        child: widget.child.animate(key: ValueKey(location))
-            .fadeIn(duration: 300.ms, curve: Curves.easeOut)
-            .slideX(begin: 0.05, end: 0, duration: 300.ms, curve: Curves.easeOut),
-      ),
-      bottomNavigationBar: SizedBox(
-        key: _navBarKey,
-        child: _FloatingNavBar(
-          selectedIndex: selectedIndex(location),
-          onTap: (i) {
-            switch (i) {
-              case 0: context.go(Routes.map);
-              case 1: context.go(Routes.feed);
-              case 2: context.go(Routes.leaderboard);
-              case 3: context.go(Routes.profile);
-              case 4: context.go(Routes.settings);
-            }
-          },
-        ),
+      body: child.animate(key: ValueKey(location))
+          .fadeIn(duration: 300.ms, curve: Curves.easeOut)
+          .slideX(begin: 0.05, end: 0, duration: 300.ms, curve: Curves.easeOut),
+      bottomNavigationBar: _FloatingNavBar(
+        selectedIndex: selectedIndex(location),
+        onTap: (i) {
+          switch (i) {
+            case 0: context.go(Routes.map);
+            case 1: context.go(Routes.feed);
+            case 2: context.go(Routes.leaderboard);
+            case 3: context.go(Routes.profile);
+            case 4: context.go(Routes.settings);
+          }
+        },
       ),
     );
   }
@@ -89,9 +64,10 @@ class _FloatingNavBar extends StatelessWidget {
       (Icons.settings_outlined,    Icons.settings),
     ];
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-      child: PremiumCard(
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+        child: PremiumCard(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           borderRadius: 24,
           blur: 20,
@@ -135,6 +111,7 @@ class _FloatingNavBar extends StatelessWidget {
             }),
           ),
         ),
+      ),
     );
   }
 }

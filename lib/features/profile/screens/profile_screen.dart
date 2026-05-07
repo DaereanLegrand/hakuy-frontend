@@ -254,7 +254,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
           if (profileState.rides.isEmpty)
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
               sliver: SliverToBoxAdapter(
                 child: PremiumCard(
                   padding: const EdgeInsets.all(24),
@@ -273,7 +273,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             )
           else
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
               sliver: SliverList.builder(
                 itemCount: profileState.rides.length,
                 itemBuilder: (_, i) {
