@@ -38,7 +38,7 @@ class LeaderboardScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: bg,
-      body: Column(
+      body: SafeArea(bottom: false, child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
@@ -95,6 +95,7 @@ class LeaderboardScreen extends ConsumerWidget {
               ),
             ],
           ],
+      ),
       ),
     );
   }
