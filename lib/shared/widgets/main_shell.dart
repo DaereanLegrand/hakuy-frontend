@@ -89,11 +89,9 @@ class _FloatingNavBar extends StatelessWidget {
       (Icons.settings_outlined,    Icons.settings),
     ];
 
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-        child: PremiumCard(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+      child: PremiumCard(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           borderRadius: 24,
           blur: 20,
@@ -137,7 +135,6 @@ class _FloatingNavBar extends StatelessWidget {
             }),
           ),
         ),
-      ),
     );
   }
 }
