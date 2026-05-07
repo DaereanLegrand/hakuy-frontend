@@ -143,3 +143,29 @@ LeaderboardScreen (ConsumerWidget)
 ```
 
 **Current:** Query `monthly_leaderboard` for current `year_month` joined with `profiles`, sorted by computed score (speed×25% + distance×25% + elevation×20% + prisma_count×15% + shards×15%) DESC, then ranks assigned dynamically in Dart. Top 3 → `_Podium`, remainder → `_LeaderboardRow`.
+
+## Privacy Zone Flow
+
+```
+User taps "Zonas de privacidad" in Settings
+  → PrivacyZonesScreen.initState → privacyZoneProvider.notifier.fetchZones()
+    → SELECT * FROM privacy_zones WHERE user_id = auth.uid()
+
+Tap "Agregar zona" (FAB)
+  → Geolocator.getCurrentPosition()
+  → Dialog: name (default "Mi zona"), radius (default 100m)
+  → privacyZoneProvider.notifier.addZone(name, lat, lng, radius)
+    → INSERT INTO privacy_zones (user_id, name, location, radius_m, is_active)
+    → refresh zones list
+
+Tap delete icon on a zone
+  → Confirm dialog → privacyZoneProvider.notifier.deleteZone(id)
+    → DELETE FROM privacy_zones WHERE id = ? AND user_id = auth.uid()
+    → Remove from local state immediately
+```
+
+### Fog of War Effect
+When the `public_trails` view is queried for the public map:
+1. Admin zones (`user_id IS NULL`) block ALL trail segments within their radius
+2. User zones block ONLY segments belonging to that user's rides
+3. Both types are evaluated via `ST_DWithin` in the `public_trails` view

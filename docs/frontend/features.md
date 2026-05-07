@@ -99,9 +99,25 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 ### SettingsScreen
 - **Visual Section:** Theme toggle (cycles auto/light/dark)
 - **Depuración Section:** Link to `DebugLogScreen` — reads `juega_debug.log`, supports copy-to-clipboard and clearing
-- **Privacy Section:** Route public default (placeholder), time obfuscation (placeholder), privacy zones (placeholder)
+- **Privacy Section:** Route public default (placeholder), time obfuscation (placeholder), privacy zones (`PrivacyZonesScreen`)
 - **Account Section:** Team assignment (placeholder), Sign Out → `/login`
 - **Version Footer:** `Juega! v1.0.0 — Arequipa, Perú`
+
+### Privacy Zones Screen (`privacy_zones_screen.dart` [PRIV-*])
+- Shows a list of user-defined privacy zones (geofenced areas where trail data is redacted from public view)
+- Each zone displayed as a card with name, radius, and coordinates
+- Swipe-to-refresh and pull-to-refresh support
+- Empty state with explanation when no zones exist
+- **Add Zone:** FAB button → requests GPS permission → gets current location → dialog for name/radius → inserts via `privacyZoneProvider`
+- **Delete Zone:** Delete icon per card → confirmation dialog → removes via `privacyZoneProvider`
+
+### Privacy Zone Provider (`providers/privacy_zone_provider.dart` [PRIV-*])
+- **PrivacyZone** model [PRIV-001] — id, name, location (LatLng), radiusM, isActive
+- **PrivacyZoneState** [PRIV-002] — zones list, loading, error
+- **PrivacyZoneNotifier** [PRIV-003]:
+  - `fetchZones()` [PRIV-004] — loads user's zones from `privacy_zones` table (filtered by `user_id`)
+  - `addZone()` [PRIV-005] — inserts a new zone with WKT point format
+  - `deleteZone()` [PRIV-006] — deletes a zone by id (with user_id guard)
 
 ## Minigames (`features/minigames/`)
 

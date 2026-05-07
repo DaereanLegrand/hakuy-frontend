@@ -9,6 +9,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../auth/providers/auth_provider.dart';
 import 'debug_log_screen.dart';
+import 'privacy_zones_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -101,7 +102,9 @@ class SettingsScreen extends ConsumerWidget {
                     accent: accent,
                     text: text,
                     muted: muted,
-                    onTap: () {},
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const PrivacyZonesScreen()),
+                    ),
                   ),
                 ],
               ).animate(delay: 100.ms).fadeIn(),

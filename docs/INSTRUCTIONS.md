@@ -137,6 +137,7 @@ Every structural element in the source code is tagged with a unique annotation:
 | `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `models/track_point.dart`, `screens/tracking_screen.dart`, `screens/ride_summary_screen.dart` |
 | `FEED` | `lib/features/social/providers/social_feed_provider.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
+| `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart` |
 
 **Example:** `// [MAPD-016]` → `lib/features/map/providers/map_data_provider.dart`, element #16 (`collectPrisma` function).
 
