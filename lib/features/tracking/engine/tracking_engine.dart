@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -451,12 +452,16 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     _log.info('makeRidePublic: name="$name" desc="$description" photos=${photos.length}');
 
     state = state.copyWith(saving: true);
+    String? rideId;
+    final photoPaths = <String>[];
     try {
+      rideId = const Uuid().v4();
       final coordsStr = ride.points.map((p) => '${p.longitude} ${p.latitude}').join(',');
       final routeWkt = 'LINESTRING($coordsStr)';
       final expiresAt = ride.endedAt.add(Duration(days: AppConstants.trailExpiryDays));
 
-      final res = await SupabaseConfig.client.from('rides').insert({
+      await SupabaseConfig.client.from('rides').insert({
+        'id': rideId,
         'user_id': user.id,
         'route': routeWkt,
         'started_at': ride.startedAt.toIso8601String(),
@@ -474,7 +479,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
         'description': description,
       }).select('id').single();
 
-      final rideId = res['id'] as String;
+      await _uploadRidePhotos(rideId, photos, photoPaths);
       await _insertAllSegments(rideId, ride.points);
 
       await _ref.read(socialFeedProvider.notifier).insertRideFeedEvent(
@@ -482,12 +487,13 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
         durationS: ride.durationSeconds, isPublic: true,
       );
 
-      await _uploadRidePhotos(rideId, photos);
-
       state = state.copyWith(saving: false, clearLastRide: true);
       _log.info('Ride published: $rideId');
     } catch (e) {
       _log.error('makeRidePublic error: $e');
+      if (rideId != null) {
+        await _cleanupRide(rideId, photoPaths);
+      }
       state = state.copyWith(saving: false, error: 'No se pudo publicar la ruta: $e');
     }
   }
@@ -508,12 +514,16 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     _log.info('saveRidePrivate: name="$name" desc="$description" photos=${photos.length}');
 
     state = state.copyWith(saving: true);
+    String? rideId;
+    final photoPaths = <String>[];
     try {
+      rideId = const Uuid().v4();
       final coordsStr = ride.points.map((p) => '${p.longitude} ${p.latitude}').join(',');
       final routeWkt = 'LINESTRING($coordsStr)';
       final expiresAt = ride.endedAt.add(Duration(days: AppConstants.trailExpiryDays));
 
-      final res = await SupabaseConfig.client.from('rides').insert({
+      await SupabaseConfig.client.from('rides').insert({
+        'id': rideId,
         'user_id': user.id,
         'route': routeWkt,
         'started_at': ride.startedAt.toIso8601String(),
@@ -531,14 +541,16 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
         'description': description,
       }).select('id').single();
 
-      final rideId = res['id'] as String;
+      await _uploadRidePhotos(rideId, photos, photoPaths);
       await _insertAllSegments(rideId, ride.points);
-      await _uploadRidePhotos(rideId, photos);
 
       state = state.copyWith(saving: false, clearLastRide: true);
       _log.info('Ride saved privately: $rideId');
     } catch (e) {
       _log.error('saveRidePrivate error: $e');
+      if (rideId != null) {
+        await _cleanupRide(rideId, photoPaths);
+      }
       state = state.copyWith(saving: false, error: 'No se pudo guardar la ruta: $e');
     }
   }
@@ -553,21 +565,57 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   Future<void> _uploadRidePhotos(
     String rideId,
     List<({String name, Uint8List bytes})> photos,
+    List<String> uploadedPaths,
   ) async {
     if (photos.isEmpty) return;
     final uuid = const Uuid();
     for (final photo in photos) {
-      final ext = photo.name.split('.').last;
-      final fileName = '${uuid.v4()}.$ext';
+      final ext = photo.name.split('.').last.toLowerCase();
+      Uint8List bytes = photo.bytes;
+      String finalExt = ext;
+
+      if (ext == 'heic') {
+        try {
+          final codec = await ui.instantiateImageCodec(photo.bytes);
+          final frame = await codec.getNextFrame();
+          final byteData = await frame.image.toByteData(
+            format: ui.ImageByteFormat.png,
+          );
+          if (byteData != null) {
+            bytes = byteData.buffer.asUint8List();
+            finalExt = 'png';
+          }
+        } catch (e) {
+          _log.warn('HEIC conversion failed, uploading as-is: $e');
+        }
+      }
+
+      final fileName = '${uuid.v4()}.$finalExt';
       final path = '$rideId/$fileName';
+      final fileOptions = finalExt == 'png'
+          ? FileOptions(upsert: true, contentType: 'image/png')
+          : const FileOptions(upsert: true);
       final publicUrl = SupabaseConfig.client.storage.from('ride_photos').getPublicUrl(path);
       await SupabaseConfig.client.storage.from('ride_photos')
-          .uploadBinary(path, photo.bytes, fileOptions: const FileOptions(upsert: true));
+          .uploadBinary(path, bytes, fileOptions: fileOptions);
       await SupabaseConfig.client.from('ride_photos').insert({
         'ride_id': rideId, 'photo_url': publicUrl,
       });
+      uploadedPaths.add(path);
     }
     _log.info('Uploaded ${photos.length} photos for ride $rideId');
+  }
+
+  // ── Rollback ───────────────────────────────────────────────
+  Future<void> _cleanupRide(String rideId, List<String> photoPaths) async {
+    try {
+      await SupabaseConfig.client.from('rides').delete().eq('id', rideId);
+    } catch (_) {}
+    if (photoPaths.isNotEmpty) {
+      try {
+        await SupabaseConfig.client.storage.from('ride_photos').remove(photoPaths);
+      } catch (_) {}
+    }
   }
 
   // ── Local Resume Check ──────────────────────────────────────
