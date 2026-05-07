@@ -115,7 +115,7 @@ APPLE_ID      ?= burner.dom@icloud.com
 APPLE_PASSWORD ?=
 
 ios-install:
-	ssh macvm "zsh -c 'source ~/.zprofile; source ~/.zshrc 2>/dev/null; export PATH; cd /Users/daerean/Codes/juega-app-2 && git pull && make SHELL=/bin/zsh build-local TARGET=ios'"
+	ssh macvm "zsh -c 'source ~/.zprofile; source ~/.zshrc 2>/dev/null; export PATH; cd /Users/daerean/Codes/juega-app-2 && git stash && git pull && make SHELL=/bin/zsh build-local TARGET=ios'"
 	mkdir -p ./build/ios/ipa
 	scp macvm:/Users/daerean/Codes/juega-app-2/build/ios/ipa/juega.ipa ./build/ios/ipa/
 	@if [ -z "$(APPLE_PASSWORD)" ]; then \
