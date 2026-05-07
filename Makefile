@@ -84,16 +84,21 @@ run:
 	flutter run --no-pub
 
 ## Build against local Supabase.
-## PREVIOUS=X  → checkout HEAD~X, build, restore
+## PREVIOUS=X  → checkout HEAD~X, build, restore to HEAD
 ## TARGET=ios  → unsigned .ipa   (AltStore)
 ## (default)   → debug APK       (Android)
 build-local:
-	@_CUR=; \
+	@_REF=$$(git rev-parse --abbrev-ref HEAD); \
+	git stash push -m "build_save" 2>/dev/null; \
 	if [ -n "$(PREVIOUS)" ]; then \
-		_CUR=$$(git rev-parse --abbrev-ref HEAD); \
-		git stash push -m "PREVIOUS_SAVE" 2>/dev/null; \
-		git fetch --quiet 2>/dev/null; \
-		git checkout HEAD~$(PREVIOUS) --quiet; \
+		if ! git checkout HEAD~$(PREVIOUS) --quiet; then \
+			echo "❌  HEAD~$(PREVIOUS) does not exist"; \
+			git checkout $$_REF --quiet; \
+			git stash pop 2>/dev/null; \
+			exit 1; \
+		fi; \
+	else \
+		git pull; \
 	fi; \
 	set -a; . ./supabase/.env.local; set +a; \
 	if [ "$(TARGET)" = "ios" ]; then \
@@ -111,10 +116,9 @@ build-local:
 			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
 			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
 	fi; \
-	if [ -n "$$_CUR" ]; then \
-		git checkout $$_CUR --quiet; \
-		git stash pop 2>/dev/null; \
-	fi
+	git checkout $$_REF --quiet; \
+	git stash pop 2>/dev/null; \
+	true
 
 ## Build unsigned .ipa with local Supabase (shorthand)
 ipa-local:
@@ -132,21 +136,22 @@ APPLE_PASSWORD ?=
 
 ios-install:
 	ssh macvm "zsh -c 'source ~/.zprofile; source ~/.zshrc 2>/dev/null; export PATH; cd /Users/daerean/Codes/juega-app-2 && \
-		_CUR=; \
+		_REF=\$$(git rev-parse --abbrev-ref HEAD); \
+		git stash push -m \"build_save\" 2>/dev/null; \
 		if [ -n \"$(PREVIOUS)\" ]; then \
-			_CUR=\$$(git rev-parse --abbrev-ref HEAD); \
-			git stash push -m \"PREVIOUS_SAVE\" 2>/dev/null; \
-			git fetch --quiet 2>/dev/null; \
-			git checkout HEAD~$(PREVIOUS) --quiet; \
+			if ! git checkout HEAD~$(PREVIOUS) --quiet; then \
+				echo \"❌  HEAD~$(PREVIOUS) does not exist\"; \
+				git checkout \$$_REF --quiet; \
+				git stash pop 2>/dev/null; \
+				exit 1; \
+			fi; \
 		else \
-			git stash; \
 			git pull; \
 		fi && \
 		make SHELL=/bin/zsh build-local TARGET=ios && \
-		if [ -n \"\$$_CUR\" ]; then \
-			git checkout \$$_CUR --quiet; \
-			git stash pop 2>/dev/null; \
-		fi'"
+		git checkout \$$_REF --quiet; \
+		git stash pop 2>/dev/null; \
+		true'"
 	mkdir -p ./build/ios/ipa
 	scp macvm:/Users/daerean/Codes/juega-app-2/build/ios/ipa/juega.ipa ./build/ios/ipa/
 	@if [ -z "$(APPLE_PASSWORD)" ]; then \
@@ -157,19 +162,21 @@ ios-install:
 	altserver -u $(IOS_UDID) -a $(APPLE_ID) -p $(APPLE_PASSWORD) ./build/ios/ipa/juega.ipa
 
 ## Install APK via ADB.
-## PREVIOUS=X  → checkout HEAD~X, install pre-built APK, restore
+## PREVIOUS=X  → checkout HEAD~X, install pre-built APK, restore to HEAD
 install:
-	@_CUR=; \
+	@_REF=$$(git rev-parse --abbrev-ref HEAD); \
+	git stash push -m "install_save" 2>/dev/null; \
 	if [ -n "$(PREVIOUS)" ]; then \
-		_CUR=$$(git rev-parse --abbrev-ref HEAD); \
-		git stash push -m "PREVIOUS_SAVE" 2>/dev/null; \
-		git checkout HEAD~$(PREVIOUS) --quiet; \
+		if ! git checkout HEAD~$(PREVIOUS) --quiet; then \
+			git checkout $$_REF --quiet; \
+			git stash pop 2>/dev/null; \
+			exit 1; \
+		fi; \
 	fi; \
 	adb install -r build/app/outputs/flutter-apk/app-release.apk; \
-	if [ -n "$$_CUR" ]; then \
-		git checkout $$_CUR --quiet; \
-		git stash pop 2>/dev/null; \
-	fi
+	git checkout $$_REF --quiet; \
+	git stash pop 2>/dev/null; \
+	true
 
 ## Launch via ADB (Agnostic: Works for Waydroid, Emulator, or Physical)
 test:
