@@ -90,6 +90,7 @@ class _FloatingNavBar extends StatelessWidget {
     ];
 
     return SafeArea(
+      bottom: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
         child: PremiumCard(
