@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:image/image.dart' as img;
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -573,27 +574,51 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       final ext = photo.name.split('.').last.toLowerCase();
       Uint8List bytes = photo.bytes;
       String finalExt = ext;
+      String? contentType;
 
-      if (ext == 'heic') {
+      final needsConvert = ext == 'heic' || bytes.length > 7 * 1024 * 1024;
+      if (needsConvert) {
         try {
           final codec = await ui.instantiateImageCodec(photo.bytes);
           final frame = await codec.getNextFrame();
-          final byteData = await frame.image.toByteData(
-            format: ui.ImageByteFormat.png,
+          final uiImage = frame.image;
+
+          final rgba = await uiImage.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
           );
-          if (byteData != null) {
-            bytes = byteData.buffer.asUint8List();
-            finalExt = 'png';
+          if (rgba != null) {
+            final w = uiImage.width;
+            final h = uiImage.height;
+            const maxDim = 1920;
+            final scale = (w > h) ? maxDim / w : maxDim / h;
+
+            img.Image decoded = img.Image.fromBytes(
+              width: w,
+              height: h,
+              bytes: rgba.buffer,
+              numChannels: 4,
+            );
+
+            if (scale < 1) {
+              decoded = img.copyResize(decoded,
+                width: (w * scale).round(),
+                height: (h * scale).round(),
+              );
+            }
+
+            bytes = Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
+            finalExt = 'jpg';
+            contentType = 'image/jpeg';
           }
         } catch (e) {
-          _log.warn('HEIC conversion failed, uploading as-is: $e');
+          _log.warn('Image conversion failed, uploading as-is: $e');
         }
       }
 
       final fileName = '${uuid.v4()}.$finalExt';
       final path = '$rideId/$fileName';
-      final fileOptions = finalExt == 'png'
-          ? FileOptions(upsert: true, contentType: 'image/png')
+      final fileOptions = contentType != null
+          ? FileOptions(upsert: true, contentType: contentType)
           : const FileOptions(upsert: true);
       final publicUrl = SupabaseConfig.client.storage.from('ride_photos').getPublicUrl(path);
       await SupabaseConfig.client.storage.from('ride_photos')
