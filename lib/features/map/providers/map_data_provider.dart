@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../../social/providers/social_feed_provider.dart';
 
 final _log = AppLogger('MapData');
 
@@ -233,8 +234,9 @@ class MapDataState {
 // [MAPD-010] MapDataNotifier — manages fetching map data (prismas, pit-stops, trails, cooldowns)
 // and orchestrating prisma collection with optimistic UI updates.
 class MapDataNotifier extends StateNotifier<MapDataState> {
-  MapDataNotifier() : super(const MapDataState());
+  MapDataNotifier(this._ref) : super(const MapDataState());
 
+  final Ref _ref;
   final Set<String> _collecting = {};
 
   // [MAPD-011] fetchAll — loads all map data from Supabase: pit stops, prismas, trails, cooldowns.
@@ -365,18 +367,19 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
   }
 
   // [MAPD-016] collectPrisma — auto-collects a prisma when the user is within range.
-  /// Flow: (1) optimistic cooldown → (2) DB upsert → (3) increment shards → (4) social feed (non-critical).
+  /// Flow: (1) optimistic cooldown → (2) DB upsert → (3) increment shards (via RPC) → (4) social feed (non-critical).
   /// On critical DB failure, the optimistic cooldown is reverted.
-  Future<void> collectPrisma(String prismaId, int shardValue, int respawnHours) async {
+  /// Returns true if the DB persistence succeeded.
+  Future<bool> collectPrisma(String prismaId, int shardValue, int respawnHours, {String rarity = 'bronce'}) async {
     if (_collecting.contains(prismaId)) {
       _log.info('⚠️ collectPrisma skipped: $prismaId already being collected');
-      return;
+      return false;
     }
 
     // Safety: reject if this prisma is already on cooldown
     if (state.isPrismaOnCooldown(prismaId)) {
       _log.info('⚠️ collectPrisma BLOCKED: $prismaId is on cooldown');
-      return;
+      return false;
     }
 
     _collecting.add(prismaId);
@@ -385,7 +388,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
     if (user == null) {
       _log.info('⚠️ collectPrisma skipped: no authenticated user');
       _collecting.remove(prismaId);
-      return;
+      return false;
     }
 
     final collectedAt = DateTime.now().toUtc();
@@ -410,40 +413,34 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
         'shard_value': shardValue,
       }, onConflict: 'user_id, prisma_id');
 
-      // 3. Increment profile shards
-      _log.info('💎 Incrementing shards by $shardValue');
-      final profileRes = await SupabaseConfig.client
-          .from('profiles')
-          .select('prisma_shards')
-          .eq('id', user.id)
-          .single();
-      final currentShards = (profileRes['prisma_shards'] as num?)?.toInt() ?? 0;
-      await SupabaseConfig.client.from('profiles').update({
-        'prisma_shards': currentShards + shardValue,
-      }).eq('id', user.id);
+      // 3. Increment profile shards atomically via RPC
+      _log.info('💎 Incrementing shards by $shardValue (RPC)');
+      await SupabaseConfig.client.rpc('increment_prisma_shards', params: {
+        'p_user_id': user.id,
+        'p_amount': shardValue,
+      });
 
       // 4. Insert social feed event (non-critical — do not block UI on failure)
       try {
-        await SupabaseConfig.client.from('social_feed').insert({
-          'user_id': user.id,
-          'type': 'prisma_earned',
-          'payload': {
-            'prisma_id': prismaId,
-            'shard_value': shardValue,
-          },
-          'is_public': false,
-        });
+        await _ref.read(socialFeedProvider.notifier).insertPrismaFeedEvent(
+          prismaId: prismaId,
+          shardValue: shardValue,
+          rarity: rarity,
+          isPublic: false,
+        );
       } catch (feedError) {
         _log.warn('⚠️ social_feed insert failed (non-critical): $feedError');
       }
 
       _log.info('✅ Collected prisma $prismaId (+$shardValue shards)');
+      return true;
     } catch (e) {
       _log.error('collectPrisma DB error — reverting cooldown: $e');
       // On critical DB failure, revert the optimistic cooldown so the user can retry
       final reverted = Map<String, PrismaCooldown>.from(state.prismaCooldowns);
       reverted.remove(prismaId);
       state = state.copyWith(prismaCooldowns: reverted);
+      return false;
     } finally {
       _collecting.remove(prismaId);
     }
@@ -452,5 +449,5 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
 
 // [MAPD-017] mapDataProvider — Riverpod provider for map data state.
 final mapDataProvider = StateNotifierProvider<MapDataNotifier, MapDataState>(
-  (ref) => MapDataNotifier(),
+  (ref) => MapDataNotifier(ref),
 );

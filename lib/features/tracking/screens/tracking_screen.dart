@@ -10,6 +10,7 @@ import '../../../core/utils/app_logger.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../../shared/widgets/premium_card.dart';
 
+// [TRACK-023] TrackingScreen — full-screen HUD showing altitude, elapsed timer, speedometer with shimmer, cockpit card (distance, slope, intensity meter), error banner with retry, and stop button.
 class TrackingScreen extends ConsumerStatefulWidget {
   const TrackingScreen({super.key});
 
@@ -20,6 +21,7 @@ class TrackingScreen extends ConsumerStatefulWidget {
 class _TrackingScreenState extends ConsumerState<TrackingScreen> {
   final _log = AppLogger('TrackingScreen');
 
+  // [TRACK-024] initState — auto-starts tracking on first frame, guarded to prevent restart on back-nav (checks status != active).
   @override
   void initState() {
     super.initState();
@@ -31,6 +33,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     });
   }
 
+  // [TRACK-025] _stop — stops tracking, then navigates to /ride-summary (if lastRide exists) or pops to map.
   Future<void> _stop() async {
     await ref.read(trackingProvider.notifier).stopTracking();
     if (!mounted) return;
@@ -52,6 +55,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     }
   }
 
+  // [TRACK-026] _retrySave — retries stopTracking after a previous error.
   void _retrySave() {
     ref.read(trackingProvider.notifier).stopTracking();
   }

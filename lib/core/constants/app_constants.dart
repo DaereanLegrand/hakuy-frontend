@@ -15,8 +15,11 @@ class AppConstants {
   /// Minimum speed (km/h) to consider user "moving"
   static const double minMovingSpeedKmh = 5.0;
 
-  /// Minimum distance (meters) between GPS points to record
-  static const double minDistanceFilterMeters = 5.0;
+  /// Minimum distance (meters) between GPS points for tracking engine
+  static const int minDistanceFilterMeters = 5;
+
+  /// Minimum distance (meters) between GPS points for map screen (proximity checks)
+  static const int mapGpsDistanceFilterMeters = 10;
 
   // [CONST-003] Trail — rendering & expiry
   /// How many days trail segments persist on the public map

@@ -135,7 +135,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _positionSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.bestForNavigation,
-        distanceFilter: 10,
+        distanceFilter: AppConstants.mapGpsDistanceFilterMeters,
       ),
     ).listen(
       (pos) {
@@ -179,13 +179,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       );
       _log.info('  ${prisma.rarity} dist=${dist.toStringAsFixed(1)}m');
       if (dist <= 50.0) {
-        _triggerPrismaCollect(prisma.id, prisma.shardValue, prisma.respawnHours);
+        _triggerPrismaCollect(prisma.id, prisma.shardValue, prisma.respawnHours, rarity: prisma.rarity);
       }
     }
   }
 
   // [MAPS-008] _triggerPrismaCollect — persists collection immediately, plays coin-flip animation independently.
-  void _triggerPrismaCollect(String prismaId, int shardValue, int respawnHours) {
+  void _triggerPrismaCollect(String prismaId, int shardValue, int respawnHours, {String rarity = 'bronce'}) {
     if (_collectingPrismaIds.contains(prismaId)) return;
     // Redundant guard: provider cooldown may already be registered
     final mapData = ref.read(mapDataProvider);
@@ -197,10 +197,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     setState(() => _collectingPrismaIds.add(prismaId));
 
     // Persist immediately — do not couple to animation
-    ref.read(mapDataProvider.notifier).collectPrisma(prismaId, shardValue, respawnHours)
-        .then((_) {
-      // Only increment local shards after DB write succeeds
-      ref.read(profileProvider.notifier).incrementLocalShards(shardValue);
+    ref.read(mapDataProvider.notifier).collectPrisma(prismaId, shardValue, respawnHours, rarity: rarity)
+        .then((success) {
+      if (success) {
+        ref.read(profileProvider.notifier).incrementLocalShards(shardValue);
+      }
     });
 
     // Coin-flip animation runs independently for ~1.2s
@@ -979,10 +980,10 @@ class _PrismaMarkerState extends State<_PrismaMarker> with SingleTickerProviderS
 
   Color get _baseColor {
     switch (widget.rarity) {
-      case 'bronce': return const Color(0xFF8B4513); // brown
-      case 'plata':  return const Color(0xFFC0C0C0); // silver
-      case 'oro':    return const Color(0xFFFFD700); // gold
-      default:       return const Color(0xFF8B4513);
+      case 'bronce': return JuegaColors.prismaBronce;
+      case 'plata':  return JuegaColors.prismaPlata;
+      case 'oro':    return JuegaColors.prismaOro;
+      default:       return JuegaColors.prismaBronce;
     }
   }
 

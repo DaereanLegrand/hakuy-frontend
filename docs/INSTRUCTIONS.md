@@ -24,15 +24,19 @@ $(pwd) = /home/daerean/Codes/juega-app-2
 lib/                               # Flutter application source
 ├── main.dart                       # Entry point
 ├── core/                            # Cross-cutting concerns
+│   ├── audio/                       # Audio assets (empty, future)
 │   ├── constants/
-│   │   └── app_constants.dart       # All app-wide constants [CONST-*]
+│   │   └── app_constants.dart       # App-wide constants [CONST-*]
+│   ├── haptic/                      # Haptic feedback (empty, future)
 │   ├── router/
 │   │   └── app_router.dart          # GoRouter routes + auth guards
-│   └── theme/
-│       ├── app_colors.dart          # Color palettes [COLOR-*]
-│       ├── app_theme.dart           # ThemeData builders
-│       ├── app_typography.dart      # Text styles
-│       └── theme_provider.dart      # Theme state + persistence [THEME-*]
+│   ├── theme/
+│   │   ├── app_colors.dart          # Color palettes [COLOR-*]
+│   │   ├── app_theme.dart           # ThemeData builders
+│   │   ├── app_typography.dart      # Text styles
+│   │   └── theme_provider.dart      # Theme state + persistence [THEME-*]
+│   └── utils/
+│       └── app_logger.dart          # Centralized logging
 ├── features/                        # Vertical feature slices
 │   ├── auth/
 │   │   ├── providers/
@@ -41,60 +45,73 @@ lib/                               # Flutter application source
 │   │       ├── splash_screen.dart
 │   │       ├── login_screen.dart
 │   │       └── onboarding_screen.dart
+│   ├── leaderboard/
+│   │   ├── providers/leaderboard_provider.dart [LEAD-*]
+│   │   └── screens/leaderboard_screen.dart
 │   ├── map/                         # 🔑 Main gameplay screen
+│   │   ├── painters/
+│   │   │   └── trail_painter.dart   # Thanos pixel-dissolve trail renderer
 │   │   ├── providers/
 │   │   │   └── map_data_provider.dart # PrismaItem, PrismaCooldown, MapDataNotifier [MAPD-*]
 │   │   ├── screens/
 │   │   │   └── map_screen.dart      # Map UI, prisma markers, collection flow [MAPS-*]
-│   │   └── painters/
-│   │       └── trail_painter.dart   # Thanos pixel-dissolve trail renderer
+│   │   └── widgets/ (empty, future)
+│   ├── minigames/screens/minigame_lobby_screen.dart
+│   ├── pit_stops/ (future, empty dirs)
+│   ├── prismas/ (future, empty dirs)
 │   ├── profile/
-│   │   ├── providers/
-│   │   │   └── profile_provider.dart # ProfileState, ProfileNotifier [PROF-*]
-│   │   └── screens/
-│   │       └── profile_screen.dart
-│   ├── tracking/
-│   │   ├── engine/
-│   │   │   └── tracking_engine.dart # GPS + barometer, Kalman filter [TRACK-*]
-│   │   ├── models/
-│   │   │   └── track_point.dart
-│   │   └── screens/
-│   │       └── tracking_screen.dart
+│   │   ├── providers/profile_provider.dart [PROF-*]
+│   │   ├── screens/profile_screen.dart
+│   │   └── widgets/ (ride_detail_sheet, ride_list_tile)
+│   ├── settings/screens/ (settings_screen, debug_log_screen)
 │   ├── social/
-│   │   ├── providers/
-│   │   │   └── social_feed_provider.dart [FEED-*]
-│   │   └── screens/
-│   │       └── feed_screen.dart
-│   ├── leaderboard/
-│   │   ├── providers/
-│   │   │   └── leaderboard_provider.dart [LEAD-*]
-│   │   └── screens/
-│   │       └── leaderboard_screen.dart
-│   ├── settings/screens/settings_screen.dart
-│   └── minigames/screens/minigame_lobby_screen.dart
+│   │   ├── providers/social_feed_provider.dart [FEED-*]
+│   │   └── screens/feed_screen.dart
+│   ├── tracking/
+│   │   ├── engine/tracking_engine.dart   # GPS + barometer, Kalman filter [TRACK-*]
+│   │   ├── models/track_point.dart
+│   │   ├── providers/ (empty)
+│   │   └── screens/ (tracking_screen, ride_summary_screen)
+│   └── trail/ (future, empty dirs)
 └── shared/
-    ├── services/
-    │   └── supabase_config.dart      # Supabase client init [SUPA-*]
-    └── widgets/
-        ├── main_shell.dart
-        ├── premium_card.dart
-        └── action_button.dart
+    ├── models/ (empty, future)
+    ├── services/supabase_config.dart [SUPA-*]
+    └── widgets/ (main_shell, premium_card, action_button)
 
 supabase/                            # Backend
 ├── config.toml                       # Supabase local config
 ├── schema.sql                        # Reference schema (for reading, not executed)
 ├── seed.sql                          # Dev seed data
+├── snippets/ (empty)
 └── migrations/                       # Ordered SQL migrations
-    ├── 20260428000000_initial_schema.sql    # Baseline V1.0
+    ├── 20260428000000_initial_schema.sql
     ├── 20260429000000_avatars_storage_bucket.sql
-    └── 20260503000000_prisma_collections_respawn.sql # Cooldown + collections fix
+    ├── 20260503000000_prisma_collections_respawn.sql
+    ├── 20260503000002_ride_metadata_and_photos.sql
+    ├── 20260504000000_rides_update_delete_policies.sql
+    ├── 20260504000001_social_feed_delete_policy.sql
+    ├── 20260504000002_atomic_shard_increment.sql
+    ├── 20260504000003_businesses_rls.sql
+    ├── 20260504000004_prisma_update_and_ride_photos_select.sql
+    └── 20260504000005_critical_indexes.sql
 
 docs/                                # Documentation
 ├── INSTRUCTIONS.md                   # This file — where to start
-├── frontend.md                       # Full frontend architecture reference
-├── backend.md                        # Full backend / database reference
-├── architecture_flow.md              # Data flow diagrams + prisma collection flow
-└── TODO.md                           # Priority-based development backlog
+├── backend/
+│   ├── README.md                     # Overview, tech stack, setup, config, security
+│   ├── schema.md                     # Tables, views, RLS policies
+│   └── reference.md                  # Auth, storage, realtime, edge, triggers, migrations, seed, future
+├── frontend/
+│   ├── README.md                     # Overview, tech stack, directory structure
+│   ├── entry.md                      # Entry point (main.dart)
+│   ├── core.md                       # Routing, theme, constants, logger
+│   ├── features.md                   # All feature layers
+│   ├── shared.md                     # Shared layer + state management
+│   └── misc.md                       # Assets, build, implementation details
+└── architecture/
+    ├── README.md                     # System overview, layered architecture
+    ├── flows.md                      # All data flows (auth, tracking, map, prisma, etc.)
+    └── reference.md                  # Data flow table, security, error handling
 ```
 
 ---
@@ -117,7 +134,7 @@ Every structural element in the source code is tagged with a unique annotation:
 | `MAPD` | `lib/features/map/providers/map_data_provider.dart` |
 | `MAPS` | `lib/features/map/screens/map_screen.dart` |
 | `PROF` | `lib/features/profile/providers/profile_provider.dart` |
-| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart` |
+| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `models/track_point.dart`, `screens/tracking_screen.dart`, `screens/ride_summary_screen.dart` |
 | `FEED` | `lib/features/social/providers/social_feed_provider.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
 
@@ -162,7 +179,7 @@ To understand how prisma collection works, follow these code references in order
 10. **Shard counter animation** — `_ShardCounter`
     → `[MAPS-014]`
 
-**Data flow docs:** See `docs/architecture_flow.md` Section 6 for the full diagram.
+**Data flow docs:** See `docs/architecture/flows.md` for the full diagrams.
 
 ---
 
@@ -175,7 +192,7 @@ All state uses `StateNotifier` + `StateNotifierProvider` from Riverpod:
 - Screens are `ConsumerWidget` or `ConsumerStatefulWidget`.
 
 ### RLS (Row Level Security)
-All database access is governed by RLS policies. See `docs/backend.md` Section 6 for the full RLS matrix. Key policies:
+All database access is governed by RLS policies. See `docs/backend/schema.md` for the full RLS matrix. Key policies:
 - Each user can only SELECT/INSERT their own `user_prisma_collections`.
 - `social_feed` has SELECT (public) and INSERT (own) policies.
 - `prismas` is SELECT map-visible for all, or own for the creator.
@@ -233,13 +250,13 @@ This ensures:
 
 | Topic | Doc | Source Code |
 |-------|-----|-------------|
-| Prisma collection flow | `docs/architecture_flow.md` §6 | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]` |
-| Cooldown lifecycle | `docs/frontend.md` §6.4.1 | `[MAPD-004]`, `[MAPD-008]`, `[MAPD-014]` |
-| Database schema | `docs/backend.md` §4 | `supabase/schema.sql`, migrations |
-| RLS policies | `docs/backend.md` §6 | Live DB: `SELECT * FROM pg_policies` |
-| Tracking engine | `docs/frontend.md` §6.3 | `[TRACK-006]` through `[TRACK-014]` |
-| Shard economy | `docs/frontend.md` §5.3 | `[CONST-006]`, `[CONST-007]` |
-| Authentication flow | `docs/architecture_flow.md` §3 | `[AUTH-001]` through `[AUTH-009]` |
+| Prisma collection flow | `docs/architecture/flows.md` (Prisma) | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]` |
+| Cooldown lifecycle | `docs/frontend/features.md` (Map) | `[MAPD-004]`, `[MAPD-008]`, `[MAPD-014]` |
+| Database schema | `docs/backend/schema.md` | `supabase/schema.sql`, migrations |
+| RLS policies | `docs/backend/schema.md` (RLS Summary) | Live DB: `SELECT * FROM pg_policies` |
+| Tracking engine | `docs/frontend/features.md` (Tracking) | `[TRACK-006]` through `[TRACK-027]` |
+| Shard economy | `docs/frontend/core.md` (Constants) | `[CONST-006]`, `[CONST-007]` |
+| Authentication flow | `docs/architecture/flows.md` (Auth) | `[AUTH-001]` through `[AUTH-009]` |
 
 ---
 

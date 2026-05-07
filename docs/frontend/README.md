@@ -1,0 +1,137 @@
+# Juega! — Frontend Overview
+
+> **Version:** 1.0.0+4
+> **Flutter SDK:** ^3.5.0
+> **Last Updated:** 2026-05-06
+
+## Overview
+
+Juega! is a cross-platform mobile app built with **Flutter** for cyclists and runners in Arequipa, Peru. Features include real-time GPS tracking, interactive maps with a "Thanos pixel-dissolve" trail renderer, gamified prisma collection, and a dynamic theme system with intensity-reactive **Beast Mode**.
+
+The codebase follows a **feature-first** structure with a shared core layer. State management uses **Flutter Riverpod** (v2.6.1) with `StateNotifier` patterns. Navigation uses **GoRouter** (v14.8.1). Backend is consumed through **Supabase Flutter** (v2.8.4).
+
+## Tech Stack & Dependencies
+
+### Core Framework
+| Package | Version | Purpose |
+|---------|---------|---------|
+| `flutter` | SDK ^3.5.0 | UI framework |
+| `flutter_riverpod` | ^2.6.1 | Reactive state management & DI |
+| `riverpod_annotation` | ^2.6.1 | Code-generation annotations for Riverpod |
+| `go_router` | ^14.8.1 | Declarative routing |
+
+### Backend & Auth
+| Package | Version | Purpose |
+|---------|---------|---------|
+| `supabase_flutter` | ^2.8.4 | Supabase client |
+| `google_sign_in` | ^6.2.2 | Native Google OAuth |
+| `sign_in_with_apple` | ^6.1.3 | Native Apple Sign-In |
+
+### Maps & Location
+| Package | Version | Purpose |
+|---------|---------|---------|
+| `flutter_map` | ^7.0.2 | OpenStreetMap-based map widget |
+| `flutter_map_cancellable_tile_provider` | ^3.0.0 | Cancellable tile fetching |
+| `latlong2` | ^0.9.1 | Latitude/longitude utilities |
+| `geolocator` | ^13.0.2 | GPS positioning & permission handling |
+| `sensors_plus` | ^6.1.0 | Barometer for altitude/slope |
+| `permission_handler` | ^11.4.0 | Runtime permission requests |
+
+### Audio, Haptics & Animation
+| Package | Version | Purpose |
+|---------|---------|---------|
+| `audioplayers` | ^6.4.0 | Sound effects |
+| `vibration` | ^2.0.0 | Haptic feedback |
+| `lottie` | ^3.3.1 | Complex vector animations |
+| `flutter_animate` | ^4.5.2 | Declarative widget animations |
+
+### UI, Fonts & Images
+| Package | Version | Purpose |
+|---------|---------|---------|
+| `google_fonts` | ^6.2.1 | Space Grotesk & Inter font loading |
+| `cached_network_image` | ^3.4.1 | Avatar image caching |
+| `shimmer` | ^3.0.0 | Skeleton loading placeholders |
+
+### Storage & Utilities
+| Package | Version | Purpose |
+|---------|---------|---------|
+| `shared_preferences` | ^2.5.3 | Local theme persistence |
+| `path_provider` | ^2.1.5 | Application documents directory |
+| `file_picker` | ^10.1.7 | Image selection |
+| `intl` | ^0.20.2 | Internationalization & formatting |
+| `url_launcher` | ^6.3.1 | External link handling |
+| `uuid` | ^4.5.1 | UUID generation |
+| `image` | ^4.5.3 | Image processing (HEIC conversion, resize) |
+| `equatable` | ^2.0.7 | Value equality |
+| `freezed_annotation` | ^2.4.4 | Immutable data classes |
+| `json_annotation` | ^4.9.0 | JSON serialization |
+
+### Dev Dependencies
+| Package | Version | Purpose |
+|---------|---------|---------|
+| `flutter_test` | SDK | Unit & widget testing |
+| `flutter_lints` | ^5.0.0 | Dart/Flutter lint rules |
+| `build_runner` | ^2.4.13 | Code generation runner |
+| `riverpod_generator` | ^2.6.1 | Riverpod provider codegen |
+| `freezed` | ^2.5.7 | Immutable class codegen |
+| `json_serializable` | ^6.9.2 | JSON serde codegen |
+
+## Directory Structure
+
+```
+lib/
+├── main.dart                          # App entry point
+├── core/                              # Cross-cutting concerns
+│   ├── audio/                         # Audio assets (empty, future)
+│   ├── constants/
+│   │   └── app_constants.dart         # App-wide constants [CONST-*]
+│   ├── haptic/                        # Haptic feedback (empty, future)
+│   ├── router/
+│   │   └── app_router.dart            # GoRouter + auth guards
+│   ├── theme/
+│   │   ├── app_colors.dart            # Color palettes [COLOR-*]
+│   │   ├── app_theme.dart             # ThemeData builders
+│   │   ├── app_typography.dart        # Text styles
+│   │   └── theme_provider.dart        # Theme state + persistence [THEME-*]
+│   └── utils/
+│       └── app_logger.dart            # Centralized logging
+├── features/                          # Vertical feature slices
+│   ├── auth/
+│   │   ├── providers/auth_provider.dart   # [AUTH-*]
+│   │   └── screens/ (splash, login, onboarding)
+│   ├── leaderboard/
+│   │   ├── providers/leaderboard_provider.dart # [LEAD-*]
+│   │   └── screens/leaderboard_screen.dart
+│   ├── map/
+│   │   ├── painters/trail_painter.dart
+│   │   ├── providers/map_data_provider.dart # [MAPD-*]
+│   │   ├── screens/map_screen.dart          # [MAPS-*]
+│   │   └── widgets/ (empty, future)
+│   ├── minigames/
+│   │   └── screens/minigame_lobby_screen.dart
+│   ├── pit_stops/ (future, empty)
+│   ├── prismas/ (future, empty)
+│   ├── profile/
+│   │   ├── providers/profile_provider.dart  # [PROF-*]
+│   │   ├── screens/profile_screen.dart
+│   │   └── widgets/ (ride_detail_sheet, ride_list_tile)
+│   ├── settings/
+│   │   └── screens/ (settings, debug_log)
+│   ├── social/
+│   │   ├── providers/social_feed_provider.dart # [FEED-*]
+│   │   └── screens/feed_screen.dart
+│   ├── tracking/
+│   │   ├── engine/tracking_engine.dart     # [TRACK-*]
+│   │   ├── models/track_point.dart
+│   │   ├── providers/ (empty)
+│   │   └── screens/ (tracking, ride_summary)
+│   └── trail/ (future, empty)
+└── shared/
+    ├── models/ (empty, future)
+    ├── services/supabase_config.dart     # [SUPA-*]
+    └── widgets/ (main_shell, premium_card, action_button)
+```
+
+---
+
+*Contents: `entry.md` (main.dart), `core.md` (routing, theme, constants), `features.md` (all feature layers), `shared.md` (shared layer + state management), `misc.md` (assets, build, logger, implementation details)*

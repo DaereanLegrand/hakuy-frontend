@@ -17,7 +17,7 @@ class JuegaColors {
   static const Color lightBorder        = Color(0xFFD4CCBB);
   static const Color lightTextMuted     = Color(0xFF7A7469);
 
-  // [COLOR-002]
+  // [COLOR-003]
   // ── Dark Theme (Dracula/Noche) ─────────────────────────────
   static const Color darkBackground     = Color(0xFF000000); // everything black
   static const Color darkSurface        = Color(0xFF080808);
@@ -29,7 +29,7 @@ class JuegaColors {
   static const Color darkBorder         = Color(0xFF1A1A1A);
   static const Color darkTextMuted      = Color(0xFF666666);
 
-  // [COLOR-002]
+  // [COLOR-004]
   // ── Beast Mode (Override — siempre oscuro) ─────────────────
   static const Color beastBackground    = Color(0xFF000000);
   static const Color beastSurface       = Color(0xFF0A0A0A);
@@ -37,7 +37,7 @@ class JuegaColors {
   static const Color beastAccentGlow    = Color(0x66FF0000); // glow semitransparente
   static const Color beastEdge          = Color(0xFFCC0000); // borde pulsante
 
-  // [COLOR-002]
+  // [COLOR-005]
   // ── Trail Colors ───────────────────────────────────────────
   // Light trail: negro → oro según intensidad
   static const Color trailLightLow      = Color(0xFF000000); // black
@@ -50,20 +50,21 @@ class JuegaColors {
   // Beast trail: rojo eléctrico pulsante
   static const Color trailBeast         = Color(0xFFFF1A00);
 
-  // [COLOR-002]
+  // [COLOR-006]
   // ── Nations (V1.5 ready) ───────────────────────────────────
   static const Color nationCondor       = Color(0xFF1A6B8A); // azul cielo andino
   static const Color nationPuma         = Color(0xFFB8430A); // naranja jaguar
   static const Color nationSerpiente    = Color(0xFF2D7A2D); // verde selva
   static const Color nationVicuna       = Color(0xFF8B6914); // dorado vicuña
 
-  // [COLOR-002]
+  // [COLOR-007]
   // ── Prisma Rarities ────────────────────────────────────────
-  static const Color prismaCommon       = Color(0xFF9E9E9E);
-  static const Color prismaRare         = Color(0xFF1976D2);
-  static const Color prismaEpic         = Color(0xFF7B1FA2);
+  static const Color prismaBronce       = Color(0xFF8B4513);
+  static const Color prismaPlata        = Color(0xFFC0C0C0);
+  static const Color prismaOro          = Color(0xFFFFD700);
   static const Color prismaLegendary    = Color(0xFFFFC107);
 
+  // [COLOR-008]
   // ── Shared ────────────────────────────────────────────────
   static const Color success            = Color(0xFF2E7D32);
   static const Color warning            = Color(0xFFF57F17);

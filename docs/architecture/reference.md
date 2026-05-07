@@ -1,0 +1,56 @@
+# Juega! — Architecture Reference
+
+## Data Flow Summary Table
+
+| Feature | Source of Truth | Frontend State | Backend Table | Realtime? |
+|---------|-----------------|----------------|---------------|-----------|
+| Auth | Supabase Auth | `AuthState` | `auth.users` | Implicit (onAuthStateChange) |
+| Profile | Supabase DB | `ProfileState` | `profiles` | No |
+| Tracking | Device Sensors | `TrackingState` | `rides`, `trail_segments` | No (local only) |
+| Map Data | Supabase DB | `MapDataState` | `prismas`, `pit_stops`, `user_prisma_collections` | No |
+| Map Trails | Supabase DB + Sensors | `TrackingState.points` | `public_trails` view | No |
+| Prisma Cooldowns | Supabase DB | `MapDataState.prismaCooldowns` | `user_prisma_collections` | No |
+| Social Feed | Supabase DB | `List<FeedItem>` | `social_feed` | No |
+| Leaderboard | Supabase DB | `List<LeaderboardEntry>` | `monthly_leaderboard` | No |
+| Avatar | Supabase Storage | `ProfileState.profile['avatar_url']` | `storage.objects` | No |
+| Theme | Local Prefs | `ThemeState` | — | No |
+
+## Security Flow
+
+```
+Flutter Request
+  → HTTPS + apikey + Authorization: Bearer <JWT>
+    → Supabase API (Kong/GoTrue) → Verify JWT signature & expiry → Extract user UID
+      → PostgreSQL (PostgREST) → Apply RLS policies (USING / WITH CHECK)
+        → Allowed → Return rows
+        → Denied → 403/404
+```
+
+### RLS Enforcement Points
+- **Select:** `USING` clause filters rows before returning
+- **Insert:** `WITH CHECK` ensures new rows satisfy conditions
+- **Update/Delete:** Implemented for `rides` (UPDATE, DELETE), `social_feed` (DELETE), `user_prisma_collections` (UPDATE)
+
+### PostGIS Fog of War
+The `public_trails` view adds a spatial filter on top of RLS:
+```sql
+NOT EXISTS (
+  SELECT 1 FROM privacy_zones pz
+  WHERE pz.is_active = true
+    AND ST_DWithin(ts.point, pz.location, pz.radius_m)
+)
+```
+Even if a ride is public, segments inside a privacy zone are invisible at the SQL view layer.
+
+## Error Handling & Resilience
+
+| Layer | Strategy |
+|-------|----------|
+| **AppLogger** | Centralized logging to console + file (`juega_debug.log`). Sync writes for crash-critical events, async queue for high-frequency streams. |
+| **Global Error Handlers** | `FlutterError.onError` and `PlatformDispatcher.instance.onError` catch all unhandled errors, log to file, present visible error UI. |
+| **GPS** | Permission denial gracefully stops tracking. Stream errors caught in `onError` handler. |
+| **Barometer** | If unavailable, inner try-catch prevents crash; altitude stays 0, slope stays 0. Requires `NSMotionUsageDescription` in iOS `Info.plist`. |
+| **Network** | Supabase client auto-retries. Auth token auto-refreshes. |
+| **DB Reads** | `try/catch` in notifiers; error string stored in state. |
+| **Avatar Upload** | File size/type validation on client; backend bucket has 5MB limit. |
+| **Theme Prefs** | If `SharedPreferences` fails, falls back to `auto`. |

@@ -14,6 +14,7 @@ import '../engine/tracking_engine.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../../social/providers/social_feed_provider.dart';
 
+// [TRACK-027] RideSummaryScreen — post-ride summary with name/description fields, photo picker, stats grid, error banner, and three actions: publish, save private, or discard.
 class RideSummaryScreen extends ConsumerStatefulWidget {
   const RideSummaryScreen({super.key});
 

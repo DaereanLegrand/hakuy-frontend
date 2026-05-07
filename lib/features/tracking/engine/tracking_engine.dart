@@ -20,14 +20,14 @@ import '../models/track_point.dart';
 
 final _log = AppLogger('Tracking');
 
-// ── Helper: speed entry with timestamp ─────────────────────────────────────────
+// [TRACK-002] _SpeedEntry — timestamped speed value used for the 5-second rolling speed window.
 class _SpeedEntry {
   final DateTime t;
   final double s;
   _SpeedEntry(this.t, this.s);
 }
 
-// ── Ride Summary Model ─────────────────────────────────────────────────────────
+// [TRACK-003] RideSummary — in-memory model for a completed ride (distance, duration, speed, elevation, points). Used as lastRide in TrackingState until saved/published.
 class RideSummary {
   final String rideId; // set by DB insert, empty until save/publish
   final double distanceMeters;
@@ -54,9 +54,10 @@ class RideSummary {
   });
 }
 
-// ── Tracking State ────────────────────────────────────────────────────────────
+// [TRACK-004] TrackingStatus — idle | active | paused lifecycle states.
 enum TrackingStatus { idle, active, paused }
 
+// [TRACK-005] TrackingState — immutable state model holding all tracking runtime data: points, speed, slope, intensity, distance, altitude, elapsed, beast mode, saving, lastRide.
 class TrackingState {
   final TrackingStatus status;
   final List<TrackPoint> points;
@@ -119,7 +120,7 @@ class TrackingState {
       );
 }
 
-// ── Tracking Engine ───────────────────────────────────────────────────────────
+// [TRACK-006] TrackingNotifier — StateNotifier managing GPS+barometer streams, Kalman filtering, speed smoothing, beast mode detection, ride persistence (save/publish/discard), and photo upload.
 class TrackingNotifier extends StateNotifier<TrackingState> {
   TrackingNotifier(this._ref) : super(const TrackingState());
 
@@ -158,7 +159,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   bool _elevationSeeded = false;
   bool _beastModeEverTriggered = false;
 
-  // ── Permissions ───────────────────────────────────────────
+  // [TRACK-007] _checkPermissions — requests GPS location permission. Returns false on denial or platform channel failure.
   Future<bool> _checkPermissions() async {
     try {
       LocationPermission permission = await Geolocator.checkPermission();
@@ -173,7 +174,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     }
   }
 
-  // ── Start ─────────────────────────────────────────────────
+  // [TRACK-008] startTracking — initializes GPS stream (bestForNavigation, 5m filter), barometer stream (non-fatal if unavailable), 1s elapsed timer, and sync-logging checkpoint each step.
   Future<void> startTracking() async {
     _log.sync('startTracking() entry');
 
@@ -221,7 +222,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       _positionSub = Geolocator.getPositionStream(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.bestForNavigation,
-          distanceFilter: 5,
+          distanceFilter: AppConstants.minDistanceFilterMeters,
         ),
       ).listen(
         _onPosition,
@@ -269,7 +270,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     }
   }
 
-  // ── Position Handler ──────────────────────────────────────
+  // [TRACK-009] _onPosition — per-position processing: 1D Kalman filter (lat/lng, Q=3, R=10), 5s speed smoothing window, slope from barometer, intensity = speed*0.6 + slope*0.4, Beast Mode threshold check, Haversine distance accumulation.
   void _onPosition(Position pos) {
     _log.info('Raw GPS: lat=${pos.latitude.toStringAsFixed(6)} lng=${pos.longitude.toStringAsFixed(6)} '
         'speed=${(pos.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${pos.accuracy}m');
@@ -354,7 +355,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     );
   }
 
-  // ── Stop / Pause ──────────────────────────────────────────
+  // [TRACK-010] pauseTracking / resumeTracking — toggles status between active and paused. Accumulates elapsed correctly by tracking _accumulatedElapsed and _lastResumeTime.
   void pauseTracking() {
     _accumulatedElapsed = state.elapsed;
     state = state.copyWith(status: TrackingStatus.paused);
@@ -364,6 +365,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     state = state.copyWith(status: TrackingStatus.active);
   }
 
+  // [TRACK-011] stopTracking — cancels all streams, computes RideSummary from in-memory points, disables Beast Mode, clears tracking_in_progress pref.
   Future<void> stopTracking() async {
     _log.info('Stopping, points count=${state.points.length}');
 
@@ -408,7 +410,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     _log.info('Stopped, lastRide=${state.lastRide != null ? "present" : "null"}');
   }
 
-  // ── Bulk segment insert ────────────────────────────────────
+  // [TRACK-012] _insertAllSegments — batch inserts trail_segments in groups of 20 with WKT point encoding and expires_at.
   Future<void> _insertAllSegments(String rideId, List<TrackPoint> points) async {
     if (points.isEmpty) return;
     final expiresAt = DateTime.now().add(Duration(days: AppConstants.trailExpiryDays));
@@ -440,7 +442,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     _log.info('Inserted ${points.length} segments for ride $rideId');
   }
 
-  // ── Publish ─────────────────────────────────────────────────
+  // [TRACK-013] makeRidePublic — inserts ride (is_public=true), uploads photos, inserts trail_segments, inserts social_feed ride_complete event, with rollback on failure.
   Future<void> makeRidePublic({
     String name = '',
     String description = '',
@@ -499,7 +501,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     }
   }
 
-  // ── Save Private ────────────────────────────────────────────
+  // [TRACK-014] saveRidePrivate — same as makeRidePublic but with is_public=false. No social_feed insert.
   Future<void> saveRidePrivate({
     String name = '',
     String description = '',
@@ -556,13 +558,13 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     }
   }
 
-  // ── Discard ─────────────────────────────────────────────────
+  // [TRACK-015] discardRide — clears lastRide from state without persisting anything.
   void discardRide() {
     _log.info('discardRide');
     state = state.copyWith(clearLastRide: true);
   }
 
-  // ── Photo Upload ────────────────────────────────────────────
+  // [TRACK-016] _uploadRidePhotos — uploads each photo to ride_photos storage bucket. Converts HEIC and oversized images (>7MB) to JPEG via `image` package, resizes to max 1920px, quality 80.
   Future<void> _uploadRidePhotos(
     String rideId,
     List<({String name, Uint8List bytes})> photos,
@@ -631,7 +633,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     _log.info('Uploaded ${photos.length} photos for ride $rideId');
   }
 
-  // ── Rollback ───────────────────────────────────────────────
+  // [TRACK-017] _cleanupRide — rollback helper that deletes the ride row and removes uploaded photos on publish/save failure.
   Future<void> _cleanupRide(String rideId, List<String> photoPaths) async {
     try {
       await SupabaseConfig.client.from('rides').delete().eq('id', rideId);
@@ -643,25 +645,25 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     }
   }
 
-  // ── Local Resume Check ──────────────────────────────────────
+  // [TRACK-018] hasActiveRide — static check if a tracking session was in progress (used for crash recovery across app restarts).
   static Future<bool> hasActiveRide() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool('tracking_in_progress') ?? false;
   }
 
-  // ── Beast Mode Thresholds ───────────────────────────────────
+  // [TRACK-019] updateBeastThresholds — dynamically adjusts Beast Mode activation thresholds (future leaderboard integration).
   void updateBeastThresholds(double speedKmh, double slopePct) {
     _beastSpeedThreshold = speedKmh;
     _beastSlopeThreshold = slopePct;
   }
 
-  // ── Pressure to Altitude ────────────────────────────────────
+  // [TRACK-020] _pressureToAltitude — converts barometric pressure (hPa) to altitude in meters using the barometric formula.
   static double _pressureToAltitude(double pressureHpa) {
     if (pressureHpa <= 0) return 0;
     return 44330.0 * (1.0 - math.pow(pressureHpa / 1013.25, 1.0 / 5.255));
   }
 
-  // ── Formatters ──────────────────────────────────────────────
+  // [TRACK-021] formatDistance / formatDuration — static formatters: distance (≥1000m → X.XX km, else X m), duration (H:MM:SS or MM:SS).
   static String formatDistance(double meters) {
     if (meters >= 1000) return '${(meters / 1000).toStringAsFixed(2)} km';
     return '${meters.toStringAsFixed(0)} m';
@@ -683,7 +685,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 }
 
-// ── Providers ────────────────────────────────────────────────────────────────
+// [TRACK-022] trackingProvider — Riverpod StateNotifierProvider for TrackingNotifier/TrackingState. Also exported: pendingRecoveryRideIdProvider for crash recovery.
 final trackingProvider = StateNotifierProvider<TrackingNotifier, TrackingState>(
   (ref) => TrackingNotifier(ref),
 );

@@ -193,7 +193,7 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
     }
   }
 
-  // [FEED-007] Inserts a ride_complete entry into the social feed.
+  // [FEED-006] Inserts a ride_complete entry into the social feed.
   Future<void> insertRideFeedEvent({
     required String rideId,
     required double distanceM,
@@ -215,7 +215,7 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
     });
   }
 
-  // [FEED-008] Inserts a prisma_earned entry into the social feed.
+  // [FEED-007] Inserts a prisma_earned entry into the social feed.
   Future<void> insertPrismaFeedEvent({
     required String prismaId,
     required int shardValue,
@@ -238,7 +238,7 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
   }
 }
 
-// [FEED-006]
+// [FEED-008]
 final socialFeedProvider = StateNotifierProvider<SocialFeedNotifier, SocialFeedState>(
   (ref) => SocialFeedNotifier(),
 );

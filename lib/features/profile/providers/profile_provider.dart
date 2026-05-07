@@ -137,7 +137,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     }
   }
 
-  // [PROF-010] deleteRide — deletes a ride, its feed entry, and refreshes the list.
+  // [PROF-008] deleteRide — deletes a ride, its feed entry, and refreshes the list.
   Future<void> deleteRide(String rideId) async {
     final user = _ref.read(currentUserProvider);
     if (user == null) return;
@@ -159,7 +159,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     }
   }
 
-  // [PROF-011] updateRideMetadata — updates name and description for a ride.
+  // [PROF-009] updateRideMetadata — updates name and description for a ride.
   Future<void> updateRideMetadata(String rideId, String name, String description) async {
     final user = _ref.read(currentUserProvider);
     if (user == null) return;
@@ -176,7 +176,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     }
   }
 
-  // [PROF-008] uploadAvatar — uploads a profile picture to Supabase Storage.
+  // [PROF-010] uploadAvatar — uploads a profile picture to Supabase Storage.
   Future<void> uploadAvatar(String fileName, Uint8List bytes) async {
     final user = _ref.read(currentUserProvider);
     if (user == null) return;
@@ -211,7 +211,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
   }
 }
 
-// [PROF-009] profileProvider — Riverpod provider for profile state.
+// [PROF-011] profileProvider — Riverpod provider for profile state.
 final profileProvider = StateNotifierProvider<ProfileNotifier, ProfileState>(
   (ref) => ProfileNotifier(ref),
 );
