@@ -14,6 +14,7 @@
 | Leaderboard | Supabase DB | `List<LeaderboardEntry>` | `monthly_leaderboard` | No |
 | Avatar | Supabase Storage | `ProfileState.profile['avatar_url']` | `storage.objects` | No |
 | Theme | Local Prefs | `ThemeState` | — | No |
+| Privacy Zones | Supabase DB | `List<PrivacyZone>` | `privacy_zones` | No |
 
 ## Security Flow
 
@@ -36,8 +37,9 @@ The `public_trails` view adds a spatial filter on top of RLS:
 ```sql
 NOT EXISTS (
   SELECT 1 FROM privacy_zones pz
-  WHERE pz.is_active = true
-    AND ST_DWithin(ts.point, pz.location, pz.radius_m)
+   WHERE pz.is_active = true
+     AND (pz.user_id IS NULL OR pz.user_id = r.user_id)
+     AND ST_DWithin(ts.point, pz.location, pz.radius_m)
 )
 ```
 Even if a ride is public, segments inside a privacy zone are invisible at the SQL view layer.

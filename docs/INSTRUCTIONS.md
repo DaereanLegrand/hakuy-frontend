@@ -63,7 +63,9 @@ lib/                               # Flutter application source
 │   │   ├── providers/profile_provider.dart [PROF-*]
 │   │   ├── screens/profile_screen.dart
 │   │   └── widgets/ (ride_detail_sheet, ride_list_tile)
-│   ├── settings/screens/ (settings_screen, debug_log_screen)
+│   ├── settings/
+│   │   ├── providers/privacy_zone_provider.dart # User privacy zone CRUD [PRIV-*]
+│   │   └── screens/ (settings_screen, debug_log_screen, privacy_zones_screen)
 │   ├── social/
 │   │   ├── providers/social_feed_provider.dart [FEED-*]
 │   │   └── screens/feed_screen.dart
@@ -93,7 +95,8 @@ supabase/                            # Backend
     ├── 20260504000002_atomic_shard_increment.sql
     ├── 20260504000003_businesses_rls.sql
     ├── 20260504000004_prisma_update_and_ride_photos_select.sql
-    └── 20260504000005_critical_indexes.sql
+    ├── 20260504000005_critical_indexes.sql
+    └── 20260507000000_user_privacy_zones.sql
 
 docs/                                # Documentation
 ├── INSTRUCTIONS.md                   # This file — where to start
@@ -210,9 +213,27 @@ Three modes: Light (cream/gold), Dark (black/red), Beast (red override when high
 
 ```bash
 make supabase-start     # Start local Supabase
+make supabase-stop      # Stop local stack (keeps data)
+make supabase-status    # Show Supabase service URLs and keys
 make supabase-reset     # Reset DB + re-run migrations + seeds
 make dev                # Run Flutter with local credentials
+make dev TARGET=ios     # Build unsigned .ipa for AltStore
+make dev TARGET=device  # Run on specific Android device
+make prod               # Run Flutter against production Supabase
+make build-local        # Build debug APK (local Supabase)
+make install            # adb install release APK
+make test               # Launch app via ADB monkey
+make clean              # Remove APK/IPA outputs
+make android-logs       # Stream Android logs
+make ios-logs           # Stream iOS device logs (requires libimobiledevice)
 flutter analyze         # Static analysis
+```
+
+**PREVIOUS=X flag:** `build-local`, `install`, and `ios-install` accept `PREVIOUS=X` to checkout `HEAD~X`, build/install, then restore to the original HEAD:
+
+```bash
+make build-local PREVIOUS=3      # Build debug APK from HEAD~3
+make ios-install PREVIOUS=1      # Build+install IPA from previous commit
 ```
 
 DB access: `ssh pc psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres"`
@@ -258,6 +279,7 @@ This ensures:
 | Tracking engine | `docs/frontend/features.md` (Tracking) | `[TRACK-006]` through `[TRACK-027]` |
 | Shard economy | `docs/frontend/core.md` (Constants) | `[CONST-006]`, `[CONST-007]` |
 | Authentication flow | `docs/architecture/flows.md` (Auth) | `[AUTH-001]` through `[AUTH-009]` |
+| Privacy zones | `docs/architecture/flows.md` (Privacy Zone) | `[PRIV-001]` through `[PRIV-006]` |
 
 ---
 

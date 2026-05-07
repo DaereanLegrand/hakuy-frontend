@@ -116,7 +116,8 @@ lib/
 │   │   ├── screens/profile_screen.dart
 │   │   └── widgets/ (ride_detail_sheet, ride_list_tile)
 │   ├── settings/
-│   │   └── screens/ (settings, debug_log)
+│   │   ├── providers/privacy_zone_provider.dart   # [PRIV-*]
+│   │   └── screens/ (settings, debug_log, privacy_zones)
 │   ├── social/
 │   │   ├── providers/social_feed_provider.dart # [FEED-*]
 │   │   └── screens/feed_screen.dart
