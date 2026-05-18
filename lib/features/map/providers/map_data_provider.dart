@@ -1,8 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../social/providers/social_feed_provider.dart';
@@ -239,22 +241,21 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
   final Ref _ref;
   final Set<String> _collecting = {};
 
-  // [MAPD-011] fetchAll — loads all map data from Supabase: pit stops, prismas, trails, cooldowns.
+  // Radius-based prisma querying state (see [CONST-006B])
+  LatLng? _lastFetchPos;
+  List<PrismaItem> _cachedPrismas = [];
+  bool _trailsLoaded = false;
+
+  // [MAPD-011] fetchAll — loads pit stops eagerly; prismas and trails deferred to GPS stream.
   Future<void> fetchAll() async {
     state = state.copyWith(loading: true, error: null);
     try {
       final pitStops = await _fetchPitStops();
-      final prismas = await _fetchPrismas();
-      final publicTrails = await _fetchPublicTrails();
-      final cooldowns = await _fetchPrismaCooldowns(prismas);
 
-      _log.info('Loaded ${pitStops.length} pit stops, ${prismas.length} prismas, ${publicTrails.length} trail segments');
+      _log.info('Loaded ${pitStops.length} pit stops (prismas + trails deferred)');
 
       state = state.copyWith(
         pitStops: pitStops,
-        prismas: prismas,
-        publicTrails: publicTrails,
-        prismaCooldowns: cooldowns,
         loading: false,
       );
     } catch (e) {
@@ -280,20 +281,71 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
     }
   }
 
-  // [MAPD-013] _fetchPrismas — fetches map-visible prismas from Supabase.
-  Future<List<PrismaItem>> _fetchPrismas() async {
+  // [MAPD-013] fetchPrismasInRadius — calls the get_prismas_in_radius RPC for spatial queries.
+  /// Uses GiST-indexed ST_DWithin on the server. Falls back to stale cache on error.
+  Future<List<PrismaItem>> fetchPrismasInRadius(LatLng pos, double radiusM) async {
     try {
-      final res = await SupabaseConfig.client
-          .from('prismas')
-          .select()
-          .eq('is_map_visible', true)
-          .limit(500);
+      final res = await SupabaseConfig.client.rpc('get_prismas_in_radius', params: {
+        'p_lat': pos.latitude,
+        'p_lng': pos.longitude,
+        'p_radius_m': radiusM,
+      });
 
       final rows = res as List<dynamic>? ?? [];
-      return rows.map((r) => PrismaItem.fromJson(r as Map<String, dynamic>)).toList();
+      final prismas = rows.map((r) => PrismaItem.fromJson(r as Map<String, dynamic>)).toList();
+      _log.info('fetchPrismasInRadius: ${prismas.length} prismas within ${radiusM.toInt()}m');
+      return prismas;
     } catch (e) {
-      _log.warn('Prismas error: $e');
-      return state.prismas;
+      _log.warn('fetchPrismasInRadius error: $e');
+      return _cachedPrismas; // keep stale cache
+    }
+  }
+
+  // [MAPD-013B] refreshPrismasIfNeeded — the core radius-based algorithm.
+  /// Called on every GPS update. Re-queries DB when user moves beyond REFRESH_THRESHOLD.
+  /// On every call, filters the cache to VIEW_RADIUS and updates state.prismas.
+  Future<void> refreshPrismasIfNeeded(LatLng pos) async {
+    // Check threshold or first fetch
+    final shouldFetch = _lastFetchPos == null ||
+        Geolocator.distanceBetween(
+          _lastFetchPos!.latitude, _lastFetchPos!.longitude,
+          pos.latitude, pos.longitude,
+        ) >= AppConstants.prismaRefreshThreshold;
+
+    if (shouldFetch) {
+      _lastFetchPos = pos; // mark immediately to prevent concurrent re-fetches
+      _cachedPrismas = await fetchPrismasInRadius(pos, AppConstants.prismaFetchRadius);
+
+      // Refresh cooldowns for new cache (merge with existing)
+      if (_cachedPrismas.isNotEmpty) {
+        final cooldowns = await _fetchPrismaCooldowns(_cachedPrismas);
+        final merged = Map<String, PrismaCooldown>.from(state.prismaCooldowns);
+        merged.addAll(cooldowns);
+        state = state.copyWith(prismaCooldowns: merged);
+      }
+    }
+
+    // Filter cache to view radius on every call
+    final visible = _cachedPrismas.where((p) {
+      final d = Geolocator.distanceBetween(
+        pos.latitude, pos.longitude,
+        p.location.latitude, p.location.longitude,
+      );
+      return d <= AppConstants.prismaViewRadius;
+    }).toList();
+
+    state = state.copyWith(prismas: visible);
+  }
+
+  // [MAPD-013C] refreshPublicTrailsIfNeeded — loads public trails once on first GPS fix.
+  Future<void> refreshPublicTrailsIfNeeded() async {
+    if (_trailsLoaded) return;
+    _trailsLoaded = true;
+    try {
+      final trails = await _fetchPublicTrails();
+      state = state.copyWith(publicTrails: trails);
+    } catch (e) {
+      _log.warn('refreshPublicTrailsIfNeeded error: $e');
     }
   }
 

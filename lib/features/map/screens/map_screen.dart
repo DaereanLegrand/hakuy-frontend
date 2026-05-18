@@ -130,7 +130,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     }
   }
 
-  // [MAPS-006] _startPositionStream — subscribes to GPS updates, triggers proximity checks.
+  // [MAPS-006] _startPositionStream — subscribes to GPS updates, triggers radius-based prisma refresh and proximity checks.
   void _startPositionStream() {
     _positionSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
@@ -142,6 +142,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         if (mounted) {
           final latLng = LatLng(pos.latitude, pos.longitude);
           setState(() => _gpsPosition = latLng);
+          ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(latLng);
+          ref.read(mapDataProvider.notifier).refreshPublicTrailsIfNeeded();
           _checkProximity(latLng);
         }
       },

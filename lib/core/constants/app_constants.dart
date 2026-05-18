@@ -52,6 +52,11 @@ class AppConstants {
   static const int prismaShardsOro = 200;
   static const int prismaShardsLegendary = 1000;
 
+  // [CONST-006B] Prisma radius-based querying
+  static const double prismaViewRadius = 1000.0;
+  static const double prismaRefreshThreshold = 500.0;
+  static const double prismaFetchRadius = 1500.0; // view + threshold
+
   // [CONST-007] Prisma Economy — cooldown durations by rarity (hours)
   static const int prismaCooldownBronceHours = 6;
   static const int prismaCooldownPlataHours = 12;
