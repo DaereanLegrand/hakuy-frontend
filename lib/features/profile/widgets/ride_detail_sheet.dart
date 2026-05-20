@@ -102,6 +102,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent> {
         child: PremiumCard(
           padding: const EdgeInsets.all(20),
           borderRadius: 24,
+          blur: 0,
           child: _loading
               ? SizedBox(
                   height: 120,
