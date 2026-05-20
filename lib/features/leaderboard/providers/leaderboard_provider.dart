@@ -3,6 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
 
+// ── Category ───────────────────────────────────────────────────────────────────
+enum LeaderboardCategory { speed, distance }
+
+String leaderboardCategoryLabel(LeaderboardCategory c) {
+  switch (c) {
+    case LeaderboardCategory.speed:
+      return 'Velocidad';
+    case LeaderboardCategory.distance:
+      return 'Distancia';
+  }
+}
+
 // ── Model ─────────────────────────────────────────────────────────────────────
 // [LEAD-001]
 class LeaderboardEntry {
@@ -78,12 +90,14 @@ class LeaderboardState {
   final bool loading;
   final String? error;
   final bool initialized;
+  final LeaderboardCategory selectedCategory;
 
   const LeaderboardState({
     this.entries = const [],
     this.loading = false,
     this.error,
     this.initialized = false,
+    this.selectedCategory = LeaderboardCategory.speed,
   });
 
   LeaderboardState copyWith({
@@ -91,12 +105,14 @@ class LeaderboardState {
     bool? loading,
     String? error,
     bool? initialized,
+    LeaderboardCategory? selectedCategory,
   }) =>
       LeaderboardState(
         entries: entries ?? this.entries,
         loading: loading ?? this.loading,
         error: error,
         initialized: initialized ?? this.initialized,
+        selectedCategory: selectedCategory ?? this.selectedCategory,
       );
 }
 
@@ -123,17 +139,31 @@ class LeaderboardNotifier extends StateNotifier<LeaderboardState> {
           .map((r) => LeaderboardEntry.fromJson(r as Map<String, dynamic>))
           .toList();
 
-      // ── Dynamic ranking ───────────────────────────────────
-      // Sort by computed score descending, then assign sequential ranks
-      entries.sort((a, b) => b.score.compareTo(a.score));
-      entries = entries.asMap().entries.map((e) {
-        return e.value.withRank(e.key + 1);
-      }).toList();
+      _sortAndRank(entries, state.selectedCategory);
 
       state = state.copyWith(entries: entries, loading: false, initialized: true);
     } catch (e) {
       _log.error('Error: $e');
       state = state.copyWith(loading: false, error: e.toString(), initialized: true);
+    }
+  }
+
+  void setCategory(LeaderboardCategory category) {
+    if (state.selectedCategory == category) return;
+    final entries = List<LeaderboardEntry>.from(state.entries);
+    _sortAndRank(entries, category);
+    state = state.copyWith(entries: entries, selectedCategory: category);
+  }
+
+  void _sortAndRank(List<LeaderboardEntry> entries, LeaderboardCategory category) {
+    switch (category) {
+      case LeaderboardCategory.speed:
+        entries.sort((a, b) => b.maxSpeedKmh.compareTo(a.maxSpeedKmh));
+      case LeaderboardCategory.distance:
+        entries.sort((a, b) => b.totalDistanceM.compareTo(a.totalDistanceM));
+    }
+    for (var i = 0; i < entries.length; i++) {
+      entries[i] = entries[i].withRank(i + 1);
     }
   }
 }
