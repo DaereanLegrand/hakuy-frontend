@@ -75,4 +75,16 @@ class SupabaseConfig {
 
   // [SUPA-007] The current session, or null.
   static Session? get currentSession => client.auth.currentSession;
+
+  // [SUPA-008] Rewrites a Supabase storage URL to use the current effective URL.
+  /// Accepts URLs from any Supabase instance (local IP, old host, etc.) and
+  /// replaces the origin with the current [effectiveUrl] while preserving the
+  /// storage path. Returns the original URL if it doesn't contain a storage path.
+  static String normalizeStorageUrl(String? rawUrl) {
+    if (rawUrl == null || rawUrl.isEmpty) return '';
+    final storageIndex = rawUrl.indexOf('/storage/v1/');
+    if (storageIndex == -1) return rawUrl;
+    final path = rawUrl.substring(storageIndex + '/storage/v1/'.length);
+    return '$effectiveUrl/storage/v1/$path';
+  }
 }

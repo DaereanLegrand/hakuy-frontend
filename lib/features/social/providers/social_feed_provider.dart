@@ -33,7 +33,7 @@ class FeedItem {
       id: json['id'] as String,
       userId: json['user_id'] as String,
       displayName: profile?['display_name'] as String? ?? json['display_name'] as String? ?? 'Anónimo',
-      avatarUrl: profile?['avatar_url'] as String? ?? json['avatar_url'] as String?,
+      avatarUrl: SupabaseConfig.normalizeStorageUrl(profile?['avatar_url'] as String? ?? json['avatar_url'] as String?),
       type: json['type'] as String? ?? 'ride_complete',
       payload: (json['payload'] as Map<String, dynamic>?) ?? {},
       isPublic: json['is_public'] as bool? ?? true,

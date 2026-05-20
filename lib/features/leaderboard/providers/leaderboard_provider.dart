@@ -48,7 +48,7 @@ class LeaderboardEntry {
     return LeaderboardEntry(
       userId: json['user_id'] as String,
       displayName: profile?['display_name'] as String? ?? json['display_name'] as String? ?? 'Anónimo',
-      avatarUrl: profile?['avatar_url'] as String? ?? json['avatar_url'] as String?,
+      avatarUrl: SupabaseConfig.normalizeStorageUrl(profile?['avatar_url'] as String? ?? json['avatar_url'] as String?),
       maxSpeedKmh: (json['max_speed_kmh'] as num?)?.toDouble() ?? 0,
       totalDistanceM: (json['total_distance_m'] as num?)?.toDouble() ?? 0,
       totalElevationM: (json['total_elevation_m'] as num?)?.toDouble() ?? 0,

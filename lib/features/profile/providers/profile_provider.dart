@@ -64,7 +64,11 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
           .select()
           .eq('id', user.id)
           .single();
-      state = state.copyWith(profile: res as Map<String, dynamic>?, loading: false);
+      final profile = res as Map<String, dynamic>?;
+      if (profile != null && profile['avatar_url'] != null) {
+        profile['avatar_url'] = SupabaseConfig.normalizeStorageUrl(profile['avatar_url'] as String?);
+      }
+      state = state.copyWith(profile: profile, loading: false);
     } catch (e) {
       state = state.copyWith(loading: false, error: e.toString());
     }
@@ -192,9 +196,10 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
             fileOptions: const FileOptions(upsert: true),
           );
 
-      final publicUrl = SupabaseConfig.client.storage
+      final rawUrl = SupabaseConfig.client.storage
           .from('avatars')
           .getPublicUrl(path);
+      final publicUrl = SupabaseConfig.normalizeStorageUrl(rawUrl);
 
       await SupabaseConfig.client
           .from('profiles')
