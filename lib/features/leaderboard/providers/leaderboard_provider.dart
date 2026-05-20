@@ -105,7 +105,7 @@ class LeaderboardState {
 class LeaderboardNotifier extends StateNotifier<LeaderboardState> {
   final _log = AppLogger('Leaderboard');
 
-  LeaderboardNotifier() : super(const LeaderboardState());
+  LeaderboardNotifier() : super(LeaderboardState());
 
   // [LEAD-004]
   Future<void> fetchMonthlyLeaderboard() async {
