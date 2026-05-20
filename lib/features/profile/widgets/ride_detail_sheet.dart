@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../../shared/widgets/premium_card.dart';
+import '../../../features/social/widgets/ride_route_preview.dart';
 import '../providers/profile_provider.dart';
 
 /// Shows a modal ride detail dialog, fetching data from DB.
@@ -231,6 +232,15 @@ class _RideContent extends StatelessWidget {
             avgSpeedKmh: avgSpd, maxSpeedKmh: maxSpd,
             elevationGainM: elev, beastModeTriggered: beast,
             accent: accent, text: accent, muted: muted,
+          ),
+          const SizedBox(height: 16),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              height: 180,
+              width: double.infinity,
+              child: RideRoutePreview(rideId: rideId),
+            ),
           ),
 
           if (photoUrls != null && photoUrls!.isNotEmpty) ...[
