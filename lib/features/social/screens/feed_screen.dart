@@ -9,6 +9,7 @@ import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/action_button.dart';
 import '../../profile/widgets/ride_detail_sheet.dart';
 import '../providers/social_feed_provider.dart';
+import '../widgets/ride_route_preview.dart';
 
 class FeedScreen extends ConsumerWidget {
   const FeedScreen({super.key});
@@ -265,12 +266,13 @@ class _FeedCard extends StatelessWidget {
                 height: 160,
                 width: double.infinity,
                 margin: const EdgeInsets.symmetric(horizontal: 12),
+                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(16),
+                  color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
                 ),
-                child: Center(
-                  child: Icon(Icons.map_outlined, color: muted.withValues(alpha: 0.3), size: 48),
+                child: RideRoutePreview(
+                  rideId: item.payload['ride_id'] as String? ?? '',
                 ),
               ),
 
