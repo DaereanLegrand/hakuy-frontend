@@ -26,7 +26,7 @@ class LeaderboardScreen extends ConsumerWidget {
     final monthLabel = '${months[now.month - 1]} ${now.year}';
 
     // Fetch on first build
-    if (state.entries.isEmpty && !state.loading && state.error == null) {
+    if (!state.initialized && !state.loading && state.error == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(leaderboardProvider.notifier).fetchMonthlyLeaderboard();
       });

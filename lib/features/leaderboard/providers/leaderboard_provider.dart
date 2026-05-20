@@ -77,22 +77,26 @@ class LeaderboardState {
   final List<LeaderboardEntry> entries;
   final bool loading;
   final String? error;
+  final bool initialized;
 
   const LeaderboardState({
     this.entries = const [],
     this.loading = false,
     this.error,
+    this.initialized = false,
   });
 
   LeaderboardState copyWith({
     List<LeaderboardEntry>? entries,
     bool? loading,
     String? error,
+    bool? initialized,
   }) =>
       LeaderboardState(
         entries: entries ?? this.entries,
         loading: loading ?? this.loading,
         error: error,
+        initialized: initialized ?? this.initialized,
       );
 }
 
@@ -112,10 +116,7 @@ class LeaderboardNotifier extends StateNotifier<LeaderboardState> {
       final yearMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
 
       final res = await SupabaseConfig.client
-          .from('monthly_leaderboard')
-          .select('*, profiles(display_name, avatar_url)')
-          .eq('year_month', yearMonth)
-          .limit(100);
+          .rpc('get_monthly_leaderboard', params: {'p_year_month': yearMonth});
 
       final rows = res as List<dynamic>? ?? [];
       var entries = rows
@@ -129,10 +130,10 @@ class LeaderboardNotifier extends StateNotifier<LeaderboardState> {
         return e.value.withRank(e.key + 1);
       }).toList();
 
-      state = state.copyWith(entries: entries, loading: false);
+      state = state.copyWith(entries: entries, loading: false, initialized: true);
     } catch (e) {
       _log.error('Error: $e');
-      state = state.copyWith(loading: false, error: e.toString());
+      state = state.copyWith(loading: false, error: e.toString(), initialized: true);
     }
   }
 }
