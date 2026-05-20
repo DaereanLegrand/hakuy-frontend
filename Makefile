@@ -45,7 +45,7 @@ dev:
 	fi
 	@set -a; . ./supabase/.env.local; set +a; \
 	if [ "$(TARGET)" = "ios" ]; then \
-		flutter build ios --release --no-codesign \
+		flutter build ios --no-pub --release --no-codesign \
 			--dart-define=LOCAL=true \
 			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
 			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" && \
@@ -56,17 +56,17 @@ dev:
 	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
 		adb connect "$$IP:5555"; \
-		flutter run -d "$$IP:5555" \
+		flutter run --no-pub -d "$$IP:5555" \
 			--dart-define=LOCAL=true \
 			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
 			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
 	elif [ -n "$(TARGET)" ]; then \
-		flutter run -d "$(TARGET)" \
+		flutter run --no-pub -d "$(TARGET)" \
 			--dart-define=LOCAL=true \
 			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
 			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
 	else \
-		flutter run \
+		flutter run --no-pub \
 			--dart-define=LOCAL=true \
 			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
 			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
