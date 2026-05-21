@@ -14,6 +14,15 @@ User → SplashScreen (2200ms) → CurrentUser? → No → LoginScreen → AuthN
 - Supabase Auth captures OAuth callback, exchanges code for session
 - `AuthNotifier` listens to `onAuthStateChange` and updates state automatically
 
+### Crash Recovery
+If the app is killed mid-ride (native iOS kill, crash, force-close):
+1. `TrackingNotifier.startTracking()` writes `tracking_in_progress = true` to `SharedPreferences`
+2. On next launch, `SplashScreen._navigate()` calls `TrackingNotifier.hasActiveRide()` to check the flag
+3. If an active ride is found, sets `pendingRecoveryRideIdProvider.state = 'recovery'`
+4. `MapScreen._checkRecovery()` [MAPS-022] detects the pending recovery and shows a dialog offering "Continue" or "Discard"
+5. Discard clears the `tracking_in_progress` pref; Continue navigates to `/tracking`
+6. `TrackingNotifier.stopTracking()` and `discardRide()` clear the pref on normal completion
+
 ## Tracking Flow
 
 ```
@@ -66,12 +75,31 @@ MapScreen (ConsumerStatefulWidget)
 ### Trail Rendering (ThanosaTrailPainter)
 Per-point algorithm: dynamic buffer (speed×15, 100-800m) → age ratio → culling → pixel size lerp → quadratic opacity → color lerp by intensity → jitter scatter → offscreen culling → Beast glow via MaskFilter.blur → RRect draw
 
-## Prisma Collection & Cooldown Flow
+## Prisma Fetch (Radius-Based) & Collection Flow
 
-*(Source refs: [MAPD-016], [MAPS-007], [MAPS-008], [PROF-005], [MAPS-020], [MAPS-014])*
+*(Source refs: [MAPD-013], [MAPD-013B], [MAPD-013C], [MAPD-016], [MAPS-007], [MAPS-008], [PROF-005], [MAPS-020], [MAPS-014])*
 
+### Radius-Based Fetch (Player Position)
 ```
-User approaches prisma (< 50m)
+Every GPS position update:
+  → MapDataNotifier.refreshPrismasIfNeeded(pos) [MAPD-013B]
+    → Check: user moved ≥ prismaRefreshThreshold (500m) since last DB fetch?
+        → YES → call get_prismas_in_radius(pos, prismaFetchRadius=1500m) RPC [MAPD-013]
+                  → server uses GiST index on prismas.location [idx_prismas_location]
+                  → returns prismas within 1500m of player
+                  → refresh cooldowns for new prisma set
+        → NO  → use cached prisma list
+    → Filter cached prismas to prismaViewRadius (1000m)
+    → Update MapDataState.prismas (visible set)
+
+First GPS fix:
+  → MapDataNotifier.refreshPublicTrailsIfNeeded() [MAPD-013C]
+    → Loads public_trails view once (lazy, never re-fetched)
+```
+
+### Collection Trigger
+```
+User within 50m of a visible prisma
   → MapScreen._checkProximity(LatLng) [MAPS-007]
     → for each prisma:
         ├─ isPrismaOnCooldown? → skip [MAPD-008]
@@ -89,16 +117,17 @@ User approaches prisma (< 50m)
       4. _PrismaMarker coin-flip animation (1.2s) [MAPS-020]
       5. Animation ends → remove from _collectingPrismaIds
 
-  → MapDataNotifier.collectPrisma(id, shardValue, respawnHours):
-      1. Optimistic: sets PrismaCooldown immediately
-      2. DB upsert → user_prisma_collections
-      3. DB update → profiles.prisma_shards += shardValue
-      4. social_feed insert (non-critical, isolated try/catch)
-      5. On failure → revert optimistic cooldown
+   → MapDataNotifier.collectPrisma(id, shardValue, respawnHours):
+      1. Guard: _collecting dedup Set + cooldown check
+      2. Optimistic: sets PrismaCooldown immediately (UI ghosts marker)
+      3. DB upsert → user_prisma_collections (on conflict user_id+prisma_id)
+      4. DB RPC → increment_prisma_shards (atomic, SECURITY DEFINER)
+      5. social_feed insert → insertPrismaFeedEvent(isPublic: false) (private, non-critical, isolated try/catch)
+      6. On critical DB failure → revert optimistic cooldown so user can retry
 ```
 
 ### Cooldown Lifecycle
-1. App load: `_fetchPrismaCooldowns()` [MAPD-014] queries `user_prisma_collections` joined with `prismas.respawn_hours`
+1. App load: `_fetchPrismaCooldowns()` [MAPD-014] queries `user_prisma_collections` and resolves `respawn_hours` from the locally cached `PrismaItem` list (no DB join)
 2. `PrismaCooldown.isExpired` [MAPD-004] checks `DateTime.now().toUtc().isAfter(availableAt)`
 3. Cooldown: bronce=6h, plata=12h, oro=24h [CONST-007]
 4. After expiry → marker returns to pulsing state
@@ -139,10 +168,22 @@ FeedScreen (ConsumerWidget)
 
 ```
 LeaderboardScreen (ConsumerWidget)
-  → Column → Header (month/year) → _Podium (top 3) → ListView (rest)
+  → Column → Header (month/year)
+    → SegmentedButton [Velocidad / Distancia / Puntaje]
+      → LeaderboardNotifier.setCategory(category) → re-sorts entries
+  → _Podium (top 3) → ListView (rest)
 ```
 
-**Current:** Query `monthly_leaderboard` for current `year_month` joined with `profiles`, sorted by computed score (speed×25% + distance×25% + elevation×20% + prisma_count×15% + shards×15%) DESC, then ranks assigned dynamically in Dart. Top 3 → `_Podium`, remainder → `_LeaderboardRow`.
+**Current:** LeaderboardNotifier calls `get_monthly_leaderboard(currentYearMonth)` RPC which aggregates live from `rides` and `user_prisma_collections`. Results are sorted by the selected category: **Velocidad** (max speed descending), **Distancia** (total distance descending), or **Puntaje** (composite score descending). Ranks assigned dynamically in Dart.
+
+**Scoring formula:** `score = (maxSpeedKmh * 0.25) + (totalDistanceM / 1000 * 0.25) + (totalElevationM * 0.20) + (prismaCount * 10 * 0.15) + (shardTotal * 0.15)`. Distance normalized to km before weighting. Top 3 → `_Podium`, remainder → `_LeaderboardRow`.
+
+Three categories:
+- **Velocidad:** Entries sorted by `maxSpeedKmh` descending. Podium/rows display speed in km/h.
+- **Distancia:** Entries sorted by `totalDistanceM` descending. Podium/rows display distance in km.
+- **Puntaje:** Entries sorted by composite `score` descending. Podium/rows display score in pts.
+
+
 
 ## Privacy Zone Flow
 

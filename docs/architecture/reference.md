@@ -11,7 +11,7 @@
 | Map Trails | Supabase DB + Sensors | `TrackingState.points` | `public_trails` view | No |
 | Prisma Cooldowns | Supabase DB | `MapDataState.prismaCooldowns` | `user_prisma_collections` | No |
 | Social Feed | Supabase DB | `List<FeedItem>` | `social_feed` | No |
-| Leaderboard | Supabase DB | `List<LeaderboardEntry>` | `monthly_leaderboard` | No |
+| Leaderboard | Supabase DB (RPC) | `List<LeaderboardEntry>` | `get_monthly_leaderboard()` RPC | No |
 | Avatar | Supabase Storage | `ProfileState.profile['avatar_url']` | `storage.objects` | No |
 | Theme | Local Prefs | `ThemeState` | — | No |
 | Privacy Zones | Supabase DB | `List<PrivacyZone>` | `privacy_zones` | No |
@@ -48,7 +48,7 @@ Even if a ride is public, segments inside a privacy zone are invisible at the SQ
 
 | Layer | Strategy |
 |-------|----------|
-| **AppLogger** | Centralized logging to console + file (`juega_debug.log`). Sync writes for crash-critical events, async queue for high-frequency streams. |
+| **AppLogger** | Centralized logging to console + file (`juega_debug.log`). INFO/WARN are enqueued and flushed every 2s. ERROR writes synchronously and flushes the queue. SYNC flushes pending queue then writes directly — used for tracking checkpoints. |
 | **Global Error Handlers** | `FlutterError.onError` and `PlatformDispatcher.instance.onError` catch all unhandled errors, log to file, present visible error UI. |
 | **GPS** | Permission denial gracefully stops tracking. Stream errors caught in `onError` handler. |
 | **Barometer** | If unavailable, inner try-catch prevents crash; altitude stays 0, slope stays 0. Requires `NSMotionUsageDescription` in iOS `Info.plist`. |

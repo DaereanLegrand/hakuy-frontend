@@ -1,6 +1,6 @@
 # Juega! — Frontend Overview
 
-> **Version:** 1.0.0+4
+> **Version:** 1.0.1+5
 > **Flutter SDK:** ^3.5.0
 > **Last Updated:** 2026-05-06
 
@@ -65,6 +65,7 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 | `equatable` | ^2.0.7 | Value equality |
 | `freezed_annotation` | ^2.4.4 | Immutable data classes |
 | `json_annotation` | ^4.9.0 | JSON serialization |
+| `cupertino_icons` | ^1.0.8 | iOS-style icons (default Flutter asset) |
 
 ### Dev Dependencies
 | Package | Version | Purpose |
@@ -124,7 +125,8 @@ lib/
 │   ├── tracking/
 │   │   ├── engine/tracking_engine.dart     # [TRACK-*]
 │   │   ├── models/track_point.dart
-│   │   ├── providers/ (empty)
+│   │   ├── providers/
+│   │   │   └── recovery_provider.dart   # Crash recovery [TRACK-024]
 │   │   └── screens/ (tracking, ride_summary)
 │   └── trail/ (future, empty)
 └── shared/

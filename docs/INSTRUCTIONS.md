@@ -1,7 +1,7 @@
 # Juega! — Project Navigation Instructions
 
 > **For:** New developers, LLMs, and anyone analyzing this codebase.  
-> **Last Updated:** 2026-05-04
+> **Last Updated:** 2026-05-20 (refresh)
 
 ---
 
@@ -19,15 +19,15 @@ Juega! is a gamified fitness tracking app for cyclists and runners in Arequipa, 
 ## 2. Repository Layout
 
 ```
-$(pwd) = /home/daerean/Codes/juega-app-2
+$(pwd) = /home/daerean/Codes/apps/Juega
 
 lib/                               # Flutter application source
 ├── main.dart                       # Entry point
 ├── core/                            # Cross-cutting concerns
-│   ├── audio/                       # Audio assets (empty, future)
+│   ├── audio/                       # Audio feedback (empty, unused)
 │   ├── constants/
 │   │   └── app_constants.dart       # App-wide constants [CONST-*]
-│   ├── haptic/                      # Haptic feedback (empty, future)
+│   ├── haptic/                      # Haptic feedback (empty, unused)
 │   ├── router/
 │   │   └── app_router.dart          # GoRouter routes + auth guards
 │   ├── theme/
@@ -62,18 +62,29 @@ lib/                               # Flutter application source
 │   ├── profile/
 │   │   ├── providers/profile_provider.dart [PROF-*]
 │   │   ├── screens/profile_screen.dart
-│   │   └── widgets/ (ride_detail_sheet, ride_list_tile)
+│   │   └── widgets/
+│   │       ├── ride_detail_sheet.dart
+│   │       └── ride_list_tile.dart
 │   ├── settings/
-│   │   ├── providers/privacy_zone_provider.dart # User privacy zone CRUD [PRIV-*]
-│   │   └── screens/ (settings_screen, debug_log_screen, privacy_zones_screen)
+│   │   ├── providers/
+│   │   │   └── privacy_zone_provider.dart # User privacy zone CRUD [PRIV-*]
+│   │   └── screens/
+│   │       ├── settings_screen.dart
+│   │       ├── debug_log_screen.dart
+│   │       └── privacy_zones_screen.dart
 │   ├── social/
 │   │   ├── providers/social_feed_provider.dart [FEED-*]
-│   │   └── screens/feed_screen.dart
+│   │   ├── screens/feed_screen.dart
+│   │   └── widgets/
+│   │       └── ride_route_preview.dart
 │   ├── tracking/
 │   │   ├── engine/tracking_engine.dart   # GPS + barometer, Kalman filter [TRACK-*]
 │   │   ├── models/track_point.dart
-│   │   ├── providers/ (empty)
-│   │   └── screens/ (tracking_screen, ride_summary_screen)
+│   │   ├── providers/
+│   │   │   └── recovery_provider.dart # Crash recovery [TRACK-024]
+│   │   └── screens/
+│   │       ├── tracking_screen.dart
+│   │       └── ride_summary_screen.dart
 │   └── trail/ (future, empty dirs)
 └── shared/
     ├── models/ (empty, future)
@@ -96,7 +107,11 @@ supabase/                            # Backend
     ├── 20260504000003_businesses_rls.sql
     ├── 20260504000004_prisma_update_and_ride_photos_select.sql
     ├── 20260504000005_critical_indexes.sql
-    └── 20260507000000_user_privacy_zones.sql
+    ├── 20260507000000_user_privacy_zones.sql
+    ├── 20260518000000_gist_index_prismas_location.sql
+    ├── 20260518000001_daily_prismas.sql
+    ├── 20260518000002_get_prismas_in_radius.sql
+    └── 20260520000000_leaderboard_rpc.sql
 
 docs/                                # Documentation
 ├── INSTRUCTIONS.md                   # This file — where to start
@@ -137,7 +152,7 @@ Every structural element in the source code is tagged with a unique annotation:
 | `MAPD` | `lib/features/map/providers/map_data_provider.dart` |
 | `MAPS` | `lib/features/map/screens/map_screen.dart` |
 | `PROF` | `lib/features/profile/providers/profile_provider.dart` |
-| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `models/track_point.dart`, `screens/tracking_screen.dart`, `screens/ride_summary_screen.dart` |
+| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `models/track_point.dart`, `screens/tracking_screen.dart`, `screens/ride_summary_screen.dart`, `providers/recovery_provider.dart` |
 | `FEED` | `lib/features/social/providers/social_feed_provider.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
 | `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart` |
@@ -177,7 +192,7 @@ To understand how prisma collection works, follow these code references in order
 8. **Shard counter update** — `incrementLocalShards`
    → `[PROF-005]`
 
-9. **Marker rendering** — `_PrismaMarker` (pulse, spin, ghosted states)
+9. **Marker rendering** — `_PrismaMarker` (pulse, coin-flip, ghosted states)
    → `[MAPS-020]`
 
 10. **Shard counter animation** — `_ShardCounter`
@@ -274,12 +289,15 @@ This ensures:
 |-------|-----|-------------|
 | Prisma collection flow | `docs/architecture/flows.md` (Prisma) | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]` |
 | Cooldown lifecycle | `docs/frontend/features.md` (Map) | `[MAPD-004]`, `[MAPD-008]`, `[MAPD-014]` |
+| Radius-based prisma fetch | `docs/frontend/features.md` (Map) | `[MAPD-013]`, `[MAPD-013B]`, `[MAPD-013C]` |
 | Database schema | `docs/backend/schema.md` | `supabase/schema.sql`, migrations |
 | RLS policies | `docs/backend/schema.md` (RLS Summary) | Live DB: `SELECT * FROM pg_policies` |
 | Tracking engine | `docs/frontend/features.md` (Tracking) | `[TRACK-006]` through `[TRACK-027]` |
 | Shard economy | `docs/frontend/core.md` (Constants) | `[CONST-006]`, `[CONST-007]` |
 | Authentication flow | `docs/architecture/flows.md` (Auth) | `[AUTH-001]` through `[AUTH-009]` |
 | Privacy zones | `docs/architecture/flows.md` (Privacy Zone) | `[PRIV-001]` through `[PRIV-006]` |
+| Leaderboard category | `docs/frontend/features.md` (Leaderboard) | `[LEAD-004]`, `LeaderboardCategory` |
+| Prisma RPC spatial query | `docs/backend/schema.md` (RPC Functions) | `get_prismas_in_radius()`, `get_monthly_leaderboard()`, `generate_daily_prismas()` |
 
 ---
 
