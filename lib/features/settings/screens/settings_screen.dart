@@ -172,7 +172,7 @@ class SettingsScreen extends ConsumerWidget {
 
               // ── Version ────────────────────────────────────
               Center(
-                child: Text('Juega! v1.0.0 — Arequipa, Perú 🦅',
+                child: Text('Juega! v1.0.1 — Arequipa, Perú 🦅',
                     style: AppTypography.bodySmall(muted)),
               ).animate(delay: 200.ms).fadeIn(),
 

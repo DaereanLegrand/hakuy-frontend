@@ -18,6 +18,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../tracking/engine/tracking_engine.dart';
+import '../../tracking/providers/recovery_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../painters/trail_painter.dart';
 import '../providers/map_data_provider.dart';
@@ -55,6 +56,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     });
   }
 
+  // [MAPS-022] _checkRecovery — on mount, prompts the user to continue or discard a tracking session that was in progress when the app was last closed.
   void _checkRecovery() {
     final recoveryId = ref.read(pendingRecoveryRideIdProvider);
     if (recoveryId == null) return;

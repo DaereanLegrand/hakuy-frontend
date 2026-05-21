@@ -685,9 +685,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   }
 }
 
-// [TRACK-022] trackingProvider — Riverpod StateNotifierProvider for TrackingNotifier/TrackingState. Also exported: pendingRecoveryRideIdProvider for crash recovery.
+// [TRACK-022] trackingProvider — Riverpod StateNotifierProvider for TrackingNotifier/TrackingState.
 final trackingProvider = StateNotifierProvider<TrackingNotifier, TrackingState>(
   (ref) => TrackingNotifier(ref),
 );
-
-final pendingRecoveryRideIdProvider = StateProvider<String?>((ref) => null);

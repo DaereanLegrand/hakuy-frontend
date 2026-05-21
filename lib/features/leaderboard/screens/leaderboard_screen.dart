@@ -62,6 +62,7 @@ class LeaderboardScreen extends ConsumerWidget {
                 segments: const [
                   ButtonSegment(value: LeaderboardCategory.speed, label: Text('Velocidad')),
                   ButtonSegment(value: LeaderboardCategory.distance, label: Text('Distancia')),
+                  ButtonSegment(value: LeaderboardCategory.score, label: Text('Puntaje')),
                 ],
                 selected: {category},
                 onSelectionChanged: (sel) {
@@ -240,23 +241,29 @@ class _PodiumColumn extends StatelessWidget {
             ),
           ),
           alignment: Alignment.center,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                category == LeaderboardCategory.speed
-                    ? entry.maxSpeedKmh.toStringAsFixed(1)
-                    : (entry.totalDistanceM / 1000).toStringAsFixed(1),
-                textAlign: TextAlign.center,
-                style: AppTypography.labelSmall(color),
-              ),
-              Text(
-                category == LeaderboardCategory.speed ? 'km/h' : 'km',
-                style: AppTypography.labelSmall(muted),
-              ),
-            ],
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  category == LeaderboardCategory.speed
+                      ? entry.maxSpeedKmh.toStringAsFixed(1)
+                      : category == LeaderboardCategory.distance
+                          ? (entry.totalDistanceM / 1000).toStringAsFixed(1)
+                          : entry.score.toStringAsFixed(1),
+                  textAlign: TextAlign.center,
+                  style: AppTypography.labelSmall(color),
+                ),
+                Text(
+                  category == LeaderboardCategory.speed
+                      ? 'km/h'
+                      : category == LeaderboardCategory.distance
+                          ? 'km'
+                          : 'pts',
+                  style: AppTypography.labelSmall(muted),
+                ),
+              ],
+            ),
           ),
-        ),
       ],
     );
   }
@@ -331,13 +338,17 @@ class _LeaderboardRow extends StatelessWidget {
               Text(
                 category == LeaderboardCategory.speed
                     ? '${entry.maxSpeedKmh.toStringAsFixed(1)} km/h'
-                    : '${(entry.totalDistanceM / 1000).toStringAsFixed(1)} km',
+                    : category == LeaderboardCategory.distance
+                        ? '${(entry.totalDistanceM / 1000).toStringAsFixed(1)} km'
+                        : '${entry.score.toStringAsFixed(1)} pts',
                 style: AppTypography.labelMedium(accent),
               ),
               Text(
                 category == LeaderboardCategory.speed
                     ? '${entry.shardTotal} shards'
-                    : '${entry.maxSpeedKmh.toStringAsFixed(1)} km/h',
+                    : category == LeaderboardCategory.distance
+                        ? '${entry.maxSpeedKmh.toStringAsFixed(1)} km/h'
+                        : '${entry.prismaCount} prismas',
                 style: AppTypography.bodySmall(muted),
               ),
             ],

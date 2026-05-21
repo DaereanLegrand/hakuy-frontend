@@ -83,13 +83,13 @@ Per-point algorithm: dynamic buffer (speed×15, 100-800m) → age ratio → cull
 ```
 Every GPS position update:
   → MapDataNotifier.refreshPrismasIfNeeded(pos) [MAPD-013B]
-    → Check: user moved ≥ prismaRefreshThreshold (500m) since last DB fetch?
-        → YES → call get_prismas_in_radius(pos, prismaFetchRadius=1500m) RPC [MAPD-013]
+    → Check: user moved ≥ prismaRefreshThreshold (RADIUS/2) since last DB fetch?
+        → YES → call get_prismas_in_radius(pos, prismaFetchRadius=RADIUS×1.5) RPC [MAPD-013]
                   → server uses GiST index on prismas.location [idx_prismas_location]
-                  → returns prismas within 1500m of player
+                  → returns prismas within 1.5× RADIUS of player
                   → refresh cooldowns for new prisma set
         → NO  → use cached prisma list
-    → Filter cached prismas to prismaViewRadius (1000m)
+    → Filter cached prismas to prismaViewRadius (RADIUS = 1000m default)
     → Update MapDataState.prismas (visible set)
 
 First GPS fix:

@@ -4,7 +4,7 @@ import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
 
 // ── Category ───────────────────────────────────────────────────────────────────
-enum LeaderboardCategory { speed, distance }
+enum LeaderboardCategory { speed, distance, score }
 
 String leaderboardCategoryLabel(LeaderboardCategory c) {
   switch (c) {
@@ -12,6 +12,8 @@ String leaderboardCategoryLabel(LeaderboardCategory c) {
       return 'Velocidad';
     case LeaderboardCategory.distance:
       return 'Distancia';
+    case LeaderboardCategory.score:
+      return 'Puntaje';
   }
 }
 
@@ -161,6 +163,8 @@ class LeaderboardNotifier extends StateNotifier<LeaderboardState> {
         entries.sort((a, b) => b.maxSpeedKmh.compareTo(a.maxSpeedKmh));
       case LeaderboardCategory.distance:
         entries.sort((a, b) => b.totalDistanceM.compareTo(a.totalDistanceM));
+      case LeaderboardCategory.score:
+        entries.sort((a, b) => b.score.compareTo(a.score));
     }
     for (var i = 0; i < entries.length; i++) {
       entries[i] = entries[i].withRank(i + 1);

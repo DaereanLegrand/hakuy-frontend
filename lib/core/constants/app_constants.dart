@@ -52,10 +52,14 @@ class AppConstants {
   static const int prismaShardsOro = 200;
   static const int prismaShardsLegendary = 1000;
 
-  // [CONST-006B] Prisma radius-based querying
+  // [CONST-006B] Prisma radius-based querying (RADIUS-driven)
+  /// The configurable radius (meters) within which prismas are visible on map.
   static const double prismaViewRadius = 1000.0;
-  static const double prismaRefreshThreshold = 500.0;
-  static const double prismaFetchRadius = 1500.0; // view + threshold
+  /// Re-fetch from DB when user moves beyond RADIUS/2.
+  static const double prismaRefreshThreshold = prismaViewRadius / 2;
+  /// DB query radius = view + threshold = 1.5× RADIUS, so prismas are
+  /// pre-fetched before they enter the visible range.
+  static const double prismaFetchRadius = prismaViewRadius + prismaRefreshThreshold;
 
   // [CONST-007] Prisma Economy — cooldown durations by rarity (hours)
   static const int prismaCooldownBronceHours = 6;

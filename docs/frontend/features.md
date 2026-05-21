@@ -92,7 +92,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
   - `fetchAll()` [MAPD-011] — loads pit stops eagerly; prismas and trails deferred to GPS stream
   - `_fetchInitialPrismas(pos)` [MAPD-012] — initial prisma load at app start
   - `fetchPrismasInRadius(pos, radiusM)` [MAPD-013] — calls `get_prismas_in_radius` RPC
-  - `refreshPrismasIfNeeded(pos)` [MAPD-013B] — re-queries DB only when user moves ≥500m; filters visible cache to 1km
+  - `refreshPrismasIfNeeded(pos)` [MAPD-013B] — re-queries DB only when user moves ≥RADIUS/2; filters visible cache to RADIUS
   - `refreshPublicTrailsIfNeeded()` [MAPD-013C] — loads public trails once on first GPS fix
   - `_prismaOnCooldown(prismaId)` [MAPD-008] — checks if user recently collected a prisma
   - `collectPrisma(prismaId, shardValue, respawnHours)` [MAPD-016]

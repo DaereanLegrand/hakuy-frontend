@@ -70,12 +70,15 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
     state = state.copyWith(beastModeActive: active);
   }
 
+  /// Cycles through auto → light → dark → auto.
+  /// Beast mode is only activated by the tracking engine; it cannot
+  /// be selected manually through the toggle.
   void togglePreference() {
     final next = switch (state.userPreference) {
       JuegaThemeMode.auto  => JuegaThemeMode.light,
       JuegaThemeMode.light => JuegaThemeMode.dark,
       JuegaThemeMode.dark  => JuegaThemeMode.auto,
-      JuegaThemeMode.beast => JuegaThemeMode.auto,
+      JuegaThemeMode.beast => JuegaThemeMode.auto, // unreachable via toggle
     };
     setPreference(next);
   }

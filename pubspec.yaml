@@ -1,7 +1,7 @@
 name: juega
 description: "Juega! — Gamified fitness tracking for cyclists and runners in Arequipa, Peru."
 publish_to: 'none'
-version: 1.0.0+4
+version: 1.0.1+5
 
 environment:
   sdk: ^3.5.0
@@ -79,5 +79,6 @@ flutter:
     - assets/audio/
     - assets/animations/
     - assets/images/
+    - assets/fonts/
 
 

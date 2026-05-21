@@ -9,6 +9,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_router.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../tracking/engine/tracking_engine.dart';
+import '../../tracking/providers/recovery_provider.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
