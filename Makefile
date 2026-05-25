@@ -32,9 +32,9 @@ build:
 	@set -a; . ./supabase/.env.local; set +a; \
 	if [ "$(TARGET)" = "ios" ]; then \
 		flutter build ios --release --no-codesign $(PUB_FLAG) $(DART_DEFINES) && \
-		cd build/ios && rm -rf Payload && mkdir Payload && \
+		cd build/ios && rm -rf Payload && mkdir -p Payload && \
 		cp -R iphoneos/Runner.app Payload/ && \
-		zip -r -y ipa/$(APP_NAME).ipa Payload && rm -rf Payload && \
+		mkdir -p ipa && zip -r -y ipa/$(APP_NAME).ipa Payload && rm -rf Payload && \
 		echo "✅  IPA: build/ios/ipa/$(APP_NAME).ipa"; \
 	else \
 		flutter build apk $(PUB_FLAG) $(DART_DEFINES) && \
