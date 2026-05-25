@@ -16,29 +16,10 @@ Future<void> main() async {
   try {
     await AppLogger.init();
   } catch (_) {
-    // Logger failed to initialize — non-fatal, app continues without file logging
     // ignore: avoid_print
     print('[App] Logger init failed — continuing without file logging');
   }
 
-  await initializeDateFormatting('es');
-
-  // Lock to portrait + landscape (cyclists may rotate device in mount)
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
-
-  // Make status bar transparent so map bleeds to top
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.dark,
-  ));
-
-  await SupabaseConfig.initialize();
-
-  // Global error handlers — catch all unhandled errors
   final crashLog = AppLogger('Crash');
   FlutterError.onError = (details) {
     crashLog.error('Flutter error: ${details.exception}\n${details.stack}');
@@ -50,6 +31,31 @@ Future<void> main() async {
     AppLogger.markCrash(error.toString());
     return false;
   };
+
+  try {
+    await initializeDateFormatting('es');
+  } catch (_) {
+    crashLog.info('Date formatting init failed — continuing');
+  }
+
+  try {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+  } catch (_) {}
+
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+  ));
+
+  try {
+    await SupabaseConfig.initialize();
+  } catch (e, st) {
+    crashLog.error('Supabase init failed: $e\n$st');
+  }
 
   runApp(
     const ProviderScope(
