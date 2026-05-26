@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image/image.dart' as img;
@@ -259,6 +260,13 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
         }
       });
 
+      try {
+        FlutterBackgroundService().startService();
+        _log.sync('startTracking() — background service started');
+      } catch (e) {
+        _log.warn('Background service start failed (tracking continues): $e');
+      }
+
       _log.sync('startTracking() — all streams started successfully');
     } catch (e) {
       _log.error('Failed to start streams: $e');
@@ -407,6 +415,9 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('tracking_in_progress', false);
 
+    try {
+      FlutterBackgroundService().invoke('stop');
+    } catch (_) {}
     _log.info('Stopped, lastRide=${state.lastRide != null ? "present" : "null"}');
   }
 

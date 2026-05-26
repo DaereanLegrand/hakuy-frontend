@@ -70,6 +70,10 @@
 	<string>Juega necesita acceder a tu ubicación para mostrar tu posición en el mapa y registrar tus rutas.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Juega necesita acceder a tu ubicación en segundo plano para registrar tus rutas mientras entrenas.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>NSMotionUsageDescription</key>
 	<string>Juega usa el barómetro para medir la altitud durante tus rutas.</string>
 </dict>
