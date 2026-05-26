@@ -74,7 +74,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ],
       ),
     );
-    controller.dispose();
+    WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
     if (newName != null && newName.isNotEmpty) {
       await ref.read(profileProvider.notifier).updateProfile({'display_name': newName});
     }
