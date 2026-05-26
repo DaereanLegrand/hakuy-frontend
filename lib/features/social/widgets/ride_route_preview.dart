@@ -99,7 +99,7 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
         TileLayer(
           urlTemplate: tileUrl,
           subdomains: const ['a', 'b', 'c', 'd'],
-          userAgentPackageName: 'com.juega',
+          userAgentPackageName: 'com.qallariy',
           retinaMode: true,
         ),
         PolylineLayer(

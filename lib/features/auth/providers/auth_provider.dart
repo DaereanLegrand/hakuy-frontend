@@ -96,7 +96,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       // Apple Sign In triggers Supabase PKCE OAuth flow
       await SupabaseConfig.client.auth.signInWithOAuth(
         OAuthProvider.apple,
-        redirectTo: 'com.juega://login-callback',
+        redirectTo: 'com.qallariy://login-callback',
       );
       state = state.copyWith(loading: false);
     } on AuthException catch (e) {

@@ -513,7 +513,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               TileLayer(
                 urlTemplate: tileUrl,
                 subdomains: tileSubdomains,
-                userAgentPackageName: 'com.juega',
+                userAgentPackageName: 'com.qallariy',
                 retinaMode: true,
               ),
               // Outer radius: 50m — prisma collection range
