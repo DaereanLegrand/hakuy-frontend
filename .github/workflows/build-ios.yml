@@ -29,7 +29,15 @@ jobs:
             --dart-define=LOCAL=true \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
-
+      - name: Strip get-task-allow entitlement
+        run: |
+          APP=build/ios/iphoneos/Runner.app/Runner
+          # Extract current entitlements
+          codesign -d --entitlements - "$APP" > /tmp/ents.plist 2>/dev/null
+          # Remove the debug-only key
+          /usr/libexec/PlistBuddy -c "Delete :get-task-allow" /tmp/ents.plist 2>/dev/null || true
+          # Re-sign with cleaned entitlements
+          codesign --force --sign - --entitlements /tmp/ents.plist "$APP"
       - name: Package IPA
         run: |
           cd build/ios
