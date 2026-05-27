@@ -1,0 +1,181 @@
+# Juega! — Feature Layers
+
+## Authentication (`features/auth/`)
+
+### AuthNotifier (`auth_provider.dart` [AUTH-*])
+- **AuthState** [AUTH-002] — `isAuthenticated`, `loading`, `user`, `session`, `error`
+- **AuthNotifier** [AUTH-003]
+- **State actions:**
+  - `_init()` [AUTH-004] — loads initial session, listens to `SupabaseConfig.client.auth.onAuthStateChange`
+  - `_getProfile()` [AUTH-005] — fetches or creates profile row, returns onboarding state
+  - `signInWithEmail(email, password)` [AUTH-006] — email/password sign-in
+  - `signUpWithEmail(email, password, displayName)` [AUTH-007] — registration with auto-profile creation
+  - `signInWithGoogle()` [AUTH-008] — native Google OAuth via `google_sign_in`
+  - `signInWithApple()` [AUTH-009] — native Apple Sign-In with PKCE redirect
+- **authProvider** [AUTH-001], **currentUserProvider** selects `User?` from auth state
+
+### Screens
+- **SplashScreen** — 2200ms branded animation (`_DiamondPainter`), then navigation logic (no user → `/login`, user + onboarding_complete → `/map`, else → `/onboarding`)
+- **LoginScreen** — Email + Password form with validators, social buttons (Google/Apple)
+- **OnboardingScreen** — 4-step PageView: activity type, theme preference, privacy default, time obfuscation. On finish → `updateProfile({onboarding_complete: true})` → `/map`
+
+## Profile (`features/profile/`)
+
+### ProfileNotifier (`profile_provider.dart` [PROF-*])
+- **RideStats** [PROF-001] — aggregated ride statistics (totalRides, totalDistanceM)
+- **ProfileState** [PROF-002] — profile data, ride stats, ride list, loading/error
+- **ProfileNotifier** [PROF-003]
+- `fetchProfile()` [PROF-004] — `SELECT * FROM profiles WHERE id = user.id`
+- `incrementLocalShards(amount)` [PROF-005] — optimistically adds shards to local profile state after prisma collection, avoiding a full DB re-fetch
+- `updateProfile(updates)` [PROF-006] — `UPDATE profiles ...` then merges locally
+- `fetchRideStats()` [PROF-007] — aggregates `rides` for the current user (count, distance) and fetches recent ride list (20 max)
+- `deleteRide(rideId)` [PROF-008] — deletes ride and its feed entry, refreshes list
+- `updateRideMetadata(rideId, name, desc)` [PROF-009] — updates ride name/description
+- `uploadAvatar(fileName, bytes)` [PROF-010] — upload to `avatars` bucket, update `profiles.avatar_url`
+- **profileProvider** [PROF-011] — `StateNotifierProvider<ProfileNotifier, ProfileState>`
+
+### Screens
+- **ProfileScreen** — SliverAppBar with expanding header, Hero-tagged avatar (tap to pick via `file_picker`), editable display name, stats row (km/mes, shards, carreras), prisma gallery (placeholder), recent activity (placeholder)
+
+### Widgets
+- **RideDetailSheet** (`lib/features/profile/widgets/ride_detail_sheet.dart`) — modal dialog showing ride details (route info, photos, stats, embedded `RideRoutePreview` mini-map). Supports owner edit/delete actions via `showRideDetail(context, ref, rideId, isOwner:)`.
+- **RideRoutePreview** (`lib/features/social/widgets/ride_route_preview.dart`) — reusable `FlutterMap` widget that renders a ride's trail segments from `trail_segments` table. Used in both `RideDetailSheet` and `FeedScreen` cards.
+- **RideStatsDisplay** (`ride_detail_sheet.dart`) — reusable stats grid showing distance, duration, avg/max speed, elevation, beast mode
+- **RideListTile** (`lib/features/profile/widgets/ride_list_tile.dart`) — list tile for a ride in the user's ride history
+
+## Tracking (`features/tracking/`)
+
+See `docs/architecture/flows.md` for detailed flow diagrams.
+
+### Data Models
+- **TrackPoint** (`models/track_point.dart` [TRACK-001]) — Immutable GPS point with latitude, longitude, altitude, speedKmh, slopePct, intensity, timestamp. Has `toJson()`/`fromJson()` for Supabase serialization.
+
+### Tracking Engine (`engine/tracking_engine.dart` [TRACK-*])
+- **Internal models:** `_SpeedEntry` [TRACK-002] (timestamped speed for 5s rolling window), `RideSummary` [TRACK-003] (completed ride in-memory model), `TrackingStatus` enum [TRACK-004] (idle/active/paused)
+- **TrackingState** [TRACK-005] — `status` (idle/active/paused), `points`, `currentSpeedKmh`, `currentSlopePct`, `currentIntensity`, `distanceMeters`, `currentAltitude`, `elapsed`, `beastModeActive`, `saving`, `lastRide`
+- **TrackingNotifier** [TRACK-006] methods:
+  - `_checkPermissions()` [TRACK-007] — requests GPS location permission
+  - `startTracking()` [TRACK-008] — Permissions → GPS stream (bestForNavigation, 5m filter) → barometer stream → 1s elapsed timer
+  - `_onPosition(pos)` [TRACK-009] — Kalman filter (lat/lng), 5-second speed smoothing, slope from barometer, intensity score, Beast Mode detection, Haversine distance accumulation
+  - `pauseTracking()` / `resumeTracking()` [TRACK-010] — Status toggling with accumulated elapsed tracking
+  - `stopTracking()` [TRACK-011] — Cancel streams, compute RideSummary, clear prefs
+  - `_insertAllSegments(rideId, points)` [TRACK-012] — batch inserts trail_segments in groups of 20 with WKT encoding
+  - `makeRidePublic(...)` [TRACK-013] — Insert ride + trail_segments + social feed entry + photos
+  - `saveRidePrivate(...)` [TRACK-014] — Same as publish but `is_public = false`
+  - `discardRide()` [TRACK-015] — Clear lastRide without saving
+  - `_uploadRidePhotos(...)` [TRACK-016] — HEIC conversion via `image` package, resize to 1920px max dimension, upload to ride_photos bucket
+  - `_cleanupRide(rideId, photoPaths)` [TRACK-017] — rollback helper on publish/save failure
+  - `hasActiveRide()` [TRACK-018] — Static check if a tracking session was in progress (used for crash recovery across app restarts)
+  - `updateBeastThresholds(speedKmh, slopePct)` [TRACK-019] — Dynamically adjusts Beast Mode activation thresholds (future integration with leaderboard)
+  - `_pressureToAltitude(pressureHpa)` [TRACK-020] — converts barometric pressure (hPa) to altitude via barometric formula
+  - `formatDistance(meters)` / `formatDuration(duration)` [TRACK-021] — Static formatters: distance (≥1000m → X.XX km, else X m), duration (H:MM:SS or MM:SS)
+
+### Screens
+- **TrackingScreen** (`screens/tracking_screen.dart` [TRACK-023]) — Full-screen HUD: altitude + elapsed top bar, speedometer with `flutter_animate` shimmer, cockpit card (distance, slope, intensity meter), error banner with retry, stop button ("FINALIZAR RUTA"). Auto-start guard prevents restart on back-nav.
+  - `_stop()` [TRACK-025] — stops tracking, navigates to `/ride-summary` (if lastRide exists) or pops to map
+  - `_retrySave()` [TRACK-026] — retries stopTracking after a previous error
+- **RideSummaryScreen** (`screens/ride_summary_screen.dart` [TRACK-027]) — Post-ride summary with name/description fields, photo picker, stats grid, error banner, three actions (Publicar, Guardar para mí, Descartar)
+
+### Providers
+- `trackingProvider` [TRACK-022] — `StateNotifierProvider<TrackingNotifier, TrackingState>`
+- `pendingRecoveryRideIdProvider` [TRACK-024] — `StateProvider<String?>` holds a ride ID if the previous session crashed mid-ride. On mount, `MapScreen._checkRecovery()` [MAPS-022] shows a dialog offering to continue or discard.
+
+## Map (`features/map/`)
+
+### Map Data Provider (`map_data_provider.dart` [MAPD-*])
+- **Shared utility:** `parseGeography(raw)` [MAPD-001] — decodes PostGIS geography columns from GeoJSON or EWKB hex
+- **Shared models:** `LatLngBounds` [MAPD-002], `PitStop`, `PrismaItem` [MAPD-003], `PrismaCooldown` [MAPD-004], `PublicTrailSegment` [MAPD-005], `MapDataState` [MAPD-006]
+- **MapDataNotifier** [MAPD-007]:
+  - `_fetchPrismaCooldowns()` [MAPD-014] — loads user's collection history from `user_prisma_collections` (consumed for cooldown resolution [MAPD-008])
+  - `_loadBusinesses()` [MAPD-009] — fetches subscribed businesses
+  - `_loadPitStops()` [MAPD-010] — fetches active pit stops
+  - `fetchAll()` [MAPD-011] — loads pit stops eagerly; prismas and trails deferred to GPS stream
+  - `_fetchInitialPrismas(pos)` [MAPD-012] — initial prisma load at app start
+  - `fetchPrismasInRadius(pos, radiusM)` [MAPD-013] — calls `get_prismas_in_radius` RPC
+  - `refreshPrismasIfNeeded(pos)` [MAPD-013B] — re-queries DB only when user moves ≥RADIUS/2; filters visible cache to RADIUS
+  - `refreshPublicTrailsIfNeeded()` [MAPD-013C] — loads public trails once on first GPS fix
+  - `_prismaOnCooldown(prismaId)` [MAPD-008] — checks if user recently collected a prisma
+  - `collectPrisma(prismaId, shardValue, respawnHours)` [MAPD-016]
+  - `_dispose()` [MAPD-015] — cancels subscriptions on dispose
+- **mapDataProvider** [MAPD-017] — `StateNotifierProvider<MapDataNotifier, MapDataState>`
+- Optimistic UI → upsert `user_prisma_collections` → increment `profiles.prisma_shards` (via RPC) → insert `social_feed` (non-critical) → revert on failure
+
+### Map Screen (`map_screen.dart` [MAPS-*])
+- **State:** `_followUser` [MAPS-001], `_statusText` [MAPS-002], `_mapController` [MAPS-003], `_positionStreamSub` [MAPS-004], `_collectingPrismaIds` [MAPS-005], `_lastPosition` [MAPS-006]
+- **Engine:** `FlutterMap` with CartoDB basemaps, follow mode with GPS tracking
+- **Layers (z-order):** TileLayer → CircleLayer (50m prisma radius) [MAPS-010] → CircleLayer (30m pit-stop visual radius) [MAPS-011] → PolylineLayer (public trails) [MAPS-012] → _TrailLayer (user's live trail via ThanosaTrailPainter) [MAPS-021] → MarkerLayer (pit stops, prismas, user dot) [MAPS-009]
+- **Key methods:**
+  - `_startUpdatingPosition()` [MAPS-013] — starts GPS position stream for map movements
+  - `_checkProximity` [MAPS-007] iterates visible prismas within 50m → `_triggerPrismaCollect` [MAPS-008]
+- **Key inline widgets (all in map_screen.dart):** `_ShardCounter` [MAPS-014], `_MapControlPill` [MAPS-015], `_FloatingMapButton` [MAPS-016], `_StartStopButton` [MAPS-017], `_UserDot` [MAPS-018], `_PitStopMarker` [MAPS-019], `_PrismaMarker` [MAPS-020], `_TrailLayer` [MAPS-021]
+
+### Trail Painter (`painters/trail_painter.dart`)
+`ThanosaTrailPainter` extends `CustomPainter`:
+- Dynamic buffer (speed × 15.0, clamped 100–800m)
+- Age ratio computed per point → pixel size lerp(14px→2px), quadratic opacity dropoff, color lerp by intensity, jitter scatter, offscreen culling, Beast glow via `MaskFilter.blur`
+- Draws rounded squares with 15% corner radius
+
+## Social Feed (`features/social/`)
+
+### SocialFeedNotifier (`social_feed_provider.dart` [FEED-*])
+- **FeedItem** model [FEED-001] — `id`, `userId`, `displayName`, `avatarUrl`, `type`, `payload`, `isPublic`, `createdAt`. Derived: `actionText`, `emoji`, `accentColor`.
+- **SocialFeedState** [FEED-002] — items list, loading, error, hasMore, initialized
+- **SocialFeedNotifier** [FEED-003]:
+  - `fetchFeed()` [FEED-004] — queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated (20 per page). Only returns items with `is_public = true` (RLS).
+  - `loadMore()` [FEED-005] — compound cursor pagination (timestamp + id)
+  - `insertRideFeedEvent()` [FEED-006] — writes `ride_complete` type with `ride_id`, `distance_m`, `duration_s`
+  - `insertPrismaFeedEvent()` [FEED-007] — writes `prisma_earned` type with `prisma_id`, `shard_value`, `rarity`. Accepts an `isPublic` parameter; currently always called with `isPublic: false` — prisma earned events are private and invisible in the feed.
+- **socialFeedProvider** [FEED-008] — `StateNotifierProvider<SocialFeedNotifier, SocialFeedState>`
+- **FeedScreen** — `CustomScrollView` with `RefreshIndicator`, `SliverList` of `_FeedCard` widgets
+  - `_formatTimeAgo(timestamp)` [FEED-009] — renders relative time ("hace X min", "hace X h")
+  - Card types from `FeedItem.type`: `ride_complete` (mini-map route preview via `RideRoutePreview` widget), `prisma_earned` (rarity + shards with diamond icon — currently private, never displayed), `minigame_won` (placeholder trophy icon)
+- Each card shows user avatar, display name, action text, timestamp, like/comment buttons
+- `ride_complete` cards are tappable → opens `RideDetailSheet` for the ride
+
+## Leaderboard (`features/leaderboard/`)
+
+### LeaderboardNotifier (`leaderboard_provider.dart` [LEAD-*])
+- **Models:** `LeaderboardEntry` [LEAD-001] with dynamic `score` getter, `LeaderboardState` [LEAD-002] (includes `selectedCategory`), `LeaderboardNotifier` [LEAD-003], `LeaderboardCategory` enum (`speed`, `distance`, `score`)
+- **Scoring formula:** `(maxSpeedKmh * 0.25) + (totalDistanceM / 1000 * 0.25) + (totalElevationM * 0.20) + (prismaCount * 10 * 0.15) + (shardTotal * 0.15)` — distance normalized to km before weighting.
+- `fetchMonthlyLeaderboard()` [LEAD-004] — calls `get_monthly_leaderboard(currentYearMonth)` RPC which aggregates live from `rides` + `user_prisma_collections`. Sorts by selected category.
+- `setCategory(category)` — re-sorts entries by `maxSpeedKmh` (Velocidad), `totalDistanceM` (Distancia), or `score` (Puntaje), re-assigns ranks
+- **leaderboardProvider** [LEAD-005] — `StateNotifierProvider<LeaderboardNotifier, LeaderboardState>`
+
+### LeaderboardScreen
+- Header ("Rankings" + month/year), `SegmentedButton` toggling between **Velocidad**, **Distancia**, and **Puntaje**. Podium (top 3 vertical columns), ListView (remaining entries as `_LeaderboardRow`). Podium and rows display values based on the active category. Puntaje uses the composite score formula.
+
+## Settings (`features/settings/`)
+
+### SettingsScreen
+- **Visual Section:** Theme toggle (cycles auto/light/dark — Beast Mode is activated only by the tracking engine)
+- **Depuración Section:** Link to `DebugLogScreen` — reads `juega_debug.log`, supports copy-to-clipboard and clearing
+- **Privacy Section:** Route public default (placeholder), time obfuscation (placeholder), privacy zones (`PrivacyZonesScreen`)
+- **Account Section:** Team assignment (placeholder), Sign Out → `/login`
+- **Version Footer:** `Juega! v1.0.1 — Arequipa, Perú`
+
+### Privacy Zones Screen (`privacy_zones_screen.dart` [PRIV-*])
+- Shows a list of user-defined privacy zones (geofenced areas where trail data is redacted from public view)
+- Each zone displayed as a card with name, radius, and coordinates
+- Swipe-to-refresh and pull-to-refresh support
+- Empty state with explanation when no zones exist
+- **Add Zone:** FAB button → requests GPS permission → gets current location → dialog for name/radius → inserts via `privacyZoneProvider`
+- **Delete Zone:** Delete icon per card → confirmation dialog → removes via `privacyZoneProvider`
+
+### Privacy Zone Provider (`providers/privacy_zone_provider.dart` [PRIV-*])
+- **PrivacyZone** model [PRIV-001] — id, name, location (LatLng), radiusM, isActive
+- **PrivacyZoneState** [PRIV-002] — zones list, loading, error
+- **PrivacyZoneNotifier** [PRIV-003]:
+  - `fetchZones()` [PRIV-004] — loads user's zones from `privacy_zones` table (filtered by `user_id`)
+  - `addZone()` [PRIV-005] — inserts a new zone with WKT point format
+  - `deleteZone()` [PRIV-006] — deletes a zone by id (with user_id guard)
+- **privacyZoneProvider** [PRIV-007] — `StateNotifierProvider<PrivacyZoneNotifier, PrivacyZoneState>`
+
+### Privacy Zones Screen (`privacy_zones_screen.dart` [PRIV-*])
+- **PrivacyZonesScreen** [PRIV-008] — list of user-defined privacy zones with add/delete
+- `_addZone()` [PRIV-009] — FAB action: GPS permission → current location → name/radius dialog → insert via provider
+
+## Minigames (`features/minigames/`)
+
+### MinigameLobbyScreen
+- Dynamic content based on `gameType` path param: `penalty` (⚽), `cycling_slide` (🚴), default (🏀)
+- Lobby UI: emoji hero, title, description, optional betting chips (0/10/50 shards), "Jugar ahora" button (placeholder)

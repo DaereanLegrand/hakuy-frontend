@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_router.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../../tracking/engine/tracking_engine.dart';
+import '../../tracking/providers/recovery_provider.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -40,9 +41,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           .select('onboarding_complete')
           .eq('id', user.id)
           .single();
+      if (!mounted) return;
       final done = (profile['onboarding_complete'] as bool?) ?? false;
+
+      // Check for active ride via local SharedPreferences flag
+      if (done) {
+        final hasActive = await TrackingNotifier.hasActiveRide();
+        if (hasActive && mounted) {
+          ref.read(pendingRecoveryRideIdProvider.notifier).state = 'recovery';
+        }
+      }
+
+      if (!mounted) return;
       context.go(done ? Routes.map : Routes.onboarding);
     } catch (_) {
+      if (!mounted) return;
       context.go(Routes.onboarding);
     }
   }

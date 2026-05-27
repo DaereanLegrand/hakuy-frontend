@@ -1,29 +1,92 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/theme_provider.dart';
+import 'core/utils/app_logger.dart';
 import 'shared/services/supabase_config.dart';
+
+@pragma('vm:entry-point')
+void _onServiceStart(ServiceInstance service) {
+  service.on('stop').listen((_) => service.stopSelf());
+}
+
+@pragma('vm:entry-point')
+Future<bool> _onServiceIosBackground(ServiceInstance service) async {
+  service.on('stop').listen((_) => service.stopSelf());
+  return true;
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Lock to portrait + landscape (cyclists may rotate device in mount)
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
+  try {
+    await AppLogger.init();
+  } catch (_) {
+    // ignore: avoid_print
+    print('[App] Logger init failed — continuing without file logging');
+  }
 
-  // Make status bar transparent so map bleeds to top
+  final crashLog = AppLogger('Crash');
+  FlutterError.onError = (details) {
+    crashLog.error('Flutter error: ${details.exception}\n${details.stack}');
+    AppLogger.markCrash(details.exception.toString());
+    FlutterError.presentError(details);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    crashLog.error('Unhandled error: $error\n$stack');
+    AppLogger.markCrash(error.toString());
+    return false;
+  };
+
+  try {
+    await initializeDateFormatting('es');
+  } catch (_) {
+    crashLog.info('Date formatting init failed — continuing');
+  }
+
+  try {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+  } catch (_) {}
+
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
   ));
 
-  await SupabaseConfig.initialize();
+  try {
+    await SupabaseConfig.initialize();
+  } catch (e, st) {
+    crashLog.error('Supabase init failed: $e\n$st');
+  }
+
+  await FlutterBackgroundService().configure(
+    androidConfiguration: AndroidConfiguration(
+      onStart: _onServiceStart,
+      autoStart: false,
+      autoStartOnBoot: false,
+      isForegroundMode: true,
+      foregroundServiceNotificationId: 888,
+      notificationChannelId: 'juega_tracking',
+      initialNotificationTitle: 'Juega',
+      initialNotificationContent: 'Registrando tu ruta...',
+      foregroundServiceTypes: [AndroidForegroundType.location],
+    ),
+    iosConfiguration: IosConfiguration(
+      autoStart: false,
+      onForeground: _onServiceStart,
+      onBackground: _onServiceIosBackground,
+    ),
+  );
 
   runApp(
     const ProviderScope(

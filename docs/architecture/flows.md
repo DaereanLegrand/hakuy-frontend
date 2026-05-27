@@ -1,0 +1,212 @@
+# Juega! — Data Flows
+
+## Authentication Flow
+
+```
+User → SplashScreen (2200ms) → CurrentUser? → No → LoginScreen → AuthNotifier.signIn/signUp → Supabase Auth
+                                                      Yes → Query profiles.onboarding_complete
+                                                              → false → OnboardingScreen (4-step wizard) → UPDATE profiles
+                                                              → true → MapScreen (Main Shell)
+```
+
+### Deep Link Handling (Apple Sign-In)
+- Redirect URI: `com.juega://login-callback`
+- Supabase Auth captures OAuth callback, exchanges code for session
+- `AuthNotifier` listens to `onAuthStateChange` and updates state automatically
+
+### Crash Recovery
+If the app is killed mid-ride (native iOS kill, crash, force-close):
+1. `TrackingNotifier.startTracking()` writes `tracking_in_progress = true` to `SharedPreferences`
+2. On next launch, `SplashScreen._navigate()` calls `TrackingNotifier.hasActiveRide()` to check the flag
+3. If an active ride is found, sets `pendingRecoveryRideIdProvider.state = 'recovery'`
+4. `MapScreen._checkRecovery()` [MAPS-022] detects the pending recovery and shows a dialog offering "Continue" or "Discard"
+5. Discard clears the `tracking_in_progress` pref; Continue navigates to `/tracking`
+6. `TrackingNotifier.stopTracking()` and `discardRide()` clear the pref on normal completion
+
+## Tracking Flow
+
+```
+User taps Start → MapScreen pushes /tracking
+  → TrackingScreen.initState → if status != active → trackingProvider.notifier.startTracking()
+    → TrackingNotifier:
+        1. Permissions (Geolocator.checkPermission)
+        2. GPS stream (bestForNavigation, distanceFilter: 5m)
+        3. Barometer stream (barometerEventStream, non-fatal if unavailable)
+        4. Timer (1s tick for elapsed)
+
+    Per position (_onPosition):
+        1. Kalman filter (lat/lng, Q=3, R=10)
+        2. Speed smoothing (5s rolling window average)
+        3. Slope from barometer (dh/dx * 100)
+        4. Intensity = speedNorm*0.6 + slopeNorm*0.4
+        5. Beast Mode detection → ThemeNotifier.setBeastMode()
+        6. Haversine distance accumulation
+        7. Append TrackPoint, emit new TrackingState
+
+    Pause: status → paused, accumulate elapsed
+    Resume: status → active
+    Stop: cancel streams, compute RideSummary, clear prefs
+```
+
+### State Propagation
+1. Geolocator emits `Position` objects at ≥5m movement intervals
+2. Barometer emits `BarometerEvent` with pressure values
+3. TrackingNotifier processes each position synchronously
+4. TrackingScreen rebuilds speedometer, distance, slope, intensity
+5. ThemeNotifier may toggle Beast Mode (global theme rebuild)
+6. MapScreen watches same trackingProvider for user dot + trail
+7. ThanosaTrailPainter receives new points via CustomPainter repaint
+
+## Map Rendering Flow
+
+```
+MapScreen (ConsumerStatefulWidget)
+  → FlutterMap
+    ├─ TileLayer (CartoDB light/dark)
+    ├─ _TrailLayer (CustomPaint → ThanosaTrailPainter)
+    └─ MarkerLayer → _UserDot (pulse animation)
+```
+
+### Follow Mode
+- `_followUser` tracks whether map auto-centers on user
+- Manual pan disables follow mode
+- Recenter button restores follow mode
+
+### Trail Rendering (ThanosaTrailPainter)
+Per-point algorithm: dynamic buffer (speed×15, 100-800m) → age ratio → culling → pixel size lerp → quadratic opacity → color lerp by intensity → jitter scatter → offscreen culling → Beast glow via MaskFilter.blur → RRect draw
+
+## Prisma Fetch (Radius-Based) & Collection Flow
+
+*(Source refs: [MAPD-013], [MAPD-013B], [MAPD-013C], [MAPD-016], [MAPS-007], [MAPS-008], [PROF-005], [MAPS-020], [MAPS-014])*
+
+### Radius-Based Fetch (Player Position)
+```
+Every GPS position update:
+  → MapDataNotifier.refreshPrismasIfNeeded(pos) [MAPD-013B]
+    → Check: user moved ≥ prismaRefreshThreshold (RADIUS/2) since last DB fetch?
+        → YES → call get_prismas_in_radius(pos, prismaFetchRadius=RADIUS×1.5) RPC [MAPD-013]
+                  → server uses GiST index on prismas.location [idx_prismas_location]
+                  → returns prismas within 1.5× RADIUS of player
+                  → refresh cooldowns for new prisma set
+        → NO  → use cached prisma list
+    → Filter cached prismas to prismaViewRadius (RADIUS = 1000m default)
+    → Update MapDataState.prismas (visible set)
+
+First GPS fix:
+  → MapDataNotifier.refreshPublicTrailsIfNeeded() [MAPD-013C]
+    → Loads public_trails view once (lazy, never re-fetched)
+```
+
+### Collection Trigger
+```
+User within 50m of a visible prisma
+  → MapScreen._checkProximity(LatLng) [MAPS-007]
+    → for each prisma:
+        ├─ isPrismaOnCooldown? → skip [MAPD-008]
+        ├─ in _collectingPrismaIds? → skip
+        └─ dist ≤ 50m → _triggerPrismaCollect [MAPS-008]
+
+  → _triggerPrismaCollect(prismaId, shardValue, respawnHours):
+      1. Guard: reject if on cooldown or already collecting
+      2. setState → _collectingPrismaIds.add(prismaId)
+      3. Persist immediately:
+         a. MapDataNotifier.collectPrisma(...) [MAPD-016]
+            → Optimistic cooldown → DB upsert → shard inc
+         b. ProfileNotifier.incrementLocalShards() [PROF-005]
+            → Only on DB success
+      4. _PrismaMarker coin-flip animation (1.2s) [MAPS-020]
+      5. Animation ends → remove from _collectingPrismaIds
+
+   → MapDataNotifier.collectPrisma(id, shardValue, respawnHours):
+      1. Guard: _collecting dedup Set + cooldown check
+      2. Optimistic: sets PrismaCooldown immediately (UI ghosts marker)
+      3. DB upsert → user_prisma_collections (on conflict user_id+prisma_id)
+      4. DB RPC → increment_prisma_shards (atomic, SECURITY DEFINER)
+      5. social_feed insert → insertPrismaFeedEvent(isPublic: false) (private, non-critical, isolated try/catch)
+      6. On critical DB failure → revert optimistic cooldown so user can retry
+```
+
+### Cooldown Lifecycle
+1. App load: `_fetchPrismaCooldowns()` [MAPD-014] queries `user_prisma_collections` and resolves `respawn_hours` from the locally cached `PrismaItem` list (no DB join)
+2. `PrismaCooldown.isExpired` [MAPD-004] checks `DateTime.now().toUtc().isAfter(availableAt)`
+3. Cooldown: bronce=6h, plata=12h, oro=24h [CONST-007]
+4. After expiry → marker returns to pulsing state
+
+## Profile Update Flow
+
+```
+User → ProfileScreen (ConsumerState)
+  → _pickAvatar() / _editDisplayName()
+    → ProfileNotifier.uploadAvatar() / update()
+      → Supabase Storage (avatars) / DB (profiles)
+      → Local state merge (optimistic)
+```
+
+### Avatar Upload Sequence
+1. `FilePicker.platform.pickFiles(type: FileType.image, withData: true)`
+2. Validate bytes
+3. `storage.from('avatars').uploadBinary('${user.id}/avatar.jpg', bytes, upsert: true)`
+4. Retrieve public URL
+5. `UPDATE profiles SET avatar_url = ... WHERE id = user.id`
+6. Local state updated
+
+## Social Feed Flow
+
+```
+FeedScreen (ConsumerWidget)
+  → CustomScrollView → RefreshIndicator → SliverList → _FeedCard
+    → SocialFeedNotifier.fetchFeed() → Supabase query (social_feed + profiles join)
+    → Real data with pagination (20 per page), pull-to-refresh, loadMore cursor
+    → Card types: ride_complete, prisma_earned, minigame_won
+```
+
+**Current:** Feed queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated with compound cursor (timestamp + id).
+
+**Future:** Realtime subscription to INSERT events.
+
+## Leaderboard Flow
+
+```
+LeaderboardScreen (ConsumerWidget)
+  → Column → Header (month/year)
+    → SegmentedButton [Velocidad / Distancia / Puntaje]
+      → LeaderboardNotifier.setCategory(category) → re-sorts entries
+  → _Podium (top 3) → ListView (rest)
+```
+
+**Current:** LeaderboardNotifier calls `get_monthly_leaderboard(currentYearMonth)` RPC which aggregates live from `rides` and `user_prisma_collections`. Results are sorted by the selected category: **Velocidad** (max speed descending), **Distancia** (total distance descending), or **Puntaje** (composite score descending). Ranks assigned dynamically in Dart.
+
+**Scoring formula:** `score = (maxSpeedKmh * 0.25) + (totalDistanceM / 1000 * 0.25) + (totalElevationM * 0.20) + (prismaCount * 10 * 0.15) + (shardTotal * 0.15)`. Distance normalized to km before weighting. Top 3 → `_Podium`, remainder → `_LeaderboardRow`.
+
+Three categories:
+- **Velocidad:** Entries sorted by `maxSpeedKmh` descending. Podium/rows display speed in km/h.
+- **Distancia:** Entries sorted by `totalDistanceM` descending. Podium/rows display distance in km.
+- **Puntaje:** Entries sorted by composite `score` descending. Podium/rows display score in pts.
+
+
+
+## Privacy Zone Flow
+
+```
+User taps "Zonas de privacidad" in Settings
+  → PrivacyZonesScreen.initState → privacyZoneProvider.notifier.fetchZones()
+    → SELECT * FROM privacy_zones WHERE user_id = auth.uid()
+
+Tap "Agregar zona" (FAB)
+  → Geolocator.getCurrentPosition()
+  → Dialog: name (default "Mi zona"), radius (default 100m)
+  → privacyZoneProvider.notifier.addZone(name, lat, lng, radius)
+    → INSERT INTO privacy_zones (user_id, name, location, radius_m, is_active)
+    → refresh zones list
+
+Tap delete icon on a zone
+  → Confirm dialog → privacyZoneProvider.notifier.deleteZone(id)
+    → DELETE FROM privacy_zones WHERE id = ? AND user_id = auth.uid()
+    → Remove from local state immediately
+```
+
+### Fog of War Effect
+When the `public_trails` view is queried for the public map:
+1. Admin zones (`user_id IS NULL`) block ALL trail segments within their radius
+2. User zones block ONLY segments belonging to that user's rides
+3. Both types are evaluated via `ST_DWithin` in the `public_trails` view

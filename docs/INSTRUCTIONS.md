@@ -1,0 +1,317 @@
+# Juega! — Project Navigation Instructions
+
+> **For:** New developers, LLMs, and anyone analyzing this codebase.  
+> **Last Updated:** 2026-05-20 (refresh)
+
+---
+
+## 1. What is Juega?
+
+Juega! is a gamified fitness tracking app for cyclists and runners in Arequipa, Peru. Users record GPS rides, discover and collect **prismas** (collectible tokens on the map), compete on monthly leaderboards, and share activity in a social feed.
+
+- **Platform:** Flutter (Dart) cross-platform mobile app
+- **Backend:** Supabase (PostgreSQL 17 + PostGIS)
+- **State Management:** Riverpod (`StateNotifier` pattern)
+- **Architecture:** Feature-first with a shared core layer
+
+---
+
+## 2. Repository Layout
+
+```
+$(pwd) = /home/daerean/Codes/apps/Juega
+
+lib/                               # Flutter application source
+├── main.dart                       # Entry point
+├── core/                            # Cross-cutting concerns
+│   ├── audio/                       # Audio feedback (empty, unused)
+│   ├── constants/
+│   │   └── app_constants.dart       # App-wide constants [CONST-*]
+│   ├── haptic/                      # Haptic feedback (empty, unused)
+│   ├── router/
+│   │   └── app_router.dart          # GoRouter routes + auth guards
+│   ├── theme/
+│   │   ├── app_colors.dart          # Color palettes [COLOR-*]
+│   │   ├── app_theme.dart           # ThemeData builders
+│   │   ├── app_typography.dart      # Text styles
+│   │   └── theme_provider.dart      # Theme state + persistence [THEME-*]
+│   └── utils/
+│       └── app_logger.dart          # Centralized logging
+├── features/                        # Vertical feature slices
+│   ├── auth/
+│   │   ├── providers/
+│   │   │   └── auth_provider.dart   # AuthState, AuthNotifier [AUTH-*]
+│   │   └── screens/
+│   │       ├── splash_screen.dart
+│   │       ├── login_screen.dart
+│   │       └── onboarding_screen.dart
+│   ├── leaderboard/
+│   │   ├── providers/leaderboard_provider.dart [LEAD-*]
+│   │   └── screens/leaderboard_screen.dart
+│   ├── map/                         # 🔑 Main gameplay screen
+│   │   ├── painters/
+│   │   │   └── trail_painter.dart   # Thanos pixel-dissolve trail renderer
+│   │   ├── providers/
+│   │   │   └── map_data_provider.dart # PrismaItem, PrismaCooldown, MapDataNotifier [MAPD-*]
+│   │   ├── screens/
+│   │   │   └── map_screen.dart      # Map UI, prisma markers, collection flow [MAPS-*]
+│   │   └── widgets/ (empty, future)
+│   ├── minigames/screens/minigame_lobby_screen.dart
+│   ├── pit_stops/ (future, empty dirs)
+│   ├── prismas/ (future, empty dirs)
+│   ├── profile/
+│   │   ├── providers/profile_provider.dart [PROF-*]
+│   │   ├── screens/profile_screen.dart
+│   │   └── widgets/
+│   │       ├── ride_detail_sheet.dart
+│   │       └── ride_list_tile.dart
+│   ├── settings/
+│   │   ├── providers/
+│   │   │   └── privacy_zone_provider.dart # User privacy zone CRUD [PRIV-*]
+│   │   └── screens/
+│   │       ├── settings_screen.dart
+│   │       ├── debug_log_screen.dart
+│   │       └── privacy_zones_screen.dart
+│   ├── social/
+│   │   ├── providers/social_feed_provider.dart [FEED-*]
+│   │   ├── screens/feed_screen.dart
+│   │   └── widgets/
+│   │       └── ride_route_preview.dart
+│   ├── tracking/
+│   │   ├── engine/tracking_engine.dart   # GPS + barometer, Kalman filter [TRACK-*]
+│   │   ├── models/track_point.dart
+│   │   ├── providers/
+│   │   │   └── recovery_provider.dart # Crash recovery [TRACK-024]
+│   │   └── screens/
+│   │       ├── tracking_screen.dart
+│   │       └── ride_summary_screen.dart
+│   └── trail/ (future, empty dirs)
+└── shared/
+    ├── models/ (empty, future)
+    ├── services/supabase_config.dart [SUPA-*]
+    └── widgets/ (main_shell, premium_card, action_button)
+
+supabase/                            # Backend
+├── config.toml                       # Supabase local config
+├── schema.sql                        # Reference schema (for reading, not executed)
+├── seed.sql                          # Dev seed data
+├── snippets/ (empty)
+└── migrations/                       # Ordered SQL migrations
+    ├── 20260428000000_initial_schema.sql
+    ├── 20260429000000_avatars_storage_bucket.sql
+    ├── 20260503000000_prisma_collections_respawn.sql
+    ├── 20260503000002_ride_metadata_and_photos.sql
+    ├── 20260504000000_rides_update_delete_policies.sql
+    ├── 20260504000001_social_feed_delete_policy.sql
+    ├── 20260504000002_atomic_shard_increment.sql
+    ├── 20260504000003_businesses_rls.sql
+    ├── 20260504000004_prisma_update_and_ride_photos_select.sql
+    ├── 20260504000005_critical_indexes.sql
+    ├── 20260507000000_user_privacy_zones.sql
+    ├── 20260518000000_gist_index_prismas_location.sql
+    ├── 20260518000001_daily_prismas.sql
+    ├── 20260518000002_get_prismas_in_radius.sql
+    └── 20260520000000_leaderboard_rpc.sql
+
+docs/                                # Documentation
+├── INSTRUCTIONS.md                   # This file — where to start
+├── backend/
+│   ├── README.md                     # Overview, tech stack, setup, config, security
+│   ├── schema.md                     # Tables, views, RLS policies
+│   └── reference.md                  # Auth, storage, realtime, edge, triggers, migrations, seed, future
+├── frontend/
+│   ├── README.md                     # Overview, tech stack, directory structure
+│   ├── entry.md                      # Entry point (main.dart)
+│   ├── core.md                       # Routing, theme, constants, logger
+│   ├── features.md                   # All feature layers
+│   ├── shared.md                     # Shared layer + state management
+│   └── misc.md                       # Assets, build, implementation details
+└── architecture/
+    ├── README.md                     # System overview, layered architecture
+    ├── flows.md                      # All data flows (auth, tracking, map, prisma, etc.)
+    └── reference.md                  # Data flow table, security, error handling
+```
+
+---
+
+## 3. Annotation Scheme
+
+Every structural element in the source code is tagged with a unique annotation:
+
+```
+// [FILECODE-NNN]
+```
+
+| Prefix | File |
+|--------|------|
+| `CONST` | `lib/core/constants/app_constants.dart` |
+| `COLOR` | `lib/core/theme/app_colors.dart` |
+| `THEME` | `lib/core/theme/theme_provider.dart` |
+| `SUPA` | `lib/shared/services/supabase_config.dart` |
+| `AUTH` | `lib/features/auth/providers/auth_provider.dart` |
+| `MAPD` | `lib/features/map/providers/map_data_provider.dart` |
+| `MAPS` | `lib/features/map/screens/map_screen.dart` |
+| `PROF` | `lib/features/profile/providers/profile_provider.dart` |
+| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `models/track_point.dart`, `screens/tracking_screen.dart`, `screens/ride_summary_screen.dart`, `providers/recovery_provider.dart` |
+| `FEED` | `lib/features/social/providers/social_feed_provider.dart` |
+| `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
+| `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart` |
+
+**Example:** `// [MAPD-016]` → `lib/features/map/providers/map_data_provider.dart`, element #16 (`collectPrisma` function).
+
+Use `grep "\[MAPD-016\]"` to find the exact location in code.
+
+---
+
+## 4. How to Trace a Flow (Example: Prisma Collection)
+
+To understand how prisma collection works, follow these code references in order:
+
+1. **Constants** — shard values and cooldown durations
+   → `[CONST-006]`, `[CONST-007]`
+
+2. **Database tables** — `prismas` and `user_prisma_collections`
+   → `supabase/migrations/20260428000000_initial_schema.sql` (line 177)
+   → `supabase/migrations/20260503000000_prisma_collections_respawn.sql` (line 20)
+
+3. **Data models** — `PrismaItem`, `PrismaCooldown`, `MapDataState`
+   → `[MAPD-003]`, `[MAPD-004]`, `[MAPD-006]`
+
+4. **Cooldown loading** — `_fetchPrismaCooldowns`
+   → `[MAPD-014]`
+
+5. **Proximity check** — `_checkProximity`
+   → `[MAPS-007]`
+
+6. **Collection trigger** — `_triggerPrismaCollect`
+   → `[MAPS-008]`
+
+7. **Collection logic** — `collectPrisma` (optimistic UI + DB)
+   → `[MAPD-016]`
+
+8. **Shard counter update** — `incrementLocalShards`
+   → `[PROF-005]`
+
+9. **Marker rendering** — `_PrismaMarker` (pulse, coin-flip, ghosted states)
+   → `[MAPS-020]`
+
+10. **Shard counter animation** — `_ShardCounter`
+    → `[MAPS-014]`
+
+**Data flow docs:** See `docs/architecture/flows.md` for the full diagrams.
+
+---
+
+## 5. Key Architectural Patterns
+
+### State Management
+All state uses `StateNotifier` + `StateNotifierProvider` from Riverpod:
+- State classes are immutable with `copyWith()`.
+- Notifiers contain business logic and call Supabase for I/O.
+- Screens are `ConsumerWidget` or `ConsumerStatefulWidget`.
+
+### RLS (Row Level Security)
+All database access is governed by RLS policies. See `docs/backend/schema.md` for the full RLS matrix. Key policies:
+- Each user can only SELECT/INSERT their own `user_prisma_collections`.
+- `social_feed` has SELECT (public) and INSERT (own) policies.
+- `prismas` is SELECT map-visible for all, or own for the creator.
+
+### Supabase Client
+Access the singleton via `SupabaseConfig.client` anywhere. See `[SUPA-005]`.
+
+### Theme System
+Three modes: Light (cream/gold), Dark (black/red), Beast (red override when high intensity). Toggled via `[THEME-003]`.
+
+---
+
+## 6. Development Commands
+
+```bash
+make supabase-start     # Start local Supabase
+make supabase-stop      # Stop local stack (keeps data)
+make supabase-status    # Show Supabase service URLs and keys
+make supabase-reset     # Reset DB + re-run migrations + seeds
+make dev                # Run Flutter with local credentials
+make dev TARGET=ios     # Build unsigned .ipa for AltStore
+make dev TARGET=device  # Run on specific Android device
+make prod               # Run Flutter against production Supabase
+make build-local        # Build debug APK (local Supabase)
+make install            # adb install release APK
+make test               # Launch app via ADB monkey
+make clean              # Remove APK/IPA outputs
+make android-logs       # Stream Android logs
+make ios-logs           # Stream iOS device logs (requires libimobiledevice)
+flutter analyze         # Static analysis
+```
+
+**PREVIOUS=X flag:** `build-local`, `install`, and `ios-install` accept `PREVIOUS=X` to checkout `HEAD~X`, build/install, then restore to the original HEAD:
+
+```bash
+make build-local PREVIOUS=3      # Build debug APK from HEAD~3
+make ios-install PREVIOUS=1      # Build+install IPA from previous commit
+```
+
+DB access: `ssh pc psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres"`
+
+### Version Bump Workflow
+
+**Every time you build an IPA for iOS testing, bump the build number** in `pubspec.yaml`:
+
+```bash
+# Read current version
+grep '^version:' pubspec.yaml
+# Example: version: 1.0.0+2
+
+# Increment the +N number manually:
+#   version: 1.0.0+2  →  version: 1.0.0+3
+```
+
+This ensures:
+1. Each installed build has a unique version, so you know which one is on the device
+2. AltStore / iOS won't refuse to install over a same-version build
+3. Debug logs can be correlated to a specific build
+
+**Note about `.ipa` in Documents:** AltStore caches the `.ipa` file (~13MB) inside the app's sandboxed `Documents/` directory during installation. This is normal AltStore behavior and not a bug — the file is used for app refresh/sideload verification. It does NOT consume user-visible storage and is isolated to the app's own container.
+
+| Command | Purpose |
+|---------|---------|
+| `make dev TARGET=ios` | Build IPA with LOCAL=true + dart-define (uses `.env.local`) |
+| `make build-local TARGET=ios` | Same as above, without running |
+| `make ipa-local` | Shorthand for `make build-local TARGET=ios` |
+| `make clean` | Remove old APK/IPA from `build/` |
+| `make ios-logs` | Stream iOS device logs (requires `libimobiledevice` installed) |
+
+---
+
+## 7. Documentation Cross-Reference
+
+| Topic | Doc | Source Code |
+|-------|-----|-------------|
+| Prisma collection flow | `docs/architecture/flows.md` (Prisma) | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]` |
+| Cooldown lifecycle | `docs/frontend/features.md` (Map) | `[MAPD-004]`, `[MAPD-008]`, `[MAPD-014]` |
+| Radius-based prisma fetch | `docs/frontend/features.md` (Map) | `[MAPD-013]`, `[MAPD-013B]`, `[MAPD-013C]` |
+| Database schema | `docs/backend/schema.md` | `supabase/schema.sql`, migrations |
+| RLS policies | `docs/backend/schema.md` (RLS Summary) | Live DB: `SELECT * FROM pg_policies` |
+| Tracking engine | `docs/frontend/features.md` (Tracking) | `[TRACK-006]` through `[TRACK-027]` |
+| Shard economy | `docs/frontend/core.md` (Constants) | `[CONST-006]`, `[CONST-007]` |
+| Authentication flow | `docs/architecture/flows.md` (Auth) | `[AUTH-001]` through `[AUTH-009]` |
+| Privacy zones | `docs/architecture/flows.md` (Privacy Zone) | `[PRIV-001]` through `[PRIV-006]` |
+| Leaderboard category | `docs/frontend/features.md` (Leaderboard) | `[LEAD-004]`, `LeaderboardCategory` |
+| Prisma RPC spatial query | `docs/backend/schema.md` (RPC Functions) | `get_prismas_in_radius()`, `get_monthly_leaderboard()`, `generate_daily_prismas()` |
+
+---
+
+## 8. Inconsistency Protocol
+
+If you find any discrepancy between:
+- What the docs say
+- What the code does
+- What the database contains
+
+**Always ask.** Do not assume. Report the inconsistency so it can be resolved.
+
+Example: If a code annotation reference (`[MAPD-016]`) points to a function that no longer exists, or if docs describe a different flow than what the code implements, flag it immediately.
+
+---
+
+*End of Instructions*

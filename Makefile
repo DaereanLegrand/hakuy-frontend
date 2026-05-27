@@ -1,130 +1,114 @@
-.PHONY: install test build run clean dev supabase-start supabase-stop supabase-status supabase-reset build-local ipa-local ipa
+.PHONY: build dev install clean supabase-start supabase-stop supabase-status supabase-reset
 
-# ── Configuration ─────────────────────────────────────────────────────────────
+APP_NAME := juega
+APK := build/app/outputs/flutter-apk/app-release.apk
 
-# Target device. Leave empty to let Flutter auto-detect (e.g., standard emulator).
-# Run `make dev TARGET=waydroid` to automatically resolve and connect to Waydroid.
-# Run `make dev TARGET=emulator-5554` to target a specific standard emulator.
-# Run `make dev TARGET=ios` to build an unsigned .ipa for AltStore sideloading.
+# iOS install config
+IOS_UDID      ?= 00008110-000254960A79401E
+APPLE_ID      ?= burner.dom@icloud.com
+APPLE_PASSWORD ?=
+MACVM_PATH    ?= /Users/daerean/Codes/Juega
+
+NO_PUB ?= true
 TARGET ?=
 
-# ── Supabase ──────────────────────────────────────────────────────────────────
+ifeq ($(NO_PUB),false)
+PUB_FLAG :=
+else
+PUB_FLAG := --no-pub
+endif
 
-## Start the local Supabase Docker stack.
-## After first run, copy the printed anon key into supabase/.env.local
-supabase-start:
-	supabase start
+DART_DEFINES = --dart-define=LOCAL=true \
+               --dart-define=SUPABASE_URL="$$SUPABASE_URL" \
+               --dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"
 
-## Stop the local Supabase Docker stack (keeps data).
-supabase-stop:
-	supabase stop
+# ── Build ─────────────────────────────────────────────────────────────────────
 
-## Show running service URLs and keys.
-supabase-status:
-	supabase status
-
-## Reset local DB and re-apply all migrations + seeds.
-supabase-reset:
-	supabase db reset
-
-# ── Flutter ───────────────────────────────────────────────────────────────────
-
-## Run/build the app pointing at the local Supabase stack.
-## Reads credentials from supabase/.env.local automatically.
-## TARGET=ios  → build unsigned .ipa for AltStore
-## TARGET=waydroid → run on Waydroid
-## TARGET=<device> → run on specific Android device
-dev:
+build:
 	@if [ ! -f supabase/.env.local ]; then \
-		echo "❌  supabase/.env.local not found. Copy from template and fill your anon key."; \
+		echo "❌  supabase/.env.local not found. Run 'supabase start' and copy the anon key."; \
 		exit 1; \
 	fi
 	@set -a; . ./supabase/.env.local; set +a; \
 	if [ "$(TARGET)" = "ios" ]; then \
-		flutter build ios --release --no-codesign \
-			--dart-define=LOCAL=true \
-			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
-			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" && \
-		cd build/ios && rm -rf Payload && mkdir Payload && \
+		flutter build ios --release --no-codesign $(PUB_FLAG) $(DART_DEFINES) && \
+		cd build/ios && rm -rf Payload && mkdir -p Payload && \
 		cp -R iphoneos/Runner.app Payload/ && \
-		zip -r -y ipa/juega.ipa Payload && rm -rf Payload && \
-		echo "✅  IPA built: build/ios/ipa/juega.ipa"; \
-	elif [ "$(TARGET)" = "waydroid" ]; then \
+		mkdir -p ipa && zip -r -y ipa/$(APP_NAME).ipa Payload && rm -rf Payload && \
+		echo "✅  IPA: build/ios/ipa/$(APP_NAME).ipa"; \
+	else \
+		flutter build apk $(PUB_FLAG) $(DART_DEFINES) && \
+		echo "✅  APK: $(APK)"; \
+	fi
+
+# ── Dev ───────────────────────────────────────────────────────────────────────
+
+dev:
+	@if [ ! -f supabase/.env.local ]; then \
+		echo "❌  supabase/.env.local not found. Run 'supabase start' and copy the anon key."; \
+		exit 1; \
+	fi
+	@set -a; . ./supabase/.env.local; set +a; \
+	if [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
 		adb connect "$$IP:5555"; \
-		flutter run -d "$$IP:5555" \
-			--dart-define=LOCAL=true \
-			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
-			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
+		flutter run $(PUB_FLAG) -d "$$IP:5555" $(DART_DEFINES); \
+	elif [ "$(TARGET)" = "android" ]; then \
+		DEV=$$(adb devices | grep -o 'emulator-[0-9]*' | head -1); \
+		if [ -n "$$DEV" ]; then \
+			flutter run $(PUB_FLAG) -d "$$DEV" $(DART_DEFINES); \
+		else \
+			flutter run $(PUB_FLAG) $(DART_DEFINES); \
+		fi; \
 	elif [ -n "$(TARGET)" ]; then \
-		flutter run -d "$(TARGET)" \
-			--dart-define=LOCAL=true \
-			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
-			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
+		flutter run $(PUB_FLAG) -d "$(TARGET)" $(DART_DEFINES); \
 	else \
-		flutter run \
-			--dart-define=LOCAL=true \
-			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
-			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
+		flutter run $(PUB_FLAG) $(DART_DEFINES); \
 	fi
 
-## Run the app (no credential injection — uses compiled defaults or prod .env)
-run:
-	flutter run --no-pub
+# ── Install ───────────────────────────────────────────────────────────────────
 
-## Build against local Supabase.
-## TARGET=ios  → unsigned .ipa   (AltStore)
-## (default)   → debug APK       (Android)
-build-local:
-	@set -a; . ./supabase/.env.local; set +a; \
-	if [ "$(TARGET)" = "ios" ]; then \
-		flutter build ios --release --no-codesign \
-			--dart-define=LOCAL=true \
-			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
-			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" && \
-		cd build/ios && rm -rf Payload && mkdir Payload && \
-		cp -R iphoneos/Runner.app Payload/ && \
-		zip -r -y ipa/juega.ipa Payload && rm -rf Payload && \
-		echo "✅  IPA built: build/ios/ipa/juega.ipa"; \
-	else \
-		flutter build apk --debug \
-			--dart-define=LOCAL=true \
-			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
-			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
-	fi
-
-## Build a release artifact (requires prod env vars set in shell).
-## TARGET=ios  → unsigned .ipa   (AltStore)
-## (default)   → release APK     (Android)
-build:
-	@if [ "$(TARGET)" = "ios" ]; then \
-		flutter build ios --release --no-codesign && \
-		cd build/ios && rm -rf Payload && mkdir Payload && \
-		cp -R iphoneos/Runner.app Payload/ && \
-		zip -r -y ipa/juega.ipa Payload && rm -rf Payload && \
-		echo "✅  IPA built: build/ios/ipa/juega.ipa"; \
-	else \
-		flutter build apk --no-pub; \
-	fi
-
-## Build unsigned .ipa with local Supabase (shorthand)
-ipa-local:
-	@$(MAKE) build-local TARGET=ios
-
-## Build unsigned release .ipa (shorthand)
-ipa:
-	@$(MAKE) build TARGET=ios
-
-## Install APK via ADB (Agnostic: Works for Waydroid, Emulator, or Physical)
 install:
-	adb install -r build/app/outputs/flutter-apk/app-release.apk
+	@if [ "$(TARGET)" = "ios" ]; then \
+		if [ -z "$(APPLE_PASSWORD)" ]; then \
+			echo "❌  APPLE_PASSWORD required. Pass it via: make install TARGET=ios APPLE_PASSWORD=..."; \
+			exit 1; \
+		fi; \
+		ssh macvm "zsh -c 'source ~/.zprofile; source ~/.zshrc 2>/dev/null; export PATH; cd $(MACVM_PATH) && git stash push -m \"build_save\" 2>/dev/null; git pull; make build TARGET=ios NO_PUB=$(NO_PUB); git stash pop 2>/dev/null; true'" && \
+		mkdir -p build/ios/ipa && \
+		scp macvm:$(MACVM_PATH)/build/ios/ipa/$(APP_NAME).ipa build/ios/ipa/ && \
+		ALTSERVER_ANISETTE_SERVER="http://127.0.0.1:6969" \
+		altserver -u $(IOS_UDID) -a $(APPLE_ID) -p $(APPLE_PASSWORD) build/ios/ipa/$(APP_NAME).ipa; \
+	elif [ "$(TARGET)" = "waydroid" ]; then \
+		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
+		adb connect "$$IP:5555" && adb -s "$$IP:5555" install -r $(APK); \
+	elif [ "$(TARGET)" = "android" ]; then \
+		DEV=$$(adb devices | grep -o 'emulator-[0-9]*' | head -1); \
+		if [ -n "$$DEV" ]; then \
+			adb -s "$$DEV" install -r $(APK); \
+		else \
+			adb -d install -r $(APK); \
+		fi; \
+	else \
+		adb install -r $(APK); \
+	fi
 
-## Launch via ADB (Agnostic: Works for Waydroid, Emulator, or Physical)
-test:
-	adb shell monkey -p com.juega.juega -c android.intent.category.LAUNCHER 1
+# ── Clean ─────────────────────────────────────────────────────────────────────
 
-## Clean build artifacts
 clean:
-	rm -rf ./build/app/outputs/flutter-apk/app-release.apk \
-		./build/app/outputs/flutter-apk/app-debug.apk \
-		./build/ios/ipa
+	flutter clean
+	rm -rf build/ios/ipa
+
+# ── Supabase ──────────────────────────────────────────────────────────────────
+
+supabase-start:
+	supabase start
+
+supabase-stop:
+	supabase stop
+
+supabase-status:
+	supabase status
+
+supabase-reset:
+	supabase db reset

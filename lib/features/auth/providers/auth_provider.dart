@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../shared/services/supabase_config.dart';
 
 // ── Auth State ────────────────────────────────────────────────────────────────
+// [AUTH-001]
 class AuthState {
   final User? user;
   final bool loading;
@@ -22,6 +23,7 @@ class AuthState {
 }
 
 // ── Auth Notifier ─────────────────────────────────────────────────────────────
+// [AUTH-002]
 class AuthNotifier extends StateNotifier<AuthState> {
   AuthNotifier() : super(AuthState(user: SupabaseConfig.currentUser)) {
     // Listen to auth changes from Supabase
@@ -33,6 +35,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final _googleSignIn = GoogleSignIn(scopes: ['email']);
 
   // ── Email Auth ────────────────────────────────────────────
+  // [AUTH-003]
   Future<void> signInWithEmail(String email, String password) async {
     state = state.copyWith(loading: true);
     try {
@@ -47,6 +50,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  // [AUTH-004]
   Future<void> signUpWithEmail(String email, String password) async {
     state = state.copyWith(loading: true);
     try {
@@ -62,6 +66,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   // ── Google Auth ───────────────────────────────────────────
+  // [AUTH-005]
   Future<void> signInWithGoogle() async {
     state = state.copyWith(loading: true);
     try {
@@ -84,13 +89,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   // ── Apple Auth ────────────────────────────────────────────
+  // [AUTH-006]
   Future<void> signInWithApple() async {
     state = state.copyWith(loading: true);
     try {
       // Apple Sign In triggers Supabase PKCE OAuth flow
       await SupabaseConfig.client.auth.signInWithOAuth(
         OAuthProvider.apple,
-        redirectTo: 'com.juega://login-callback',
+        redirectTo: 'com.qallariy://login-callback',
       );
       state = state.copyWith(loading: false);
     } on AuthException catch (e) {
@@ -100,6 +106,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   // ── Sign Out ───────────────────────────────────────────────
+  // [AUTH-007]
   Future<void> signOut() async {
     await SupabaseConfig.client.auth.signOut();
     await _googleSignIn.signOut();
@@ -108,10 +115,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
 }
 
 // ── Providers ─────────────────────────────────────────────────────────────────
+// [AUTH-008]
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>(
   (ref) => AuthNotifier(),
 );
 
+// [AUTH-009]
 final currentUserProvider = Provider<User?>(
   (ref) => ref.watch(authProvider).user,
 );

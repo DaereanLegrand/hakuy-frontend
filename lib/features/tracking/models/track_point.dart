@@ -1,4 +1,4 @@
-/// A single recorded GPS point with all derived metrics
+// [TRACK-001] TrackPoint — immutable GPS point with all derived metrics (latitude, longitude, altitude, speedKmh, slopePct, intensity, timestamp). Provides toJson()/fromJson() for Supabase serialization.
 class TrackPoint {
   final double latitude;
   final double longitude;

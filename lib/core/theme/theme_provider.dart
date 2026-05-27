@@ -4,9 +4,9 @@ import 'app_theme.dart';
 
 // ── Keys ─────────────────────────────────────────────────────────────────────
 const _kThemePreferenceKey = 'theme_preference';
-const _kBeastModeActiveKey = 'beast_mode_active';
 
 // ── State ─────────────────────────────────────────────────────────────────────
+// [THEME-001]
 class ThemeState {
   final JuegaThemeMode userPreference;
   final bool beastModeActive;
@@ -38,6 +38,7 @@ class ThemeState {
 }
 
 // ── Notifier ──────────────────────────────────────────────────────────────────
+// [THEME-002]
 class ThemeNotifier extends StateNotifier<ThemeState> {
   ThemeNotifier()
       : super(const ThemeState(
@@ -69,23 +70,28 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
     state = state.copyWith(beastModeActive: active);
   }
 
+  /// Cycles through auto → light → dark → auto.
+  /// Beast mode is only activated by the tracking engine; it cannot
+  /// be selected manually through the toggle.
   void togglePreference() {
     final next = switch (state.userPreference) {
       JuegaThemeMode.auto  => JuegaThemeMode.light,
       JuegaThemeMode.light => JuegaThemeMode.dark,
       JuegaThemeMode.dark  => JuegaThemeMode.auto,
-      JuegaThemeMode.beast => JuegaThemeMode.auto,
+      JuegaThemeMode.beast => JuegaThemeMode.auto, // unreachable via toggle
     };
     setPreference(next);
   }
 }
 
 // ── Providers ─────────────────────────────────────────────────────────────────
+// [THEME-003]
 final themeProvider = StateNotifierProvider<ThemeNotifier, ThemeState>(
   (ref) => ThemeNotifier(),
 );
 
 /// Convenience — resolves to the active ThemeData
+// [THEME-004]
 final activeThemeDataProvider = Provider((ref) {
   final state = ref.watch(themeProvider);
   return switch (state.effectiveTheme) {

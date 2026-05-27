@@ -1,0 +1,121 @@
+# Juega! — Core Layer
+
+## Routing (`lib/core/router/app_router.dart`)
+
+### Route Constants
+| Constant | Path | Access |
+|----------|------|--------|
+| `splash` | `/` | Public |
+| `login` | `/login` | Public |
+| `onboarding` | `/onboarding` | Auth-only |
+| `map` | `/map` | Auth-only (shell) |
+| `feed` | `/feed` | Auth-only (shell) |
+| `leaderboard` | `/leaderboard` | Auth-only (shell) |
+| `profile` | `/profile` | Auth-only (shell) |
+| `settings` | `/settings` | Auth-only (shell) |
+| `tracking` | `/tracking` | Auth-only |
+| `ride-summary` | `/ride-summary` | Auth-only |
+| `minigame` | `/minigame/:gameType` | Auth-only |
+
+### Redirect Guard Logic
+- Watches `authProvider` for state changes
+- While `loading == true`: no redirect (allows splash resolution)
+- Unauthenticated users hitting non-auth routes → `/login`
+- Authenticated users are not blocked from auth routes
+
+### ShellRoute (`MainShell`)
+Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bottom nav bar + animated transitions).
+
+## Theme System
+
+### Colors (`lib/core/theme/app_colors.dart` [COLOR-*])
+`JuegaColors` [COLOR-001] defines three palettes as static `Color` constants plus trail, nation, prisma, and shared colors.
+
+**Light Theme (Clásico/Día):** [COLOR-002] Background `#F5F0E8`, Surface `#FDFBF7`, Primary `#1A1A1A`, Accent `#C9A84C`, Border `#D4CCBB`, Text Muted `#7A7469`
+
+**Dark Theme (Dracula/Noche):** [COLOR-003] Background `#000000`, Surface `#080808`, Primary `#FFFFFF`, Accent `#8B0000`, Border `#1A1A1A`, Text Muted `#666666`
+
+**Beast Mode (Override):** [COLOR-004] Always dark, Accent `#FF0000`, Glow `#66FF0000`, Edge `#CC0000`
+
+**Trail Colors:** [COLOR-005] Light (black→gold by intensity), Dark (blood red→darker blood), Beast (electric red `#FF1A00`)
+
+**Nation Colors (V1.5):** [COLOR-006] Condor `#1A6B8A`, Puma `#B8430A`, Serpiente `#2D7A2D`, Vicuña `#8B6914` — reserved for team/nation feature
+
+**Prisma Rarities:** [COLOR-007] Bronce `#8B4513`, Plata `#C0C0C0`, Oro `#FFD700`, Legendary `#FFC107`
+
+**Shared:** [COLOR-008] Success `#2E7D32`, Warning `#F57F17`, Error `#B71C1C`
+
+### Typography (`lib/core/theme/app_typography.dart`)
+- **Space Grotesk** — Display, headlines, labels, HUD numerics
+- **Inter** — Body text
+- Nine style categories + `hudLarge` (52px), `hudMedium` (28px), `hudUnit` (14px)
+
+### Theme Data (`lib/core/theme/app_theme.dart`)
+- `AppTheme.light`, `AppTheme.dark`, `AppTheme.beast` (`.copyWith` override on dark)
+- `JuegaThemeExtension` extends `ThemeExtension` for custom attributes (`trailColorLow/High`, `accentGlow`, `surfaceAlt`, `textMuted`, `isBeastMode`)
+
+### Theme Provider (`lib/core/theme/theme_provider.dart` [THEME-*])
+- **State:** `ThemeState` [THEME-001] — `userPreference` (`auto`/`light`/`dark`/`beast`) + `beastModeActive`
+- **Notifier:** `ThemeNotifier` [THEME-002]
+- **Effective Theme:** `auto` resolves by hour (06:00–19:00 → light, else dark). Beast Mode overrides.
+- **Persistence:** `SharedPreferences`
+- **Methods:** `setPreference()`, `togglePreference()` [THEME-003], `setBeastMode()`
+- **Provider:** `themeProvider` [THEME-003], `activeThemeDataProvider` [THEME-004] — resolves to the active `ThemeData`
+
+## Constants (`lib/core/constants/app_constants.dart` [CONST-*])
+
+`AppConstants` [CONST-000] is the centralized repository for all app-wide immutable configuration values.
+
+| Constant | Value | Description |
+|----------|-------|-------------|
+| App identity (`appName`, `appTagline`, `appLocale`) | — | `Juega!` / `Quema tu huella en Arequipa.` / `es_PE` [CONST-001] |
+| `gpsIntervalSeconds` | `2` | Conceptual GPS sampling [CONST-002] |
+| `minMovingSpeedKmh` | `5.0` | Threshold to consider user moving [CONST-002] |
+| `minDistanceFilterMeters` | `5` | Min GPS distance between points (tracking engine) [CONST-002] |
+| `mapGpsDistanceFilterMeters` | `10` | Min GPS distance between points (map screen) [CONST-002] |
+| `trailExpiryDays` | `30` | Public trail TTL [CONST-003] |
+| `trailPixelSizeMax/Min` | `14.0` / `2.0` | Pixel size for dissolve effect [CONST-003] |
+| `trailRenderBufferMeters` | `500.0` | Trail render buffer distance [CONST-003] |
+| `routeSimilarityThresholdMeters` | `100.0` | Route similarity threshold [CONST-003] |
+| `defaultBeastModeSpeedKmh` | `35.0` | Fallback beast speed threshold [CONST-004] |
+| `defaultBeastModeSlopePct` | `8.0` | Fallback beast slope threshold [CONST-004] |
+| `pitStopCheckInRadiusMeters` | `50.0` | Pit stop marker visual radius (no automatic check-in logic implemented) [CONST-005] |
+| `prismaShardsBronce/Plata/Oro/Legendary` | `10` / `50` / `200` / `1000` | Reference defaults only — live values come from `generate_daily_prismas()` RPC (bronce 40–60, plata 20–59, oro 180–220) [CONST-006] |
+| `prismaViewRadius` | `1000.0` | Configurable RADIUS (m) — max distance for prismas visible on map [CONST-006B] |
+| `prismaRefreshThreshold` | `prismaViewRadius / 2` | Distance (m) player must move to trigger DB re-fetch — derived from RADIUS [CONST-006B] |
+| `prismaFetchRadius` | `prismaViewRadius + prismaRefreshThreshold` | DB query radius (m) = 1.5× RADIUS — pre-fetches before visible range [CONST-006B] |
+| `prismaCooldownBronce/Plata/OroHours` | `6` / `12` / `24` | Cooldown by rarity [CONST-007] |
+| `defaultMapZoom` / `trackingMapZoom` | `15.0` / `17.0` | Map zoom levels [CONST-008] |
+| `defaultLatitude/Longitude` | `-16.3988` / `-71.5369` | Plaza de Armas, Arequipa [CONST-008] |
+| `defaultTimeObfuscationMinutes` | `30` | Default time obfuscation [CONST-009] |
+| `maxTeamMembers` / `totalNations` | `16` / `4` | Team/nation limits (V1.5) [CONST-010] |
+
+## AppLogger (`lib/core/utils/app_logger.dart`)
+Centralized logging utility used by all Notifiers and Screens.
+
+### Architecture
+- **Console output:** `print()` for all levels (tree-shaken in release builds)
+- **File output:** `<Documents>/juega_debug.log` via `path_provider`
+- **Dual write strategy:**
+  - INFO/WARN: Enqueued, flushed to disk every 2s via `Timer.periodic` + `IOSink.write()`
+  - ERROR: Written directly via `File.writeAsStringSync()` + queue flush — survives native iOS kills
+  - SYNC: Flushes pending queue, then writes directly — used for `startTracking()` checkpoints
+- **Queue cap:** 200 entries max
+- **Crash recovery:** `init()` checks for `juega_crash.marker` from previous session
+
+### API
+| Method | Level | Write Path | Use Case |
+|--------|-------|-----------|----------|
+| `info(msg)` | INFO | Enqueued | Normal operations |
+| `warn(msg)` | WARN | Enqueued | Recoverable errors |
+| `error(msg)` | ERROR | Sync + flush | Critical failures |
+| `sync(msg)` | SYNC | Sync + flush | `startTracking()` checkpoints |
+| `flushSync()` | — | Drains queue | After critical operations |
+
+### Usage
+```dart
+final _log = AppLogger('ComponentName');
+_log.info('Something happened');
+_log.error('Something failed: $e');
+_log.sync('startTracking() entry');
+```

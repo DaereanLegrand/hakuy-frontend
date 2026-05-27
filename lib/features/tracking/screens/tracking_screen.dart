@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../../shared/widgets/premium_card.dart';
 
+// [TRACK-023] TrackingScreen — full-screen HUD showing altitude, elapsed timer, speedometer with shimmer, cockpit card (distance, slope, intensity meter), error banner with retry, and stop button.
 class TrackingScreen extends ConsumerStatefulWidget {
   const TrackingScreen({super.key});
 
@@ -17,17 +19,45 @@ class TrackingScreen extends ConsumerStatefulWidget {
 }
 
 class _TrackingScreenState extends ConsumerState<TrackingScreen> {
+  final _log = AppLogger('TrackingScreen');
+
+  // [TRACK-024] initState — auto-starts tracking on first frame, guarded to prevent restart on back-nav (checks status != active).
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(trackingProvider.notifier).startTracking();
+      final state = ref.read(trackingProvider);
+      if (state.status != TrackingStatus.active) {
+        ref.read(trackingProvider.notifier).startTracking();
+      }
     });
   }
 
+  // [TRACK-025] _stop — stops tracking, then navigates to /ride-summary (if lastRide exists) or pops to map.
   Future<void> _stop() async {
     await ref.read(trackingProvider.notifier).stopTracking();
-    if (mounted) context.pop();
+    if (!mounted) return;
+
+    final state = ref.read(trackingProvider);
+
+    if (state.error != null) {
+      // Save failed — show error, let user retry
+      return;
+    }
+
+    // Only navigate to summary if a ride was actually saved
+    if (state.lastRide != null) {
+      _log.info('Navigating to ride-summary');
+      context.pushReplacement('/ride-summary');
+    } else {
+      _log.info('No lastRide, popping to map');
+      context.pop();
+    }
+  }
+
+  // [TRACK-026] _retrySave — retries stopTracking after a previous error.
+  void _retrySave() {
+    ref.read(trackingProvider.notifier).stopTracking();
   }
 
   @override
@@ -75,7 +105,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                   child: Row(
                     children: [
-                      _StatItemSmall(label: 'ALTITUD', value: '2,335m', isDark: isDark, accent: accent),
+                      _StatItemSmall(label: 'ALTITUD', value: '${state.currentAltitude.toStringAsFixed(0)}m', isDark: isDark, accent: accent),
                       const Spacer(),
                       PremiumCard(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -181,28 +211,95 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
 
                 const SizedBox(height: 48),
 
+                // ── Error Banner ──────────────────────────────
+                if (state.error != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    child: Column(
+                      children: [
+                        PremiumCard(
+                          padding: const EdgeInsets.all(16),
+                          borderRadius: 16,
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.warning_amber_rounded, color: JuegaColors.warning, size: 20),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(state.error!, style: AppTypography.bodySmall(JuegaColors.warning)),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              SizedBox(
+                                width: double.infinity,
+                                child: GestureDetector(
+                                  onTap: _retrySave,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: JuegaColors.warning),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Center(
+                                      child: Text('REINTENTAR',
+                                        style: AppTypography.labelMedium(JuegaColors.warning)),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+                    ),
+                  ),
+
                 // ── Bottom Action ─────────────────────────────
                 Padding(
                   padding: const EdgeInsets.fromLTRB(40, 0, 40, 40),
                   child: AnimatedOpacity(
-                    opacity: state.isMoving ? 0.4 : 1.0,
+                    opacity: state.saving ? 0.4 : 1.0,
                     duration: 400.ms,
                     child: GestureDetector(
-                      onTap: state.isMoving ? null : _stop,
+                      onTap: state.saving ? null : _stop,
                       child: Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(vertical: 20),
                         decoration: BoxDecoration(
-                          color: state.isMoving ? Colors.transparent : JuegaColors.error,
+                          color: state.saving ? Colors.transparent : JuegaColors.error,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: JuegaColors.error, width: 2),
                         ),
                         child: Center(
-                          child: Text(
-                            state.isMoving ? 'DETENTE PARA FINALIZAR' : 'FINALIZAR RUTA',
-                            style: AppTypography.labelLarge(
-                              state.isMoving ? JuegaColors.error : Colors.white,
-                            ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (state.saving) ...[
+                                SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: JuegaColors.error,
+                                  ),
+                                ).animate(onPlay: (c) => c.repeat())
+                                  .rotate(duration: 1.seconds),
+                                const SizedBox(width: 12),
+                              ],
+                              Text(
+                                state.saving
+                                    ? 'FINALIZANDO...'
+                                    : 'FINALIZAR RUTA',
+                                style: AppTypography.labelLarge(
+                                  state.saving
+                                      ? JuegaColors.error
+                                      : Colors.white,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
