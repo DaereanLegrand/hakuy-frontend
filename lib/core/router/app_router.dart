@@ -13,6 +13,7 @@ import '../../features/profile/screens/profile_screen.dart';
 import '../../features/leaderboard/screens/leaderboard_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../features/minigames/screens/minigame_lobby_screen.dart';
+import '../../features/profile/screens/planned_route_editor_screen.dart';
 import '../../shared/widgets/main_shell.dart';
 
 // ── Route Names ───────────────────────────────────────────────────────────────
@@ -27,7 +28,8 @@ abstract class Routes {
   static const profile      = '/profile';
   static const leaderboard  = '/leaderboard';
   static const settings     = '/settings';
-  static const minigame     = '/minigame/:gameType';
+  static const minigame             = '/minigame/:gameType';
+  static const plannedRouteEditor    = '/planned-route-editor';
 }
 
 // ── Router Provider ───────────────────────────────────────────────────────────
@@ -80,6 +82,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.minigame,
         builder: (context, state) => MinigameLobbyScreen(
           gameType: state.pathParameters['gameType'] ?? 'basketball',
+        ),
+      ),
+      GoRoute(
+        path: Routes.plannedRouteEditor,
+        builder: (context, state) => PlannedRouteEditorScreen(
+          routeId: state.uri.queryParameters['routeId'],
         ),
       ),
       // ── Bottom Nav Shell ──────────────────────────────────

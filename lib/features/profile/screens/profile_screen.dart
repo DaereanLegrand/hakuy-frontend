@@ -3,13 +3,17 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/router/app_router.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../providers/profile_provider.dart';
+import '../providers/planned_route_provider.dart';
 import '../widgets/ride_detail_sheet.dart';
 import '../widgets/ride_list_tile.dart';
+import '../widgets/planned_route_list_tile.dart';
 import '../../../shared/widgets/premium_card.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -26,6 +30,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(profileProvider.notifier).fetchProfile();
       ref.read(profileProvider.notifier).fetchRideStats();
+      ref.read(plannedRouteProvider.notifier).fetchRoutes();
     });
   }
 
@@ -85,6 +90,49 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return '${meters.toStringAsFixed(0)} m';
   }
 
+  Future<void> _confirmDeletePlannedRoute(String id, String name) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Eliminar ruta',
+            style: AppTypography.headlineSmall(
+                isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary)),
+        content: Text('¿Eliminar "$name"?',
+            style: AppTypography.bodyMedium(
+                isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text('Cancelar',
+                style: AppTypography.labelMedium(
+                    isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text('Eliminar',
+                style: AppTypography.labelMedium(JuegaColors.error)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    final success = await ref.read(plannedRouteProvider.notifier).deleteRoute(id);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(success ? 'Ruta eliminada' : 'Error al eliminar la ruta'),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -95,6 +143,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     final user = ref.watch(currentUserProvider);
     final profileState = ref.watch(profileProvider);
+    final plannedRoutesState = ref.watch(plannedRouteProvider);
     final profile = profileState.profile;
     final stats = profileState.rideStats;
 
@@ -239,6 +288,65 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ).animate(delay: 500.ms).fadeIn(),
             ),
           ),
+
+          const SliverToBoxAdapter(child: SizedBox(height: 32)),
+
+          // ── Rutas creadas ───────────────────────────────────
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                children: [
+                  Text('Rutas creadas', style: AppTypography.headlineMedium(text)),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => context.push(Routes.plannedRouteEditor),
+                    child: Icon(Icons.add, size: 24, color: accent),
+                  ),
+                ],
+              ).animate(delay: 500.ms).fadeIn(),
+            ),
+          ),
+
+          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+
+          if (plannedRoutesState.routes.isEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: SliverToBoxAdapter(
+                child: PremiumCard(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      Icon(Icons.route, size: 40, color: muted),
+                      const SizedBox(height: 8),
+                      Text('Sin rutas planificadas', style: AppTypography.bodyMedium(muted)),
+                      const SizedBox(height: 4),
+                      Text('Planifica tus rutas con anticipación\npara tenerlas siempre a mano.',
+                        style: AppTypography.bodySmall(muted), textAlign: TextAlign.center),
+                    ],
+                  ),
+                ).animate(delay: 500.ms).fadeIn(),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+              sliver: SliverList.builder(
+                itemCount: plannedRoutesState.routes.length,
+                itemBuilder: (_, i) {
+                  final r = plannedRoutesState.routes[i];
+                  return PlannedRouteListTile(
+                    route: r,
+                    accent: accent,
+                    text: text,
+                    muted: muted,
+                    onTap: () => context.push('${Routes.plannedRouteEditor}?routeId=${r.id}'),
+                    onDelete: () => _confirmDeletePlannedRoute(r.id, r.name),
+                  );
+                },
+              ),
+            ),
 
           const SliverToBoxAdapter(child: SizedBox(height: 32)),
 
