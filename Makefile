@@ -7,7 +7,6 @@ APK := build/app/outputs/flutter-apk/app-release.apk
 IOS_UDID      ?= 00008110-000254960A79401E
 APPLE_ID      ?= burner.dom@icloud.com
 APPLE_PASSWORD ?=
-MACVM_PATH    ?= /Users/daerean/Codes/Juega
 
 NO_PUB ?= true
 TARGET ?=
@@ -70,13 +69,6 @@ dev:
 
 install:
 	@if [ "$(TARGET)" = "ios" ]; then \
-		if [ -z "$(APPLE_PASSWORD)" ]; then \
-			echo "❌  APPLE_PASSWORD required. Pass it via: make install TARGET=ios APPLE_PASSWORD=..."; \
-			exit 1; \
-		fi; \
-		ssh macvm "zsh -c 'source ~/.zprofile; source ~/.zshrc 2>/dev/null; export PATH; cd $(MACVM_PATH) && git stash push -m \"build_save\" 2>/dev/null; git pull; make build TARGET=ios NO_PUB=$(NO_PUB); git stash pop 2>/dev/null; true'" && \
-		mkdir -p build/ios/ipa && \
-		scp macvm:$(MACVM_PATH)/build/ios/ipa/$(APP_NAME).ipa build/ios/ipa/ && \
 		ALTSERVER_ANISETTE_SERVER="http://127.0.0.1:6969" \
 		altserver -u $(IOS_UDID) -a $(APPLE_ID) -p $(APPLE_PASSWORD) build/ios/ipa/$(APP_NAME).ipa; \
 	elif [ "$(TARGET)" = "waydroid" ]; then \
