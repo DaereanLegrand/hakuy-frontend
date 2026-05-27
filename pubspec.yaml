@@ -81,5 +81,6 @@ flutter:
     - assets/animations/
     - assets/images/
     - assets/fonts/
+    - assets/legal/
 
 

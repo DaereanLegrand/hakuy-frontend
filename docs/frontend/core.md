@@ -2,6 +2,11 @@
 
 ## Routing (`lib/core/router/app_router.dart`)
 
+The routing system is built around two key elements:
+
+- **`Routes` abstract class** — holds all route path constants (`splash`, `login`, `onboarding`, `map`, `tracking`, `ride-summary`, `feed`, `profile`, `leaderboard`, `settings`, `minigame`)
+- **`routerProvider`** — `Provider<GoRouter>` that watches `authProvider` for redirect guards
+
 ### Route Constants
 | Constant | Path | Access |
 |----------|------|--------|

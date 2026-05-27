@@ -1,0 +1,122 @@
+ACUERDO DE LICENCIA DE USUARIO FINAL (EULA)
+=============================================
+
+Última actualización: [FECHA]
+
+1. RECONOCIMIENTO
+
+Este Acuerdo de Licencia de Usuario Final ("EULA") se celebra
+únicamente entre usted ("Usuario") y [NOMBRE DEL DESARROLLADOR]
+("Desarrollador"), y no con Apple Inc. ni sus subsidiarias ("Apple").
+El Desarrollador, y no Apple, es el único responsable de la Aplicación
+Licenciada "Juega!" ("Aplicación") y del contenido de la misma.
+
+Este EULA no puede establecer reglas de uso para la Aplicación que
+entren en conflicto con los Términos y Condiciones de Apple Media
+Services vigentes al momento de la aceptación, los cuales el Usuario
+reconoce haber tenido la oportunidad de revisar.
+
+2. ALCANCE DE LA LICENCIA
+
+La licencia otorgada al Usuario para la Aplicación se limita a una
+licencia no transferible para usar la Aplicación en cualquier producto
+de la marca Apple que el Usuario posea o controle, según lo permitido
+por las Reglas de Uso establecidas en los Términos y Condiciones de
+Apple Media Services. La Aplicación puede ser accedida, adquirida y
+utilizada por otras cuentas asociadas al comprador a través de
+Compartir en Familia, compras por volumen o Contactos Legado.
+
+3. MANTENIMIENTO Y SOPORTE
+
+El Desarrollador es el único responsable de proporcionar cualquier
+servicio de mantenimiento y soporte con respecto a la Aplicación,
+según lo especificado en este EULA o según lo requiera la ley
+aplicable. El Usuario y el Desarrollador reconocen que Apple no tiene
+obligación alguna de proporcionar ningún servicio de mantenimiento o
+soporte con respecto a la Aplicación.
+
+4. GARANTÍA
+
+El Desarrollador es el único responsable de cualquier garantía del
+producto, ya sea expresa o implícita por ley, en la medida en que no
+se renuncie efectivamente a ella. En caso de que la Aplicación no
+cumpla con cualquier garantía aplicable, el Usuario puede notificar a
+Apple, y Apple reembolsará el precio de compra de la Aplicación al
+Usuario. En la máxima medida permitida por la ley aplicable, Apple no
+tendrá ninguna otra obligación de garantía con respecto a la
+Aplicación, y cualquier otro reclamo, pérdida, responsabilidad, daño,
+costo o gasto atribuible a cualquier incumplimiento de garantía será
+responsabilidad exclusiva del Desarrollador.
+
+5. RECLAMOS SOBRE EL PRODUCTO
+
+El Usuario y el Desarrollador reconocen que el Desarrollador, y no
+Apple, es responsable de abordar cualquier reclamo del Usuario o de
+terceros relacionados con la Aplicación o la posesión y/o uso de la
+Aplicación por parte del Usuario, incluyendo pero no limitado a:
+(i) reclamos de responsabilidad del producto; (ii) cualquier reclamo
+de que la Aplicación no cumple con algún requisito legal o regulatorio
+aplicable; y (iii) reclamos que surjan bajo la legislación de
+protección al consumidor o similar. Este EULA no puede limitar la
+responsabilidad del Desarrollador hacia el Usuario más allá de lo
+permitido por la ley aplicable.
+
+6. DERECHOS DE PROPIEDAD INTELECTUAL
+
+El Usuario y el Desarrollador reconocen que, en caso de cualquier
+reclamo de un tercero de que la Aplicación o la posesión y uso de la
+Aplicación por parte del Usuario infringe los derechos de propiedad
+intelectual de ese tercero, el Desarrollador, y no Apple, será el
+único responsable de la investigación, defensa, liquidación y
+descargo de dicho reclamo por infracción de propiedad intelectual.
+
+7. CUMPLIMIENTO LEGAL
+
+El Usuario declara y garantiza que: (i) no se encuentra ubicado en
+un país o región que esté sujeto a un embargo del Gobierno de los
+Estados Unidos, o que haya sido designado por el Gobierno de los
+Estados Unidos como un país o región "que apoya al terrorismo"; y
+(ii) no figura en ninguna lista del Gobierno de los Estados Unidos
+de partes prohibidas o restringidas.
+
+8. NOMBRE Y DIRECCIÓN DEL DESARROLLADOR
+
+[NOMBRE DEL DESARROLLADOR]
+[DIRECCIÓN]
+[CIUDAD, PAÍS]
+Correo electrónico: [EMAIL DE CONTACTO]
+Teléfono: [TELÉFONO DE CONTACTO]
+
+Cualquier pregunta, queja o reclamo del Usuario con respecto a la
+Aplicación debe dirigirse a la información de contacto anterior.
+
+9. TÉRMINOS DE ACUERDOS DE TERCEROS
+
+El Usuario debe cumplir con los términos de acuerdos de terceros
+aplicables al usar la Aplicación. Por ejemplo, si la Aplicación
+utiliza servicios de localización en segundo plano durante la
+actividad física, el Usuario no debe violar los términos de su
+acuerdo de servicio de datos móviles al usar la Aplicación.
+
+10. BENEFICIARIO TERCERO
+
+El Usuario y el Desarrollador reconocen y aceptan que Apple y las
+subsidiarias de Apple son beneficiarios terceros de este EULA, y que,
+tras la aceptación por parte del Usuario de los términos y condiciones
+de este EULA, Apple tendrá el derecho (y se considerará que ha
+aceptado el derecho) de hacer cumplir este EULA contra el Usuario como
+beneficiario tercero del mismo.
+
+11. AVISO IMPORTANTE SOBRE LOCALIZACIÓN Y NAVEGACIÓN EN TIEMPO REAL
+
+EL USO DE ESTA APLICACIÓN DE GUÍA DE RUTAS EN TIEMPO REAL ES BAJO SU
+PROPIO RIESGO. LOS DATOS DE LOCALIZACIÓN PUEDEN NO SER PRECISOS.
+
+Juega! utiliza datos de GPS y sensores del dispositivo (como el
+barómetro) para registrar rutas de ciclismo, carrera y otras
+actividades físicas. El Desarrollador no garantiza la precisión,
+disponibilidad o integridad de los datos de localización, altitud,
+velocidad u otros datos de sensores. El Usuario es responsable de su
+propia seguridad durante el uso de la Aplicación y no debe confiar
+en la Aplicación para navegación de emergencia o situaciones que
+requieran precisión crítica de localización.

@@ -3,14 +3,16 @@
 ## Authentication Flow
 
 ```
-User → SplashScreen (2200ms) → CurrentUser? → No → LoginScreen → AuthNotifier.signIn/signUp → Supabase Auth
-                                                      Yes → Query profiles.onboarding_complete
-                                                              → false → OnboardingScreen (4-step wizard) → UPDATE profiles
-                                                              → true → MapScreen (Main Shell)
+User → SplashScreen (2200ms) → SupabaseConfig.currentUser == null → LoginScreen → AuthNotifier.signIn/signUp → Supabase Auth
+                                                                  → user exists → Query profiles.onboarding_complete
+                                                                                  → false → OnboardingScreen (4-step wizard) → UPDATE profiles
+                                                                                  → true → check TrackingNotifier.hasActiveRide()
+                                                                                           → recovery? → set pendingRecoveryRideIdProvider = 'recovery'
+                                                                                           → MapScreen (Main Shell)
 ```
 
 ### Deep Link Handling (Apple Sign-In)
-- Redirect URI: `com.juega://login-callback`
+- Redirect URI: `com.qallariy://login-callback`
 - Supabase Auth captures OAuth callback, exchanges code for session
 - `AuthNotifier` listens to `onAuthStateChange` and updates state automatically
 

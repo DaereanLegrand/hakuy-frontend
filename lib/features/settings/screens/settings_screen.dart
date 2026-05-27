@@ -9,6 +9,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../auth/providers/auth_provider.dart';
 import 'debug_log_screen.dart';
+import 'eula_screen.dart';
 import 'privacy_zones_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -143,6 +144,30 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ],
               ).animate(delay: 150.ms).fadeIn(),
+
+              const SizedBox(height: 20),
+
+              // ── Legal ──────────────────────────────────────
+              _SectionHeader(label: 'Legal', muted: muted),
+              const SizedBox(height: 8),
+              _SettingsCard(
+                isDark: isDark,
+                surface: surface,
+                border: border,
+                children: [
+                  _SettingsRow(
+                    label: 'Términos de uso',
+                    value: '',
+                    icon: Icons.description_outlined,
+                    accent: accent,
+                    text: text,
+                    muted: muted,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const EulaScreen()),
+                    ),
+                  ),
+                ],
+              ).animate(delay: 175.ms).fadeIn(),
 
               const SizedBox(height: 20),
 

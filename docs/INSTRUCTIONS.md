@@ -24,10 +24,8 @@ $(pwd) = /home/daerean/Codes/apps/Juega
 lib/                               # Flutter application source
 ├── main.dart                       # Entry point
 ├── core/                            # Cross-cutting concerns
-│   ├── audio/                       # Audio feedback (empty, unused)
 │   ├── constants/
 │   │   └── app_constants.dart       # App-wide constants [CONST-*]
-│   ├── haptic/                      # Haptic feedback (empty, unused)
 │   ├── router/
 │   │   └── app_router.dart          # GoRouter routes + auth guards
 │   ├── theme/
@@ -55,10 +53,7 @@ lib/                               # Flutter application source
 │   │   │   └── map_data_provider.dart # PrismaItem, PrismaCooldown, MapDataNotifier [MAPD-*]
 │   │   ├── screens/
 │   │   │   └── map_screen.dart      # Map UI, prisma markers, collection flow [MAPS-*]
-│   │   └── widgets/ (empty, future)
 │   ├── minigames/screens/minigame_lobby_screen.dart
-│   ├── pit_stops/ (future, empty dirs)
-│   ├── prismas/ (future, empty dirs)
 │   ├── profile/
 │   │   ├── providers/profile_provider.dart [PROF-*]
 │   │   ├── screens/profile_screen.dart
@@ -71,6 +66,7 @@ lib/                               # Flutter application source
 │   │   └── screens/
 │   │       ├── settings_screen.dart
 │   │       ├── debug_log_screen.dart
+│   │       ├── eula_screen.dart
 │   │       └── privacy_zones_screen.dart
 │   ├── social/
 │   │   ├── providers/social_feed_provider.dart [FEED-*]
@@ -85,9 +81,8 @@ lib/                               # Flutter application source
 │   │   └── screens/
 │   │       ├── tracking_screen.dart
 │   │       └── ride_summary_screen.dart
-│   └── trail/ (future, empty dirs)
 └── shared/
-    ├── models/ (empty, future)
+    ├── models/ (future, not yet created)
     ├── services/supabase_config.dart [SUPA-*]
     └── widgets/ (main_shell, premium_card, action_button)
 
@@ -153,7 +148,7 @@ Every structural element in the source code is tagged with a unique annotation:
 | `MAPS` | `lib/features/map/screens/map_screen.dart` |
 | `PROF` | `lib/features/profile/providers/profile_provider.dart` |
 | `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `models/track_point.dart`, `screens/tracking_screen.dart`, `screens/ride_summary_screen.dart`, `providers/recovery_provider.dart` |
-| `FEED` | `lib/features/social/providers/social_feed_provider.dart` |
+| `FEED` | `lib/features/social/providers/social_feed_provider.dart`, `lib/features/social/screens/feed_screen.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
 | `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart` |
 

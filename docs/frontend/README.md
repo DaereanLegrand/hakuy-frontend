@@ -62,6 +62,7 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 | `url_launcher` | ^6.3.1 | External link handling |
 | `uuid` | ^4.5.1 | UUID generation |
 | `image` | ^4.5.3 | Image processing (HEIC conversion, resize) |
+| `flutter_background_service` | ^5.0.0 | Android foreground service for background tracking |
 | `equatable` | ^2.0.7 | Value equality |
 | `freezed_annotation` | ^2.4.4 | Immutable data classes |
 | `json_annotation` | ^4.9.0 | JSON serialization |
@@ -83,10 +84,8 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 lib/
 ├── main.dart                          # App entry point
 ├── core/                              # Cross-cutting concerns
-│   ├── audio/                         # Audio assets (empty, future)
 │   ├── constants/
 │   │   └── app_constants.dart         # App-wide constants [CONST-*]
-│   ├── haptic/                        # Haptic feedback (empty, future)
 │   ├── router/
 │   │   └── app_router.dart            # GoRouter + auth guards
 │   ├── theme/
@@ -107,30 +106,26 @@ lib/
 │   │   ├── painters/trail_painter.dart
 │   │   ├── providers/map_data_provider.dart # [MAPD-*]
 │   │   ├── screens/map_screen.dart          # [MAPS-*]
-│   │   └── widgets/ (empty, future)
 │   ├── minigames/
 │   │   └── screens/minigame_lobby_screen.dart
-│   ├── pit_stops/ (future, empty)
-│   ├── prismas/ (future, empty)
 │   ├── profile/
 │   │   ├── providers/profile_provider.dart  # [PROF-*]
 │   │   ├── screens/profile_screen.dart
 │   │   └── widgets/ (ride_detail_sheet, ride_list_tile)
 │   ├── settings/
 │   │   ├── providers/privacy_zone_provider.dart   # [PRIV-*]
-│   │   └── screens/ (settings, debug_log, privacy_zones)
+│   │   └── screens/ (settings, debug_log, eula, privacy_zones)
 │   ├── social/
 │   │   ├── providers/social_feed_provider.dart # [FEED-*]
-│   │   └── screens/feed_screen.dart
+│   │   ├── screens/feed_screen.dart
+│   │   └── widgets/ride_route_preview.dart
 │   ├── tracking/
 │   │   ├── engine/tracking_engine.dart     # [TRACK-*]
 │   │   ├── models/track_point.dart
 │   │   ├── providers/
 │   │   │   └── recovery_provider.dart   # Crash recovery [TRACK-024]
 │   │   └── screens/ (tracking, ride_summary)
-│   └── trail/ (future, empty)
 └── shared/
-    ├── models/ (empty, future)
     ├── services/supabase_config.dart     # [SUPA-*]
     └── widgets/ (main_shell, premium_card, action_button)
 ```

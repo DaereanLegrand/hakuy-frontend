@@ -7,9 +7,11 @@ assets:
   - assets/audio/
   - assets/animations/
   - assets/images/
+  - assets/fonts/
+  - assets/legal/
 ```
 
-Audio, Lottie animation, and font asset directories exist on disk but most files have not been committed yet. The `assets/fonts/` directory is reserved for bundled font files.
+Audio, Lottie animation, and font asset directories exist on disk but most files have not been committed yet. The `assets/fonts/` directory is reserved for bundled font files. The `assets/legal/` directory contains `eula.txt`, the End User License Agreement (Spanish), loaded by `EulaScreen`.
 
 ## Build & Development Workflow
 

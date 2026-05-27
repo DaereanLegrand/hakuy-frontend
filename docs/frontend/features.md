@@ -3,16 +3,15 @@
 ## Authentication (`features/auth/`)
 
 ### AuthNotifier (`auth_provider.dart` [AUTH-*])
-- **AuthState** [AUTH-002] — `isAuthenticated`, `loading`, `user`, `session`, `error`
-- **AuthNotifier** [AUTH-003]
+- **AuthState** [AUTH-001] — `isAuthenticated`, `loading`, `user`, `error`
+- **AuthNotifier** [AUTH-002] — constructor loads `SupabaseConfig.currentUser`, listens to `onAuthStateChange`
 - **State actions:**
-  - `_init()` [AUTH-004] — loads initial session, listens to `SupabaseConfig.client.auth.onAuthStateChange`
-  - `_getProfile()` [AUTH-005] — fetches or creates profile row, returns onboarding state
-  - `signInWithEmail(email, password)` [AUTH-006] — email/password sign-in
-  - `signUpWithEmail(email, password, displayName)` [AUTH-007] — registration with auto-profile creation
-  - `signInWithGoogle()` [AUTH-008] — native Google OAuth via `google_sign_in`
-  - `signInWithApple()` [AUTH-009] — native Apple Sign-In with PKCE redirect
-- **authProvider** [AUTH-001], **currentUserProvider** selects `User?` from auth state
+  - `signInWithEmail(email, password)` [AUTH-003] — email/password sign-in
+  - `signUpWithEmail(email, password)` [AUTH-004] — registration with auto-profile creation
+  - `signInWithGoogle()` [AUTH-005] — native Google OAuth via `google_sign_in`
+  - `signInWithApple()` [AUTH-006] — native Apple Sign-In with PKCE redirect (`com.qallariy://login-callback`)
+  - `signOut()` [AUTH-007] — clears session and Google sign-in
+- **Providers:** `authProvider` [AUTH-008], `currentUserProvider` [AUTH-009] selects `User?` from auth state
 
 ### Screens
 - **SplashScreen** — 2200ms branded animation (`_DiamondPainter`), then navigation logic (no user → `/login`, user + onboarding_complete → `/map`, else → `/onboarding`)
@@ -84,30 +83,37 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 
 ### Map Data Provider (`map_data_provider.dart` [MAPD-*])
 - **Shared utility:** `parseGeography(raw)` [MAPD-001] — decodes PostGIS geography columns from GeoJSON or EWKB hex
-- **Shared models:** `LatLngBounds` [MAPD-002], `PitStop`, `PrismaItem` [MAPD-003], `PrismaCooldown` [MAPD-004], `PublicTrailSegment` [MAPD-005], `MapDataState` [MAPD-006]
-- **MapDataNotifier** [MAPD-007]:
-  - `_fetchPrismaCooldowns()` [MAPD-014] — loads user's collection history from `user_prisma_collections` (consumed for cooldown resolution [MAPD-008])
-  - `_loadBusinesses()` [MAPD-009] — fetches subscribed businesses
-  - `_loadPitStops()` [MAPD-010] — fetches active pit stops
+- **Shared models:** `PitStop` [MAPD-002], `PrismaItem` [MAPD-003], `PrismaCooldown` [MAPD-004], `PublicTrailSegment` [MAPD-005], `MapDataState` [MAPD-006]
+  - `MapDataState.copyWith()` [MAPD-007]
+  - `MapDataState.isPrismaOnCooldown(prismaId)` [MAPD-008] — true if prisma has active (non-expired) cooldown
+  - `MapDataState.getPrismaCooldown(prismaId)` [MAPD-009] — returns cooldown entry or null
+- **MapDataNotifier** [MAPD-010]:
   - `fetchAll()` [MAPD-011] — loads pit stops eagerly; prismas and trails deferred to GPS stream
-  - `_fetchInitialPrismas(pos)` [MAPD-012] — initial prisma load at app start
+  - `_fetchPitStops()` [MAPD-012] — queries active pit stops from Supabase
   - `fetchPrismasInRadius(pos, radiusM)` [MAPD-013] — calls `get_prismas_in_radius` RPC
-  - `refreshPrismasIfNeeded(pos)` [MAPD-013B] — re-queries DB only when user moves ≥RADIUS/2; filters visible cache to RADIUS
+  - `refreshPrismasIfNeeded(pos)` [MAPD-013B] — re-queries DB only when user moves >=RADIUS/2; filters visible cache to RADIUS
   - `refreshPublicTrailsIfNeeded()` [MAPD-013C] — loads public trails once on first GPS fix
-  - `_prismaOnCooldown(prismaId)` [MAPD-008] — checks if user recently collected a prisma
-  - `collectPrisma(prismaId, shardValue, respawnHours)` [MAPD-016]
-  - `_dispose()` [MAPD-015] — cancels subscriptions on dispose
+  - `_fetchPrismaCooldowns()` [MAPD-014] — loads user's collection history from `user_prisma_collections`
+  - `_fetchPublicTrails()` [MAPD-015] — loads public trail segments from `public_trails` view
+  - `collectPrisma(prismaId, shardValue, respawnHours)` [MAPD-016] — optimistic UI → upsert `user_prisma_collections` → RPC increment → social feed insert → revert on failure
 - **mapDataProvider** [MAPD-017] — `StateNotifierProvider<MapDataNotifier, MapDataState>`
-- Optimistic UI → upsert `user_prisma_collections` → increment `profiles.prisma_shards` (via RPC) → insert `social_feed` (non-critical) → revert on failure
 
 ### Map Screen (`map_screen.dart` [MAPS-*])
-- **State:** `_followUser` [MAPS-001], `_statusText` [MAPS-002], `_mapController` [MAPS-003], `_positionStreamSub` [MAPS-004], `_collectingPrismaIds` [MAPS-005], `_lastPosition` [MAPS-006]
-- **Engine:** `FlutterMap` with CartoDB basemaps, follow mode with GPS tracking
-- **Layers (z-order):** TileLayer → CircleLayer (50m prisma radius) [MAPS-010] → CircleLayer (30m pit-stop visual radius) [MAPS-011] → PolylineLayer (public trails) [MAPS-012] → _TrailLayer (user's live trail via ThanosaTrailPainter) [MAPS-021] → MarkerLayer (pit stops, prismas, user dot) [MAPS-009]
-- **Key methods:**
-  - `_startUpdatingPosition()` [MAPS-013] — starts GPS position stream for map movements
-  - `_checkProximity` [MAPS-007] iterates visible prismas within 50m → `_triggerPrismaCollect` [MAPS-008]
-- **Key inline widgets (all in map_screen.dart):** `_ShardCounter` [MAPS-014], `_MapControlPill` [MAPS-015], `_FloatingMapButton` [MAPS-016], `_StartStopButton` [MAPS-017], `_UserDot` [MAPS-018], `_PitStopMarker` [MAPS-019], `_PrismaMarker` [MAPS-020], `_TrailLayer` [MAPS-021]
+- **MapScreen** [MAPS-001], `_MapScreenState` [MAPS-002]
+- **Core methods:**
+  - `_initLocation()` [MAPS-003] — requests GPS permission
+  - `_requestLocationPermission()` [MAPS-004]
+  - `_getCurrentPosition()` [MAPS-005] — seeds initial map position
+  - `_startPositionStream()` [MAPS-006] — GPS subscription, triggers radius-based prisma refresh + proximity checks
+  - `_checkProximity(LatLng)` [MAPS-007] — iterates visible prismas within 50m
+  - `_triggerPrismaCollect(id, shardValue, respawnHours)` [MAPS-008] — persists collection, plays coin-flip animation
+  - `_prismaDisplayName(rarity)` [MAPS-009] — maps rarity to Spanish display name
+  - `_showPrismaSheet(prisma)` [MAPS-010] — bottom sheet with prisma details and cooldown
+  - `_onMapEvent(mapEvent)` [MAPS-011] — disables follow-user mode on manual pan
+  - `_showPitStopSheet(pitStop)` [MAPS-012] — pit-stop details in bottom sheet
+  - `_buildPublicTrailPolylines()` [MAPS-013] — groups trail segments by ride_id
+  - `_checkRecovery()` [MAPS-022] — on mount, offers to continue/discard crashed session
+- **Key inline widgets:** `_ShardCounter` [MAPS-014], `_MapControlPill` [MAPS-015], `_FloatingMapButton` [MAPS-016], `_StartStopButton` [MAPS-017], `_UserDot` [MAPS-018], `_PitStopMarker` [MAPS-019], `_PrismaMarker` [MAPS-020], `_TrailLayer` [MAPS-021]
 
 ### Trail Painter (`painters/trail_painter.dart`)
 `ThanosaTrailPainter` extends `CustomPainter`:
@@ -151,7 +157,14 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **Depuración Section:** Link to `DebugLogScreen` — reads `juega_debug.log`, supports copy-to-clipboard and clearing
 - **Privacy Section:** Route public default (placeholder), time obfuscation (placeholder), privacy zones (`PrivacyZonesScreen`)
 - **Account Section:** Team assignment (placeholder), Sign Out → `/login`
+- **Legal Section:** "Términos de uso" → pushes `EulaScreen` (reads `assets/legal/eula.txt` and displays as scrollable text)
 - **Version Footer:** `Juega! v1.0.1 — Arequipa, Perú`
+
+### EulaScreen (`eula_screen.dart`)
+- Navigated to from SettingsScreen, not registered as a GoRouter route
+- Loads `assets/legal/eula.txt` via `rootBundle.loadString()` on init
+- Displays the full End User License Agreement in a themed scrollable view
+- Shows `CircularProgressIndicator` while loading; handles file read errors gracefully
 
 ### Privacy Zones Screen (`privacy_zones_screen.dart` [PRIV-*])
 - Shows a list of user-defined privacy zones (geofenced areas where trail data is redacted from public view)
