@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,13 +33,20 @@ abstract class Routes {
 
 // ── Router Provider ───────────────────────────────────────────────────────────
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authProvider);
+  final listenable = ValueNotifier<bool>(false);
+
+  ref.listen<AuthState>(authProvider, (previous, next) {
+    listenable.value = !listenable.value;
+  });
 
   return GoRouter(
     initialLocation: Routes.splash,
+    refreshListenable: listenable,
     debugLogDiagnostics: false,
     redirect: (context, state) {
-      final isAuth = authState.isAuthenticated;
+      final authState = ref.read(authProvider);
+      final user = authState.user;
+      final isAuth = user != null && user.emailConfirmedAt != null;
       final isLoading = authState.loading;
 
       if (isLoading) return null;

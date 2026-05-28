@@ -30,7 +30,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     if (!mounted) return;
 
     final user = SupabaseConfig.currentUser;
-    if (user == null) {
+    if (user == null || user.emailConfirmedAt == null) {
+      if (user != null) {
+        await SupabaseConfig.client.auth.signOut();
+      }
+      if (!mounted) return;
       context.go(Routes.login);
       return;
     }

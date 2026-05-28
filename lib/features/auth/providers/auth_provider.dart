@@ -25,9 +25,12 @@ class AuthState {
 // ── Auth Notifier ─────────────────────────────────────────────────────────────
 // [AUTH-002]
 class AuthNotifier extends StateNotifier<AuthState> {
+  bool _suppressAuthEvents = false;
+
   AuthNotifier() : super(AuthState(user: SupabaseConfig.currentUser)) {
     // Listen to auth changes from Supabase
     SupabaseConfig.client.auth.onAuthStateChange.listen((data) {
+      if (_suppressAuthEvents) return;
       state = state.copyWith(user: data.session?.user);
     });
   }
@@ -54,6 +57,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// Creates the auth user if not yet registered (triggers handle_new_user).
   /// Does NOT create a session — the user is not authenticated until verifyOtp succeeds.
   Future<void> sendOtp(String email) async {
+    _suppressAuthEvents = true;
     state = state.copyWith(loading: true);
     try {
       await SupabaseConfig.client.auth.signInWithOtp(
@@ -62,6 +66,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       state = state.copyWith(loading: false);
     } on AuthException catch (e) {
+      _suppressAuthEvents = false;
       state = state.copyWith(loading: false, error: e.message);
       rethrow;
     }
@@ -79,9 +84,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await SupabaseConfig.client.auth.updateUser(
         UserAttributes(password: password),
       );
+      _suppressAuthEvents = false;
       final user = SupabaseConfig.client.auth.currentUser;
       state = AuthState(user: user, loading: false);
     } catch (e) {
+      _suppressAuthEvents = false;
       await SupabaseConfig.client.auth.signOut();
       state = state.copyWith(loading: false, error: e.toString());
     }
@@ -138,9 +145,21 @@ class AuthNotifier extends StateNotifier<AuthState> {
   // ── Sign Out ───────────────────────────────────────────────
   // [AUTH-007]
   Future<void> signOut() async {
+    _suppressAuthEvents = false;
     await SupabaseConfig.client.auth.signOut();
     await _googleSignIn.signOut();
     state = const AuthState();
+  }
+
+  // ── Helpers ───────────────────────────────────────────────
+  /// Returns true if the error indicates the user's email is not confirmed.
+  static bool isEmailNotConfirmed(Object error) {
+    if (error is AuthException) {
+      final msg = error.message.toLowerCase();
+      return msg.contains('email not confirmed') ||
+             msg.contains('email_not_confirmed');
+    }
+    return false;
   }
 }
 
