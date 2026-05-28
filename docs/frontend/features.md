@@ -4,22 +4,21 @@
 
 ### AuthNotifier (`auth_provider.dart` [AUTH-*])
 - **AuthState** [AUTH-001] — `isAuthenticated`, `loading`, `user`, `error`
-- `isEmailConfirmed` [AUTH-001b] — `user?.emailConfirmedAt != null`; guards app access until email verified
 - **AuthNotifier** [AUTH-002] — constructor loads `SupabaseConfig.currentUser`, listens to `onAuthStateChange`
-- `checkEmailConfirmed()` [AUTH-002a] — force-refreshes session via `refreshSession()`, returns true when `email_confirmed_at` is set
-- `resendVerificationEmail()` [AUTH-002b] — calls `Supabase.auth.resend(type: OtpType.signup)` to re-send confirmation email
 - **State actions:**
   - `signInWithEmail(email, password)` [AUTH-003] — email/password sign-in
-  - `signUpWithEmail(email, password)` [AUTH-004] — registration with `emailRedirectTo: com.qallariy://login-callback`; Supabase sends confirmation email automatically when `enable_confirmations = true`
+  - `sendOtp(email)` [AUTH-004] — sends 6-digit OTP via `signInWithOtp(shouldCreateUser: true)`; creates auth user if new (triggers `handle_new_user`), does NOT create session
+  - `verifyOtp(email, token, password)` [AUTH-004b] — verifies OTP via `verifyOTP(type: OtpType.email)` → creates session → `updateUser(password)` to set password → updates auth state
+  - `resendOtp(email)` [AUTH-004c] — re-sends OTP via `signInWithOtp(shouldCreateUser: false)` for the same email
   - `signInWithGoogle()` [AUTH-005] — native Google OAuth via `google_sign_in`
   - `signInWithApple()` [AUTH-006] — native Apple Sign-In with PKCE redirect (`com.qallariy://login-callback`)
   - `signOut()` [AUTH-007] — clears session and Google sign-in
 - **Providers:** `authProvider` [AUTH-008], `currentUserProvider` [AUTH-009] selects `User?` from auth state
 
 ### Screens
-- **SplashScreen** — 2200ms branded animation (`_DiamondPainter`), then navigation logic (no user → `/login`, email not confirmed → `/verify-email`, user + onboarding_complete → `/map`, else → `/onboarding`)
-- **LoginScreen** — Email + Password form with validators, social buttons (Google/Apple). On sign-up redirects to `/verify-email`; on sign-in uses `routeAfterAuth` to check onboarding status.
-- **VerifyEmailScreen** — Shown after registration and when email is unconfirmed. Shows "check your email" message with the user's email address. Polls `checkEmailConfirmed()` every 5 seconds; auto-navigates to onboarding when confirmed. Includes "Reenviar enlace" button (calls `resendVerificationEmail()`) and "Volver al inicio de sesion" (calls `signOut()` → `/login`).
+- **SplashScreen** — 2200ms branded animation (`_DiamondPainter`), then navigation logic (no user → `/login`, user + onboarding_complete → `/map`, else → `/onboarding`)
+- **LoginScreen** — Email + Password form with validators, social buttons (Google/Apple). On signup: calls `sendOtp(email)` then navigates to `/verify-email` with email+password as route extras.
+- **OtpVerificationScreen** (`verify_email_screen.dart`) — 6-digit OTP entry with auto-submit on 6 digits. Calls `verifyOtp(email, token, password)` which verifies the code, sets the password, and creates the session. "Reenviar codigo" calls `resendOtp()`. "Volver al inicio de sesion" signs out. On success → navigates to onboarding or map.
 - **OnboardingScreen** — 4-step PageView: activity type, theme preference, privacy default, time obfuscation. On finish → `updateProfile({onboarding_complete: true})` → `/map`
 
 ## Profile (`features/profile/`)

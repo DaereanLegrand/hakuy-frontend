@@ -291,7 +291,7 @@ This ensures:
 | Tracking engine | `docs/frontend/features.md` (Tracking) | `[TRACK-006]` through `[TRACK-027]` |
 | Shard economy | `docs/frontend/core.md` (Constants) | `[CONST-006]`, `[CONST-007]` |
 | Authentication flow | `docs/architecture/flows.md` (Auth) | `[AUTH-001]` through `[AUTH-009]` |
-| Email verification flow | `docs/architecture/flows.md` (Email Verification) | `[AUTH-001b]`, `[AUTH-002a]`, `[AUTH-002b]`, `verify_email_screen.dart` |
+| Email verification (OTP) | `docs/architecture/flows.md` (OTP Verification) | `[AUTH-004]`, `[AUTH-004b]`, `[AUTH-004c]`, `verify_email_screen.dart` |
 | Privacy zones | `docs/architecture/flows.md` (Privacy Zone) | `[PRIV-001]` through `[PRIV-006]` |
 | Leaderboard category | `docs/frontend/features.md` (Leaderboard) | `[LEAD-004]`, `LeaderboardCategory` |
 | Prisma RPC spatial query | `docs/backend/schema.md` (RPC Functions) | `get_prismas_in_radius()`, `get_monthly_leaderboard()`, `generate_daily_prismas()` |

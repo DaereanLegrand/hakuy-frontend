@@ -46,7 +46,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isAuth = authState.isAuthenticated;
       final isLoading = authState.loading;
 
-      // Don't redirect while the auth state is still resolving.
       if (isLoading) return null;
 
       final loc = state.matchedLocation;
@@ -55,13 +54,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           loc == Routes.verifyEmail;
 
       if (!isAuth && !isPublicRoute) return Routes.login;
-
-      // If authenticated but email not confirmed, force verify-email
-      // (except if already on a public route to allow sign-out).
-      if (isAuth && !authState.isEmailConfirmed && loc != Routes.verifyEmail) {
-        return Routes.verifyEmail;
-      }
-
       return null;
     },
     routes: [
@@ -75,7 +67,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.verifyEmail,
-        builder: (_, __) => const VerifyEmailScreen(),
+        builder: (context, state) {
+          final extra = state.extra as Map<String, String>?;
+          return OtpVerificationScreen(
+            email: extra?['email'] ?? '',
+            password: extra?['password'] ?? '',
+          );
+        },
       ),
       GoRoute(
         path: Routes.onboarding,

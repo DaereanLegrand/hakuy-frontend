@@ -15,10 +15,6 @@ class AuthState {
 
   bool get isAuthenticated => user != null;
 
-  // [AUTH-001b] Email is confirmed when `email_confirmed_at` is non-null.
-  bool get isEmailConfirmed =>
-      user?.emailConfirmedAt != null;
-
   AuthState copyWith({User? user, bool? loading, String? error}) => AuthState(
         user: user ?? this.user,
         loading: loading ?? this.loading,
@@ -32,32 +28,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
   AuthNotifier() : super(AuthState(user: SupabaseConfig.currentUser)) {
     // Listen to auth changes from Supabase
     SupabaseConfig.client.auth.onAuthStateChange.listen((data) {
-      final newUser = data.session?.user;
-      state = state.copyWith(user: newUser);
+      state = state.copyWith(user: data.session?.user);
     });
   }
 
   final _googleSignIn = GoogleSignIn(scopes: ['email']);
-
-  // ── Email Confirmation ────────────────────────────────────
-
-  // [AUTH-002a] Force-refreshes user data to capture email_confirmed_at.
-  Future<bool> checkEmailConfirmed() async {
-    final res = await SupabaseConfig.client.auth.refreshSession();
-    final confirmed = res.user?.emailConfirmedAt != null;
-    state = state.copyWith(user: res.user);
-    return confirmed;
-  }
-
-  // [AUTH-002b] Resends the confirmation email for the current user.
-  Future<void> resendVerificationEmail() async {
-    final email = state.user?.email;
-    if (email == null) return;
-    await SupabaseConfig.client.auth.resend(
-      type: OtpType.signup,
-      email: email,
-    );
-  }
 
   // ── Email Auth ────────────────────────────────────────────
   // [AUTH-003]
@@ -75,20 +50,49 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  // [AUTH-004]
-  Future<void> signUpWithEmail(String email, String password) async {
+  // [AUTH-004] Sends a 6-digit OTP to the user's email for signup verification.
+  /// Creates the auth user if not yet registered (triggers handle_new_user).
+  /// Does NOT create a session — the user is not authenticated until verifyOtp succeeds.
+  Future<void> sendOtp(String email) async {
     state = state.copyWith(loading: true);
     try {
-      final res = await SupabaseConfig.client.auth.signUp(
+      await SupabaseConfig.client.auth.signInWithOtp(
         email: email,
-        password: password,
-        emailRedirectTo: 'com.qallariy://login-callback',
+        shouldCreateUser: true,
       );
-      state = state.copyWith(user: res.user, loading: false);
+      state = state.copyWith(loading: false);
     } on AuthException catch (e) {
       state = state.copyWith(loading: false, error: e.message);
       rethrow;
     }
+  }
+
+  // [AUTH-004b] Verifies the OTP, creates a session, and sets the password.
+  Future<void> verifyOtp(String email, String token, String password) async {
+    state = state.copyWith(loading: true);
+    try {
+      await SupabaseConfig.client.auth.verifyOTP(
+        email: email,
+        token: token,
+        type: OtpType.email,
+      );
+      await SupabaseConfig.client.auth.updateUser(
+        UserAttributes(password: password),
+      );
+      final user = SupabaseConfig.client.auth.currentUser;
+      state = AuthState(user: user, loading: false);
+    } on AuthException catch (e) {
+      state = state.copyWith(loading: false, error: e.message);
+      rethrow;
+    }
+  }
+
+  // [AUTH-004c] Re-sends OTP for signup (for the "resend" button).
+  Future<void> resendOtp(String email) async {
+    await SupabaseConfig.client.auth.signInWithOtp(
+      email: email,
+      shouldCreateUser: false,
+    );
   }
 
   // ── Google Auth ───────────────────────────────────────────

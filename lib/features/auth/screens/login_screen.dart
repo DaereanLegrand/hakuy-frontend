@@ -34,14 +34,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _routeAfterAuth() async {
     final user = SupabaseConfig.currentUser;
     if (user == null) return;
-
-    final emailConfirmed = user.emailConfirmedAt != null;
-    if (!emailConfirmed) {
-      // Registration: must verify email first
-      if (mounted) context.go(Routes.verifyEmail);
-      return;
-    }
-
     try {
       final profile = await SupabaseConfig.client
           .from('profiles')
@@ -62,10 +54,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final auth = ref.read(authProvider.notifier);
       if (_isLogin) {
         await auth.signInWithEmail(_emailCtrl.text.trim(), _passCtrl.text);
+        await _routeAfterAuth();
       } else {
-        await auth.signUpWithEmail(_emailCtrl.text.trim(), _passCtrl.text);
+        await auth.sendOtp(_emailCtrl.text.trim());
+        if (mounted) {
+          context.go(
+            Routes.verifyEmail,
+            extra: {
+              'email': _emailCtrl.text.trim(),
+              'password': _passCtrl.text,
+            },
+          );
+        }
       }
-      await _routeAfterAuth();
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {

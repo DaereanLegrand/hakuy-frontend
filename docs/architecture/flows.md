@@ -4,39 +4,40 @@
 
 ```
 User → SplashScreen (2200ms) → SupabaseConfig.currentUser == null → LoginScreen
-    → Sign In    → AuthNotifier.signInWithEmail → Supabase Auth → routeAfterAuth
-    → Sign Up    → AuthNotifier.signUpWithEmail → Supabase Auth (confirmation email sent)
-                    → VerifyEmailScreen (poll email_confirmed_at every 5s)
-                      → User clicks confirmation link → onAuthStateChange fires USER_UPDATED
-                      → checkEmailConfirmed() returns true → OnboardingScreen (4-step wizard)
-    → user exists → check emailConfirmedAt == null
-                    → VerifyEmailScreen (await confirmation)
-                    → email confirmed → Query profiles.onboarding_complete
-                      → false → OnboardingScreen (4-step wizard) → UPDATE profiles
+    → Sign In    → AuthNotifier.signInWithEmail → Supabase Auth
+                    → routeAfterAuth → onboarding? → OnboardingScreen → MapScreen
+                    → routeAfterAuth → done → MapScreen (Main Shell)
+    → Sign Up    → AuthNotifier.sendOtp(email) → Supabase sends 6-digit OTP via email
+                    → OtpVerificationScreen (enter code, auto-submit on 6 digits)
+                    → AuthNotifier.verifyOtp(email, token, password) → Supabase verifies OTP
+                    → updateUser(password) → session created → onboarding? → OnboardingScreen
+    → user exists → onboarding_complete?
+                      → false → OnboardingScreen (4-step wizard) → UPDATE profiles → MapScreen
                       → true → check TrackingNotifier.hasActiveRide()
                                → recovery? → set pendingRecoveryRideIdProvider = 'recovery'
                                → MapScreen (Main Shell)
 ```
 
-### Email Verification Flow (Detailed)
+### OTP Verification Flow (Detailed)
 
 ```
 Register:
-  1. LoginScreen (signup mode) → AuthNotifier.signUpWithEmail(email, password)
-  2. Supabase Auth: INSERT auth.users → sends confirmation email with deep-link
-     → handle_new_user() trigger fires → INSERT profiles (onboarding_complete = false)
-  3. session returned (user IS authenticated but email_confirmed_at = null)
-  4. routeAfterAuth: check user.emailConfirmedAt == null → push /verify-email
-  5. VerifyEmailScreen:
-     a. Polls every 5s: checkEmailConfirmed() → Supabase.auth.refreshSession()
-     b. "Reenviar enlace" button → resendVerificationEmail() → Supabase.auth.resend(type: signup)
-     c. "Volver al inicio de sesion" → signOut() → /login
-  6. User opens email → clicks confirmation link → Supabase sets email_confirmed_at
-  7. Next poll detects email_confirmed_at != null → navigates to /onboarding
+  1. LoginScreen (signup mode) → AuthNotifier.sendOtp(email)
+     → calls Supabase.auth.signInWithOtp(email: email, shouldCreateUser: true)
+     → creates auth user if new (triggers handle_new_user → INSERT profiles)
+     → sends 6-digit OTP to email (visible in Mailpit :54324 locally)
+     → NO session created yet (user is NOT authenticated)
+  2. Navigate to OtpVerificationScreen with email + password as route extras
+  3. User enters 6-digit code (auto-submits on 6 digits)
+     → AuthNotifier.verifyOtp(email, token, password):
+       a. Supabase.auth.verifyOTP(email, token, type: OtpType.email) → creates session
+       b. Supabase.auth.updateUser(UserAttributes(password: password)) → sets password
+       c. Update auth state with user → user is now authenticated
+  4. routeAfterAuth: check profiles.onboarding_complete → /onboarding or /map
 
-Existing user (email not confirmed):
-  SplashScreen → user exists but email_confirmed_at == null → push /verify-email
-  Router guard: isAuth && !isEmailConfirmed && loc != /verify-email → redirect /verify-email
+Resend:
+  - "Reenviar codigo" button → AuthNotifier.resendOtp(email)
+    → signInWithOtp(email, shouldCreateUser: false) → sends new OTP
 ```
 
 ### Deep Link Handling (Apple Sign-In)
