@@ -5,7 +5,6 @@ import '../../features/auth/providers/auth_provider.dart';
 import '../../features/auth/screens/splash_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
-import '../../features/auth/screens/verify_email_screen.dart';
 import '../../features/map/screens/map_screen.dart';
 import '../../features/tracking/screens/tracking_screen.dart';
 import '../../features/tracking/screens/ride_summary_screen.dart';
@@ -20,7 +19,6 @@ import '../../shared/widgets/main_shell.dart';
 abstract class Routes {
   static const splash       = '/';
   static const login        = '/login';
-  static const verifyEmail  = '/verify-email';
   static const onboarding   = '/onboarding';
   static const map          = '/map';
   static const tracking     = '/tracking';
@@ -34,14 +32,11 @@ abstract class Routes {
 
 // ── Router Provider ───────────────────────────────────────────────────────────
 final routerProvider = Provider<GoRouter>((ref) {
-  // Watch auth state so the router refreshes whenever login/logout happens.
   final authState = ref.watch(authProvider);
 
   return GoRouter(
     initialLocation: Routes.splash,
     debugLogDiagnostics: false,
-    // Redirect guard: unauthenticated users → /login, authenticated users
-    // cannot access auth-only routes (splash/login/onboarding).
     redirect: (context, state) {
       final isAuth = authState.isAuthenticated;
       final isLoading = authState.loading;
@@ -49,9 +44,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (isLoading) return null;
 
       final loc = state.matchedLocation;
-      final isPublicRoute = loc == Routes.splash ||
-          loc == Routes.login ||
-          loc == Routes.verifyEmail;
+      final isPublicRoute =
+          loc == Routes.splash || loc == Routes.login;
 
       if (!isAuth && !isPublicRoute) return Routes.login;
       return null;
@@ -64,16 +58,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.login,
         builder: (_, __) => const LoginScreen(),
-      ),
-      GoRoute(
-        path: Routes.verifyEmail,
-        builder: (context, state) {
-          final extra = state.extra as Map<String, String>?;
-          return OtpVerificationScreen(
-            email: extra?['email'] ?? '',
-            password: extra?['password'] ?? '',
-          );
-        },
       ),
       GoRoute(
         path: Routes.onboarding,
@@ -97,11 +81,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, state, child) => MainShell(child: child),
         routes: [
-          GoRoute(path: Routes.map,         builder: (_, __) => const MapScreen()),
-          GoRoute(path: Routes.feed,        builder: (_, __) => const FeedScreen()),
+          GoRoute(path: Routes.map, builder: (_, __) => const MapScreen()),
+          GoRoute(path: Routes.feed, builder: (_, __) => const FeedScreen()),
           GoRoute(path: Routes.leaderboard, builder: (_, __) => const LeaderboardScreen()),
-          GoRoute(path: Routes.profile,     builder: (_, __) => const ProfileScreen()),
-          GoRoute(path: Routes.settings,    builder: (_, __) => const SettingsScreen()),
+          GoRoute(path: Routes.profile, builder: (_, __) => const ProfileScreen()),
+          GoRoute(path: Routes.settings, builder: (_, __) => const SettingsScreen()),
         ],
       ),
     ],

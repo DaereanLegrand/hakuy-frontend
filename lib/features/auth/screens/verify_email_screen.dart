@@ -85,15 +85,21 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
           .eq('id', user.id)
           .single();
       final done = (profile['onboarding_complete'] as bool?) ?? false;
-      if (mounted) context.go(done ? Routes.map : Routes.onboarding);
+      if (mounted) {
+        Navigator.of(context).pop();
+        context.go(done ? Routes.map : Routes.onboarding);
+      }
     } catch (_) {
-      if (mounted) context.go(Routes.onboarding);
+      if (mounted) {
+        Navigator.of(context).pop();
+        context.go(Routes.onboarding);
+      }
     }
   }
 
   Future<void> _back() async {
     await ref.read(authProvider.notifier).signOut();
-    if (mounted) context.go(Routes.login);
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override

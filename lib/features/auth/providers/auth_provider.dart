@@ -81,9 +81,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       final user = SupabaseConfig.client.auth.currentUser;
       state = AuthState(user: user, loading: false);
-    } on AuthException catch (e) {
-      state = state.copyWith(loading: false, error: e.message);
-      rethrow;
+    } catch (e) {
+      await SupabaseConfig.client.auth.signOut();
+      state = state.copyWith(loading: false, error: e.toString());
     }
   }
 

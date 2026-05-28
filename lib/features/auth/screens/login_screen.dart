@@ -8,6 +8,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../providers/auth_provider.dart';
+import 'verify_email_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -58,12 +59,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       } else {
         await auth.sendOtp(_emailCtrl.text.trim());
         if (mounted) {
-          context.go(
-            Routes.verifyEmail,
-            extra: {
-              'email': _emailCtrl.text.trim(),
-              'password': _passCtrl.text,
-            },
+          await Navigator.of(context).push<dynamic>(
+            MaterialPageRoute(
+              builder: (_) => OtpVerificationScreen(
+                email: _emailCtrl.text.trim(),
+                password: _passCtrl.text,
+              ),
+            ),
           );
         }
       }

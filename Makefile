@@ -100,9 +100,8 @@ clean:
 	rm -rf build/ios/ipa
 
 # ── Supabase ──────────────────────────────────────────────────────────────────
-
 supabase-start:
-	supabase start
+	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) supabase start
 
 supabase-stop:
 	supabase stop
@@ -111,4 +110,4 @@ supabase-status:
 	supabase status
 
 supabase-reset:
-	supabase db reset
+	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) supabase db reset
