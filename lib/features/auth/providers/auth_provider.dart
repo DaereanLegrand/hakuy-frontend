@@ -15,6 +15,10 @@ class AuthState {
 
   bool get isAuthenticated => user != null;
 
+  // [AUTH-001b] Email is confirmed when `email_confirmed_at` is non-null.
+  bool get isEmailConfirmed =>
+      user?.emailConfirmedAt != null;
+
   AuthState copyWith({User? user, bool? loading, String? error}) => AuthState(
         user: user ?? this.user,
         loading: loading ?? this.loading,
@@ -28,11 +32,32 @@ class AuthNotifier extends StateNotifier<AuthState> {
   AuthNotifier() : super(AuthState(user: SupabaseConfig.currentUser)) {
     // Listen to auth changes from Supabase
     SupabaseConfig.client.auth.onAuthStateChange.listen((data) {
-      state = state.copyWith(user: data.session?.user);
+      final newUser = data.session?.user;
+      state = state.copyWith(user: newUser);
     });
   }
 
   final _googleSignIn = GoogleSignIn(scopes: ['email']);
+
+  // ── Email Confirmation ────────────────────────────────────
+
+  // [AUTH-002a] Force-refreshes user data to capture email_confirmed_at.
+  Future<bool> checkEmailConfirmed() async {
+    final res = await SupabaseConfig.client.auth.refreshSession();
+    final confirmed = res.user?.emailConfirmedAt != null;
+    state = state.copyWith(user: res.user);
+    return confirmed;
+  }
+
+  // [AUTH-002b] Resends the confirmation email for the current user.
+  Future<void> resendVerificationEmail() async {
+    final email = state.user?.email;
+    if (email == null) return;
+    await SupabaseConfig.client.auth.resend(
+      type: OtpType.signup,
+      email: email,
+    );
+  }
 
   // ── Email Auth ────────────────────────────────────────────
   // [AUTH-003]
@@ -57,6 +82,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final res = await SupabaseConfig.client.auth.signUp(
         email: email,
         password: password,
+        emailRedirectTo: 'com.qallariy://login-callback',
       );
       state = state.copyWith(user: res.user, loading: false);
     } on AuthException catch (e) {

@@ -42,6 +42,7 @@ lib/                               # Flutter application source
 │   │   └── screens/
 │   │       ├── splash_screen.dart
 │   │       ├── login_screen.dart
+│   │       ├── verify_email_screen.dart
 │   │       └── onboarding_screen.dart
 │   ├── leaderboard/
 │   │   ├── providers/leaderboard_provider.dart [LEAD-*]
@@ -143,7 +144,7 @@ Every structural element in the source code is tagged with a unique annotation:
 | `COLOR` | `lib/core/theme/app_colors.dart` |
 | `THEME` | `lib/core/theme/theme_provider.dart` |
 | `SUPA` | `lib/shared/services/supabase_config.dart` |
-| `AUTH` | `lib/features/auth/providers/auth_provider.dart` |
+| `AUTH` | `lib/features/auth/providers/auth_provider.dart`, `lib/features/auth/screens/verify_email_screen.dart` |
 | `MAPD` | `lib/features/map/providers/map_data_provider.dart` |
 | `MAPS` | `lib/features/map/screens/map_screen.dart` |
 | `PROF` | `lib/features/profile/providers/profile_provider.dart` |
@@ -290,6 +291,7 @@ This ensures:
 | Tracking engine | `docs/frontend/features.md` (Tracking) | `[TRACK-006]` through `[TRACK-027]` |
 | Shard economy | `docs/frontend/core.md` (Constants) | `[CONST-006]`, `[CONST-007]` |
 | Authentication flow | `docs/architecture/flows.md` (Auth) | `[AUTH-001]` through `[AUTH-009]` |
+| Email verification flow | `docs/architecture/flows.md` (Email Verification) | `[AUTH-001b]`, `[AUTH-002a]`, `[AUTH-002b]`, `verify_email_screen.dart` |
 | Privacy zones | `docs/architecture/flows.md` (Privacy Zone) | `[PRIV-001]` through `[PRIV-006]` |
 | Leaderboard category | `docs/frontend/features.md` (Leaderboard) | `[LEAD-004]`, `LeaderboardCategory` |
 | Prisma RPC spatial query | `docs/backend/schema.md` (RPC Functions) | `get_prismas_in_radius()`, `get_monthly_leaderboard()`, `generate_daily_prismas()` |

@@ -35,6 +35,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       return;
     }
 
+    final emailConfirmed = user.emailConfirmedAt != null;
+    if (!emailConfirmed) {
+      if (!mounted) return;
+      context.go(Routes.verifyEmail);
+      return;
+    }
+
     try {
       final profile = await SupabaseConfig.client
           .from('profiles')
