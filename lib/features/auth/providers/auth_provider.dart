@@ -195,6 +195,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final msg = error.toString().toLowerCase();
     return msg.contains('rate limit') || msg.contains('rate_limit');
   }
+
+  static bool isInvalidCredentialsError(Object error) {
+    final msg = error.toString().toLowerCase();
+    return msg.contains('invalid login') || msg.contains('invalid_credentials');
+  }
 }
 
 // ── Providers ─────────────────────────────────────────────────────────────────
