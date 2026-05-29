@@ -18,6 +18,8 @@ User → SplashScreen (2200ms) → SupabaseConfig.currentUser == null → LoginS
                                → MapScreen (Main Shell)
 ```
 
+**Note:** The GoRouter redirect guard (`app_router.dart:49`) additionally checks `user.emailConfirmedAt != null`. A session with `User` object alone is insufficient — the email must be confirmed (or OTP-verified) to access auth-only routes.
+
 ### OTP Verification Flow (Detailed)
 
 ```
@@ -27,7 +29,7 @@ Register:
      → creates auth user if new (triggers handle_new_user → INSERT profiles)
      → sends 6-digit OTP to email (visible in Mailpit :54324 locally)
      → NO session created yet (user is NOT authenticated)
-  2. Navigate to OtpVerificationScreen with email + password as route extras
+  2. Push OtpVerificationScreen via `Navigator.push(MaterialPageRoute(...))` with email+password as constructor parameters (not a GoRouter route)
   3. User enters 6-digit code (auto-submits on 6 digits)
      → AuthNotifier.verifyOtp(email, token, password):
        a. Supabase.auth.verifyOTP(email, token, type: OtpType.email) → creates session
@@ -213,8 +215,6 @@ Three categories:
 - **Velocidad:** Entries sorted by `maxSpeedKmh` descending. Podium/rows display speed in km/h.
 - **Distancia:** Entries sorted by `totalDistanceM` descending. Podium/rows display distance in km.
 - **Puntaje:** Entries sorted by composite `score` descending. Podium/rows display score in pts.
-
-
 
 ## Privacy Zone Flow
 

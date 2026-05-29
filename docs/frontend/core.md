@@ -27,6 +27,7 @@ The routing system is built around two key elements:
 - While `loading == true`: no redirect (allows splash resolution)
 - Unauthenticated users hitting non-auth routes → `/login`
 - Authenticated users are not blocked from auth routes
+- **Email confirmation guard:** The router checks `user.emailConfirmedAt != null` (`app_router.dart:49`). A `User` object without confirmed email is treated as unauthenticated — only OTP-verified users (or those with confirmed email via other flows) pass through to auth-only routes.
 
 ### ShellRoute (`MainShell`)
 Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bottom nav bar + animated transitions).
