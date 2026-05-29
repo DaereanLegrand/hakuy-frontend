@@ -21,6 +21,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey   = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   final _passCtrl  = TextEditingController();
+  final _passConfirmationCtrl = TextEditingController();
   bool _isLogin    = true;
   bool _loading    = false;
   String? _error;
@@ -36,6 +37,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     debugPrint('[JUEGA][SCREEN]: LoginScreen destroyed');
     _emailCtrl.dispose();
     _passCtrl.dispose();
+    _passConfirmationCtrl.dispose();
     super.dispose();
   }
 
@@ -224,7 +226,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       style: AppTypography.bodyMedium(text),
                       decoration: const InputDecoration(labelText: 'Repite la contraseña'),
                       validator: (v) =>
-                          // Must validate that is the same in _passCtrl,
+                          v == _passCtrl.text ? null : 'Las contraseñas no coinciden',
                     ),
                     const SizedBox(height: 8),
                     if (_error != null)
