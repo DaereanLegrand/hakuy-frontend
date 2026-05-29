@@ -219,15 +219,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       validator: (v) =>
                           v == null || v.length < 6 ? 'Mínimo 6 caracteres' : null,
                     ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _passConfirmationCtrl,
-                      obscureText: true,
-                      style: AppTypography.bodyMedium(text),
-                      decoration: const InputDecoration(labelText: 'Repite la contraseña'),
-                      validator: (v) =>
-                          v == _passCtrl.text ? null : 'Las contraseñas no coinciden',
-                    ),
+                    if (!_isLogin) ...[
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _passConfirmationCtrl,
+                        obscureText: true,
+                        style: AppTypography.bodyMedium(text),
+                        decoration: const InputDecoration(labelText: 'Repite la contraseña'),
+                        validator: (v) =>
+                            v == _passCtrl.text ? null : 'Las contraseñas no coinciden',
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     if (_error != null)
                       Padding(
