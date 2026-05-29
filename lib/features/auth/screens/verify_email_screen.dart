@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -27,45 +25,43 @@ class OtpVerificationScreen extends ConsumerStatefulWidget {
       _OtpVerificationScreenState();
 }
 
-class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
+class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
+    with SingleTickerProviderStateMixin {
   static const _cooldownDuration = 120;
 
   final _codeCtrl = TextEditingController();
   bool _loading = false;
   bool _resending = false;
   String? _error;
-  Timer? _cooldownTimer;
-  int _cooldownRemaining = _cooldownDuration;
+  late final AnimationController _cooldownController;
 
   @override
   void initState() {
     super.initState();
+    _cooldownController = AnimationController(
+      duration: const Duration(seconds: _cooldownDuration),
+      vsync: this,
+    );
+    _cooldownController.addListener(() => setState(() {}));
     _startCooldown();
   }
 
   @override
   void dispose() {
     _codeCtrl.dispose();
-    _cooldownTimer?.cancel();
+    _cooldownController.dispose();
     super.dispose();
   }
 
   void _startCooldown() {
-    _cooldownTimer?.cancel();
-    _cooldownRemaining = _cooldownDuration;
-    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      setState(() {
-        if (_cooldownRemaining > 0) {
-          _cooldownRemaining--;
-        } else {
-          _cooldownTimer?.cancel();
-        }
-      });
-    });
+    _cooldownController.reset();
+    _cooldownController.forward();
   }
 
-  bool get _isOnCooldown => _cooldownRemaining > 0;
+  bool get _isOnCooldown => !_cooldownController.isCompleted;
+
+  int get _cooldownRemaining =>
+      ((1.0 - _cooldownController.value) * _cooldownDuration).round();
 
   String get _cooldownLabel {
     final m = _cooldownRemaining ~/ 60;
@@ -242,7 +238,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                       'Limite de envio alcanzado.\nEspera $_cooldownLabel e intenta de nuevo.',
                       style: AppTypography.bodySmall(JuegaColors.warning),
                       textAlign: TextAlign.center,
-                    ).animate(delay: 700.ms).fadeIn(),
+                    ),
                   ),
 
                 TextButton(
