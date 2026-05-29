@@ -98,7 +98,7 @@ lib/
 ├── features/                          # Vertical feature slices
 │   ├── auth/
 │   │   ├── providers/auth_provider.dart   # [AUTH-*]
-│   │   └── screens/ (splash, login, onboarding)
+│   │   └── screens/ (splash, login, verify_email, onboarding)
 │   ├── leaderboard/
 │   │   ├── providers/leaderboard_provider.dart # [LEAD-*]
 │   │   └── screens/leaderboard_screen.dart

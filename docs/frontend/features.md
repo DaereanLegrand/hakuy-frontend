@@ -17,8 +17,8 @@
 
 ### Screens
 - **SplashScreen** — 2200ms branded animation (`_DiamondPainter`), then navigation logic (no user → `/login`, user + onboarding_complete → `/map`, else → `/onboarding`)
-- **LoginScreen** — Email + Password form with validators, social buttons (Google/Apple). On signup: calls `sendOtp(email)` then navigates to `/verify-email` with email+password as route extras.
-- **OtpVerificationScreen** (`verify_email_screen.dart`) — 6-digit OTP entry with auto-submit on 6 digits. Calls `verifyOtp(email, token, password)` which verifies the code, sets the password, and creates the session. "Reenviar codigo" calls `resendOtp()`. "Volver al inicio de sesion" signs out. On success → navigates to onboarding or map.
+- **LoginScreen** — Email + Password form with validators, social buttons (Google/Apple). On signup: calls `sendOtp(email)` then pushes `OtpVerificationScreen` via `Navigator.push(MaterialPageRoute(...))` with email+password as constructor parameters (not a GoRouter route).
+- **OtpVerificationScreen** (`verify_email_screen.dart`) — 6-digit OTP entry with auto-submit on 6 digits. Pushed via `Navigator.push` from LoginScreen (not a GoRouter route). Calls `verifyOtp(email, token, password)` which verifies the code, sets the password, and creates the session. "Reenviar codigo" calls `resendOtp()`. "Volver al inicio de sesion" signs out. On success → navigates to onboarding or map.
 - **OnboardingScreen** — 4-step PageView: activity type, theme preference, privacy default, time obfuscation. On finish → `updateProfile({onboarding_complete: true})` → `/map`
 
 ## Profile (`features/profile/`)
