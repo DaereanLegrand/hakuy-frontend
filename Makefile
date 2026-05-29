@@ -101,7 +101,10 @@ clean:
 
 # ── Supabase ──────────────────────────────────────────────────────────────────
 supabase-start:
-	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) supabase start
+	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) \
+	GOTRUE_RATE_LIMIT_EMAIL_SENT=2 \
+	GOTRUE_RATE_LIMIT_SMS_SENT=2 \
+	supabase start
 
 supabase-stop:
 	supabase stop

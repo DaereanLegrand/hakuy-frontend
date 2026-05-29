@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -26,15 +28,49 @@ class OtpVerificationScreen extends ConsumerStatefulWidget {
 }
 
 class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
+  static const _cooldownDuration = 120;
+
   final _codeCtrl = TextEditingController();
   bool _loading = false;
   bool _resending = false;
   String? _error;
+  Timer? _cooldownTimer;
+  int _cooldownRemaining = _cooldownDuration;
+
+  @override
+  void initState() {
+    super.initState();
+    _startCooldown();
+  }
 
   @override
   void dispose() {
     _codeCtrl.dispose();
+    _cooldownTimer?.cancel();
     super.dispose();
+  }
+
+  void _startCooldown() {
+    _cooldownTimer?.cancel();
+    _cooldownRemaining = _cooldownDuration;
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        if (_cooldownRemaining > 0) {
+          _cooldownRemaining--;
+        } else {
+          _cooldownTimer?.cancel();
+        }
+      });
+    });
+  }
+
+  bool get _isOnCooldown => _cooldownRemaining > 0;
+
+  String get _cooldownLabel {
+    final m = _cooldownRemaining ~/ 60;
+    final s = _cooldownRemaining % 60;
+    return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
   Future<void> _verify() async {
@@ -68,6 +104,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     });
     try {
       await ref.read(authProvider.notifier).resendOtp(widget.email);
+      _startCooldown();
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
@@ -198,8 +235,18 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
                 const SizedBox(height: 16),
 
+                if (_isOnCooldown)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      'Limite de envio alcanzado.\nEspera $_cooldownLabel e intenta de nuevo.',
+                      style: AppTypography.bodySmall(JuegaColors.warning),
+                      textAlign: TextAlign.center,
+                    ).animate(delay: 700.ms).fadeIn(),
+                  ),
+
                 TextButton(
-                  onPressed: _resending ? null : _resend,
+                  onPressed: (_resending || _isOnCooldown) ? null : _resend,
                   child: _resending
                       ? const SizedBox(
                           height: 16,
