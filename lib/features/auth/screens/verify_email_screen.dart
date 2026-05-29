@@ -29,11 +29,12 @@ class OtpVerificationScreen extends ConsumerStatefulWidget {
 }
 
 class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
+  static const _cooldownDuration = 120;
+
   final _codeCtrl = TextEditingController();
   bool _loading = false;
   bool _resending = false;
   String? _error;
-
   // Matches Supabase token_verifications=1 (1 verify per 5min per IP).
   // Second+ attempts in the same window will be rejected server-side.
   static const int _maxAttempts = 1;
@@ -44,6 +45,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
   int _attempts = 0;
   int? _blockedUntilEpochMs;
+  int _cooldownRemaining = _cooldownDuration;
   int _cooldownRemainingSec = 0;
   Timer? _cooldownTimer;
 
@@ -71,6 +73,29 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     debugPrint('[JUEGA][SCREEN]: OtpVerificationScreen destroyed');
     _codeCtrl.dispose();
     super.dispose();
+  }
+
+  void _startCooldown() {
+    _cooldownTimer?.cancel();
+    _cooldownRemaining = _cooldownDuration;
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        if (_cooldownRemaining > 0) {
+          _cooldownRemaining--;
+        } else {
+          _cooldownTimer?.cancel();
+        }
+      });
+    });
+  }
+
+  bool get _isOnCooldown => _cooldownRemaining > 0;
+
+  String get _cooldownLabel {
+    final m = _cooldownRemaining ~/ 60;
+    final s = _cooldownRemaining % 60;
+    return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
   Future<void> _loadRateLimit() async {
@@ -212,6 +237,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
     try {
       await ref.read(authProvider.notifier).resendOtp(widget.email);
+      _startCooldown();
       await _clearRateLimitPrefs();
       if (mounted) {
         setState(() {
@@ -396,8 +422,18 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
                 const SizedBox(height: 16),
 
+                if (_isOnCooldown)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      'Limite de envio alcanzado.\nEspera $_cooldownLabel e intenta de nuevo.',
+                      style: AppTypography.bodySmall(JuegaColors.warning),
+                      textAlign: TextAlign.center,
+                    ).animate(delay: 700.ms).fadeIn(),
+                  ),
+
                 TextButton(
-                  onPressed: _resending || _isBlocked ? null : _resend,
+                  onPressed: (_resending || _isBlocked || _isOnCooldown) ? null : _resend,
                   child: _resending
                       ? const SizedBox(
                           height: 16,
