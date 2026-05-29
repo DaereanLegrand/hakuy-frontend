@@ -54,8 +54,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     try {
       final auth = ref.read(authProvider.notifier);
       if (_isLogin) {
-        await auth.signInWithEmail(_emailCtrl.text.trim(), _passCtrl.text);
-        await _routeAfterAuth();
+        try {
+          await auth.signInWithEmail(_emailCtrl.text.trim(), _passCtrl.text);
+          await _routeAfterAuth();
+        } catch (e) {
+          if (AuthNotifier.isEmailNotConfirmed(e)) {
+            await _showUnverifiedDialog();
+          } else {
+            rethrow;
+          }
+        }
       } else {
         await auth.sendOtp(_emailCtrl.text.trim());
         if (mounted) {
@@ -73,6 +81,49 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _showUnverifiedDialog() async {
+    final shouldVerify = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Email no verificado'),
+        content: const Text(
+          'Tu correo aún no ha sido verificado. '
+          '¿Deseas recibir un código de verificación?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('No'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Sí, verificar'),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldVerify == true && mounted) {
+      final auth = ref.read(authProvider.notifier);
+      setState(() => _error = null);
+      try {
+        await auth.sendOtp(_emailCtrl.text.trim());
+        if (mounted) {
+          await Navigator.of(context).push<dynamic>(
+            MaterialPageRoute(
+              builder: (_) => OtpVerificationScreen(
+                email: _emailCtrl.text.trim(),
+                password: _passCtrl.text,
+              ),
+            ),
+          );
+        }
+      } catch (e) {
+        if (mounted) setState(() => _error = e.toString());
+      }
     }
   }
 
