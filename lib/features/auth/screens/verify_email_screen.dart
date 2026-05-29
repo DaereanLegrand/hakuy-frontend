@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -28,69 +26,45 @@ class OtpVerificationScreen extends ConsumerStatefulWidget {
       _OtpVerificationScreenState();
 }
 
-class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
+class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
+    with SingleTickerProviderStateMixin {
   static const _cooldownDuration = 120;
 
   final _codeCtrl = TextEditingController();
   bool _loading = false;
   bool _resending = false;
   String? _error;
-  // Matches Supabase token_verifications=1 (1 verify per 5min per IP).
-  // Second+ attempts in the same window will be rejected server-side.
-  static const int _maxAttempts = 1;
-  static const int _cooldownSeconds = 300;
-  static const int _otpExpirySeconds = 3600;
-  static const String _prefAttemptsPrefix = 'otp_attempts_';
-  static const String _prefBlockedPrefix = 'otp_blocked_until_';
-
-  int _attempts = 0;
-  int? _blockedUntilEpochMs;
-  int _cooldownRemaining = _cooldownDuration;
-  int _cooldownRemainingSec = 0;
-  Timer? _cooldownTimer;
-
-  String get _prefAttemptsKey =>
-      '${_prefAttemptsPrefix}${widget.email}';
-  String get _prefBlockedKey =>
-      '${_prefBlockedPrefix}${widget.email}';
-
-  bool get _isBlocked =>
-      _blockedUntilEpochMs != null &&
-      DateTime.now().millisecondsSinceEpoch < _blockedUntilEpochMs!;
-
-  int get _remainingAttempts => _maxAttempts - _attempts;
+  late final AnimationController _cooldownController;
 
   @override
   void initState() {
     super.initState();
     debugPrint('[JUEGA][SCREEN]: OtpVerificationScreen loaded');
-    _loadRateLimit();
+    _cooldownController = AnimationController(
+      duration: const Duration(seconds: _cooldownDuration),
+      vsync: this,
+    );
+    _cooldownController.addListener(() => setState(() {}));
+    _startCooldown();
   }
 
   @override
   void dispose() {
-    _cooldownTimer?.cancel();
     debugPrint('[JUEGA][SCREEN]: OtpVerificationScreen destroyed');
     _codeCtrl.dispose();
+    _cooldownController.dispose();
     super.dispose();
   }
 
   void _startCooldown() {
-    _cooldownTimer?.cancel();
-    _cooldownRemaining = _cooldownDuration;
-    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      setState(() {
-        if (_cooldownRemaining > 0) {
-          _cooldownRemaining--;
-        } else {
-          _cooldownTimer?.cancel();
-        }
-      });
-    });
+    _cooldownController.reset();
+    _cooldownController.forward();
   }
 
-  bool get _isOnCooldown => _cooldownRemaining > 0;
+  bool get _isOnCooldown => !_cooldownController.isCompleted;
+
+  int get _cooldownRemaining =>
+      ((1.0 - _cooldownController.value) * _cooldownDuration).round();
 
   String get _cooldownLabel {
     final m = _cooldownRemaining ~/ 60;
@@ -429,7 +403,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                       'Limite de envio alcanzado.\nEspera $_cooldownLabel e intenta de nuevo.',
                       style: AppTypography.bodySmall(JuegaColors.warning),
                       textAlign: TextAlign.center,
-                    ).animate(delay: 700.ms).fadeIn(),
+                    ),
                   ),
 
                 TextButton(
