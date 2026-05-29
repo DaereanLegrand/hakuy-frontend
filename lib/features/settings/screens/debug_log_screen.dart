@@ -21,7 +21,14 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
   @override
   void initState() {
     super.initState();
+    debugPrint('[JUEGA][SCREEN]: DebugLogScreen loaded');
     _loadLog();
+  }
+
+  @override
+  void dispose() {
+    debugPrint('[JUEGA][SCREEN]: DebugLogScreen destroyed');
+    super.dispose();
   }
 
   Future<void> _loadLog() async {

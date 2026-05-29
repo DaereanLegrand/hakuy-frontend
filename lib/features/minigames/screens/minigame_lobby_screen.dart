@@ -6,13 +6,30 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 
-class MinigameLobbyScreen extends ConsumerWidget {
+class MinigameLobbyScreen extends ConsumerStatefulWidget {
   final String gameType; // 'basketball', 'penalty', 'cycling_slide'
 
   const MinigameLobbyScreen({super.key, required this.gameType});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MinigameLobbyScreen> createState() => _MinigameLobbyScreenState();
+}
+
+class _MinigameLobbyScreenState extends ConsumerState<MinigameLobbyScreen> {
+  @override
+  void initState() {
+    super.initState();
+    debugPrint('[JUEGA][SCREEN]: MinigameLobbyScreen loaded');
+  }
+
+  @override
+  void dispose() {
+    debugPrint('[JUEGA][SCREEN]: MinigameLobbyScreen destroyed');
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
     final text   = isDark ? JuegaColors.darkPrimary     : JuegaColors.lightPrimary;
@@ -24,7 +41,7 @@ class MinigameLobbyScreen extends ConsumerWidget {
     String title;
     String emoji;
     String desc;
-    switch (gameType) {
+    switch (widget.gameType) {
       case 'penalty':
         title = 'Penales con dedo';
         emoji = '⚽';

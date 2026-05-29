@@ -32,7 +32,14 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   bool _uploadingPhotos = false;
 
   @override
+  void initState() {
+    super.initState();
+    debugPrint('[JUEGA][SCREEN]: RideSummaryScreen loaded');
+  }
+
+  @override
   void dispose() {
+    debugPrint('[JUEGA][SCREEN]: RideSummaryScreen destroyed');
     _nameController.dispose();
     _descController.dispose();
     super.dispose();

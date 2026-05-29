@@ -69,7 +69,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final Map<String, int> _answers = {};
 
   @override
+  void initState() {
+    super.initState();
+    debugPrint('[JUEGA][SCREEN]: OnboardingScreen loaded');
+  }
+
+  @override
   void dispose() {
+    debugPrint('[JUEGA][SCREEN]: OnboardingScreen destroyed');
     _pageController.dispose();
     super.dispose();
   }

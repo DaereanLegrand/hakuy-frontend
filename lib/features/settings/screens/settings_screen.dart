@@ -12,11 +12,28 @@ import 'debug_log_screen.dart';
 import 'eula_screen.dart';
 import 'privacy_zones_screen.dart';
 
-class SettingsScreen extends ConsumerWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    debugPrint('[JUEGA][SCREEN]: SettingsScreen loaded');
+  }
+
+  @override
+  void dispose() {
+    debugPrint('[JUEGA][SCREEN]: SettingsScreen destroyed');
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isDark  = Theme.of(context).brightness == Brightness.dark;
     final bg      = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
     final text    = isDark ? JuegaColors.darkPrimary     : JuegaColors.lightPrimary;

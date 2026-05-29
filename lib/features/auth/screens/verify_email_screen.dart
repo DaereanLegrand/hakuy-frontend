@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -31,13 +34,124 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   bool _resending = false;
   String? _error;
 
+  // Matches Supabase token_verifications=1 (1 verify per 5min per IP).
+  // Second+ attempts in the same window will be rejected server-side.
+  static const int _maxAttempts = 1;
+  static const int _cooldownSeconds = 300;
+  static const int _otpExpirySeconds = 3600;
+  static const String _prefAttemptsPrefix = 'otp_attempts_';
+  static const String _prefBlockedPrefix = 'otp_blocked_until_';
+
+  int _attempts = 0;
+  int? _blockedUntilEpochMs;
+  int _cooldownRemainingSec = 0;
+  Timer? _cooldownTimer;
+
+  String get _prefAttemptsKey =>
+      '${_prefAttemptsPrefix}${widget.email}';
+  String get _prefBlockedKey =>
+      '${_prefBlockedPrefix}${widget.email}';
+
+  bool get _isBlocked =>
+      _blockedUntilEpochMs != null &&
+      DateTime.now().millisecondsSinceEpoch < _blockedUntilEpochMs!;
+
+  int get _remainingAttempts => _maxAttempts - _attempts;
+
+  @override
+  void initState() {
+    super.initState();
+    debugPrint('[JUEGA][SCREEN]: OtpVerificationScreen loaded');
+    _loadRateLimit();
+  }
+
   @override
   void dispose() {
+    _cooldownTimer?.cancel();
+    debugPrint('[JUEGA][SCREEN]: OtpVerificationScreen destroyed');
     _codeCtrl.dispose();
     super.dispose();
   }
 
+  Future<void> _loadRateLimit() async {
+    final prefs = await SharedPreferences.getInstance();
+    final attempts = prefs.getInt(_prefAttemptsKey) ?? 0;
+    final blockedUntil = prefs.getInt(_prefBlockedKey);
+
+    if (blockedUntil != null &&
+        blockedUntil > DateTime.now().millisecondsSinceEpoch) {
+      setState(() {
+        _attempts = attempts;
+        _blockedUntilEpochMs = blockedUntil;
+      });
+      _startCooldownTimer();
+    } else {
+      if (blockedUntil != null) {
+        await prefs.remove(_prefBlockedKey);
+        await prefs.remove(_prefAttemptsKey);
+      }
+      setState(() => _attempts = 0);
+    }
+  }
+
+  void _startCooldownTimer() {
+    _cooldownTimer?.cancel();
+    _tickCooldown();
+    _cooldownTimer =
+        Timer.periodic(const Duration(seconds: 1), (_) => _tickCooldown());
+  }
+
+  void _tickCooldown() {
+    if (!mounted) {
+      _cooldownTimer?.cancel();
+      return;
+    }
+    if (_blockedUntilEpochMs == null) return;
+    final remaining =
+        _blockedUntilEpochMs! - DateTime.now().millisecondsSinceEpoch;
+    if (remaining <= 0) {
+      _cooldownTimer?.cancel();
+      setState(() {
+        _blockedUntilEpochMs = null;
+        _attempts = 0;
+        _cooldownRemainingSec = 0;
+      });
+      _clearRateLimitPrefs();
+      return;
+    }
+    setState(() => _cooldownRemainingSec = (remaining / 1000).ceil());
+  }
+
+  Future<void> _clearRateLimitPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_prefAttemptsKey);
+    await prefs.remove(_prefBlockedKey);
+  }
+
+  Future<void> _registerFailedAttempt() async {
+    final prefs = await SharedPreferences.getInstance();
+    final newAttempts = _attempts + 1;
+    await prefs.setInt(_prefAttemptsKey, newAttempts);
+    setState(() => _attempts = newAttempts);
+
+    if (newAttempts >= _maxAttempts) {
+      final blockedMs =
+          DateTime.now().millisecondsSinceEpoch + (_cooldownSeconds * 1000);
+      await prefs.setInt(_prefBlockedKey, blockedMs);
+      setState(() => _blockedUntilEpochMs = blockedMs);
+      _startCooldownTimer();
+    }
+  }
+
+  String _formatCooldown(int sec) {
+    final m = (sec ~/ 60).toString().padLeft(2, '0');
+    final s = (sec % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
   Future<void> _verify() async {
+    if (_isBlocked) return;
+
     final code = _codeCtrl.text.trim();
     if (code.length != 6) {
       setState(() => _error = 'Ingresa el codigo de 6 digitos');
@@ -53,23 +167,73 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
       await ref
           .read(authProvider.notifier)
           .verifyOtp(widget.email, code, widget.password);
+      await _clearRateLimitPrefs();
       await _routeAfterAuth();
     } catch (e) {
-      setState(() => _error = 'Codigo invalido o expirado');
+      final isRateLimit = AuthNotifier.isRateLimitError(e);
+      if (isRateLimit) {
+        final blockedMs =
+            DateTime.now().millisecondsSinceEpoch + (_cooldownSeconds * 1000);
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setInt(_prefBlockedKey, blockedMs);
+        setState(() {
+          _blockedUntilEpochMs = blockedMs;
+        });
+        _startCooldownTimer();
+      } else {
+        await _registerFailedAttempt();
+      }
+      final isExpired = AuthNotifier.isExpiredOtpError(e);
+      setState(() {
+        if (_isBlocked) {
+          _error =
+              'Demasiados intentos. Intenta de nuevo en ${_formatCooldown(_cooldownRemainingSec)}.';
+        } else if (isRateLimit) {
+          _error =
+              'Limite alcanzado. Intenta de nuevo en ${_formatCooldown(_cooldownRemainingSec)}.';
+        } else if (isExpired) {
+          _error = 'El codigo ha expirado. Solicita uno nuevo.';
+        } else {
+          _error = 'Codigo incorrecto.';
+        }
+      });
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
   Future<void> _resend() async {
+    if (_isBlocked || _resending) return;
+
     setState(() {
       _resending = true;
       _error = null;
     });
+
     try {
       await ref.read(authProvider.notifier).resendOtp(widget.email);
+      await _clearRateLimitPrefs();
+      if (mounted) {
+        setState(() {
+          _attempts = 0;
+          _codeCtrl.clear();
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Nuevo codigo enviado a tu correo'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     } catch (e) {
-      setState(() => _error = e.toString());
+      if (mounted) {
+        if (AuthNotifier.isRateLimitError(e)) {
+          setState(() => _error =
+              'Limite de envio alcanzado. Espera unos minutos e intenta de nuevo.');
+        } else {
+          setState(() => _error = e.toString());
+        }
+      }
     } finally {
       if (mounted) setState(() => _resending = false);
     }
@@ -146,6 +310,14 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                   textAlign: TextAlign.center,
                 ).animate(delay: 400.ms).fadeIn(),
 
+                const SizedBox(height: 6),
+
+                Text(
+                  'El codigo expira en 1 hora',
+                  style: AppTypography.bodySmall(muted),
+                  textAlign: TextAlign.center,
+                ).animate(delay: 450.ms).fadeIn(),
+
                 const SizedBox(height: 40),
 
                 SizedBox(
@@ -155,6 +327,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.center,
                     maxLength: 6,
+                    enabled: !_isBlocked,
                     style: AppTypography.hudLarge(text).copyWith(
                       letterSpacing: 12,
                     ),
@@ -171,6 +344,31 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                   ),
                 ).animate(delay: 600.ms).fadeIn(),
 
+                // Attempts remaining indicator
+                if (!_isBlocked && _attempts > 0) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    '$_remainingAttempts intento${_remainingAttempts == 1 ? '' : 's'} restante${_remainingAttempts == 1 ? '' : 's'}',
+                    style: AppTypography.bodySmall(
+                      _remainingAttempts <= 1
+                          ? JuegaColors.error
+                          : muted,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+
+                // Cooldown indicator
+                if (_isBlocked) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Demasiados intentos. Intenta de nuevo en ${_formatCooldown(_cooldownRemainingSec)}.',
+                    style: AppTypography.bodySmall(JuegaColors.warning),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+
+                // Error message
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Text(
@@ -185,7 +383,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: _loading ? null : _verify,
+                    onPressed: _loading || _isBlocked ? null : _verify,
                     child: _loading
                         ? const SizedBox(
                             height: 20,
@@ -199,7 +397,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                 const SizedBox(height: 16),
 
                 TextButton(
-                  onPressed: _resending ? null : _resend,
+                  onPressed: _resending || _isBlocked ? null : _resend,
                   child: _resending
                       ? const SizedBox(
                           height: 16,
@@ -208,7 +406,9 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                         )
                       : Text(
                           'Reenviar codigo',
-                          style: AppTypography.labelMedium(accent),
+                          style: AppTypography.labelMedium(
+                            _isBlocked ? muted : accent,
+                          ),
                         ),
                 ),
 

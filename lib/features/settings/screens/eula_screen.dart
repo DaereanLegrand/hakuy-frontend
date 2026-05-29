@@ -18,7 +18,14 @@ class _EulaScreenState extends State<EulaScreen> {
   @override
   void initState() {
     super.initState();
+    debugPrint('[JUEGA][SCREEN]: EulaScreen loaded');
     _loadEula();
+  }
+
+  @override
+  void dispose() {
+    debugPrint('[JUEGA][SCREEN]: EulaScreen destroyed');
+    super.dispose();
   }
 
   Future<void> _loadEula() async {

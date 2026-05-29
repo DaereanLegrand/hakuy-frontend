@@ -26,7 +26,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    debugPrint('[JUEGA][SCREEN]: LoginScreen loaded');
+  }
+
+  @override
   void dispose() {
+    debugPrint('[JUEGA][SCREEN]: LoginScreen destroyed');
     _emailCtrl.dispose();
     _passCtrl.dispose();
     super.dispose();
@@ -78,7 +85,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
       }
     } catch (e) {
-      setState(() => _error = e.toString());
+      if (AuthNotifier.isRateLimitError(e)) {
+        setState(() => _error =
+            'Limite de envio alcanzado. Solo se permiten 2 correos por hora. Espera unos minutos.');
+      } else {
+        setState(() => _error = e.toString());
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }

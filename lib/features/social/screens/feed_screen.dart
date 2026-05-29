@@ -11,11 +11,28 @@ import '../../profile/widgets/ride_detail_sheet.dart';
 import '../providers/social_feed_provider.dart';
 import '../widgets/ride_route_preview.dart';
 
-class FeedScreen extends ConsumerWidget {
+class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FeedScreen> createState() => _FeedScreenState();
+}
+
+class _FeedScreenState extends ConsumerState<FeedScreen> {
+  @override
+  void initState() {
+    super.initState();
+    debugPrint('[JUEGA][SCREEN]: FeedScreen loaded');
+  }
+
+  @override
+  void dispose() {
+    debugPrint('[JUEGA][SCREEN]: FeedScreen destroyed');
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(socialFeedProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;

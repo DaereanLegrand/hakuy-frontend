@@ -48,6 +48,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   void initState() {
     super.initState();
+    debugPrint('[JUEGA][SCREEN]: MapScreen loaded');
     _initLocation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(mapDataProvider.notifier).fetchAll();
@@ -309,6 +310,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   void dispose() {
+    debugPrint('[JUEGA][SCREEN]: MapScreen destroyed');
     _positionSub?.cancel();
     _mapController.dispose();
     super.dispose();

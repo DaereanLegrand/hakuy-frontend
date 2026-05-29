@@ -7,11 +7,28 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../providers/leaderboard_provider.dart';
 
-class LeaderboardScreen extends ConsumerWidget {
+class LeaderboardScreen extends ConsumerStatefulWidget {
   const LeaderboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LeaderboardScreen> createState() => _LeaderboardScreenState();
+}
+
+class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
+  @override
+  void initState() {
+    super.initState();
+    debugPrint('[JUEGA][SCREEN]: LeaderboardScreen loaded');
+  }
+
+  @override
+  void dispose() {
+    debugPrint('[JUEGA][SCREEN]: LeaderboardScreen destroyed');
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(leaderboardProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;

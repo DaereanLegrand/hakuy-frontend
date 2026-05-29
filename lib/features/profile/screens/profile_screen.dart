@@ -23,10 +23,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   void initState() {
     super.initState();
+    debugPrint('[JUEGA][SCREEN]: ProfileScreen loaded');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(profileProvider.notifier).fetchProfile();
       ref.read(profileProvider.notifier).fetchRideStats();
     });
+  }
+
+  @override
+  void dispose() {
+    debugPrint('[JUEGA][SCREEN]: ProfileScreen destroyed');
+    super.dispose();
   }
 
   Future<void> _pickAvatar() async {

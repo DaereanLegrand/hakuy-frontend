@@ -64,6 +64,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         email: email,
         shouldCreateUser: true,
       );
+      _suppressAuthEvents = false;
       state = state.copyWith(loading: false);
     } on AuthException catch (e) {
       _suppressAuthEvents = false;
@@ -91,6 +92,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       _suppressAuthEvents = false;
       await SupabaseConfig.client.auth.signOut();
       state = state.copyWith(loading: false, error: e.toString());
+      rethrow;
     }
   }
 
@@ -160,6 +162,18 @@ class AuthNotifier extends StateNotifier<AuthState> {
              msg.contains('email_not_confirmed');
     }
     return false;
+  }
+
+  /// Returns true if the error indicates an expired OTP token.
+  static bool isExpiredOtpError(Object error) {
+    final msg = error.toString().toLowerCase();
+    return msg.contains('expired') || msg.contains('token has expired');
+  }
+
+  /// Returns true if the error is a Supabase rate limit (email sent, OTP verification, frequency).
+  static bool isRateLimitError(Object error) {
+    final msg = error.toString().toLowerCase();
+    return msg.contains('rate limit') || msg.contains('rate_limit');
   }
 }
 
