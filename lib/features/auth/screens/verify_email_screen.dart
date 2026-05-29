@@ -9,8 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/router/app_router.dart';
-import '../../../shared/services/supabase_config.dart';
 import '../../../core/config/app_config.dart';
 import '../providers/auth_provider.dart';
 
@@ -191,7 +189,11 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
           .read(authProvider.notifier)
           .verifyOtp(widget.email, code, widget.password);
       await _clearRateLimitPrefs();
-      await _routeAfterAuth();
+      final route = await AuthNotifier.routeAfterAuth();
+      if (route != null && mounted) {
+        Navigator.of(context).pop();
+        context.go(route);
+      }
     } catch (e) {
       debugPrint('[JUEGA][OTP_VERIFY] Supabase error: $e'); 
       final isRateLimit = AuthNotifier.isRateLimitError(e);
@@ -265,28 +267,6 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
       }
     } finally {
       if (mounted) setState(() => _resending = false);
-    }
-  }
-
-  Future<void> _routeAfterAuth() async {
-    final user = SupabaseConfig.currentUser;
-    if (user == null) return;
-    try {
-      final profile = await SupabaseConfig.client
-          .from('profiles')
-          .select('onboarding_complete')
-          .eq('id', user.id)
-          .single();
-      final done = (profile['onboarding_complete'] as bool?) ?? false;
-      if (mounted) {
-        Navigator.of(context).pop();
-        context.go(done ? Routes.map : Routes.onboarding);
-      }
-    } catch (_) {
-      if (mounted) {
-        Navigator.of(context).pop();
-        context.go(Routes.onboarding);
-      }
     }
   }
 

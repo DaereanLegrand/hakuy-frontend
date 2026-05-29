@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/router/app_router.dart';
 import '../../../shared/services/supabase_config.dart';
 
 // ── Auth State ────────────────────────────────────────────────────────────────
@@ -154,6 +155,25 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   // ── Helpers ───────────────────────────────────────────────
+  /// Queries profiles.onboarding_complete and returns the next route.
+  /// Returns `Routes.map` if onboarding is done, `Routes.onboarding` otherwise (or null if no user).
+  static Future<String?> routeAfterAuth() async {
+    final user = SupabaseConfig.currentUser;
+    if (user == null) return null;
+    try {
+      final profile = await SupabaseConfig.client
+          .from('profiles')
+          .select('onboarding_complete')
+          .eq('id', user.id)
+          .single();
+      return (profile['onboarding_complete'] as bool?) == true
+          ? Routes.map
+          : Routes.onboarding;
+    } catch (_) {
+      return Routes.onboarding;
+    }
+  }
+
   /// Returns true if the error indicates the user's email is not confirmed.
   static bool isEmailNotConfirmed(Object error) {
     if (error is AuthException) {

@@ -5,8 +5,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/router/app_router.dart';
-import '../../../shared/services/supabase_config.dart';
 import '../providers/auth_provider.dart';
 import 'verify_email_screen.dart';
 
@@ -39,22 +37,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _routeAfterAuth() async {
-    final user = SupabaseConfig.currentUser;
-    if (user == null) return;
-    try {
-      final profile = await SupabaseConfig.client
-          .from('profiles')
-          .select('onboarding_complete')
-          .eq('id', user.id)
-          .single();
-      final done = (profile['onboarding_complete'] as bool?) ?? false;
-      if (mounted) context.go(done ? Routes.map : Routes.onboarding);
-    } catch (_) {
-      if (mounted) context.go(Routes.onboarding);
-    }
-  }
-
   Future<void> _submitEmail() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() { _loading = true; _error = null; });
@@ -63,7 +45,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (_isLogin) {
         try {
           await auth.signInWithEmail(_emailCtrl.text.trim(), _passCtrl.text);
-          await _routeAfterAuth();
+          final route = await AuthNotifier.routeAfterAuth();
+          if (route != null && mounted) context.go(route);
         } catch (e) {
           if (AuthNotifier.isEmailNotConfirmed(e)) {
             await _showUnverifiedDialog();
@@ -143,7 +126,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() { _loading = true; _error = null; });
     try {
       await ref.read(authProvider.notifier).signInWithGoogle();
-      await _routeAfterAuth();
+      final route = await AuthNotifier.routeAfterAuth();
+      if (route != null && mounted) context.go(route);
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
@@ -155,7 +139,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() { _loading = true; _error = null; });
     try {
       await ref.read(authProvider.notifier).signInWithApple();
-      await _routeAfterAuth();
+      final route = await AuthNotifier.routeAfterAuth();
+      if (route != null && mounted) context.go(route);
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
