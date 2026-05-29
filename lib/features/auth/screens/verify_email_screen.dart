@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -9,6 +11,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../../../core/config/app_config.dart';
 import '../providers/auth_provider.dart';
 
 class OtpVerificationScreen extends ConsumerStatefulWidget {
@@ -28,13 +31,35 @@ class OtpVerificationScreen extends ConsumerStatefulWidget {
 
 class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
     with SingleTickerProviderStateMixin {
-  static const _cooldownDuration = 120;
+  static const _cooldownDuration = AppConfig.otpResendCooldownSec;
 
   final _codeCtrl = TextEditingController();
   bool _loading = false;
   bool _resending = false;
   String? _error;
   late final AnimationController _cooldownController;
+
+  static const int _maxAttempts = AppConfig.otpRateLimitMaxAttempts;
+  static const int _cooldownSeconds = AppConfig.otpRateLimitCooldownSec;
+  static const String _prefAttemptsPrefix = 'otp_attempts_';
+  static const String _prefBlockedPrefix = 'otp_blocked_until_';
+
+  int _attempts = 0;
+  int? _blockedUntilEpochMs;
+  int _cooldownRemainingSec = 0;
+  Timer? _cooldownTimer;
+  bool _hasPressedResend = false;
+
+  String get _prefAttemptsKey =>
+      '${_prefAttemptsPrefix}${widget.email}';
+  String get _prefBlockedKey =>
+      '${_prefBlockedPrefix}${widget.email}';
+
+  bool get _isBlocked =>
+      _blockedUntilEpochMs != null &&
+      DateTime.now().millisecondsSinceEpoch < _blockedUntilEpochMs!;
+
+  int get _remainingAttempts => _maxAttempts - _attempts;
 
   @override
   void initState() {
@@ -45,6 +70,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
       vsync: this,
     );
     _cooldownController.addListener(() => setState(() {}));
+    _loadRateLimit();
     _startCooldown();
   }
 
@@ -149,8 +175,6 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
   }
 
   Future<void> _verify() async {
-    if (_isBlocked) return;
-
     final code = _codeCtrl.text.trim();
     if (code.length != 6) {
       setState(() => _error = 'Ingresa el codigo de 6 digitos');
@@ -204,9 +228,15 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
   Future<void> _resend() async {
     if (_isBlocked || _resending) return;
 
+    if (_isOnCooldown) {
+      setState(() => _hasPressedResend = true);
+      return;
+    }
+
     setState(() {
       _resending = true;
       _error = null;
+      _hasPressedResend = false;
     });
 
     try {
@@ -396,7 +426,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
 
                 const SizedBox(height: 16),
 
-                if (_isOnCooldown)
+                if (_hasPressedResend && _isOnCooldown)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
@@ -407,7 +437,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                   ),
 
                 TextButton(
-                  onPressed: (_resending || _isBlocked || _isOnCooldown) ? null : _resend,
+                  onPressed: (_resending || _isBlocked) ? null : _resend,
                   child: _resending
                       ? const SizedBox(
                           height: 16,
