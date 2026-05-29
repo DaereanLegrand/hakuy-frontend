@@ -24,6 +24,8 @@ $(pwd) = /home/daerean/Codes/apps/Juega
 lib/                               # Flutter application source
 ├── main.dart                       # Entry point
 ├── core/                            # Cross-cutting concerns
+│   ├── config/
+│   │   └── app_config.dart          # App configuration (OTP cooldowns, rate limits)
 │   ├── constants/
 │   │   └── app_constants.dart       # App-wide constants [CONST-*]
 │   ├── router/

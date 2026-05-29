@@ -54,7 +54,7 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 ### Typography (`lib/core/theme/app_typography.dart`)
 - **Space Grotesk** — Display, headlines, labels, HUD numerics
 - **Inter** — Body text
-- Nine style categories + `hudLarge` (52px), `hudMedium` (28px), `hudUnit` (14px)
+- Eleven style categories: `displayLarge/Medium`, `headlineLarge/Medium/Small`, `labelLarge/Medium/Small`, `bodyLarge/Medium/Small`, `hudLarge` (52px), `hudMedium` (28px), `hudUnit` (14px), `otpInputText` (30px)
 
 ### Theme Data (`lib/core/theme/app_theme.dart`)
 - `AppTheme.light`, `AppTheme.dark`, `AppTheme.beast` (`.copyWith` override on dark)
@@ -67,6 +67,17 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 - **Persistence:** `SharedPreferences`
 - **Methods:** `setPreference()`, `togglePreference()` [THEME-003], `setBeastMode()`
 - **Provider:** `themeProvider` [THEME-003], `activeThemeDataProvider` [THEME-004] — resolves to the active `ThemeData`
+
+## App Config (`lib/core/config/app_config.dart`)
+
+`AppConfig` holds mutable-friendly configuration values for OTP behavior:
+
+| Constant | Value | Description |
+|----------|-------|-------------|
+| `otpResendCooldownSec` | `120` | Resend cooldown duration (seconds) — tracked by AnimationController |
+| `otpRateLimitMaxAttempts` | `5` | Max wrong OTP entries before rate-limit block |
+| `otpRateLimitCooldownSec` | `300` | Rate-limit block duration (seconds) — Timer-based live countdown |
+| `otpExpirySec` | `3600` | OTP code validity (seconds) — mirrors server-side `otp_expiry` in config.toml |
 
 ## Constants (`lib/core/constants/app_constants.dart` [CONST-*])
 

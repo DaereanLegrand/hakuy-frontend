@@ -29,7 +29,11 @@ Register:
      → creates auth user if new (triggers handle_new_user → INSERT profiles)
      → sends 6-digit OTP to email (visible in Mailpit :54324 locally)
      → NO session created yet (user is NOT authenticated)
-  2. Push OtpVerificationScreen via `Navigator.push(MaterialPageRoute(...))` with email+password as constructor parameters (not a GoRouter route)
+     → client-side 120s resend cooldown starts (AnimationController)
+  2. Push OtpVerificationScreen via `Navigator.push(MaterialPageRoute(...))`
+     with email+password as constructor parameters (not a GoRouter route)
+     → initState: AnimationController (120s), _loadRateLimit(), _startCooldown()
+     → 120s countdown runs silently in background (no UI shown yet)
   3. User enters 6-digit code (auto-submits on 6 digits)
      → AuthNotifier.verifyOtp(email, token, password):
        a. Supabase.auth.verifyOTP(email, token, type: OtpType.email) → creates session
@@ -37,9 +41,24 @@ Register:
        c. Update auth state with user → user is now authenticated
   4. routeAfterAuth: check profiles.onboarding_complete → /onboarding or /map
 
+Errors during verify:
+  - Server rate-limit (429): _blockedUntilEpochMs set, 5min Timer-based cooldown starts
+  - Wrong OTP: _registerFailedAttempt() increments counter, at 5 → block (5min)
+  - _error is ONLY set for non-cooldown errors: all others show "El codigo es erróneo."
+  - Cooldown/block messages are DYNAMIC (rendered by build, tick in real time, auto-disappear)
+
 Resend:
-  - "Reenviar codigo" button → AuthNotifier.resendOtp(email)
-    → signInWithOtp(email, shouldCreateUser: false) → sends new OTP
+  - Button always enabled (unless blocked from too many wrong codes)
+  - If pressed during 120s cooldown → _hasPressedResend = true → build shows
+    "Limite de envio alcanzado. Espera MM:SS e intenta de nuevo." (dynamic, live countdown)
+  - If pressed after 120s → AuthNotifier.resendOtp(email) → signInWithOtp(...) → resets cooldown
+  - Server rate-limit on resend: same 5min block setup (Timer-based, live countdown)
+
+Rate-limit state (client-side, SharedPreferences):
+  - _maxAttempts = 5 (otpRateLimitMaxAttempts, per email, persistent across screen loads)
+  - _cooldownSeconds = 300 (otpRateLimitCooldownSec, — "Demasiados intentos" message)
+  - After 5 wrong OTPs → blocked for 5 minutes → build shows
+    "Demasiados intentos. Intenta de nuevo en MM:SS." (dynamic, live countdown in orange)
 ```
 
 ### Deep Link Handling (Apple Sign-In)

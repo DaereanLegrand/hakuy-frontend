@@ -84,6 +84,8 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 lib/
 ├── main.dart                          # App entry point
 ├── core/                              # Cross-cutting concerns
+│   ├── config/
+│   │   └── app_config.dart            # App configuration (OTP cooldowns, rate limits)
 │   ├── constants/
 │   │   └── app_constants.dart         # App-wide constants [CONST-*]
 │   ├── router/
