@@ -193,6 +193,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
       await _clearRateLimitPrefs();
       await _routeAfterAuth();
     } catch (e) {
+      debugPrint('[JUEGA][OTP_VERIFY] Supabase error: $e'); 
       final isRateLimit = AuthNotifier.isRateLimitError(e);
       if (isRateLimit) {
         final blockedMs =
@@ -206,20 +207,11 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
       } else {
         await _registerFailedAttempt();
       }
-      final isExpired = AuthNotifier.isExpiredOtpError(e);
-      setState(() {
-        if (_isBlocked) {
-          _error =
-              'Demasiados intentos. Intenta de nuevo en ${_formatCooldown(_cooldownRemainingSec)}.';
-        } else if (isRateLimit) {
-          _error =
-              'Limite alcanzado. Intenta de nuevo en ${_formatCooldown(_cooldownRemainingSec)}.';
-        } else if (isExpired) {
-          _error = 'El codigo ha expirado. Solicita uno nuevo.';
-        } else {
-          _error = 'Codigo incorrecto.';
-        }
-      });
+      if (!_isBlocked && !isRateLimit) {
+        setState(() {
+          _error = 'El codigo es erróneo.';
+        });
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -258,8 +250,15 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
     } catch (e) {
       if (mounted) {
         if (AuthNotifier.isRateLimitError(e)) {
-          setState(() => _error =
-              'Limite de envio alcanzado. Espera unos minutos e intenta de nuevo.');
+          final blockedMs =
+              DateTime.now().millisecondsSinceEpoch + (_cooldownSeconds * 1000);
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setInt(_prefBlockedKey, blockedMs);
+          setState(() {
+            _blockedUntilEpochMs = blockedMs;
+            _hasPressedResend = true;
+          });
+          _startCooldownTimer();
         } else {
           setState(() => _error = e.toString());
         }
@@ -358,15 +357,12 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                     textAlign: TextAlign.center,
                     maxLength: 6,
                     enabled: !_isBlocked,
-                    style: AppTypography.hudLarge(text).copyWith(
-                      letterSpacing: 12,
-                    ),
+                    style: AppTypography.otpInputText(text),
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
                     ],
                     decoration: const InputDecoration(
                       counterText: '',
-                      hintText: '------',
                     ),
                     onChanged: (_) {
                       if (_codeCtrl.text.length == 6) _verify();
