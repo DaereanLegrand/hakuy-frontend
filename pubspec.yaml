@@ -72,6 +72,7 @@ dev_dependencies:
   riverpod_generator: ^2.6.1
   freezed: ^2.5.7
   json_serializable: ^6.9.2
+  flutter_launcher_icons: ^0.14.3
 
 flutter:
   uses-material-design: true
@@ -79,8 +80,19 @@ flutter:
   assets:
     - assets/audio/
     - assets/animations/
+    - assets/icons/
     - assets/images/
     - assets/fonts/
     - assets/legal/
 
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/app_icon.png"
+  image_path_android: "assets/icons/app_icon.png"
+  image_path_ios: "assets/icons/app_icon.png"
 
+  min_sdk_android: 21
+
+  adaptive_icon_background: "#060400"
+  adaptive_icon_foreground: "assets/icons/app_icon_foreground.png"
