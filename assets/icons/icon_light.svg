@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <style>
+    :root {
+      --bg-glow: rgba(201, 168, 76, 0.08);
+      --center-dot: #C9A84C;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-glow: rgba(255, 235, 170, 0.05);
+        --center-dot: #FFE699;
+      }
+    }
+  </style>
+
+  <defs>
+    <linearGradient id="bezel-outer-c9" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#352A0F" />
+      <stop offset="42%" stop-color="#C9A84C" />
+      <stop offset="47%" stop-color="#FFF9E6" />
+      <stop offset="50%" stop-color="#FFFFFF" />
+      <stop offset="53%" stop-color="#F2D685" />
+      <stop offset="58%" stop-color="#C9A84C" />
+      <stop offset="100%" stop-color="#1A1505" />
+    </linearGradient>
+
+    <linearGradient id="bezel-inner-c9" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1A1505" stop-opacity="0.6" />
+      <stop offset="42%" stop-color="#C9A84C" stop-opacity="0.7" />
+      <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="54%" stop-color="#E5C158" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#352A0F" stop-opacity="0.6" />
+    </linearGradient>
+
+    <filter id="chisel-effect-sharp" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="0.15" result="blur" />
+      <feSpecularLighting in="blur" surfaceScale="5" specularConstant="2.2" specularExponent="65" lighting-color="#ffffff" result="specular">
+        <feDistantLight azimuth="135" elevation="55" />
+      </feSpecularLighting>
+      <feDiffuseLighting in="blur" surfaceScale="5" diffuseConstant="1.4" lighting-color="#ffffff" result="diffuse">
+        <feDistantLight azimuth="135" elevation="55" />
+      </feDiffuseLighting>
+      <feComposite in="SourceGraphic" in2="diffuse" operator="arithmetic" k1="0.95" k2="0.15" k3="0" k4="0" result="lit-source" />
+      <feComposite in="specular" in2="SourceAlpha" operator="in" result="sharp-specular" />
+      <feComposite in="lit-source" in2="sharp-specular" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" />
+    </filter>
+  </defs>
+
+  <g transform="translate(12.5, 12.5)">
+    <path d="M 37.5,0 L 75,37.5 L 37.5,75 L 0,37.5 Z" fill="#C9A84C" fill-opacity="0.08" />
+    <path d="M 37.5,0 L 75,37.5 L 37.5,75 L 0,37.5 Z" fill="var(--bg-glow)" />
+
+    <path d="M 37.5,0 L 75,37.5 L 37.5,75 L 0,37.5 Z" 
+          fill="none" 
+          stroke="url(#bezel-outer-c9)" 
+          stroke-width="0.7" 
+          stroke-linejoin="miter"
+          filter="url(#chisel-effect-sharp)" />
+
+    <path d="M 37.5,16.875 L 58.125,37.5 L 37.5,58.125 L 16.875,37.5 Z" 
+          fill="none" 
+          stroke="url(#bezel-inner-c9)" 
+          stroke-width="0.7" 
+          stroke-linejoin="miter"
+          filter="url(#chisel-effect-sharp)" />
+
+    <circle cx="37.5" cy="37.5" r="1.2" fill="var(--center-dot)" />
+  </g>
+</svg>
+
