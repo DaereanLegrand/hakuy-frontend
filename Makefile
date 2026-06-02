@@ -27,7 +27,7 @@ build:
 	fi
 	@set -a; . ./supabase/.env.local; set +a; \
 	if [ "$(TARGET)" = "ios" ]; then \
-		flutter build ios --release --no-codesign $(PUB_FLAG) $(DART_DEFINES) \
+		flutter build ios --release --no-codesign $(PUB_FLAG) $(DART_DEFINES) && \
 		echo "✅  IPA: build/ios/ipa/$(APP_NAME).ipa"; \
 	else \
 		flutter build apk $(PUB_FLAG) $(DART_DEFINES) && \
