@@ -22,6 +22,7 @@ import '../../tracking/providers/recovery_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../painters/trail_painter.dart';
 import '../providers/map_data_provider.dart';
+import '../providers/seed_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
 
 final _log = AppLogger('MapScreen');
@@ -44,6 +45,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   // Tracks prisma IDs currently playing the coin-flip collect animation
   final Set<String> _collectingPrismaIds = {};
+  bool _shownSeedError = false;
 
   @override
   void initState() {
@@ -54,6 +56,39 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       ref.read(profileProvider.notifier).fetchProfile();
       _checkRecovery();
     });
+    ref.listen(dailySeedProvider, (_, next) {
+      if (next is AsyncData && next.value != null && _gpsPosition != null && mounted) {
+        ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(_gpsPosition!, next.value!);
+      }
+      if (next is AsyncError && mounted && !_shownSeedError) {
+        _shownSeedError = true;
+        _showSeedErrorDialog();
+      }
+    });
+  }
+
+  void _showSeedErrorDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: JuegaColors.darkSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Error',
+          style: AppTypography.headlineSmall(JuegaColors.error)),
+        content: Text(
+          'No se pudieron cargar los shards. Error interno.',
+          style: AppTypography.bodyMedium(JuegaColors.darkTextMuted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text('Entendido',
+              style: AppTypography.labelMedium(JuegaColors.lightAccent)),
+          ),
+        ],
+      ),
+    );
   }
 
   // [MAPS-022] _checkRecovery — on mount, prompts the user to continue or discard a tracking session that was in progress when the app was last closed.
@@ -132,7 +167,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     }
   }
 
-  // [MAPS-006] _startPositionStream — subscribes to GPS updates, triggers radius-based prisma refresh and proximity checks.
+  // [MAPS-006] _startPositionStream — subscribes to GPS updates, triggers prisma generation and proximity checks.
   void _startPositionStream() {
     _positionSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
@@ -144,7 +179,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         if (mounted) {
           final latLng = LatLng(pos.latitude, pos.longitude);
           setState(() => _gpsPosition = latLng);
-          ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(latLng);
+          final seed = ref.read(dailySeedProvider).valueOrNull;
+          if (seed != null) {
+            ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(latLng, seed);
+          }
           ref.read(mapDataProvider.notifier).refreshPublicTrailsIfNeeded();
           _checkProximity(latLng);
         }
