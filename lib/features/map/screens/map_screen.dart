@@ -56,15 +56,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       ref.read(profileProvider.notifier).fetchProfile();
       _checkRecovery();
     });
-    ref.listen(dailySeedProvider, (_, next) {
-      if (next is AsyncData && next.value != null && _gpsPosition != null && mounted) {
-        ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(_gpsPosition!, next.value!);
-      }
-      if (next is AsyncError && mounted && !_shownSeedError) {
-        _shownSeedError = true;
-        _showSeedErrorDialog();
-      }
-    });
   }
 
   void _showSeedErrorDialog() {
@@ -439,6 +430,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(dailySeedProvider, (_, next) {
+      if (next is AsyncData && next.value != null && _gpsPosition != null && mounted) {
+        ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(_gpsPosition!, next.value!);
+      }
+      if (next is AsyncError && mounted && !_shownSeedError) {
+        _shownSeedError = true;
+        _showSeedErrorDialog();
+      }
+    });
+
     final trackingState = ref.watch(trackingProvider);
     final mapDataState  = ref.watch(mapDataProvider);
     final themeData     = Theme.of(context);
