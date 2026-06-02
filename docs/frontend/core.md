@@ -4,7 +4,7 @@
 
 The routing system is built around two key elements:
 
-- **`Routes` abstract class** — holds all route path constants (`splash`, `login`, `onboarding`, `map`, `tracking`, `ride-summary`, `feed`, `profile`, `leaderboard`, `settings`, `minigame`)
+- **`Routes` abstract class** — holds all route path constants (`splash`, `login`, `onboarding`, `map`, `tracking`, `ride-summary`, `feed`, `profile`, `leaderboard`, `settings`)
 - **`routerProvider`** — `Provider<GoRouter>` that watches `authProvider` for redirect guards
 
 ### Route Constants
@@ -18,9 +18,6 @@ The routing system is built around two key elements:
 | `leaderboard` | `/leaderboard` | Auth-only (shell) |
 | `profile` | `/profile` | Auth-only (shell) |
 | `settings` | `/settings` | Auth-only (shell) |
-| `tracking` | `/tracking` | Auth-only |
-| `ride-summary` | `/ride-summary` | Auth-only |
-| `minigame` | `/minigame/:gameType` | Auth-only |
 
 ### Redirect Guard Logic
 - Watches `authProvider` for state changes

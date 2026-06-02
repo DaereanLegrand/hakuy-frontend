@@ -32,8 +32,6 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 | `make install` | `adb install -r` release APK |
 | `make ios-install` | Build IPA on macvm, pull back, sideload via AltServer |
 | `make test` | Launch app via ADB monkey (alias for `adb shell monkey`) |
-
-For a detailed plan on dynamic bottom nav bar padding across shell screens, see `PLAN.md` at the project root.
 | `make clean` | Deletes APK/IPA outputs |
 | `make android-logs` | Stream Android logs filtered to Flutter + crashes |
 | `make ios-logs` | Stream iOS device system logs (requires `libimobiledevice`) |

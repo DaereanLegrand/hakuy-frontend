@@ -230,33 +230,19 @@ class _FeedCard extends StatelessWidget {
             ),
 
             // Content Area
-	    if (item.type == 'minigame_won')
-              Container(
-                height: 120,
-                width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Center(
-                  child: Icon(Icons.emoji_events, color: cardAccent.withValues(alpha: 0.5), size: 48),
-                ),
-              )
-            else
-              Container(
-                height: 160,
-                width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 12),
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
-                ),
-                child: RideRoutePreview(
-                  rideId: item.payload['ride_id'] as String? ?? '',
-                ),
+            Container(
+              height: 160,
+              width: double.infinity,
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
               ),
+              child: RideRoutePreview(
+                rideId: item.payload['ride_id'] as String? ?? '',
+              ),
+            ),
 
             // Actions
             Padding(

@@ -1,6 +1,6 @@
 # Juega! — Frontend Overview
 
-> **Version:** 1.0.1+5
+> **Version:** 1.0.2+6
 > **Flutter SDK:** ^3.5.0
 > **Last Updated:** 2026-05-06
 
@@ -108,8 +108,7 @@ lib/
 │   │   ├── painters/trail_painter.dart
 │   │   ├── providers/map_data_provider.dart # [MAPD-*]
 │   │   ├── screens/map_screen.dart          # [MAPS-*]
-│   ├── minigames/
-│   │   └── screens/minigame_lobby_screen.dart
+│   ├── minigames/ (removed)
 │   ├── profile/
 │   │   ├── providers/profile_provider.dart  # [PROF-*]
 │   │   ├── screens/profile_screen.dart

@@ -138,9 +138,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **socialFeedProvider** [FEED-008] — `StateNotifierProvider<SocialFeedNotifier, SocialFeedState>`
 - **FeedScreen** — `CustomScrollView` with `RefreshIndicator`, `SliverList` of `_FeedCard` widgets
   - `_formatTimeAgo(timestamp)` [FEED-009] — renders relative time ("hace X min", "hace X h")
-  - Card types from `FeedItem.type`: `ride_complete` (mini-map route preview via `RideRoutePreview` widget), `minigame_won` (placeholder trophy icon)
-- Each card shows user avatar, display name, action text, timestamp, like/comment buttons
-- `ride_complete` cards are tappable → opens `RideDetailSheet` for the ride
+  - `ride_complete` cards are tappable → opens `RideDetailSheet` for the ride
 
 ## Leaderboard (`features/leaderboard/`)
 
@@ -162,7 +160,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **Privacy Section:** Route public default (placeholder), time obfuscation (placeholder), privacy zones (`PrivacyZonesScreen`)
 - **Account Section:** Team assignment (placeholder), Sign Out → `/login`
 - **Legal Section:** "Términos de uso" → pushes `EulaScreen` (reads `assets/legal/eula.txt` and displays as scrollable text)
-- **Version Footer:** `Juega! v1.0.1 — Arequipa, Perú`
+- **Version Footer:** `Juega! v1.0.2 — Arequipa, Perú`
 
 ### EulaScreen (`eula_screen.dart`)
 - Navigated to from SettingsScreen, not registered as a GoRouter route
@@ -193,6 +191,4 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 
 ## Minigames (`features/minigames/`)
 
-### MinigameLobbyScreen
-- Dynamic content based on `gameType` path param: `penalty` (⚽), `cycling_slide` (🚴), default (🏀)
-- Lobby UI: emoji hero, title, description, optional betting chips (0/10/50 shards), "Jugar ahora" button (placeholder)
+Removed. The minigames feature has been deprecated.

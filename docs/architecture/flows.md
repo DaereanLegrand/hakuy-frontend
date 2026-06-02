@@ -208,7 +208,7 @@ FeedScreen (ConsumerWidget)
   → CustomScrollView → RefreshIndicator → SliverList → _FeedCard
     → SocialFeedNotifier.fetchFeed() → Supabase query (social_feed + profiles join)
     → Real data with pagination (20 per page), pull-to-refresh, loadMore cursor
-     → Card types: ride_complete, minigame_won
+     → Card types: ride_complete
 ```
 
 **Current:** Feed queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated with compound cursor (timestamp + id).
