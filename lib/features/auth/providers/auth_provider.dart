@@ -174,14 +174,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  /// Returns true if the error indicates the user's email is not confirmed.
-  static bool isEmailNotConfirmed(Object error) {
-    if (error is AuthException) {
-      return error.code == 'email_not_confirmed';
-    }
-    return false;
-  }
-
   /// Returns true if the error indicates an expired OTP token.
   static bool isExpiredOtpError(Object error) {
     if (error is AuthException) {

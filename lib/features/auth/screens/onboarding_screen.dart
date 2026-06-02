@@ -71,12 +71,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   void initState() {
     super.initState();
-    debugPrint('[JUEGA][SCREEN]: OnboardingScreen loaded');
   }
 
   @override
   void dispose() {
-    debugPrint('[JUEGA][SCREEN]: OnboardingScreen destroyed');
     _pageController.dispose();
     super.dispose();
   }
