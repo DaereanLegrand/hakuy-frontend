@@ -110,6 +110,7 @@ supabase/                            # Backend
     ├── 20260518000001_daily_prismas.sql
     ├── 20260518000002_get_prismas_in_radius.sql
     └── 20260520000000_leaderboard_rpc.sql
+    └── 20260602000000_daily_prisma_seed.sql
 
 docs/                                # Documentation
 ├── INSTRUCTIONS.md                   # This file — where to start
@@ -298,7 +299,8 @@ This ensures:
 | Email verification (OTP) | `docs/architecture/flows.md` (OTP Verification) | `[AUTH-004]`, `[AUTH-004b]`, `[AUTH-004c]` (all in `auth_provider.dart`) |
 | Privacy zones | `docs/architecture/flows.md` (Privacy Zone) | `[PRIV-001]` through `[PRIV-009]` |
 | Leaderboard category | `docs/frontend/features.md` (Leaderboard) | `[LEAD-004]`, `LeaderboardCategory` |
-| Prisma RPC spatial query | `docs/backend/schema.md` (RPC Functions) | `get_prismas_in_radius()`, `get_monthly_leaderboard()`, `generate_daily_prismas()` |
+| Prisma generation | `docs/frontend/features.md` (Map) | `PrismaGenerator`, `dailySeedProvider`, `[MAPD-013B]`, `[MAPD-014]` |
+| Prisma collection & cooldowns | `docs/architecture/flows.md` (Prisma) | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]`, `[PROF-005]` |
 
 ---
 
