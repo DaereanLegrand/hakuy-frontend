@@ -151,31 +151,30 @@ First GPS fix:
 
 ### Collection Trigger
 ```
-User within 50m of a visible prisma
+User within prismaCollectRadiusMeters (50m) of a visible prisma [CONST-006C]
   → MapScreen._checkProximity(LatLng) [MAPS-007]
     → for each prisma:
         ├─ isPrismaOnCooldown? → skip [MAPD-008]
         ├─ in _collectingPrismaIds? → skip
-        └─ dist ≤ 50m → _triggerPrismaCollect [MAPS-008]
+        └─ dist ≤ prismaCollectRadiusMeters → _triggerPrismaCollect [MAPS-008]
 
   → _triggerPrismaCollect(prismaId, shardValue, respawnHours):
       1. Guard: reject if on cooldown or already collecting
       2. setState → _collectingPrismaIds.add(prismaId)
-      3. Persist immediately:
-         a. MapDataNotifier.collectPrisma(...) [MAPD-016]
-            → Optimistic cooldown → DB upsert → shard inc
+       3. Persist immediately:
+          a. MapDataNotifier.collectPrisma(...) [MAPD-016]
+             → Optimistic cooldown → DB upsert → shard inc (social feed insertion removed)
          b. ProfileNotifier.incrementLocalShards() [PROF-005]
             → Only on DB success
       4. _PrismaMarker coin-flip animation (1.2s) [MAPS-020]
       5. Animation ends → remove from _collectingPrismaIds
 
    → MapDataNotifier.collectPrisma(id, shardValue, respawnHours):
-      1. Guard: _collecting dedup Set + cooldown check
-      2. Optimistic: sets PrismaCooldown immediately (UI ghosts marker)
-      3. DB upsert → user_prisma_collections (on conflict user_id+prisma_id)
-      4. DB RPC → increment_prisma_shards (atomic, SECURITY DEFINER)
-      5. social_feed insert → insertPrismaFeedEvent(isPublic: false) (private, non-critical, isolated try/catch)
-      6. On critical DB failure → revert optimistic cooldown so user can retry
+       1. Guard: _collecting dedup Set + cooldown check
+       2. Optimistic: sets PrismaCooldown immediately (UI ghosts marker)
+       3. DB upsert → user_prisma_collections (on conflict user_id+prisma_id)
+       4. DB RPC → increment_prisma_shards (atomic, SECURITY DEFINER)
+       5. On critical DB failure → revert optimistic cooldown so user can retry
 ```
 
 ### Cooldown Lifecycle
@@ -209,7 +208,7 @@ FeedScreen (ConsumerWidget)
   → CustomScrollView → RefreshIndicator → SliverList → _FeedCard
     → SocialFeedNotifier.fetchFeed() → Supabase query (social_feed + profiles join)
     → Real data with pagination (20 per page), pull-to-refresh, loadMore cursor
-    → Card types: ride_complete, prisma_earned, minigame_won
+     → Card types: ride_complete, minigame_won
 ```
 
 **Current:** Feed queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated with compound cursor (timestamp + id).

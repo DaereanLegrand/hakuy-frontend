@@ -7,7 +7,6 @@ import 'package:latlong2/latlong.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
-import '../../social/providers/social_feed_provider.dart';
 
 final _log = AppLogger('MapData');
 
@@ -98,7 +97,7 @@ class PitStop {
       name: json['name'] as String? ?? 'Pit Stop',
       type: json['type'] as String? ?? 'casual',
       challengeDescription: json['challenge_description'] as String?,
-      radiusM: (json['radius_m'] as num?)?.toDouble() ?? 50.0,
+      radiusM: (json['radius_m'] as num?)?.toDouble() ?? AppConstants.pitStopCheckInRadiusMeters,
     );
   }
 }
@@ -236,9 +235,8 @@ class MapDataState {
 // [MAPD-010] MapDataNotifier — manages fetching map data (prismas, pit-stops, trails, cooldowns)
 // and orchestrating prisma collection with optimistic UI updates.
 class MapDataNotifier extends StateNotifier<MapDataState> {
-  MapDataNotifier(this._ref) : super(const MapDataState());
+  MapDataNotifier() : super(const MapDataState());
 
-  final Ref _ref;
   final Set<String> _collecting = {};
 
   // Radius-based prisma querying state (see [CONST-006B])
@@ -489,5 +487,5 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
 
 // [MAPD-017] mapDataProvider — Riverpod provider for map data state.
 final mapDataProvider = StateNotifierProvider<MapDataNotifier, MapDataState>(
-  (ref) => MapDataNotifier(ref),
+  (_) => MapDataNotifier(),
 );

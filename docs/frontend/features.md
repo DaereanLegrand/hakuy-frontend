@@ -110,7 +110,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
   - `_requestLocationPermission()` [MAPS-004]
   - `_getCurrentPosition()` [MAPS-005] — seeds initial map position
   - `_startPositionStream()` [MAPS-006] — GPS subscription, triggers radius-based prisma refresh + proximity checks
-  - `_checkProximity(LatLng)` [MAPS-007] — iterates visible prismas within 50m
+  - `_checkProximity(LatLng)` [MAPS-007] — iterates visible prismas within `prismaCollectRadiusMeters` (50m) [CONST-006C]
   - `_triggerPrismaCollect(id, shardValue, respawnHours)` [MAPS-008] — persists collection, plays coin-flip animation
   - `_prismaDisplayName(rarity)` [MAPS-009] — maps rarity to Spanish display name
   - `_showPrismaSheet(prisma)` [MAPS-010] — bottom sheet with prisma details and cooldown
@@ -135,11 +135,10 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
   - `fetchFeed()` [FEED-004] — queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated (20 per page). Only returns items with `is_public = true` (RLS).
   - `loadMore()` [FEED-005] — compound cursor pagination (timestamp + id)
   - `insertRideFeedEvent()` [FEED-006] — writes `ride_complete` type with `ride_id`, `distance_m`, `duration_s`
-  - `insertPrismaFeedEvent()` [FEED-007] — writes `prisma_earned` type with `prisma_id`, `shard_value`, `rarity`. Accepts an `isPublic` parameter; currently always called with `isPublic: false` — prisma earned events are private and invisible in the feed.
 - **socialFeedProvider** [FEED-008] — `StateNotifierProvider<SocialFeedNotifier, SocialFeedState>`
 - **FeedScreen** — `CustomScrollView` with `RefreshIndicator`, `SliverList` of `_FeedCard` widgets
   - `_formatTimeAgo(timestamp)` [FEED-009] — renders relative time ("hace X min", "hace X h")
-  - Card types from `FeedItem.type`: `ride_complete` (mini-map route preview via `RideRoutePreview` widget), `prisma_earned` (rarity + shards with diamond icon — currently private, never displayed), `minigame_won` (placeholder trophy icon)
+  - Card types from `FeedItem.type`: `ride_complete` (mini-map route preview via `RideRoutePreview` widget), `minigame_won` (placeholder trophy icon)
 - Each card shows user avatar, display name, action text, timestamp, like/comment buttons
 - `ride_complete` cards are tappable → opens `RideDetailSheet` for the ride
 

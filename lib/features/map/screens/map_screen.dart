@@ -182,7 +182,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         prisma.location.longitude,
       );
       _log.info('  ${prisma.rarity} dist=${dist.toStringAsFixed(1)}m');
-      if (dist <= 50.0) {
+      if (dist <= AppConstants.prismaCollectRadiusMeters) {
         _triggerPrismaCollect(prisma.id, prisma.shardValue, prisma.respawnHours, rarity: prisma.rarity);
       }
     }

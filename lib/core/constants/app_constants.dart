@@ -61,6 +61,10 @@ class AppConstants {
   /// pre-fetched before they enter the visible range.
   static const double prismaFetchRadius = prismaViewRadius + prismaRefreshThreshold;
 
+  // [CONST-006C] Prisma collection — proximity threshold
+  /// Maximum distance (meters) between user and prisma to trigger collection.
+  static const double prismaCollectRadiusMeters = 50.0;
+
   // [CONST-007] Prisma Economy — cooldown durations by rarity (hours)
   static const int prismaCooldownBronceHours = 6;
   static const int prismaCooldownPlataHours = 12;
