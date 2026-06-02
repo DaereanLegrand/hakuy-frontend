@@ -53,8 +53,6 @@ Future<void> main() async {
   try {
     await SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
     ]);
   } catch (_) {}
 

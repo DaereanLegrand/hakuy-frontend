@@ -177,28 +177,34 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// Returns true if the error indicates the user's email is not confirmed.
   static bool isEmailNotConfirmed(Object error) {
     if (error is AuthException) {
-      final msg = error.message.toLowerCase();
-      return msg.contains('email not confirmed') ||
-             msg.contains('email_not_confirmed');
+      return error.code == 'email_not_confirmed';
     }
     return false;
   }
 
   /// Returns true if the error indicates an expired OTP token.
   static bool isExpiredOtpError(Object error) {
-    final msg = error.toString().toLowerCase();
-    return msg.contains('expired') || msg.contains('token has expired');
+    if (error is AuthException) {
+      return error.code == 'otp_expired';
+    }
+    return false;
   }
 
   /// Returns true if the error is a Supabase rate limit (email sent, OTP verification, frequency).
   static bool isRateLimitError(Object error) {
-    final msg = error.toString().toLowerCase();
-    return msg.contains('rate limit') || msg.contains('rate_limit');
+    if (error is AuthException) {
+      return error.code == 'over_request_rate_limit' ||
+             error.code == 'over_email_send_rate_limit' ||
+             error.code == 'over_sms_send_rate_limit';
+    }
+    return false;
   }
 
   static bool isInvalidCredentialsError(Object error) {
-    final msg = error.toString().toLowerCase();
-    return msg.contains('invalid login') || msg.contains('invalid_credentials');
+    if (error is AuthException) {
+      return error.code == 'invalid_credentials';
+    }
+    return false;
   }
 }
 

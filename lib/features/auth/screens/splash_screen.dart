@@ -22,13 +22,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    debugPrint('[JUEGA][SCREEN]: SplashScreen loaded');
     _navigate();
   }
 
   @override
   void dispose() {
-    debugPrint('[JUEGA][SCREEN]: SplashScreen destroyed');
     super.dispose();
   }
 

@@ -29,12 +29,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    debugPrint('[JUEGA][SCREEN]: LoginScreen loaded');
   }
 
   @override
   void dispose() {
-    debugPrint('[JUEGA][SCREEN]: LoginScreen destroyed');
     _emailCtrl.dispose();
     _passCtrl.dispose();
     _passConfirmationCtrl.dispose();

@@ -3,14 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/utils/app_logger.dart';
 
 // [SUPA-000] SupabaseConfig — central initialization and accessor for Supabase client.
-///
-/// Run with:  make dev
-///   (or manually: flutter run --dart-define=LOCAL=true
-///                             --dart-define=SUPABASE_URL=http://127.0.0.1:54321
-///                             --dart-define=SUPABASE_ANON_KEY=[key from supabase start])
-///
-/// Production: flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-///                         --dart-define=SUPABASE_ANON_KEY=[prod anon key]
 class SupabaseConfig {
   SupabaseConfig._();
 
@@ -36,7 +28,6 @@ class SupabaseConfig {
       throw StateError(
         '\n\n'
         '  ⚠️  SUPABASE_ANON_KEY is not set!\n'
-        '  Run `make dev` instead of `flutter run` to inject credentials from .env.local\n\n',
       );
     }
 
