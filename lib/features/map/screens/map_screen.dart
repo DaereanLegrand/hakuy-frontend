@@ -503,6 +503,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       point: p.location,
       width: 40,
       height: 48,
+      rotate: true,
       child: _PitStopMarker(
         type: p.type,
         name: p.name,
@@ -526,6 +527,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         point: p.location,
         width: 36,
         height: 36,
+        rotate: true,
         child: _PrismaMarker(
           rarity: p.rarity,
           isGhosted: isOnCooldown && !isCollecting,
