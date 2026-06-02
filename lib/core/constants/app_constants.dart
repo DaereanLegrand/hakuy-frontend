@@ -46,13 +46,12 @@ class AppConstants {
   /// Radius to trigger casual pit-stop check-in (meters)
   static const double pitStopCheckInRadiusMeters = 50.0;
 
-  // [CONST-006] Prisma economy — shard values are now deterministically generated
-  // by PrismaGenerator from the daily seed. Ranges: bronce 40-60, plata 20-59,
-  // oro 180-220. These constants are retained as reference defaults only.
-  static const int prismaShardsBronce = 10;
-  static const int prismaShardsPlata = 50;
+  // [CONST-006] Prisma economy — shard values are deterministically generated
+  // by PrismaGenerator from the daily seed. Ranges: bronce 40-60, plata 100-120,
+  // oro 180-200. These constants are retained as reference floor values only.
+  static const int prismaShardsBronce = 40;
+  static const int prismaShardsPlata = 100;
   static const int prismaShardsOro = 200;
-  static const int prismaShardsLegendary = 1000;
 
   // [CONST-006B] Prisma client-side generation (RADIUS-driven)
   /// View radius (meters) within which prismas are rendered on the map.

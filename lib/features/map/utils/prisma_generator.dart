@@ -62,11 +62,11 @@ class PrismaGenerator {
             respawnHours = 6;
           } else if (r < 0.85) {
             rarity = 'plata';
-            shardValue = (prng.nextDouble() * 40).floor() + 20;
+            shardValue = (prng.nextDouble() * 21).floor() + 100;
             respawnHours = 12;
           } else {
             rarity = 'oro';
-            shardValue = (prng.nextDouble() * 41).floor() + 180;
+            shardValue = (prng.nextDouble() * 21).floor() + 180;
             respawnHours = 24;
           }
 
