@@ -214,28 +214,6 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
       'is_public': isPublic,
     });
   }
-
-  // [FEED-007] Inserts a prisma_earned entry into the social feed.
-  Future<void> insertPrismaFeedEvent({
-    required String prismaId,
-    required int shardValue,
-    required String rarity,
-    required bool isPublic,
-  }) async {
-    final user = SupabaseConfig.currentUser;
-    if (user == null) return;
-
-    await SupabaseConfig.client.from('social_feed').insert({
-      'user_id': user.id,
-      'type': 'prisma_earned',
-      'payload': {
-        'prisma_id': prismaId,
-        'shard_value': shardValue,
-        'rarity': rarity,
-      },
-      'is_public': isPublic,
-    });
-  }
 }
 
 // [FEED-008]

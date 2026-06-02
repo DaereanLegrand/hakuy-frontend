@@ -472,18 +472,6 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
         'p_amount': shardValue,
       });
 
-      // 4. Insert social feed event (non-critical — do not block UI on failure)
-      try {
-        await _ref.read(socialFeedProvider.notifier).insertPrismaFeedEvent(
-          prismaId: prismaId,
-          shardValue: shardValue,
-          rarity: rarity,
-          isPublic: false,
-        );
-      } catch (feedError) {
-        _log.warn('⚠️ social_feed insert failed (non-critical): $feedError');
-      }
-
       _log.info('✅ Collected prisma $prismaId (+$shardValue shards)');
       return true;
     } catch (e) {

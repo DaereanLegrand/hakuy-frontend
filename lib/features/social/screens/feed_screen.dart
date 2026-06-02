@@ -230,42 +230,7 @@ class _FeedCard extends StatelessWidget {
             ),
 
             // Content Area
-            if (item.type == 'prisma_earned')
-              Container(
-                height: 160,
-                width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Stack(
-                  children: [
-                    Center(
-                      child: Icon(
-                        Icons.diamond_outlined,
-                        color: muted.withValues(alpha: 0.3),
-                        size: 48,
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          gradient: RadialGradient(
-                            colors: [
-                              cardAccent.withValues(alpha: 0.2),
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
-                      ).animate(onPlay: (c) => c.repeat())
-                       .shimmer(duration: 2.seconds),
-                    ),
-                  ],
-                ),
-              )
-            else if (item.type == 'minigame_won')
+	    if (item.type == 'minigame_won')
               Container(
                 height: 120,
                 width: double.infinity,

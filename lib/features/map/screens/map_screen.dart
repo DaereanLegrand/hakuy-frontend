@@ -48,7 +48,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   void initState() {
     super.initState();
-    debugPrint('[JUEGA][SCREEN]: MapScreen loaded');
     _initLocation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(mapDataProvider.notifier).fetchAll();
