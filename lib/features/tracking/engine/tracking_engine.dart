@@ -160,28 +160,14 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   bool _elevationSeeded = false;
   bool _beastModeEverTriggered = false;
 
-  // [TRACK-007] _checkPermissions — requests GPS location permission. Returns false on denial or platform channel failure.
-  Future<bool> _checkPermissions() async {
-    try {
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      return permission == LocationPermission.whileInUse ||
-          permission == LocationPermission.always;
-    } catch (e) {
-      _log.warn('Permission check failed: $e');
-      return false;
-    }
-  }
-
   // [TRACK-008] startTracking — initializes GPS stream (bestForNavigation, 5m filter), barometer stream (non-fatal if unavailable), 1s elapsed timer, and sync-logging checkpoint each step.
   Future<void> startTracking() async {
     _log.sync('startTracking() entry');
 
-    final hasPermission = await _checkPermissions();
-    if (!hasPermission) {
-      _log.sync('startTracking() blocked — permissions denied');
+    final perm = await Geolocator.checkPermission();
+    if (perm == LocationPermission.denied ||
+        perm == LocationPermission.deniedForever) {
+      _log.sync('startTracking() blocked — permissions revoked');
       return;
     }
     _log.sync('startTracking() — permissions OK');
