@@ -74,7 +74,6 @@ Future<void> main() async {
       autoStartOnBoot: false,
       isForegroundMode: true,
       foregroundServiceNotificationId: 888,
-      notificationChannelId: 'juega_tracking',
       initialNotificationTitle: 'Juega',
       initialNotificationContent: 'Registrando tu ruta...',
       foregroundServiceTypes: [AndroidForegroundType.location],
