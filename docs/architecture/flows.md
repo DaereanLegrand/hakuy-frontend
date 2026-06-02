@@ -127,19 +127,32 @@ MapScreen (ConsumerStatefulWidget)
 ### Trail Rendering (ThanosaTrailPainter)
 Per-point algorithm: dynamic buffer (speed×15, 100-800m) → age ratio → culling → pixel size lerp → quadratic opacity → color lerp by intensity → jitter scatter → offscreen culling → Beast glow via MaskFilter.blur → RRect draw
 
-## Prisma Fetch (Radius-Based) & Collection Flow
+## Prisma Generation (Client-Side, Seed-Based) & Collection Flow
 
-*(Source refs: [MAPD-013], [MAPD-013B], [MAPD-013C], [MAPD-016], [MAPS-007], [MAPS-008], [PROF-005], [MAPS-020], [MAPS-014])*
+*(Source refs: dailySeedProvider, PrismaGenerator, [MAPD-013B], [MAPD-016], [MAPS-007], [MAPS-008], [PROF-005], [MAPS-020], [MAPS-014])*
 
-### Radius-Based Fetch (Player Position)
+### Seed Fetch
+```
+App startup (post-auth):
+  → dailySeedProvider fetches today's seed from daily_prisma_seeds table
+    → If null → show error dialog ("No se pudieron cargar los shards")
+    → If loaded → seed becomes available for prisma generation
+```
+
+### Client-Side Prisma Generation (Player Position)
 ```
 Every GPS position update:
-  → MapDataNotifier.refreshPrismasIfNeeded(pos) [MAPD-013B]
-    → Check: user moved ≥ prismaRefreshThreshold (RADIUS/2) since last DB fetch?
-        → YES → call get_prismas_in_radius(pos, prismaFetchRadius=RADIUS×1.5) RPC [MAPD-013]
-                  → server uses GiST index on prismas.location [idx_prismas_location]
-                  → returns prismas within 1.5× RADIUS of player
-                  → refresh cooldowns for new prisma set
+  → MapDataNotifier.refreshPrismasIfNeeded(pos, seed) [MAPD-013B]
+    → Check: user moved ≥ prismaRefreshThreshold (RADIUS/2) since last generation?
+        → YES → PrismaGenerator.generate(seed, center=pos, radiusM=1000)
+                  → Converts pos to Web Mercator (EPSG:3857) projected coords
+                  → Determines overlapping 500m grid cells
+                  → For each cell (cx, cy) and index i in 0..1:
+                      combinedSeed = hashCombine(seed, cx, cy, i)
+                      PRNG seeded → deterministic position in cell, rarity, shard, shape, UUID
+                      UUID = uuid_v5(namespace, "juega:seed:cx:cy:i") — same on all clients
+                  → Filters prismas >1000m from user
+                  → Returns List<PrismaItem>
         → NO  → use cached prisma list
     → Filter cached prismas to prismaViewRadius (RADIUS = 1000m default)
     → Update MapDataState.prismas (visible set)
@@ -163,9 +176,10 @@ User within prismaCollectRadiusMeters (50m) of a visible prisma [CONST-006C]
       2. setState → _collectingPrismaIds.add(prismaId)
        3. Persist immediately:
           a. MapDataNotifier.collectPrisma(...) [MAPD-016]
-             → Optimistic cooldown → DB upsert → shard inc (social feed insertion removed)
-         b. ProfileNotifier.incrementLocalShards() [PROF-005]
-            → Only on DB success
+             → Optimistic cooldown → DB upsert user_prisma_collections
+               (includes respawn_hours) → RPC increment_prisma_shards
+          b. ProfileNotifier.incrementLocalShards() [PROF-005]
+             → Only on DB success
       4. _PrismaMarker coin-flip animation (1.2s) [MAPS-020]
       5. Animation ends → remove from _collectingPrismaIds
 
@@ -173,6 +187,7 @@ User within prismaCollectRadiusMeters (50m) of a visible prisma [CONST-006C]
        1. Guard: _collecting dedup Set + cooldown check
        2. Optimistic: sets PrismaCooldown immediately (UI ghosts marker)
        3. DB upsert → user_prisma_collections (on conflict user_id+prisma_id)
+          — prisma_id is a deterministic UUID computed client-side
        4. DB RPC → increment_prisma_shards (atomic, SECURITY DEFINER)
        5. On critical DB failure → revert optimistic cooldown so user can retry
 ```

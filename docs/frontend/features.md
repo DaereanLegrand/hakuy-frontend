@@ -95,12 +95,12 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **MapDataNotifier** [MAPD-010]:
   - `fetchAll()` [MAPD-011] — loads pit stops eagerly; prismas and trails deferred to GPS stream
   - `_fetchPitStops()` [MAPD-012] — queries active pit stops from Supabase
-  - `fetchPrismasInRadius(pos, radiusM)` [MAPD-013] — calls `get_prismas_in_radius` RPC
-  - `refreshPrismasIfNeeded(pos)` [MAPD-013B] — re-queries DB only when user moves >=RADIUS/2; filters visible cache to RADIUS
+  - `refreshPrismasIfNeeded(pos, seed)` [MAPD-013B] — regenerates prismas locally via `PrismaGenerator` when user moves >=RADIUS/2 from last position
   - `refreshPublicTrailsIfNeeded()` [MAPD-013C] — loads public trails once on first GPS fix
   - `_fetchPrismaCooldowns()` [MAPD-014] — loads user's collection history from `user_prisma_collections`
+  - `fetchCooldowns()` — public wrapper for `_fetchPrismaCooldowns`
   - `_fetchPublicTrails()` [MAPD-015] — loads public trail segments from `public_trails` view
-  - `collectPrisma(prismaId, shardValue, respawnHours)` [MAPD-016] — optimistic UI → upsert `user_prisma_collections` → RPC increment → social feed insert → revert on failure
+  - `collectPrisma(prismaId, shardValue, respawnHours)` [MAPD-016] — optimistic UI → upsert `user_prisma_collections` → RPC increment → revert on failure
 - **mapDataProvider** [MAPD-017] — `StateNotifierProvider<MapDataNotifier, MapDataState>`
 
 ### Map Screen (`map_screen.dart` [MAPS-*])
