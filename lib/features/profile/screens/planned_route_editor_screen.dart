@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../shared/services/location_permission_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/premium_card.dart';
@@ -32,6 +34,7 @@ class _PlannedRouteEditorScreenState
   bool _isEditing = false;
   String? _existingName;
   String? _existingDesc;
+  LatLng? _userPosition;
 
   @override
   void initState() {
@@ -42,6 +45,7 @@ class _PlannedRouteEditorScreenState
         _loadExisting();
       });
     }
+    _initUserPosition();
   }
 
   void _loadExisting() {
@@ -62,6 +66,17 @@ class _PlannedRouteEditorScreenState
         }
       });
     }
+  }
+
+  Future<void> _initUserPosition() async {
+    final granted = await LocationPermissionService.ensureForegroundPermission();
+    if (!granted || !mounted) return;
+    try {
+      final pos = await Geolocator.getCurrentPosition();
+      if (mounted) {
+        setState(() => _userPosition = LatLng(pos.latitude, pos.longitude));
+      }
+    } catch (_) {}
   }
 
   @override
@@ -255,7 +270,7 @@ class _PlannedRouteEditorScreenState
 
     final center = _points.isNotEmpty
         ? LatLng(_points.first.latitude, _points.first.longitude)
-        : const LatLng(
+        : _userPosition ?? const LatLng(
             AppConstants.defaultLatitude, AppConstants.defaultLongitude);
 
     // Build point markers
