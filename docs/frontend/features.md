@@ -204,7 +204,8 @@ Thin `StatelessWidget` wrapper around `LegalTextScreen` with title "Política de
 
 ### Privacy Zones Screen (`privacy_zones_screen.dart` [PRIV-*])
 - **PrivacyZonesScreen** [PRIV-008] — list of user-defined privacy zones with add/delete
-- `_addZone()` [PRIV-009] — FAB action: GPS permission → current location → name/radius dialog → insert via provider
+- `_addZone()` — FAB action: GPS permission → current location → name/radius dialog → insert via provider
+- `_PrivacyZoneCard` [PRIV-009] — card widget displaying a single zone with name, radius, location, and delete
 
 ## Minigames (`features/minigames/`)
 

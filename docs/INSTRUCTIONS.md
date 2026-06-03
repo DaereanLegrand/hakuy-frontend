@@ -164,7 +164,7 @@ Every structural element in the source code is tagged with a unique annotation:
 | `MAPD` (letter-suffix) | `lib/features/map/providers/map_data_provider.dart` (e.g. `[MAPD-013B]`, `[MAPD-013C]`) |
 | `MAPS` | `lib/features/map/screens/map_screen.dart` (note: `[MAPS-022]` in `recovery_provider.dart` is a cross-reference to `MapScreen._checkRecovery`) |
 | `PROF` | `lib/features/profile/providers/profile_provider.dart` |
-| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `lib/features/tracking/models/track_point.dart`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` in `recovery_provider.dart` is a `StateProvider` cross-referenced by `TrackingScreen`) |
+| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `lib/features/tracking/models/track_point.dart`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` is shared across `recovery_provider.dart`, `tracking_screen.dart`, and `tracking_engine.dart`) |
 | `FEED` | `lib/features/social/providers/social_feed_provider.dart`, `lib/features/social/screens/feed_screen.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
 | `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart` |
@@ -317,6 +317,7 @@ This ensures:
 | Location permissions | `docs/architecture/flows.md` (Location Permission) | `location_permission_service.dart`, `[MAPS-003]`, `[PRIV-009]` |
 | Store compliance | `docs/frontend/misc.md` (Android/iOS compliance) | `PrivacyInfo.xcprivacy`, `network_security_config.xml`, `android/app/build.gradle.kts` |
 | Legal pages (EULA + Privacy) | `docs/frontend/features.md` (Settings → Legal) | `legal_text_screen.dart`, `eula_screen.dart`, `privacy_policy_screen.dart` |
+| GPS position cache | `docs/architecture/flows.md` (GPS Position Caching), `docs/frontend/misc.md` (GPS Position Caching) | `MapScreen._loadCachedPosition()`, `PlannedRouteEditorScreen._loadCachedPosition()` |
 
 ---
 

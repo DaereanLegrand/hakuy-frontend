@@ -47,6 +47,15 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 
 ## Notable Implementation Details
 
+### GPS Position Caching
+Both `MapScreen` and `PlannedRouteEditorScreen` cache the last known GPS position in `SharedPreferences` under `cached_lat` and `cached_lng` keys. On launch, the cached position loads immediately (sync read after `getInstance()`) and the `FlutterMap` centers on it via `_mapController.move()`. When a real GPS fix arrives, the position updates and re-caches. This eliminates the Arequipa flash on subsequent launches. First-time users (no cache) fall back to the default Plaza de Armas coordinates until GPS resolves.
+
+Entry points:
+  - `MapScreen._loadCachedPosition()` — loads cache on init, moves map
+  - `MapScreen._saveCachedPosition()` — called from `_getCurrentPosition()` and each `_startPositionStream` update
+  - `PlannedRouteEditorScreen._loadCachedPosition()` — loads cache and moves map in create mode
+  - `PlannedRouteEditorScreen._saveCachedPosition()` — called after successful GPS fix via `_initUserPosition()`
+
 ### Kalman Filter
 The tracking engine implements a **1D Kalman filter** independently for latitude and longitude. Reduces GPS noise without a full geodesic model.
 

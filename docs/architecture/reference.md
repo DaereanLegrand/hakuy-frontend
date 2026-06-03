@@ -15,8 +15,9 @@
 | Leaderboard | Supabase DB (RPC) | `List<LeaderboardEntry>` | `get_monthly_leaderboard()` RPC | No |
 | Avatar | Supabase Storage | `ProfileState.profile['avatar_url']` | `storage.objects` | No |
 | Theme | Local Prefs | `ThemeState` | — | No |
-| Privacy Zones | Supabase DB | `List<PrivacyZone>` | `privacy_zones` | No |
+ | Privacy Zones | Supabase DB | `List<PrivacyZone>` | `privacy_zones` | No |
 | Planned Routes | Supabase DB | `List<PlannedRoute>` | `planned_routes` | No |
+| GPS Position Cache | SharedPreferences | `_gpsPosition` / `_userPosition` | — | No (local only) |
 
 ## Security Flow
 

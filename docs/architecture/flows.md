@@ -302,6 +302,26 @@ PrivacyZonesScreen._addZone() → FAB
   → LocationPermissionService.ensureForegroundPermission() → same flow as MapScreen
 ```
 
+### GPS Position Caching
+Both `MapScreen` and `PlannedRouteEditorScreen` cache the last GPS position in `SharedPreferences` under `cached_lat`/`cached_lng` for instant map centering on subsequent launches.
+
+```
+App startup (MapScreen/PlannedRouteEditorScreen initState)
+  → _loadCachedPosition()
+    → SharedPreferences.getDouble('cached_lat'), getDouble('cached_lng')
+    → If found → setState → _mapController.move() to cached position
+
+GPS fix arrives (async, may be delayed)
+  → _getCurrentPosition() / Geolocator.getPositionStream()
+    → _saveCachedPosition(latLng)
+      → SharedPreferences.setDouble('cached_lat'), setDouble('cached_lng')
+    → _mapController.move() to real position
+
+First launch (no cache):
+  → Falls back to AppConstants.defaultLatitude/Longitude (Plaza de Armas)
+  → GPS resolves → moves map and re-caches
+```
+
 ## Planned Routes Flow
 
 ```
