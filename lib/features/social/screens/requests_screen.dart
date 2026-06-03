@@ -50,7 +50,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
       appBar: AppBar(
         backgroundColor: bg,
         surfaceTintColor: Colors.transparent,
-        title: Text('Requests', style: AppTypography.headlineMedium(text)),
+        title: Text('Solicitudes de amistad', style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
           onPressed: () => Navigator.pop(context),
@@ -63,9 +63,9 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
           labelStyle: AppTypography.labelLarge(accent),
           unselectedLabelStyle: AppTypography.labelMedium(muted),
           tabs: const [
-            Tab(text: 'Received'),
-            Tab(text: 'Sent'),
-            Tab(text: 'Group Invites'),
+            Tab(text: 'Recibidas'),
+            Tab(text: 'Enviadas'),
+            Tab(text: 'Invitaciones'),
           ],
         ),
       ),

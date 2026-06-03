@@ -65,7 +65,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       appBar: AppBar(
         backgroundColor: bg,
         surfaceTintColor: Colors.transparent,
-        title: Text('Search users', style: AppTypography.headlineMedium(text)),
+        title: Text('Buscar amigos', style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
           onPressed: () => Navigator.pop(context),
@@ -81,7 +81,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               autofocus: true,
               style: AppTypography.bodyMedium(text),
               decoration: InputDecoration(
-                hintText: 'Search users by username...',
+                hintText: 'Ingresa el nombre de usuario...',
                 hintStyle: AppTypography.bodyMedium(muted),
                 filled: true,
                 fillColor: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.5),
@@ -190,7 +190,7 @@ class _SearchResultTile extends StatelessWidget {
     final status = user.friendshipStatus;
     if (status == null) {
       return _SmallButton(
-        label: 'Add',
+        label: 'Agregar',
         color: accent,
         onTap: () async {
           await service.sendFriendRequest(user.id);
@@ -200,11 +200,11 @@ class _SearchResultTile extends StatelessWidget {
     }
     switch (status) {
       case FriendshipStatus.pending:
-        return _SmallButton(label: 'Pending', color: accent.withValues(alpha: 0.5), onTap: null);
+        return _SmallButton(label: 'Pendiente', color: accent.withValues(alpha: 0.5), onTap: null);
       case FriendshipStatus.accepted:
-        return _SmallButton(label: 'Friends', color: accent.withValues(alpha: 0.5), onTap: null);
+        return _SmallButton(label: 'Amigos', color: accent.withValues(alpha: 0.5), onTap: null);
       case FriendshipStatus.blocked:
-        return _SmallButton(label: 'Blocked', color: JuegaColors.error, onTap: null);
+        return _SmallButton(label: 'Bloqueados', color: JuegaColors.error, onTap: null);
     }
   }
 }

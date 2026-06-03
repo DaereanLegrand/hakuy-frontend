@@ -43,9 +43,9 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
           children: [
             Icon(Icons.groups_outlined, size: 48, color: muted),
             const SizedBox(height: 12),
-            Text('No groups yet', style: AppTypography.bodyMedium(muted)),
+            Text('Aún no perteneces a un equipo.', style: AppTypography.bodyMedium(muted)),
             const SizedBox(height: 8),
-            Text('Create or join a group to ride together',
+            Text('Crea o únete a un equipo y juega en mancha.',
                 style: AppTypography.bodySmall(muted)),
             const SizedBox(height: 20),
             GestureDetector(
@@ -63,7 +63,7 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
                   color: accent,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Text('Create Group', style: AppTypography.labelLarge(isDark ? Colors.white : JuegaColors.darkPrimary)),
+                child: Text('Crear grupo', style: AppTypography.labelLarge(isDark ? Colors.white : JuegaColors.darkPrimary)),
               ),
             ),
           ],
@@ -100,7 +100,7 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
                     children: [
                       Icon(Icons.add, color: accent, size: 20),
                       const SizedBox(width: 8),
-                      Text('Create Group', style: AppTypography.labelLarge(accent)),
+                      Text('Crear grupo', style: AppTypography.labelLarge(accent)),
                     ],
                   ),
                 ),

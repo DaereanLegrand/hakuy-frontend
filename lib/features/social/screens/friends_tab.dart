@@ -60,7 +60,7 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
                     Expanded(
                       child: _ActionTile(
                         icon: Icons.search,
-                        label: 'Search',
+                        label: 'Buscar',
                         accent: accent,
                         muted: muted,
                         onTap: () {
@@ -74,7 +74,7 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
                     Expanded(
                       child: _ActionTile(
                         icon: Icons.people,
-                        label: 'Requests',
+                        label: 'Solicitudes',
                         accent: accent,
                         muted: muted,
                         badge: pendingCount > 0 ? pendingCount : null,
@@ -89,7 +89,7 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
                     Expanded(
                       child: _ActionTile(
                         icon: Icons.block,
-                        label: 'Blocked',
+                        label: 'Bloqueados',
                         accent: accent,
                         muted: muted,
                         onTap: () {

@@ -90,8 +90,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
                   padding: const EdgeInsets.all(4),
                   tabs: const [
                     Tab(text: 'Feed'),
-                    Tab(text: 'Friends'),
-                    Tab(text: 'Groups'),
+                    Tab(text: 'Amigos'),
+                    Tab(text: 'Equipos'),
                   ],
                 ),
               ),
