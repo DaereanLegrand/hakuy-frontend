@@ -21,21 +21,17 @@ DART_DEFINES = --dart-define=LOCAL=true \
 # ── Build ─────────────────────────────────────────────────────────────────────
 
 build:
-	@if [ "$(PROD)" = "true" ]; then \
-		if [ -z "$$SUPABASE_URL" ] || [ -z "$$SUPABASE_ANON_KEY" ]; then \
-			echo "❌  Set SUPABASE_URL and SUPABASE_ANON_KEY env vars for production builds."; \
-			exit 1; \
-		fi; \
+	@if [ ! -f supabase/.env.local ]; then \
+		echo "❌  supabase/.env.local not found. Run 'supabase start' and copy the anon key."; \
+		exit 1; \
+	fi
+	@set -a; . ./supabase/.env.local; set +a; \
+	if [ "$(PROD)" = "true" ]; then \
 		flutter build appbundle $(PUB_FLAG) \
 			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
 			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" && \
 		echo "✅  AAB: $(AAB)"; \
 	else \
-		if [ ! -f supabase/.env.local ]; then \
-			echo "❌  supabase/.env.local not found. Run 'supabase start' and copy the anon key."; \
-			exit 1; \
-		fi; \
-		set -a; . ./supabase/.env.local; set +a; \
 		flutter build apk $(PUB_FLAG) $(DART_DEFINES) && \
 		echo "✅  APK: $(APK)"; \
 	fi
