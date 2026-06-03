@@ -114,9 +114,9 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
               children: [
                 Icon(Icons.people_outline, size: 48, color: muted),
                 const SizedBox(height: 12),
-                Text('No friends yet', style: AppTypography.bodyMedium(muted)),
+                Text('Aún no tienes amigos', style: AppTypography.bodyMedium(muted)),
                 const SizedBox(height: 8),
-                Text('Search for users and send a friend request',
+                Text('Buscar por nombre de usuario y enviar solicitud',
                     style: AppTypography.bodySmall(muted)),
               ],
             ),
@@ -276,7 +276,7 @@ class _FriendListTile extends StatelessWidget {
                     if (v == 'remove') onRemove();
                   },
                   itemBuilder: (_) => [
-                    PopupMenuItem(value: 'remove', child: Text('Remove friend', style: AppTypography.bodyMedium(JuegaColors.error))),
+                    PopupMenuItem(value: 'remove', child: Text('Eliminar amigo', style: AppTypography.bodyMedium(JuegaColors.error))),
                   ],
                 ),
               ],

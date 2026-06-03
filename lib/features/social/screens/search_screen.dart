@@ -99,7 +99,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           else if (_results.isEmpty && _searchCtrl.text.trim().isNotEmpty)
             Expanded(
               child: Center(
-                child: Text('No users found', style: AppTypography.bodyMedium(muted)),
+                child: Text('Ningún usuario encontrado', style: AppTypography.bodyMedium(muted)),
               ),
             )
           else

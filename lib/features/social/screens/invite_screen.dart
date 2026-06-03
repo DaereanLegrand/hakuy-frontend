@@ -77,7 +77,7 @@ class _InviteScreenState extends State<InviteScreen> {
       appBar: AppBar(
         backgroundColor: bg,
         surfaceTintColor: Colors.transparent,
-        title: Text('Invite members', style: AppTypography.headlineMedium(text)),
+        title: Text('Invitar miembros', style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
           onPressed: () => Navigator.pop(context),
@@ -93,7 +93,7 @@ class _InviteScreenState extends State<InviteScreen> {
               autofocus: true,
               style: AppTypography.bodyMedium(text),
               decoration: InputDecoration(
-                hintText: 'Search users by username...',
+                hintText: 'Ingresa el nombre de usuario...',
                 hintStyle: AppTypography.bodyMedium(muted),
                 filled: true,
                 fillColor: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.5),
@@ -121,7 +121,7 @@ class _InviteScreenState extends State<InviteScreen> {
                     child: Center(
                       child: _loading
                           ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                          : Text('Invite (${_selectedIds.length})', style: AppTypography.labelLarge(isDark ? Colors.white : JuegaColors.darkPrimary)),
+                          : Text('Invita (${_selectedIds.length})', style: AppTypography.labelLarge(isDark ? Colors.white : JuegaColors.darkPrimary)),
                     ),
                   ),
                 ),
@@ -130,7 +130,7 @@ class _InviteScreenState extends State<InviteScreen> {
           if (_searching)
             const Expanded(child: Center(child: CircularProgressIndicator()))
           else if (_results.isEmpty && _searchCtrl.text.trim().isNotEmpty)
-            Expanded(child: Center(child: Text('No users found', style: AppTypography.bodyMedium(muted))))
+            Expanded(child: Center(child: Text('Ningún usuario encontrado', style: AppTypography.bodyMedium(muted))))
           else
             Expanded(
               child: ListView.builder(

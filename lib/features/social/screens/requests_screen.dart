@@ -82,7 +82,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
 
   Widget _buildReceivedTab(List<FriendRequest> items, Color accent, Color muted, Color text) {
     if (items.isEmpty) {
-      return Center(child: Text('No pending friend requests', style: AppTypography.bodyMedium(muted)));
+      return Center(child: Text('No tienes solicitudes pendientes', style: AppTypography.bodyMedium(muted)));
     }
     return ListView.builder(
       padding: const EdgeInsets.all(16),
@@ -144,7 +144,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
 
   Widget _buildSentTab(List<FriendRequest> items, Color muted, Color text) {
     if (items.isEmpty) {
-      return Center(child: Text('No sent requests', style: AppTypography.bodyMedium(muted)));
+      return Center(child: Text('No tienes solicitudes enviadas', style: AppTypography.bodyMedium(muted)));
     }
     return ListView.builder(
       padding: const EdgeInsets.all(16),
@@ -176,7 +176,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(r.username ?? 'Usuario', style: AppTypography.bodyMedium(text)),
-                    Text('Pending...', style: AppTypography.bodySmall(muted)),
+                    Text('Pendiente...', style: AppTypography.bodySmall(muted)),
                   ],
                 ),
               ),
@@ -200,7 +200,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
 
   Widget _buildInvitesTab(List<GroupInvite> items, Color accent, Color muted, Color text) {
     if (items.isEmpty) {
-      return Center(child: Text('No group invites', style: AppTypography.bodyMedium(muted)));
+      return Center(child: Text('No tienes invitaciones', style: AppTypography.bodyMedium(muted)));
     }
     return ListView.builder(
       padding: const EdgeInsets.all(16),
@@ -231,7 +231,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(inv.groupName, style: AppTypography.bodyMedium(text)),
-                    Text('Role: ${inv.role}', style: AppTypography.bodySmall(muted)),
+                    Text('Rol: ${inv.role}', style: AppTypography.bodySmall(muted)),
                   ],
                 ),
               ),

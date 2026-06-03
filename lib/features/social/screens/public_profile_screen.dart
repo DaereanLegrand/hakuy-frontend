@@ -96,7 +96,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
       body: _loading
           ? Center(child: CircularProgressIndicator(color: accent))
           : _profile == null
-              ? Center(child: Text('User not found', style: AppTypography.bodyMedium(muted)))
+              ? Center(child: Text('Usuario no encontrado', style: AppTypography.bodyMedium(muted)))
               : Column(
                   children: [
                     const SizedBox(height: 24),
@@ -137,7 +137,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
             color: accent,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Center(child: Text('Add Friend', style: AppTypography.labelLarge(isDark ? Colors.white : JuegaColors.darkPrimary))),
+          child: Center(child: Text('Agregar Amigo', style: AppTypography.labelLarge(isDark ? Colors.white : JuegaColors.darkPrimary))),
         ),
       );
     }

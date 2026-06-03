@@ -57,12 +57,12 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
         (m.role == GroupRole.group_admin || m.role == GroupRole.co_admin));
 
     if (isAdmin) {
-      actions.add('Kick');
+      actions.add('Botar');
       if (member.role != GroupRole.group_admin) {
-        actions.add(member.role == GroupRole.co_admin ? 'Demote to member' : 'Promote to co-admin');
+        actions.add(member.role == GroupRole.co_admin ? 'Convertir a miembro' : 'Promover a co-admin');
       }
       if (member.role == GroupRole.co_admin) {
-        actions.add('Transfer admin');
+        actions.add('Transferir admin');
       }
     }
 
@@ -89,13 +89,13 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
     );
 
     if (result != null) {
-      if (result == 'Kick') {
+      if (result == 'Botar') {
         await _service.kickMember(widget.groupId, member.userId);
-      } else if (result == 'Promote to co-admin') {
+      } else if (result == 'Promover a co-admin') {
         await _service.setMemberRole(widget.groupId, member.userId, 'co_admin');
-      } else if (result == 'Demote to member') {
+      } else if (result == 'Convertir a miembro') {
         await _service.setMemberRole(widget.groupId, member.userId, 'member');
-      } else if (result == 'Transfer admin') {
+      } else if (result == 'Transferir admin') {
         await _service.transferAdmin(widget.groupId, member.userId);
       }
       _load();
@@ -159,8 +159,8 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                           final confirm = await showDialog<bool>(
                             context: context,
                             builder: (c) => AlertDialog(
-                              title: Text('Leave group?', style: AppTypography.headlineMedium(text)),
-                              content: Text('Are you sure you want to leave ${widget.groupName}?'),
+                              title: Text('¿Dejar grupo?', style: AppTypography.headlineMedium(text)),
+                              content: Text('¿Estás seguro quieres dejar ${widget.groupName}?'),
                               actions: [
                                 TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
                                 TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Leave', style: AppTypography.labelMedium(JuegaColors.error))),
@@ -173,7 +173,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                           }
                         },
                         icon: Icon(Icons.exit_to_app, color: JuegaColors.error),
-                        label: Text('Leave', style: AppTypography.labelMedium(JuegaColors.error)),
+                        label: Text('Dejar', style: AppTypography.labelMedium(JuegaColors.error)),
                       ),
                     ],
                   ),

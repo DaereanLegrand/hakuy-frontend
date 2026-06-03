@@ -47,14 +47,14 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
       appBar: AppBar(
         backgroundColor: bg,
         surfaceTintColor: Colors.transparent,
-        title: Text('Blocked Users', style: AppTypography.headlineMedium(text)),
+        title: Text('Usuarios bloqueados', style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
           onPressed: () => Navigator.pop(context),
         ),
       ),
       body: _profiles.isEmpty
-          ? Center(child: Text('No blocked users', style: AppTypography.bodyMedium(muted)))
+          ? Center(child: Text('No hay usuarios bloqueados', style: AppTypography.bodyMedium(muted)))
           : ListView.builder(
               padding: const EdgeInsets.all(16),
               itemCount: _profiles.length,
@@ -94,7 +94,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                             color: accent.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Text('Unblock', style: AppTypography.labelMedium(accent)),
+                          child: Text('Desbloquear', style: AppTypography.labelMedium(accent)),
                         ),
                       ),
                     ],

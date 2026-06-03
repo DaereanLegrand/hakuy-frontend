@@ -53,7 +53,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       appBar: AppBar(
         backgroundColor: bg,
         surfaceTintColor: Colors.transparent,
-        title: Text('Create Group', style: AppTypography.headlineMedium(text)),
+        title: Text('Crear grupo', style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
           onPressed: () => Navigator.pop(context),
@@ -70,7 +70,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
               controller: _nameCtrl,
               style: AppTypography.bodyMedium(text),
               decoration: InputDecoration(
-                labelText: 'Group name',
+                labelText: 'Nombre del grupo',
                 labelStyle: AppTypography.bodyMedium(muted),
                 filled: true,
                 fillColor: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.5),
@@ -86,7 +86,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
               maxLines: 3,
               style: AppTypography.bodyMedium(text),
               decoration: InputDecoration(
-                labelText: 'Description (optional)',
+                labelText: 'Descripción (opcional)',
                 labelStyle: AppTypography.bodyMedium(muted),
                 filled: true,
                 fillColor: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.5),
@@ -108,7 +108,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                 child: Center(
                   child: _loading
                       ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                      : Text('Create Group', style: AppTypography.labelLarge(isDark ? Colors.white : JuegaColors.darkPrimary)),
+                      : Text('Crear grupo', style: AppTypography.labelLarge(isDark ? Colors.white : JuegaColors.darkPrimary)),
                 ),
               ),
             ),
