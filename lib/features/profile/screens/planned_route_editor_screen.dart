@@ -246,9 +246,12 @@ class _PlannedRouteEditorScreenState
     final accent =
         isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
 
-    const tileUrl =
+    const fallbackDarkUrl =
+        'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png';
+    const fallbackLightUrl =
         'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
     const subdomains = ['a', 'b', 'c', 'd'];
+    final tileUrl = isDark ? fallbackDarkUrl : fallbackLightUrl;
 
     final center = _points.isNotEmpty
         ? LatLng(_points.first.latitude, _points.first.longitude)
