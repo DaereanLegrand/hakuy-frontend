@@ -10,6 +10,7 @@ import '../../../core/theme/theme_provider.dart';
 import '../../auth/providers/auth_provider.dart';
 import 'debug_log_screen.dart';
 import 'eula_screen.dart';
+import 'privacy_policy_screen.dart';
 import 'privacy_zones_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -181,6 +182,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     muted: muted,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const EulaScreen()),
+                    ),
+                  ),
+                  Divider(color: border, height: 1),
+                  _SettingsRow(
+                    label: 'Política de privacidad',
+                    value: '',
+                    icon: Icons.privacy_tip_outlined,
+                    accent: accent,
+                    text: text,
+                    muted: muted,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen()),
                     ),
                   ),
                 ],
