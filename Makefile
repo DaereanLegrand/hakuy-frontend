@@ -2,11 +2,13 @@
 
 APP_NAME := juega
 APK := build/app/outputs/flutter-apk/app-release.apk
+AAB := build/app/outputs/bundle/release/app-release.aab
 
 IOS_UDID      ?= 00008110-000254960A79401E
 
 NO_PUB ?= true
 TARGET ?=
+PROD   ?= false
 
 ifeq ($(NO_PUB),false)
 PUB_FLAG :=
@@ -21,17 +23,32 @@ DART_DEFINES = --dart-define=LOCAL=true \
 # ── Build ─────────────────────────────────────────────────────────────────────
 
 build:
-	@if [ ! -f supabase/.env.local ]; then \
-		echo "❌  supabase/.env.local not found. Run 'supabase start' and copy the anon key."; \
-		exit 1; \
-	fi
-	@set -a; . ./supabase/.env.local; set +a; \
-	if [ "$(TARGET)" = "ios" ]; then \
-		flutter build ios --release --no-codesign $(PUB_FLAG) $(DART_DEFINES) && \
-		echo "✅  IPA: build/ios/ipa/$(APP_NAME).ipa"; \
+	@if [ "$(PROD)" = "true" ]; then \
+		if [ -z "$$SUPABASE_URL" ] || [ -z "$$SUPABASE_ANON_KEY" ]; then \
+			echo "❌  Set SUPABASE_URL and SUPABASE_ANON_KEY env vars for production builds."; \
+			exit 1; \
+		fi; \
+		PROD_DEFINES="--dart-define=SUPABASE_URL=$$SUPABASE_URL --dart-define=SUPABASE_ANON_KEY=$$SUPABASE_ANON_KEY"; \
+		if [ "$(TARGET)" = "ios" ]; then \
+			flutter build ios --release --no-codesign $(PUB_FLAG) $$PROD_DEFINES && \
+			echo "✅  IPA: build/ios/ipa/$(APP_NAME).ipa"; \
+		else \
+			flutter build appbundle $(PUB_FLAG) $$PROD_DEFINES && \
+			echo "✅  AAB: $(AAB)"; \
+		fi; \
 	else \
-		flutter build apk $(PUB_FLAG) $(DART_DEFINES) && \
-		echo "✅  APK: $(APK)"; \
+		if [ ! -f supabase/.env.local ]; then \
+			echo "❌  supabase/.env.local not found. Run 'supabase start' and copy the anon key."; \
+			exit 1; \
+		fi; \
+		set -a; . ./supabase/.env.local; set +a; \
+		if [ "$(TARGET)" = "ios" ]; then \
+			flutter build ios --release --no-codesign $(PUB_FLAG) $(DART_DEFINES) && \
+			echo "✅  IPA: build/ios/ipa/$(APP_NAME).ipa"; \
+		else \
+			flutter build apk $(PUB_FLAG) $(DART_DEFINES) && \
+			echo "✅  APK: $(APK)"; \
+		fi; \
 	fi
 
 # ── Dev ───────────────────────────────────────────────────────────────────────
