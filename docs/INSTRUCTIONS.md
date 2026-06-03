@@ -1,7 +1,7 @@
 # Juega! — Project Navigation Instructions
 
 > **For:** New developers, LLMs, and anyone analyzing this codebase.  
-> **Last Updated:** 2026-05-20 (refresh)
+> **Last Updated:** 2026-06-03 (refresh — planned routes, iOS native location, store compliance)
 
 ---
 
@@ -58,11 +58,16 @@ lib/                               # Flutter application source
 │   │   │   └── map_screen.dart      # Map UI, prisma markers, collection flow [MAPS-*]
 │   ├── minigames/ (removed)
 │   ├── profile/
-│   │   ├── providers/profile_provider.dart [PROF-*]
-│   │   ├── screens/profile_screen.dart
+│   │   ├── providers/
+│   │   │   ├── profile_provider.dart [PROF-*]
+│   │   │   └── planned_route_provider.dart # Planned route CRUD
+│   │   ├── screens/
+│   │   │   ├── profile_screen.dart
+│   │   │   └── planned_route_editor_screen.dart # Map-based route editor
 │   │   └── widgets/
 │   │       ├── ride_detail_sheet.dart
-│   │       └── ride_list_tile.dart
+│   │       ├── ride_list_tile.dart
+│   │       └── planned_route_list_tile.dart # Planned route summary tile
 │   ├── settings/
 │   │   ├── providers/
 │   │   │   └── privacy_zone_provider.dart # User privacy zone CRUD [PRIV-*]
@@ -70,6 +75,8 @@ lib/                               # Flutter application source
 │   │       ├── settings_screen.dart
 │   │       ├── debug_log_screen.dart
 │   │       ├── eula_screen.dart
+│   │       ├── privacy_policy_screen.dart # In-app privacy policy
+│   │       ├── legal_text_screen.dart    # Reusable legal doc viewer
 │   │       └── privacy_zones_screen.dart
 │   ├── social/
 │   │   ├── providers/social_feed_provider.dart [FEED-*]
@@ -86,7 +93,10 @@ lib/                               # Flutter application source
 │   │       └── ride_summary_screen.dart
 └── shared/
     ├── models/ (future, not yet created)
-    ├── services/supabase_config.dart [SUPA-*]
+    ├── services/
+    │   ├── supabase_config.dart [SUPA-*]
+    │   ├── location_permission_service.dart # Foreground/background permission logic
+    │   └── ios_location_service.dart       # Native CLLocationManager bridge (iOS)
     └── widgets/ (main_shell, premium_card, action_button)
 
 supabase/                            # Backend
@@ -109,7 +119,8 @@ supabase/                            # Backend
     ├── 20260518000000_gist_index_prismas_location.sql
     ├── 20260518000001_daily_prismas.sql
     ├── 20260518000002_get_prismas_in_radius.sql
-    └── 20260520000000_leaderboard_rpc.sql
+    ├── 20260520000000_leaderboard_rpc.sql
+    ├── 20260527000000_planned_routes.sql
     └── 20260602000000_daily_prisma_seed.sql
 
 docs/                                # Documentation
@@ -301,6 +312,11 @@ This ensures:
 | Leaderboard category | `docs/frontend/features.md` (Leaderboard) | `[LEAD-004]`, `LeaderboardCategory` |
 | Prisma generation | `docs/frontend/features.md` (Map) | `PrismaGenerator`, `dailySeedProvider`, `[MAPD-013B]`, `[MAPD-014]` |
 | Prisma collection & cooldowns | `docs/architecture/flows.md` (Prisma) | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]`, `[PROF-005]` |
+| Planned routes | `docs/architecture/flows.md` (Planned Routes) | `planned_route_provider.dart`, `planned_route_editor_screen.dart`, `planned_route_list_tile.dart` |
+| iOS native location | `docs/frontend/shared.md` (iOS Native Location Service) | `ios_location_service.dart`, `AppDelegate.swift` (LocationService) |
+| Location permissions | `docs/architecture/flows.md` (Location Permission) | `location_permission_service.dart`, `[MAPS-003]`, `[PRIV-009]` |
+| Store compliance | `docs/frontend/misc.md` (Android/iOS compliance) | `PrivacyInfo.xcprivacy`, `network_security_config.xml`, `android/app/build.gradle.kts` |
+| Legal pages (EULA + Privacy) | `docs/frontend/features.md` (Settings → Legal) | `legal_text_screen.dart`, `eula_screen.dart`, `privacy_policy_screen.dart` |
 
 ---
 

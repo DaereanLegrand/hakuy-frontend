@@ -78,15 +78,18 @@ If the app is killed mid-ride (native iOS kill, crash, force-close):
 ## Tracking Flow
 
 ```
-User taps Start → MapScreen pushes /tracking
+User taps Start → MapScreen._handleStartTracking() → LocationPermissionService.ensureBackgroundPermission()
   → TrackingScreen.initState → if status != active → trackingProvider.notifier.startTracking()
     → TrackingNotifier:
-        1. Permissions (Geolocator.checkPermission)
-        2. GPS stream (bestForNavigation, distanceFilter: 5m)
+        1. Permissions (LocationPermissionService)
+        2. Platform-specific GPS:
+           - Android: Geolocator.getPositionStream(bestForNavigation, distanceFilter: 5m)
+           - iOS: IosLocationService.start() → native CLLocationManager (bestForNavigation, background updates)
+                   → Periodic poller drains buffered positions via IosLocationService.getPositions()
         3. Barometer stream (barometerEventStream, non-fatal if unavailable)
         4. Timer (1s tick for elapsed)
 
-    Per position (_onPosition):
+    Per position (_processRawPosition):
         1. Kalman filter (lat/lng, Q=3, R=10)
         2. Speed smoothing (5s rolling window average)
         3. Slope from barometer (dh/dx * 100)
@@ -97,7 +100,7 @@ User taps Start → MapScreen pushes /tracking
 
     Pause: status → paused, accumulate elapsed
     Resume: status → active
-    Stop: cancel streams, compute RideSummary, clear prefs
+    Stop: cancel streams, drain remaining native iOS positions, compute RideSummary, clear prefs
 ```
 
 ### State Propagation
@@ -274,3 +277,67 @@ When the `public_trails` view is queried for the public map:
 1. Admin zones (`user_id IS NULL`) block ALL trail segments within their radius
 2. User zones block ONLY segments belonging to that user's rides
 3. Both types are evaluated via `ST_DWithin` in the `public_trails` view
+
+## Location Permission Flow
+
+```
+Files involved: lib/shared/services/location_permission_service.dart, map_screen.dart, privacy_zones_screen.dart
+
+App startup → MapScreen._initLocation()
+  → LocationPermissionService.ensureForegroundPermission()
+    → Geolocator.checkPermission()
+      → Denied → wasForegroundPrompted?
+        → Yes → don't re-prompt (respects user's prior decision)
+        → No → Geolocator.requestPermission() → persist wasForegroundPrompted=true
+
+MapScreen._handleStartTracking() → "Start" button tapped
+  → LocationPermissionService.currentPermission
+    → Denied → _showLocationDeniedDialog (Go to Settings)
+    → WhenInUse → _showBackgroundUpgradeDialog → LocationPermissionService.ensureBackgroundPermission()
+      → wasBackgroundPrompted? → skip to Permissions
+      → Geolocator.requestPermission() → persist wasBackgroundPrompted=true
+    → Always → navigate to /tracking
+
+PrivacyZonesScreen._addZone() → FAB
+  → LocationPermissionService.ensureForegroundPermission() → same flow as MapScreen
+```
+
+## Planned Routes Flow
+
+```
+Files involved: planned_route_provider.dart, planned_route_editor_screen.dart,
+               planned_route_list_tile.dart, profile_screen.dart, app_router.dart
+
+Database: public.planned_routes (id, user_id, name, description, points JSONB, created_at, updated_at)
+
+ProfileScreen → "Rutas creadas" section
+  → initState → plannedRouteProvider.notifier.fetchRoutes()
+    → SELECT * FROM planned_routes WHERE user_id = auth.uid()
+    → Populates list of PlannedRouteListTiles
+
+Create Route:
+  → ProfileScreen "+" button → GoRouter.navigate(Routes.plannedRouteEditor)
+    → PlannedRouteEditorScreen (create mode, no routeId)
+      → Map with Carto tiles, tap to add waypoints
+      → Points displayed as custom markers: green "S" (start), white numbered (intermediate), red "E" (end)
+      → Blue polyline connects all points
+      → Bottom bar: undo last point, set end point
+      → PremiumCard top bar: "Crear ruta" title, "Guardar" button
+      → Save → dialog for route name → PlannedRouteNotifier.createRoute(name, desc, points)
+        → INSERT INTO planned_routes (user_id, name, description, points)
+        → Pop back to ProfileScreen → fetchRoutes() refreshes list
+
+Edit Route:
+  → ProfileScreen tap existing PlannedRouteListTile → Navigator.push plannedRouteEditor(routeId: id)
+    → PlannedRouteEditorScreen (edit mode)
+      → fetchRoutes() → find route by id → pre-populate map with existing waypoints
+      → Same editing UX as create
+      → Save → PlannedRouteNotifier.updateRoute(id, name, desc, points)
+        → UPDATE planned_routes SET ... WHERE id = ?
+
+Delete Route:
+  → ProfileScreen tap delete icon on tile → confirmation dialog
+    → PlannedRouteNotifier.deleteRoute(id)
+      → DELETE FROM planned_routes WHERE id = ? AND user_id = auth.uid()
+    → Remove from local state immediately, refresh list
+```

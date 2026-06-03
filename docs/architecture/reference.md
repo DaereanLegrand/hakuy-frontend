@@ -16,6 +16,7 @@
 | Avatar | Supabase Storage | `ProfileState.profile['avatar_url']` | `storage.objects` | No |
 | Theme | Local Prefs | `ThemeState` | — | No |
 | Privacy Zones | Supabase DB | `List<PrivacyZone>` | `privacy_zones` | No |
+| Planned Routes | Supabase DB | `List<PlannedRoute>` | `planned_routes` | No |
 
 ## Security Flow
 

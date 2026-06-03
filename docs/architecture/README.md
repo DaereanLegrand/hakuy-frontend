@@ -1,6 +1,6 @@
 # Juega! — Architecture Overview
 
-> **Last Updated:** 2026-05-06
+> **Last Updated:** 2026-06-03
 
 ## System Overview
 

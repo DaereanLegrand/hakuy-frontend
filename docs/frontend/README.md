@@ -1,8 +1,8 @@
 # Juega! — Frontend Overview
 
-> **Version:** 1.0.2+6
+> **Version:** 1.0.2+7
 > **Flutter SDK:** ^3.5.0
-> **Last Updated:** 2026-05-06
+> **Last Updated:** 2026-06-03
 
 ## Overview
 

@@ -17,6 +17,27 @@ Used by `PrismaItem.fromJson()`, `PitStop.fromJson()`, `PublicTrailSegment.fromJ
 - **Accessors:** `client` [SUPA-005], `currentUser` [SUPA-006], `currentSession` [SUPA-007]
 - `normalizeStorageUrl(rawUrl)` [SUPA-008] — rewrites Supabase storage URLs to the current `effectiveUrl`. Accepts URLs from any previous Supabase instance (local IP, old host) and normalizes the origin while preserving the storage path. Used by `ProfileNotifier.fetchProfile()`, `FeedItem.fromJson()`, and `LeaderboardEntry.fromJson()`.
 
+### Location Permission Service (`lib/shared/services/location_permission_service.dart`)
+Abstract static class wrapping `Geolocator` permission checks and requests with `SharedPreferences`-persisted "was prompted" flags:
+- `currentPermission` — returns current `LocationPermission` status
+- `wasForegroundPrompted` / `wasBackgroundPrompted` — checks if user has been asked before
+- `ensureForegroundPermission()` — requests foreground location (When In Use), persists prompted flag, prevents re-prompting if user already declined
+- `ensureBackgroundPermission()` — requests background location (Always), persists prompted flag
+- `resetForegroundPrompted()` / `resetBackgroundPrompted()` — for testing/dev resets
+- Used by `MapScreen._handleStartTracking()`, `PrivacyZonesScreen._addZone()`, and all features that need location
+
+### iOS Native Location Service (`lib/shared/services/ios_location_service.dart`)
+MethodChannel bridge (`com.qallariy.juega/location`) to the native Swift `LocationService` (in `AppDelegate.swift`):
+- `start()` — initiates native `CLLocationManager` with `kCLLocationAccuracyBestForNavigation`, background updates, `fitness` activity type
+- `stop()` — stops the native location manager
+- `getPositions()` → `List<IosLocationPoint>` — drains buffered positions from the native side (JSON file on disk, flushed every 10 points)
+- `clear()` — clears the native position buffer
+- Only active when `Platform.isIOS`. The native `LocationService` runs as a singleton in `AppDelegate.swift`.
+- **IosLocationPoint** — lat, lng, speed, accuracy, altitude, timestampMs (data class with `fromMap`/`toMap` for MethodChannel serialization)
+
+### Legal Text Screen (`lib/features/settings/screens/legal_text_screen.dart`)
+Reusable `StatefulWidget` for displaying static legal documents. Accepts constructor parameters: `title`, `assetPath`, `errorMessage`. Loads text via `rootBundle.loadString()`, renders in a themed scrollable `Scaffold` with AppBar and loading spinner. Used by `EulaScreen` and `PrivacyPolicyScreen` (thin `StatelessWidget` wrappers).
+
 ### Main Shell (`lib/shared/widgets/main_shell.dart`)
 - Wraps ShellRoute children
 - Determines selected index from `GoRouterState.matchedLocation`
@@ -46,6 +67,7 @@ All state is managed via **Riverpod** using `StateNotifier` pattern.
 - `socialFeedProvider` — `StateNotifierProvider<SocialFeedNotifier, SocialFeedState>`
 - `leaderboardProvider` — `StateNotifierProvider<LeaderboardNotifier, LeaderboardState>`
 - `privacyZoneProvider` — `StateNotifierProvider<PrivacyZoneNotifier, PrivacyZoneState>`
+- `plannedRouteProvider` — `StateNotifierProvider<PlannedRouteNotifier, PlannedRouteState>`
 - `currentUserProvider` — `Provider<User?>` (selects from `authProvider`)
 
 ### Dependency Rules

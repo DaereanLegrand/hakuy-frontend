@@ -38,14 +38,27 @@
 - `uploadAvatar(fileName, bytes)` [PROF-010] — upload to `avatars` bucket, update `profiles.avatar_url`
 - **profileProvider** [PROF-011] — `StateNotifierProvider<ProfileNotifier, ProfileState>`
 
+### Planned Routes (`providers/planned_route_provider.dart`)
+- **RoutePoint** — lat/lng pair for a single route waypoint
+- **PlannedRoute** — id, userId, name, description, points (List<RoutePoint>), createdAt, updatedAt
+- **PlannedRouteState** — routes list, loading, error
+- **PlannedRouteNotifier**:
+  - `fetchRoutes()` — loads user's planned routes from `public.planned_routes`
+  - `createRoute(name, description, points)` — inserts new planned route
+  - `updateRoute(id, name, description, points)` — updates existing route
+  - `deleteRoute(id)` — deletes route by id
+- **plannedRouteProvider** — `StateNotifierProvider<PlannedRouteNotifier, PlannedRouteState>`
+
 ### Screens
-- **ProfileScreen** — SliverAppBar with expanding header, Hero-tagged avatar (tap to pick via `file_picker`), editable display name, stats row (km/mes, shards, carreras), prisma gallery (placeholder), recent activity (placeholder)
+- **ProfileScreen** — SliverAppBar with expanding header, Hero-tagged avatar (tap to pick via `file_picker`), editable display name, stats row (km/mes, shards, carreras), "Rutas creadas" section with planned route list or empty state prompt, "+" button to create new route, prisma gallery (placeholder), recent activity (placeholder)
+- **PlannedRouteEditorScreen** (`screens/planned_route_editor_screen.dart`) — Full-screen map-based route editor. User taps map to add waypoints (start "S", numbered intermediates, end "E"). Supports undo last point, set end point, name route via dialog, and save. Uses `flutter_map` with Carto tiles, custom markers, polylines, and PremiumCard top/bottom control bars. Supports both create and edit modes (via optional `routeId` query parameter). Navigated from ProfileScreen "+" button or tapping a planned route.
 
 ### Widgets
 - **RideDetailSheet** (`lib/features/profile/widgets/ride_detail_sheet.dart`) — modal dialog showing ride details (route info, photos, stats, embedded `RideRoutePreview` mini-map). Supports owner edit/delete actions via `showRideDetail(context, ref, rideId, isOwner:)`.
 - **RideRoutePreview** (`lib/features/social/widgets/ride_route_preview.dart`) — reusable `FlutterMap` widget that renders a ride's trail segments from `trail_segments` table. Used in both `RideDetailSheet` and `FeedScreen` cards.
 - **RideStatsDisplay** (`ride_detail_sheet.dart`) — reusable stats grid showing distance, duration, avg/max speed, elevation, beast mode
 - **RideListTile** (`lib/features/profile/widgets/ride_list_tile.dart`) — list tile for a ride in the user's ride history
+- **PlannedRouteListTile** (`lib/features/profile/widgets/planned_route_list_tile.dart`) — styled list tile showing planned route summary (name, point count, date) with delete icon and chevron. Fade-in animation. Used in ProfileScreen's "Rutas creadas" section.
 
 ## Tracking (`features/tracking/`)
 
@@ -58,9 +71,9 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **Internal models:** `_SpeedEntry` [TRACK-002] (timestamped speed for 5s rolling window), `RideSummary` [TRACK-003] (completed ride in-memory model), `TrackingStatus` enum [TRACK-004] (idle/active/paused)
 - **TrackingState** [TRACK-005] — `status` (idle/active/paused), `points`, `currentSpeedKmh`, `currentSlopePct`, `currentIntensity`, `distanceMeters`, `currentAltitude`, `elapsed`, `beastModeActive`, `saving`, `lastRide`
 - **TrackingNotifier** [TRACK-006] methods:
-  - `_checkPermissions()` [TRACK-007] — requests GPS location permission
-  - `startTracking()` [TRACK-008] — Permissions → GPS stream (bestForNavigation, 5m filter) → barometer stream → 1s elapsed timer
-  - `_onPosition(pos)` [TRACK-009] — Kalman filter (lat/lng), 5-second speed smoothing, slope from barometer, intensity score, Beast Mode detection, Haversine distance accumulation
+  - `startTracking()` [TRACK-008] — Permissions → GPS stream via `Geolocator` (Android) or native `IosLocationService` (iOS) + barometer stream → 1s elapsed timer. On iOS, `IosLocationService.start()` initiates native CLLocationManager; a periodic poller (`_processNativePositions()`) drains buffered positions and feeds them through the same Kalman pipeline.
+  - `_processRawPosition(lat, lng, speed, accuracy, altitude, timestamp)` — Central processing method. Kalman filter (lat/lng), 5-second speed smoothing, slope from barometer, intensity score, Beast Mode detection, Haversine distance accumulation. Both geolocator and native iOS positions feed into this method.
+  - `_processNativePositions()` — Periodically polls `IosLocationService.getPositions()` and delegates each to `_processRawPosition()`. Drains the complete native buffer on tracking stop.
   - `pauseTracking()` / `resumeTracking()` [TRACK-010] — Status toggling with accumulated elapsed tracking
   - `stopTracking()` [TRACK-011] — Cancel streams, compute RideSummary, clear prefs
   - `_insertAllSegments(rideId, points)` [TRACK-012] — batch inserts trail_segments in groups of 20 with WKT encoding
@@ -106,8 +119,8 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 ### Map Screen (`map_screen.dart` [MAPS-*])
 - **MapScreen** [MAPS-001], `_MapScreenState` [MAPS-002]
 - **Core methods:**
-  - `_initLocation()` [MAPS-003] — requests GPS permission
-  - `_requestLocationPermission()` [MAPS-004]
+  - `_initLocation()` [MAPS-003] — requests GPS permission via `LocationPermissionService.ensureForegroundPermission()`
+  - `_handleStartTracking()` — gates navigation to `/tracking` behind background location permission. Checks current permission level, upgrades to "Always" if needed, shows dialogs with "Go to Settings" if denied (`_showLocationDeniedDialog`, `_showBackgroundUpgradeDialog`).
   - `_getCurrentPosition()` [MAPS-005] — seeds initial map position
   - `_startPositionStream()` [MAPS-006] — GPS subscription, triggers radius-based prisma refresh + proximity checks
   - `_checkProximity(LatLng)` [MAPS-007] — iterates visible prismas within `prismaCollectRadiusMeters` (50m) [CONST-006C]
@@ -159,22 +172,26 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **Depuración Section:** Link to `DebugLogScreen` — reads `juega_debug.log`, supports copy-to-clipboard and clearing
 - **Privacy Section:** Route public default (placeholder), time obfuscation (placeholder), privacy zones (`PrivacyZonesScreen`)
 - **Account Section:** Team assignment (placeholder), Sign Out → `/login`
-- **Legal Section:** "Términos de uso" → pushes `EulaScreen` (reads `assets/legal/eula.txt` and displays as scrollable text)
+- **Legal Section:** "Términos de uso" → pushes `EulaScreen`, "Política de privacidad" → pushes `PrivacyPolicyScreen`
 - **Version Footer:** `Juega! v1.0.2 — Arequipa, Perú`
 
+### Legal Text Screen (`legal_text_screen.dart`)
+Reusable widget for displaying static legal documents from assets. Accepts `title`, `assetPath`, and `errorMessage` parameters. Loads text via `rootBundle.loadString()`, displays in a themed scrollable `Scaffold` with AppBar and spinner during loading. Handles file read errors gracefully.
+
 ### EulaScreen (`eula_screen.dart`)
-- Navigated to from SettingsScreen, not registered as a GoRouter route
-- Loads `assets/legal/eula.txt` via `rootBundle.loadString()` on init
-- Displays the full End User License Agreement in a themed scrollable view
-- Shows `CircularProgressIndicator` while loading; handles file read errors gracefully
+Thin `StatelessWidget` wrapper around `LegalTextScreen` with title "Términos de Uso", loading `assets/legal/eula.txt`. Platform-agnostic EULA covering Apple App Store and Google Play terms.
+
+### PrivacyPolicyScreen (`privacy_policy_screen.dart`)
+Thin `StatelessWidget` wrapper around `LegalTextScreen` with title "Política de Privacidad", loading `assets/legal/privacy_policy.txt`. Full Spanish privacy policy covering data collected, usage, storage, user rights, and contact info.
 
 ### Privacy Zones Screen (`privacy_zones_screen.dart` [PRIV-*])
 - Shows a list of user-defined privacy zones (geofenced areas where trail data is redacted from public view)
 - Each zone displayed as a card with name, radius, and coordinates
 - Swipe-to-refresh and pull-to-refresh support
 - Empty state with explanation when no zones exist
-- **Add Zone:** FAB button → requests GPS permission → gets current location → dialog for name/radius → inserts via `privacyZoneProvider`
+- **Add Zone:** FAB button → `LocationPermissionService.ensureForegroundPermission()` → gets current location → dialog for name/radius → inserts via `privacyZoneProvider`
 - **Delete Zone:** Delete icon per card → confirmation dialog → removes via `privacyZoneProvider`
+- Uses `LocationPermissionService` (persistent "was prompted" flags) instead of inline permission checks
 
 ### Privacy Zone Provider (`providers/privacy_zone_provider.dart` [PRIV-*])
 - **PrivacyZone** model [PRIV-001] — id, name, location (LatLng), radiusM, isActive
