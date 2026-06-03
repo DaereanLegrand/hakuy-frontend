@@ -17,7 +17,7 @@ fun getSigningProperties(): Properties? {
 
 fun getSigningPassword(): String? {
     return try {
-        val process = ProcessBuilder("pass", "show", "android/juega/keystore-password")
+        val process = ProcessBuilder("pass", "show", "juega/android/keystore-password")
             .redirectErrorStream(true)
             .start()
         val output = process.inputStream.bufferedReader().readText().trim()
