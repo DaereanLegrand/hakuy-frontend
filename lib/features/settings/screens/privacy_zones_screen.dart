@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../shared/services/location_permission_service.dart';
 import '../providers/privacy_zone_provider.dart';
 
 final _log = AppLogger('PrivacyZonesScreen');
@@ -22,14 +23,24 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
   @override
   void initState() {
     super.initState();
+    debugPrint('[JUEGA][SCREEN]: PrivacyZonesScreen loaded');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(privacyZoneProvider.notifier).fetchZones();
     });
   }
 
+  @override
+  void dispose() {
+    debugPrint('[JUEGA][SCREEN]: PrivacyZonesScreen destroyed');
+    super.dispose();
+  }
+
   Future<void> _addZone() async {
-    // Get current GPS position
-    final hasPermission = await _checkLocationPermission();
+    final prompted = await LocationPermissionService.wasForegroundPrompted;
+    final hasPermission = prompted
+        ? await Geolocator.checkPermission()
+              .then((p) => p == LocationPermission.whileInUse || p == LocationPermission.always)
+        : await LocationPermissionService.ensureForegroundPermission();
     if (!hasPermission) {
       if (mounted) _showSnack('Se necesita acceso a la ubicación');
       return;
@@ -156,19 +167,6 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
 
     if (mounted) {
       _showSnack(success ? 'Zona de privacidad creada' : 'Error al crear la zona');
-    }
-  }
-
-  Future<bool> _checkLocationPermission() async {
-    try {
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      return permission == LocationPermission.whileInUse ||
-          permission == LocationPermission.always;
-    } catch (_) {
-      return false;
     }
   }
 

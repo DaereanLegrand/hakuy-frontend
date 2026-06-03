@@ -7,7 +7,6 @@ import 'package:file_picker/file_picker.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/app_logger.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../profile/widgets/ride_detail_sheet.dart';
 import '../engine/tracking_engine.dart';
@@ -23,13 +22,17 @@ class RideSummaryScreen extends ConsumerStatefulWidget {
 }
 
 class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
-  final _log = AppLogger('RideSummary');
   final _nameController = TextEditingController();
   final _descController = TextEditingController();
   bool _saving = false;
   String? _error;
   List<({String name, Uint8List bytes})> _photos = [];
   bool _uploadingPhotos = false;
+
+  @override
+  void initState() {
+    super.initState();
+  }
 
   @override
   void dispose() {
@@ -63,8 +66,6 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     final name = _nameController.text.trim();
     final desc = _descController.text.trim();
 
-    _log.info('Publish: name="$name" desc="$desc" photos=${_photos.length}');
-
     setState(() { _saving = true; _uploadingPhotos = _photos.isNotEmpty; _error = null; });
     await ref.read(trackingProvider.notifier).makeRidePublic(name: name, description: desc, photos: _photos);
     if (!mounted) return;
@@ -85,8 +86,6 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     final name = _nameController.text.trim();
     final desc = _descController.text.trim();
 
-    _log.info('SavePrivate: name="$name" desc="$desc" photos=${_photos.length}');
-
     setState(() { _saving = true; _uploadingPhotos = _photos.isNotEmpty; });
     await ref.read(trackingProvider.notifier).saveRidePrivate(name: name, description: desc, photos: _photos);
     if (!mounted) return;
@@ -102,7 +101,6 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   }
 
   Future<void> _discard() async {
-    _log.info('Discard');
     ref.read(trackingProvider.notifier).discardRide();
     if (mounted) context.pop();
   }

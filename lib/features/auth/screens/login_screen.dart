@@ -8,6 +8,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../providers/auth_provider.dart';
+import 'verify_email_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -20,14 +21,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey   = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   final _passCtrl  = TextEditingController();
+  final _passConfirmationCtrl = TextEditingController();
   bool _isLogin    = true;
   bool _loading    = false;
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
   void dispose() {
     _emailCtrl.dispose();
     _passCtrl.dispose();
+    _passConfirmationCtrl.dispose();
     super.dispose();
   }
 
@@ -54,12 +62,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final auth = ref.read(authProvider.notifier);
       if (_isLogin) {
         await auth.signInWithEmail(_emailCtrl.text.trim(), _passCtrl.text);
+        await _routeAfterAuth();
       } else {
-        await auth.signUpWithEmail(_emailCtrl.text.trim(), _passCtrl.text);
+        await auth.sendOtp(_emailCtrl.text.trim());
+        if (mounted) {
+          await Navigator.of(context).push<dynamic>(
+            MaterialPageRoute(
+              builder: (_) => OtpVerificationScreen(
+                email: _emailCtrl.text.trim(),
+                password: _passCtrl.text,
+              ),
+            ),
+          );
+        }
       }
-      await _routeAfterAuth();
     } catch (e) {
-      setState(() => _error = e.toString());
+      if (AuthNotifier.isRateLimitError(e)) {
+        setState(() => _error =
+            'Intentaste registrate recientemente, inténtalo en un par de minutos.');
+      } else if (AuthNotifier.isInvalidCredentialsError(e)) {
+        setState(() => _error =
+            'Las credenciales ingresadas no son válidas.');
+      } else {
+        setState(() => _error = e.toString());
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -139,6 +165,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       validator: (v) =>
                           v == null || v.length < 6 ? 'Mínimo 6 caracteres' : null,
                     ),
+                    if (!_isLogin) ...[
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _passConfirmationCtrl,
+                        obscureText: true,
+                        style: AppTypography.bodyMedium(text),
+                        decoration: const InputDecoration(labelText: 'Repite la contraseña'),
+                        validator: (v) =>
+                            v == _passCtrl.text ? null : 'Las contraseñas no coinciden',
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     if (_error != null)
                       Padding(

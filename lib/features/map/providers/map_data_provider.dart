@@ -7,7 +7,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
-import '../../social/providers/social_feed_provider.dart';
+import '../utils/prisma_generator.dart';
 
 final _log = AppLogger('MapData');
 
@@ -98,7 +98,7 @@ class PitStop {
       name: json['name'] as String? ?? 'Pit Stop',
       type: json['type'] as String? ?? 'casual',
       challengeDescription: json['challenge_description'] as String?,
-      radiusM: (json['radius_m'] as num?)?.toDouble() ?? 50.0,
+      radiusM: (json['radius_m'] as num?)?.toDouble() ?? AppConstants.pitStopCheckInRadiusMeters,
     );
   }
 }
@@ -236,9 +236,8 @@ class MapDataState {
 // [MAPD-010] MapDataNotifier — manages fetching map data (prismas, pit-stops, trails, cooldowns)
 // and orchestrating prisma collection with optimistic UI updates.
 class MapDataNotifier extends StateNotifier<MapDataState> {
-  MapDataNotifier(this._ref) : super(const MapDataState());
+  MapDataNotifier() : super(const MapDataState());
 
-  final Ref _ref;
   final Set<String> _collecting = {};
 
   // Radius-based prisma querying state (see [CONST-006B])
@@ -246,22 +245,29 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
   List<PrismaItem> _cachedPrismas = [];
   bool _trailsLoaded = false;
 
-  // [MAPD-011] fetchAll — loads pit stops eagerly; prismas and trails deferred to GPS stream.
+  // [MAPD-011] fetchAll — loads pit stops and user cooldowns eagerly; prismas deferred to GPS stream.
   Future<void> fetchAll() async {
     state = state.copyWith(loading: true, error: null);
     try {
       final pitStops = await _fetchPitStops();
 
-      _log.info('Loaded ${pitStops.length} pit stops (prismas + trails deferred)');
+      _log.info('Loaded ${pitStops.length} pit stops (prismas deferred to GPS)');
 
       state = state.copyWith(
         pitStops: pitStops,
         loading: false,
       );
+
+      await fetchCooldowns();
     } catch (e) {
       _log.error('fetchAll error: $e');
       state = state.copyWith(loading: false, error: e.toString());
     }
+  }
+
+  Future<void> fetchCooldowns() async {
+    final cooldowns = await _fetchPrismaCooldowns();
+    state = state.copyWith(prismaCooldowns: cooldowns);
   }
 
   // [MAPD-012] _fetchPitStops — queries active pit stops from Supabase.
@@ -281,51 +287,26 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
     }
   }
 
-  // [MAPD-013] fetchPrismasInRadius — calls the get_prismas_in_radius RPC for spatial queries.
-  /// Uses GiST-indexed ST_DWithin on the server. Falls back to stale cache on error.
-  Future<List<PrismaItem>> fetchPrismasInRadius(LatLng pos, double radiusM) async {
-    try {
-      final res = await SupabaseConfig.client.rpc('get_prismas_in_radius', params: {
-        'p_lat': pos.latitude,
-        'p_lng': pos.longitude,
-        'p_radius_m': radiusM,
-      });
-
-      final rows = res as List<dynamic>? ?? [];
-      final prismas = rows.map((r) => PrismaItem.fromJson(r as Map<String, dynamic>)).toList();
-      _log.info('fetchPrismasInRadius: ${prismas.length} prismas within ${radiusM.toInt()}m');
-      return prismas;
-    } catch (e) {
-      _log.warn('fetchPrismasInRadius error: $e');
-      return _cachedPrismas; // keep stale cache
-    }
-  }
-
-  // [MAPD-013B] refreshPrismasIfNeeded — the core radius-based algorithm.
-  /// Called on every GPS update. Re-queries DB when user moves beyond REFRESH_THRESHOLD.
-  /// On every call, filters the cache to VIEW_RADIUS and updates state.prismas.
-  Future<void> refreshPrismasIfNeeded(LatLng pos) async {
-    // Check threshold or first fetch
-    final shouldFetch = _lastFetchPos == null ||
+  // [MAPD-013B] refreshPrismasIfNeeded — regenerates prismas from daily seed when user moves.
+  /// Called on every GPS update. Regenerates prismas locally using PrismaGenerator
+  /// when user moves beyond REFRESH_THRESHOLD (RADIUS/2). Filters to VIEW_RADIUS.
+  void refreshPrismasIfNeeded(LatLng pos, String seed) {
+    final shouldRefresh = _lastFetchPos == null ||
         Geolocator.distanceBetween(
           _lastFetchPos!.latitude, _lastFetchPos!.longitude,
           pos.latitude, pos.longitude,
         ) >= AppConstants.prismaRefreshThreshold;
 
-    if (shouldFetch) {
-      _lastFetchPos = pos; // mark immediately to prevent concurrent re-fetches
-      _cachedPrismas = await fetchPrismasInRadius(pos, AppConstants.prismaFetchRadius);
-
-      // Refresh cooldowns for new cache (merge with existing)
-      if (_cachedPrismas.isNotEmpty) {
-        final cooldowns = await _fetchPrismaCooldowns(_cachedPrismas);
-        final merged = Map<String, PrismaCooldown>.from(state.prismaCooldowns);
-        merged.addAll(cooldowns);
-        state = state.copyWith(prismaCooldowns: merged);
-      }
+    if (shouldRefresh) {
+      _lastFetchPos = pos;
+      _cachedPrismas = PrismaGenerator.generate(
+        seed: seed,
+        center: pos,
+        radiusM: AppConstants.prismaViewRadius,
+      );
+      _log.info('refreshPrismasIfNeeded: generated ${_cachedPrismas.length} prismas for seed=$seed');
     }
 
-    // Filter cache to view radius on every call
     final visible = _cachedPrismas.where((p) {
       final d = Geolocator.distanceBetween(
         pos.latitude, pos.longitude,
@@ -349,24 +330,23 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
     }
   }
 
-  // [MAPD-014] _fetchPrismaCooldowns — loads the current user's collection history from user_prisma_collections
-  // and builds PrismaCooldown objects using each prisma's respawn_hours from the prisma list.
-  Future<Map<String, PrismaCooldown>> _fetchPrismaCooldowns(List<PrismaItem> prismas) async {
+  // [MAPD-014] _fetchPrismaCooldowns — loads the current user's collection history.
+  /// Queries user_prisma_collections for all cooldowns, reading respawn_hours
+  /// directly from the row (no longer needs a PrismaItem lookup).
+  Future<Map<String, PrismaCooldown>> _fetchPrismaCooldowns() async {
     final user = SupabaseConfig.currentUser;
-    if (user == null || prismas.isEmpty) {
-      _log.info('_fetchPrismaCooldowns: user=$user, prismas.length=${prismas.length} → returning empty');
+    if (user == null) {
+      _log.info('_fetchPrismaCooldowns: no user → returning empty');
       return {};
     }
 
     try {
-      final prismaIds = prismas.map((p) => p.id).toList();
-      _log.info('_fetchPrismaCooldowns: querying ${prismaIds.length} prismas for user ${user.id.substring(0,8)}');
+      _log.info('_fetchPrismaCooldowns: querying for user ${user.id.substring(0, 8)}');
 
       final res = await SupabaseConfig.client
           .from('user_prisma_collections')
-          .select('prisma_id, collected_at, shard_value')
-          .eq('user_id', user.id)
-          .inFilter('prisma_id', prismaIds);
+          .select('prisma_id, collected_at, respawn_hours')
+          .eq('user_id', user.id);
 
       final rows = res as List<dynamic>? ?? [];
       _log.info('_fetchPrismaCooldowns: got ${rows.length} collection records from DB');
@@ -375,24 +355,17 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
       for (final row in rows) {
         final prismaId = row['prisma_id'] as String?;
         final collectedAt = DateTime.tryParse(row['collected_at'] as String? ?? '');
+        final respawnHours = (row['respawn_hours'] as num?)?.toInt() ?? 6;
         if (prismaId == null || collectedAt == null) {
-          _log.warn('  ⚠️ skipping row: prismaId=$prismaId collectedAt=${row['collected_at']}');
-          continue;
-        }
-        final prisma = prismas.firstWhere(
-          (p) => p.id == prismaId,
-          orElse: () => const PrismaItem(id: '', location: LatLng(0, 0), rarity: 'common', shardValue: 0, respawnHours: 1),
-        );
-        if (prisma.id.isEmpty) {
-          _log.warn('  ⚠️ skipping: prisma $prismaId not found in local list');
+          _log.warn('  skipping row: prismaId=$prismaId collectedAt=${row['collected_at']}');
           continue;
         }
         map[prismaId] = PrismaCooldown(
           prismaId: prismaId,
           collectedAt: collectedAt,
-          respawnHours: prisma.respawnHours,
+          respawnHours: respawnHours,
         );
-        _log.info('  🔒 loaded cooldown: ${prismaId.substring(0,8)} ${prisma.rarity} collected=${collectedAt.toIso8601String()} respawn=${prisma.respawnHours}h expired=${map[prismaId]!.isExpired}');
+        _log.info('  loaded cooldown: ${prismaId.substring(0, 8)} collected=${collectedAt.toIso8601String()} respawn=${respawnHours}h expired=${map[prismaId]!.isExpired}');
       }
       return map;
     } catch (e) {
@@ -463,6 +436,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
         'prisma_id': prismaId,
         'collected_at': collectedAt.toIso8601String(),
         'shard_value': shardValue,
+        'respawn_hours': respawnHours,
       }, onConflict: 'user_id, prisma_id');
 
       // 3. Increment profile shards atomically via RPC
@@ -471,18 +445,6 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
         'p_user_id': user.id,
         'p_amount': shardValue,
       });
-
-      // 4. Insert social feed event (non-critical — do not block UI on failure)
-      try {
-        await _ref.read(socialFeedProvider.notifier).insertPrismaFeedEvent(
-          prismaId: prismaId,
-          shardValue: shardValue,
-          rarity: rarity,
-          isPublic: false,
-        );
-      } catch (feedError) {
-        _log.warn('⚠️ social_feed insert failed (non-critical): $feedError');
-      }
 
       _log.info('✅ Collected prisma $prismaId (+$shardValue shards)');
       return true;
@@ -501,5 +463,5 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
 
 // [MAPD-017] mapDataProvider — Riverpod provider for map data state.
 final mapDataProvider = StateNotifierProvider<MapDataNotifier, MapDataState>(
-  (ref) => MapDataNotifier(ref),
+  (_) => MapDataNotifier(),
 );

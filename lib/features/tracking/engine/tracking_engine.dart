@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -15,6 +16,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../shared/services/ios_location_service.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../social/providers/social_feed_provider.dart';
 import '../models/track_point.dart';
@@ -159,29 +161,16 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   double _lastElevationForGain = 0;
   bool _elevationSeeded = false;
   bool _beastModeEverTriggered = false;
-
-  // [TRACK-007] _checkPermissions — requests GPS location permission. Returns false on denial or platform channel failure.
-  Future<bool> _checkPermissions() async {
-    try {
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      return permission == LocationPermission.whileInUse ||
-          permission == LocationPermission.always;
-    } catch (e) {
-      _log.warn('Permission check failed: $e');
-      return false;
-    }
-  }
+  bool _processingNativePositions = false;
 
   // [TRACK-008] startTracking — initializes GPS stream (bestForNavigation, 5m filter), barometer stream (non-fatal if unavailable), 1s elapsed timer, and sync-logging checkpoint each step.
   Future<void> startTracking() async {
     _log.sync('startTracking() entry');
 
-    final hasPermission = await _checkPermissions();
-    if (!hasPermission) {
-      _log.sync('startTracking() blocked — permissions denied');
+    final perm = await Geolocator.checkPermission();
+    if (perm == LocationPermission.denied ||
+        perm == LocationPermission.deniedForever) {
+      _log.sync('startTracking() blocked — permissions revoked');
       return;
     }
     _log.sync('startTracking() — permissions OK');
@@ -219,20 +208,25 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     );
 
     try {
-      _log.sync('startTracking() — about to start GPS stream');
-      _positionSub = Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.bestForNavigation,
-          distanceFilter: AppConstants.minDistanceFilterMeters,
-        ),
-      ).listen(
-        _onPosition,
-        onError: (e) {
-          _log.error('GPS stream error: $e');
-          state = state.copyWith(error: 'Error del GPS: $e');
-        },
-      );
-      _log.sync('startTracking() — GPS stream started');
+      if (Platform.isIOS) {
+        await IosLocationService.start();
+        _log.sync('startTracking() — iOS native location started');
+      } else {
+        _log.sync('startTracking() — about to start GPS stream');
+        _positionSub = Geolocator.getPositionStream(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.bestForNavigation,
+            distanceFilter: AppConstants.minDistanceFilterMeters,
+          ),
+        ).listen(
+          _onPosition,
+          onError: (e) {
+            _log.error('GPS stream error: $e');
+            state = state.copyWith(error: 'Error del GPS: $e');
+          },
+        );
+        _log.sync('startTracking() — GPS stream started');
+      }
 
       // Barometer — wrapped defensively; non-fatal if it fails
       try {
@@ -258,6 +252,9 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
             elapsed: _accumulatedElapsed + DateTime.now().difference(_lastResumeTime!),
           );
         }
+        if (Platform.isIOS && state.status == TrackingStatus.active) {
+          _processNativePositions();
+        }
       });
 
       try {
@@ -278,30 +275,37 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     }
   }
 
-  // [TRACK-009] _onPosition — per-position processing: 1D Kalman filter (lat/lng, Q=3, R=10), 5s speed smoothing window, slope from barometer, intensity = speed*0.6 + slope*0.4, Beast Mode threshold check, Haversine distance accumulation.
+  // [TRACK-009] _onPosition — per-position processing: delegates to _processRawPosition.
   void _onPosition(Position pos) {
     _log.info('Raw GPS: lat=${pos.latitude.toStringAsFixed(6)} lng=${pos.longitude.toStringAsFixed(6)} '
         'speed=${(pos.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${pos.accuracy}m');
 
+    _processRawPosition(pos.latitude, pos.longitude, pos.speed,
+        pos.accuracy, pos.timestamp);
+  }
+
+  void _processRawPosition(
+    double latitude, double longitude, double speedMs, double accuracy,
+    DateTime timestamp,
+  ) {
     if (!_kalmanSeeded) {
-      _lat = pos.latitude;
-      _lng = pos.longitude;
+      _lat = latitude;
+      _lng = longitude;
       _kalmanSeeded = true;
       _kalmanP = 1;
       _log.info('Kalman seeded: lat=$_lat lng=$_lng');
     } else {
       _kalmanP += _kalmanQ;
       _kalmanK  = _kalmanP / (_kalmanP + _kalmanR);
-      _lat      = _lat + _kalmanK * (pos.latitude  - _lat);
-      _lng      = _lng + _kalmanK * (pos.longitude - _lng);
+      _lat      = _lat + _kalmanK * (latitude  - _lat);
+      _lng      = _lng + _kalmanK * (longitude - _lng);
       _kalmanP  = (1 - _kalmanK) * _kalmanP;
     }
 
     // 5-second rolling speed
-    final now = DateTime.now();
-    final rawSpeed = pos.speed * 3.6;
-    _speedTimeWindow.add(_SpeedEntry(now, rawSpeed));
-    _speedTimeWindow.removeWhere((e) => now.difference(e.t).inSeconds > 5);
+    final rawSpeed = speedMs * 3.6;
+    _speedTimeWindow.add(_SpeedEntry(timestamp, rawSpeed));
+    _speedTimeWindow.removeWhere((e) => timestamp.difference(e.t).inSeconds > 5);
     final smoothSpeed = _speedTimeWindow.isEmpty
         ? rawSpeed
         : _speedTimeWindow.map((e) => e.s).reduce((a, b) => a + b) / _speedTimeWindow.length;
@@ -351,7 +355,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
 
     final point = TrackPoint(
       latitude: _lat, longitude: _lng, altitude: _currentAltitude,
-      speedKmh: smoothSpeed, slopePct: slope, intensity: intensity, timestamp: now,
+      speedKmh: smoothSpeed, slopePct: slope, intensity: intensity, timestamp: timestamp,
     );
 
     state = state.copyWith(
@@ -361,6 +365,25 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       currentAltitude: _currentAltitude,
       beastModeActive: isBeast,
     );
+  }
+
+  // [TRACK-024] _processNativePositions — polls the native iOS location buffer and delegates each point to _processRawPosition.
+  void _processNativePositions() {
+    if (_processingNativePositions) return;
+    _processingNativePositions = true;
+    IosLocationService.getPositions().then((positions) {
+      if (state.status != TrackingStatus.active) return;
+      for (final p in positions) {
+        _log.info('Raw GPS (native): lat=${p.lat.toStringAsFixed(6)} lng=${p.lng.toStringAsFixed(6)} '
+            'speed=${(p.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${p.accuracy}m');
+        _processRawPosition(p.lat, p.lng, p.speed, p.accuracy,
+            DateTime.fromMillisecondsSinceEpoch(p.timestampMs));
+      }
+    }).catchError((e) {
+      _log.warn('Native position processing error: $e');
+    }).whenComplete(() {
+      _processingNativePositions = false;
+    });
   }
 
   // [TRACK-010] pauseTracking / resumeTracking — toggles status between active and paused. Accumulates elapsed correctly by tracking _accumulatedElapsed and _lastResumeTime.
@@ -380,6 +403,19 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     await _positionSub?.cancel();
     await _barometerSub?.cancel();
     _timer?.cancel();
+
+    if (Platform.isIOS) {
+      await IosLocationService.stop();
+      try {
+        final remaining = await IosLocationService.getPositions();
+        for (final p in remaining) {
+          _processRawPosition(p.lat, p.lng, p.speed, p.accuracy,
+              DateTime.fromMillisecondsSinceEpoch(p.timestampMs));
+        }
+      } catch (e) {
+        _log.warn('Error draining final native positions: $e');
+      }
+    }
 
     // Compute ride summary in-memory
     final endedAt = DateTime.now();

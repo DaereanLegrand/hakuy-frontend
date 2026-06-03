@@ -46,20 +46,24 @@ class AppConstants {
   /// Radius to trigger casual pit-stop check-in (meters)
   static const double pitStopCheckInRadiusMeters = 50.0;
 
-  // [CONST-006] Prisma Economy — shard values by rarity
-  static const int prismaShardsBronce = 10;
-  static const int prismaShardsPlata = 50;
+  // [CONST-006] Prisma economy — shard values are deterministically generated
+  // by PrismaGenerator from the daily seed. Ranges: bronce 40-60, plata 100-120,
+  // oro 180-200. These constants are retained as reference floor values only.
+  static const int prismaShardsBronce = 40;
+  static const int prismaShardsPlata = 100;
   static const int prismaShardsOro = 200;
-  static const int prismaShardsLegendary = 1000;
 
-  // [CONST-006B] Prisma radius-based querying (RADIUS-driven)
-  /// The configurable radius (meters) within which prismas are visible on map.
+  // [CONST-006B] Prisma client-side generation (RADIUS-driven)
+  /// View radius (meters) within which prismas are rendered on the map.
   static const double prismaViewRadius = 1000.0;
-  /// Re-fetch from DB when user moves beyond RADIUS/2.
+  /// Regenerate prismas when user moves beyond RADIUS/2.
   static const double prismaRefreshThreshold = prismaViewRadius / 2;
-  /// DB query radius = view + threshold = 1.5× RADIUS, so prismas are
-  /// pre-fetched before they enter the visible range.
-  static const double prismaFetchRadius = prismaViewRadius + prismaRefreshThreshold;
+  /// World grid cell size (meters) for deterministic prisma cell addressing.
+  static const double prismaCellSize = 500.0;
+
+  // [CONST-006C] Prisma collection — proximity threshold
+  /// Maximum distance (meters) between user and prisma to trigger collection.
+  static const double prismaCollectRadiusMeters = 50.0;
 
   // [CONST-007] Prisma Economy — cooldown durations by rarity (hours)
   static const int prismaCooldownBronceHours = 6;

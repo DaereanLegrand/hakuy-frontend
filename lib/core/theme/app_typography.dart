@@ -104,4 +104,10 @@ class AppTypography {
         size: 14, weight: FontWeight.w400, color: color,
         letterSpacing: 1.5,
       );
+
+  // ── OTP input ─────────────────────────────────────────────
+  static TextStyle otpInputText(Color color) => _grotesk(
+        size: 30, weight: FontWeight.w800, color: color,
+        letterSpacing: 8, height: 1.5,
+      );
 }

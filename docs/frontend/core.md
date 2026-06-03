@@ -4,7 +4,7 @@
 
 The routing system is built around two key elements:
 
-- **`Routes` abstract class** — holds all route path constants (`splash`, `login`, `onboarding`, `map`, `tracking`, `ride-summary`, `feed`, `profile`, `leaderboard`, `settings`, `minigame`)
+- **`Routes` abstract class** — holds all route path constants (`splash`, `login`, `onboarding`, `map`, `tracking`, `ride-summary`, `feed`, `profile`, `leaderboard`, `settings`)
 - **`routerProvider`** — `Provider<GoRouter>` that watches `authProvider` for redirect guards
 
 ### Route Constants
@@ -18,15 +18,13 @@ The routing system is built around two key elements:
 | `leaderboard` | `/leaderboard` | Auth-only (shell) |
 | `profile` | `/profile` | Auth-only (shell) |
 | `settings` | `/settings` | Auth-only (shell) |
-| `tracking` | `/tracking` | Auth-only |
-| `ride-summary` | `/ride-summary` | Auth-only |
-| `minigame` | `/minigame/:gameType` | Auth-only |
 
 ### Redirect Guard Logic
 - Watches `authProvider` for state changes
 - While `loading == true`: no redirect (allows splash resolution)
 - Unauthenticated users hitting non-auth routes → `/login`
 - Authenticated users are not blocked from auth routes
+- **Email confirmation guard:** The router checks `user.emailConfirmedAt != null` (`app_router.dart:49`). A `User` object without confirmed email is treated as unauthenticated — only OTP-verified users (or those with confirmed email via other flows) pass through to auth-only routes.
 
 ### ShellRoute (`MainShell`)
 Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bottom nav bar + animated transitions).
@@ -53,7 +51,7 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 ### Typography (`lib/core/theme/app_typography.dart`)
 - **Space Grotesk** — Display, headlines, labels, HUD numerics
 - **Inter** — Body text
-- Nine style categories + `hudLarge` (52px), `hudMedium` (28px), `hudUnit` (14px)
+- Eleven style categories: `displayLarge/Medium`, `headlineLarge/Medium/Small`, `labelLarge/Medium/Small`, `bodyLarge/Medium/Small`, `hudLarge` (52px), `hudMedium` (28px), `hudUnit` (14px), `otpInputText` (30px)
 
 ### Theme Data (`lib/core/theme/app_theme.dart`)
 - `AppTheme.light`, `AppTheme.dark`, `AppTheme.beast` (`.copyWith` override on dark)
@@ -66,6 +64,17 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 - **Persistence:** `SharedPreferences`
 - **Methods:** `setPreference()`, `togglePreference()` [THEME-003], `setBeastMode()`
 - **Provider:** `themeProvider` [THEME-003], `activeThemeDataProvider` [THEME-004] — resolves to the active `ThemeData`
+
+## App Config (`lib/core/config/app_config.dart`)
+
+`AppConfig` holds mutable-friendly configuration values for OTP behavior:
+
+| Constant | Value | Description |
+|----------|-------|-------------|
+| `otpResendCooldownSec` | `120` | Resend cooldown duration (seconds) — tracked by AnimationController |
+| `otpRateLimitMaxAttempts` | `5` | Max wrong OTP entries before rate-limit block |
+| `otpRateLimitCooldownSec` | `300` | Rate-limit block duration (seconds) — Timer-based live countdown |
+| `otpExpirySec` | `3600` | OTP code validity (seconds) — mirrors server-side `otp_expiry` in config.toml |
 
 ## Constants (`lib/core/constants/app_constants.dart` [CONST-*])
 
@@ -84,11 +93,12 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 | `routeSimilarityThresholdMeters` | `100.0` | Route similarity threshold [CONST-003] |
 | `defaultBeastModeSpeedKmh` | `35.0` | Fallback beast speed threshold [CONST-004] |
 | `defaultBeastModeSlopePct` | `8.0` | Fallback beast slope threshold [CONST-004] |
-| `pitStopCheckInRadiusMeters` | `50.0` | Pit stop marker visual radius (no automatic check-in logic implemented) [CONST-005] |
-| `prismaShardsBronce/Plata/Oro/Legendary` | `10` / `50` / `200` / `1000` | Reference defaults only — live values come from `generate_daily_prismas()` RPC (bronce 40–60, plata 20–59, oro 180–220) [CONST-006] |
+| `pitStopCheckInRadiusMeters` | `50.0` | Pit stop check-in radius; also used as default fallback for `radius_m` in `PitStop.fromJson` [CONST-005] |
+| `prismaShardsBronce/Plata/Oro` | `40` / `100` / `200` | Reference floor values — live values come from `PrismaGenerator` (bronce 40–60, plata 100–120, oro 180–200) [CONST-006] |
 | `prismaViewRadius` | `1000.0` | Configurable RADIUS (m) — max distance for prismas visible on map [CONST-006B] |
-| `prismaRefreshThreshold` | `prismaViewRadius / 2` | Distance (m) player must move to trigger DB re-fetch — derived from RADIUS [CONST-006B] |
-| `prismaFetchRadius` | `prismaViewRadius + prismaRefreshThreshold` | DB query radius (m) = 1.5× RADIUS — pre-fetches before visible range [CONST-006B] |
+| `prismaRefreshThreshold` | `prismaViewRadius / 2` | Distance (m) player must move to trigger local prisma regeneration — derived from RADIUS [CONST-006B] |
+| `prismaCellSize` | `500.0` | World grid cell size (meters) for deterministic prisma cell addressing [CONST-006B] |
+| `prismaCollectRadiusMeters` | `50.0` | Max distance (m) between user and prisma to trigger collection [CONST-006C] |
 | `prismaCooldownBronce/Plata/OroHours` | `6` / `12` / `24` | Cooldown by rarity [CONST-007] |
 | `defaultMapZoom` / `trackingMapZoom` | `15.0` / `17.0` | Map zoom levels [CONST-008] |
 | `defaultLatitude/Longitude` | `-16.3988` / `-71.5369` | Plaza de Armas, Arequipa [CONST-008] |

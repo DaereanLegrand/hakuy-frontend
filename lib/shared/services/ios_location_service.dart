@@ -1,0 +1,58 @@
+import 'dart:io' show Platform;
+import 'package:flutter/services.dart';
+
+final class IosLocationService {
+  static const _channel = MethodChannel('com.qallariy.juega/location');
+
+  static bool get isSupported => Platform.isIOS;
+
+  static Future<void> start() async {
+    await _channel.invokeMethod('start');
+  }
+
+  static Future<void> stop() async {
+    await _channel.invokeMethod('stop');
+  }
+
+  static Future<List<IosLocationPoint>> getPositions() async {
+    final result = await _channel.invokeMethod('getPositions');
+    if (result == null) return [];
+    final list = result as List<dynamic>;
+    return list
+        .map((e) => IosLocationPoint.fromMap(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  static Future<void> clear() async {
+    await _channel.invokeMethod('clear');
+  }
+}
+
+final class IosLocationPoint {
+  final double lat;
+  final double lng;
+  final double speed;
+  final double accuracy;
+  final double altitude;
+  final int timestampMs;
+
+  IosLocationPoint({
+    required this.lat,
+    required this.lng,
+    required this.speed,
+    required this.accuracy,
+    required this.altitude,
+    required this.timestampMs,
+  });
+
+  factory IosLocationPoint.fromMap(Map<String, dynamic> map) {
+    return IosLocationPoint(
+      lat: (map['lat'] as num).toDouble(),
+      lng: (map['lng'] as num).toDouble(),
+      speed: (map['speed'] as num).toDouble(),
+      accuracy: (map['accuracy'] as num).toDouble(),
+      altitude: (map['altitude'] as num).toDouble(),
+      timestampMs: (map['timestamp'] as num).toInt(),
+    );
+  }
+}

@@ -11,7 +11,7 @@ class FeedItem {
   final String userId;
   final String? displayName;
   final String? avatarUrl;
-  final String type; // 'ride_complete' | 'prisma_earned' | 'minigame_won'
+  final String type; // 'ride_complete' | 'prisma_earned'
   final Map<String, dynamic> payload;
   final bool isPublic;
   final DateTime createdAt;
@@ -46,9 +46,6 @@ class FeedItem {
       case 'prisma_earned':
         final rarity = payload['rarity'] as String? ?? 'common';
         return 'encontró un Prisma ${rarity.toUpperCase()}';
-      case 'minigame_won':
-        final game = payload['game_type'] as String? ?? 'minigame';
-        return 'ganó en $game';
       case 'ride_complete':
       default:
         final distanceM = (payload['distance_m'] as num?)?.toDouble() ?? 0;
@@ -61,8 +58,6 @@ class FeedItem {
     switch (type) {
       case 'prisma_earned':
         return '💎';
-      case 'minigame_won':
-        return '🏆';
       case 'ride_complete':
       default:
         return '🚴';
@@ -79,8 +74,6 @@ class FeedItem {
           case 'legendary': return const Color(0xFFFFC107);
           default: return const Color(0xFF9E9E9E);
         }
-      case 'minigame_won':
-        return const Color(0xFF4CAF50);
       case 'ride_complete':
       default:
         return const Color(0xFFC9A84C);
@@ -210,28 +203,6 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
         'ride_id': rideId,
         'distance_m': distanceM,
         'duration_s': durationS,
-      },
-      'is_public': isPublic,
-    });
-  }
-
-  // [FEED-007] Inserts a prisma_earned entry into the social feed.
-  Future<void> insertPrismaFeedEvent({
-    required String prismaId,
-    required int shardValue,
-    required String rarity,
-    required bool isPublic,
-  }) async {
-    final user = SupabaseConfig.currentUser;
-    if (user == null) return;
-
-    await SupabaseConfig.client.from('social_feed').insert({
-      'user_id': user.id,
-      'type': 'prisma_earned',
-      'payload': {
-        'prisma_id': prismaId,
-        'shard_value': shardValue,
-        'rarity': rarity,
       },
       'is_public': isPublic,
     });

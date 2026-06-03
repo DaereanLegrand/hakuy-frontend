@@ -32,8 +32,6 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 | `make install` | `adb install -r` release APK |
 | `make ios-install` | Build IPA on macvm, pull back, sideload via AltServer |
 | `make test` | Launch app via ADB monkey (alias for `adb shell monkey`) |
-
-For a detailed plan on dynamic bottom nav bar padding across shell screens, see `PLAN.md` at the project root.
 | `make clean` | Deletes APK/IPA outputs |
 | `make android-logs` | Stream Android logs filtered to Flutter + crashes |
 | `make ios-logs` | Stream iOS device system logs (requires `libimobiledevice`) |
@@ -62,7 +60,7 @@ The tracking engine directly calls `themeProvider.notifier.setBeastMode()` throu
 - ProfileScreen: prisma gallery and recent activity sections await future implementation
 - SettingsScreen: routes public default toggle and time obfuscation are placeholder UI; privacy zones are fully implemented with a dedicated screen, provider, and database-backed fog-of-war filtering
 - **Nation colors** (`lib/core/theme/app_colors.dart`): `nationCondor`, `nationPuma`, `nationSerpiente`, `nationVicuna` defined but never referenced — reserved for V1.5 team/nation feature
-- **Pit stops:** Displayed on map with tappable detail sheets; no GPS proximity check-in logic exists yet (`pitStopCheckInRadiusMeters` is unused)
+- **Pit stops:** Displayed on map with tappable detail sheets; no GPS proximity check-in logic exists yet (`pitStopCheckInRadiusMeters` is used as default fallback in `PitStop.fromJson`)
 
 ### Text Scale Clamping
 `JuegaApp` wraps the child in `MediaQuery` with `textScaler` (`0.85`–`1.15`) to prevent layout breakage on extreme accessibility font sizes.

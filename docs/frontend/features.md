@@ -2,12 +2,16 @@
 
 ## Authentication (`features/auth/`)
 
+**Config:** OTP cooldown durations and rate-limit thresholds are in `lib/core/config/app_config.dart` (`AppConfig`).
+
 ### AuthNotifier (`auth_provider.dart` [AUTH-*])
 - **AuthState** [AUTH-001] — `isAuthenticated`, `loading`, `user`, `error`
 - **AuthNotifier** [AUTH-002] — constructor loads `SupabaseConfig.currentUser`, listens to `onAuthStateChange`
 - **State actions:**
   - `signInWithEmail(email, password)` [AUTH-003] — email/password sign-in
-  - `signUpWithEmail(email, password)` [AUTH-004] — registration with auto-profile creation
+  - `sendOtp(email)` [AUTH-004] — sends 6-digit OTP via `signInWithOtp(shouldCreateUser: true)`; creates auth user if new (triggers `handle_new_user`), does NOT create session
+  - `verifyOtp(email, token, password)` [AUTH-004b] — verifies OTP via `verifyOTP(type: OtpType.email)` → creates session → `updateUser(password)` to set password → updates auth state
+  - `resendOtp(email)` [AUTH-004c] — re-sends OTP via `signInWithOtp(shouldCreateUser: false)` for the same email
   - `signInWithGoogle()` [AUTH-005] — native Google OAuth via `google_sign_in`
   - `signInWithApple()` [AUTH-006] — native Apple Sign-In with PKCE redirect (`com.qallariy://login-callback`)
   - `signOut()` [AUTH-007] — clears session and Google sign-in
@@ -15,7 +19,8 @@
 
 ### Screens
 - **SplashScreen** — 2200ms branded animation (`_DiamondPainter`), then navigation logic (no user → `/login`, user + onboarding_complete → `/map`, else → `/onboarding`)
-- **LoginScreen** — Email + Password form with validators, social buttons (Google/Apple)
+- **LoginScreen** — Email + Password form with validators, social buttons (Google/Apple). On signup: calls `sendOtp(email)` then pushes `OtpVerificationScreen` via `Navigator.push(MaterialPageRoute(...))` with email+password as constructor parameters (not a GoRouter route).
+- **OtpVerificationScreen** (`verify_email_screen.dart`) — 6-digit OTP entry with auto-submit on 6 digits. Pushed via `Navigator.push` from LoginScreen (not a GoRouter route). Uses `AnimationController` for a 120s resend cooldown (starts on screen init, tracks real time since OTP was sent). Calls `verifyOtp(email, token, password)` which verifies the code, sets the password, and creates the session. Cooldown/block messages are dynamic (rendered by build with live countdown, auto-disappear). Error messages via `_error` (red) only for non-cooldown errors — all failed OTP verifications show "El codigo es erróneo." "Reenviar codigo" button: pressed during 120s cooldown → reveals `_hasPressedResend` countdown message (no API call); pressed after cooldown → `resendOtp()` + cooldown reset. Client-side rate-limit: 5 wrong OTPs → 5min block (Timer-based, persistent via SharedPreferences, live countdown). "Volver al inicio de sesion" signs out. On success → navigates to onboarding or map.
 - **OnboardingScreen** — 4-step PageView: activity type, theme preference, privacy default, time obfuscation. On finish → `updateProfile({onboarding_complete: true})` → `/map`
 
 ## Profile (`features/profile/`)
@@ -90,12 +95,12 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **MapDataNotifier** [MAPD-010]:
   - `fetchAll()` [MAPD-011] — loads pit stops eagerly; prismas and trails deferred to GPS stream
   - `_fetchPitStops()` [MAPD-012] — queries active pit stops from Supabase
-  - `fetchPrismasInRadius(pos, radiusM)` [MAPD-013] — calls `get_prismas_in_radius` RPC
-  - `refreshPrismasIfNeeded(pos)` [MAPD-013B] — re-queries DB only when user moves >=RADIUS/2; filters visible cache to RADIUS
+  - `refreshPrismasIfNeeded(pos, seed)` [MAPD-013B] — regenerates prismas locally via `PrismaGenerator` when user moves >=RADIUS/2 from last position
   - `refreshPublicTrailsIfNeeded()` [MAPD-013C] — loads public trails once on first GPS fix
   - `_fetchPrismaCooldowns()` [MAPD-014] — loads user's collection history from `user_prisma_collections`
+  - `fetchCooldowns()` — public wrapper for `_fetchPrismaCooldowns`
   - `_fetchPublicTrails()` [MAPD-015] — loads public trail segments from `public_trails` view
-  - `collectPrisma(prismaId, shardValue, respawnHours)` [MAPD-016] — optimistic UI → upsert `user_prisma_collections` → RPC increment → social feed insert → revert on failure
+  - `collectPrisma(prismaId, shardValue, respawnHours)` [MAPD-016] — optimistic UI → upsert `user_prisma_collections` → RPC increment → revert on failure
 - **mapDataProvider** [MAPD-017] — `StateNotifierProvider<MapDataNotifier, MapDataState>`
 
 ### Map Screen (`map_screen.dart` [MAPS-*])
@@ -105,7 +110,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
   - `_requestLocationPermission()` [MAPS-004]
   - `_getCurrentPosition()` [MAPS-005] — seeds initial map position
   - `_startPositionStream()` [MAPS-006] — GPS subscription, triggers radius-based prisma refresh + proximity checks
-  - `_checkProximity(LatLng)` [MAPS-007] — iterates visible prismas within 50m
+  - `_checkProximity(LatLng)` [MAPS-007] — iterates visible prismas within `prismaCollectRadiusMeters` (50m) [CONST-006C]
   - `_triggerPrismaCollect(id, shardValue, respawnHours)` [MAPS-008] — persists collection, plays coin-flip animation
   - `_prismaDisplayName(rarity)` [MAPS-009] — maps rarity to Spanish display name
   - `_showPrismaSheet(prisma)` [MAPS-010] — bottom sheet with prisma details and cooldown
@@ -130,13 +135,10 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
   - `fetchFeed()` [FEED-004] — queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated (20 per page). Only returns items with `is_public = true` (RLS).
   - `loadMore()` [FEED-005] — compound cursor pagination (timestamp + id)
   - `insertRideFeedEvent()` [FEED-006] — writes `ride_complete` type with `ride_id`, `distance_m`, `duration_s`
-  - `insertPrismaFeedEvent()` [FEED-007] — writes `prisma_earned` type with `prisma_id`, `shard_value`, `rarity`. Accepts an `isPublic` parameter; currently always called with `isPublic: false` — prisma earned events are private and invisible in the feed.
 - **socialFeedProvider** [FEED-008] — `StateNotifierProvider<SocialFeedNotifier, SocialFeedState>`
 - **FeedScreen** — `CustomScrollView` with `RefreshIndicator`, `SliverList` of `_FeedCard` widgets
   - `_formatTimeAgo(timestamp)` [FEED-009] — renders relative time ("hace X min", "hace X h")
-  - Card types from `FeedItem.type`: `ride_complete` (mini-map route preview via `RideRoutePreview` widget), `prisma_earned` (rarity + shards with diamond icon — currently private, never displayed), `minigame_won` (placeholder trophy icon)
-- Each card shows user avatar, display name, action text, timestamp, like/comment buttons
-- `ride_complete` cards are tappable → opens `RideDetailSheet` for the ride
+  - `ride_complete` cards are tappable → opens `RideDetailSheet` for the ride
 
 ## Leaderboard (`features/leaderboard/`)
 
@@ -158,7 +160,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **Privacy Section:** Route public default (placeholder), time obfuscation (placeholder), privacy zones (`PrivacyZonesScreen`)
 - **Account Section:** Team assignment (placeholder), Sign Out → `/login`
 - **Legal Section:** "Términos de uso" → pushes `EulaScreen` (reads `assets/legal/eula.txt` and displays as scrollable text)
-- **Version Footer:** `Juega! v1.0.1 — Arequipa, Perú`
+- **Version Footer:** `Juega! v1.0.2 — Arequipa, Perú`
 
 ### EulaScreen (`eula_screen.dart`)
 - Navigated to from SettingsScreen, not registered as a GoRouter route
@@ -189,6 +191,4 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 
 ## Minigames (`features/minigames/`)
 
-### MinigameLobbyScreen
-- Dynamic content based on `gameType` path param: `penalty` (⚽), `cycling_slide` (🚴), default (🏀)
-- Lobby UI: emoji hero, title, description, optional betting chips (0/10/50 shards), "Jugar ahora" button (placeholder)
+Removed. The minigames feature has been deprecated.

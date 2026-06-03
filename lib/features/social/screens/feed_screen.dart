@@ -11,11 +11,28 @@ import '../../profile/widgets/ride_detail_sheet.dart';
 import '../providers/social_feed_provider.dart';
 import '../widgets/ride_route_preview.dart';
 
-class FeedScreen extends ConsumerWidget {
+class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FeedScreen> createState() => _FeedScreenState();
+}
+
+class _FeedScreenState extends ConsumerState<FeedScreen> {
+  @override
+  void initState() {
+    super.initState();
+    debugPrint('[JUEGA][SCREEN]: FeedScreen loaded');
+  }
+
+  @override
+  void dispose() {
+    debugPrint('[JUEGA][SCREEN]: FeedScreen destroyed');
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(socialFeedProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
@@ -213,68 +230,19 @@ class _FeedCard extends StatelessWidget {
             ),
 
             // Content Area
-            if (item.type == 'prisma_earned')
-              Container(
-                height: 160,
-                width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Stack(
-                  children: [
-                    Center(
-                      child: Icon(
-                        Icons.diamond_outlined,
-                        color: muted.withValues(alpha: 0.3),
-                        size: 48,
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          gradient: RadialGradient(
-                            colors: [
-                              cardAccent.withValues(alpha: 0.2),
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
-                      ).animate(onPlay: (c) => c.repeat())
-                       .shimmer(duration: 2.seconds),
-                    ),
-                  ],
-                ),
-              )
-            else if (item.type == 'minigame_won')
-              Container(
-                height: 120,
-                width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Center(
-                  child: Icon(Icons.emoji_events, color: cardAccent.withValues(alpha: 0.5), size: 48),
-                ),
-              )
-            else
-              Container(
-                height: 160,
-                width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 12),
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
-                ),
-                child: RideRoutePreview(
-                  rideId: item.payload['ride_id'] as String? ?? '',
-                ),
+            Container(
+              height: 160,
+              width: double.infinity,
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
               ),
+              child: RideRoutePreview(
+                rideId: item.payload['ride_id'] as String? ?? '',
+              ),
+            ),
 
             // Actions
             Padding(

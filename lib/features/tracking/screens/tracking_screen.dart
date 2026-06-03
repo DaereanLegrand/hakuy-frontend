@@ -25,6 +25,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
   @override
   void initState() {
     super.initState();
+    debugPrint('[JUEGA][SCREEN]: TrackingScreen loaded');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final state = ref.read(trackingProvider);
       if (state.status != TrackingStatus.active) {
@@ -53,6 +54,12 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
       _log.info('No lastRide, popping to map');
       context.pop();
     }
+  }
+
+  @override
+  void dispose() {
+    debugPrint('[JUEGA][SCREEN]: TrackingScreen destroyed');
+    super.dispose();
   }
 
   // [TRACK-026] _retrySave — retries stopTracking after a previous error.

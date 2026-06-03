@@ -25,12 +25,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     _navigate();
   }
 
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
   Future<void> _navigate() async {
     await Future.delayed(const Duration(milliseconds: 2200));
     if (!mounted) return;
 
     final user = SupabaseConfig.currentUser;
-    if (user == null) {
+    if (user == null || user.emailConfirmedAt == null) {
+      if (user != null) {
+        await SupabaseConfig.client.auth.signOut();
+      }
+      if (!mounted) return;
       context.go(Routes.login);
       return;
     }

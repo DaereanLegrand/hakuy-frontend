@@ -24,6 +24,8 @@ $(pwd) = /home/daerean/Codes/apps/Juega
 lib/                               # Flutter application source
 ├── main.dart                       # Entry point
 ├── core/                            # Cross-cutting concerns
+│   ├── config/
+│   │   └── app_config.dart          # App configuration (OTP cooldowns, rate limits)
 │   ├── constants/
 │   │   └── app_constants.dart       # App-wide constants [CONST-*]
 │   ├── router/
@@ -42,6 +44,7 @@ lib/                               # Flutter application source
 │   │   └── screens/
 │   │       ├── splash_screen.dart
 │   │       ├── login_screen.dart
+│   │       ├── verify_email_screen.dart
 │   │       └── onboarding_screen.dart
 │   ├── leaderboard/
 │   │   ├── providers/leaderboard_provider.dart [LEAD-*]
@@ -53,7 +56,7 @@ lib/                               # Flutter application source
 │   │   │   └── map_data_provider.dart # PrismaItem, PrismaCooldown, MapDataNotifier [MAPD-*]
 │   │   ├── screens/
 │   │   │   └── map_screen.dart      # Map UI, prisma markers, collection flow [MAPS-*]
-│   ├── minigames/screens/minigame_lobby_screen.dart
+│   ├── minigames/ (removed)
 │   ├── profile/
 │   │   ├── providers/profile_provider.dart [PROF-*]
 │   │   ├── screens/profile_screen.dart
@@ -107,6 +110,7 @@ supabase/                            # Backend
     ├── 20260518000001_daily_prismas.sql
     ├── 20260518000002_get_prismas_in_radius.sql
     └── 20260520000000_leaderboard_rpc.sql
+    └── 20260602000000_daily_prisma_seed.sql
 
 docs/                                # Documentation
 ├── INSTRUCTIONS.md                   # This file — where to start
@@ -144,10 +148,12 @@ Every structural element in the source code is tagged with a unique annotation:
 | `THEME` | `lib/core/theme/theme_provider.dart` |
 | `SUPA` | `lib/shared/services/supabase_config.dart` |
 | `AUTH` | `lib/features/auth/providers/auth_provider.dart` |
+| `AUTH` (letter-suffix) | `lib/features/auth/providers/auth_provider.dart` (e.g. `[AUTH-004b]`, `[AUTH-004c]`) |
 | `MAPD` | `lib/features/map/providers/map_data_provider.dart` |
-| `MAPS` | `lib/features/map/screens/map_screen.dart` |
+| `MAPD` (letter-suffix) | `lib/features/map/providers/map_data_provider.dart` (e.g. `[MAPD-013B]`, `[MAPD-013C]`) |
+| `MAPS` | `lib/features/map/screens/map_screen.dart` (note: `[MAPS-022]` in `recovery_provider.dart` is a cross-reference to `MapScreen._checkRecovery`) |
 | `PROF` | `lib/features/profile/providers/profile_provider.dart` |
-| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `models/track_point.dart`, `screens/tracking_screen.dart`, `screens/ride_summary_screen.dart`, `providers/recovery_provider.dart` |
+| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `lib/features/tracking/models/track_point.dart`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` in `recovery_provider.dart` is a `StateProvider` cross-referenced by `TrackingScreen`) |
 | `FEED` | `lib/features/social/providers/social_feed_provider.dart`, `lib/features/social/screens/feed_screen.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
 | `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart` |
@@ -290,9 +296,11 @@ This ensures:
 | Tracking engine | `docs/frontend/features.md` (Tracking) | `[TRACK-006]` through `[TRACK-027]` |
 | Shard economy | `docs/frontend/core.md` (Constants) | `[CONST-006]`, `[CONST-007]` |
 | Authentication flow | `docs/architecture/flows.md` (Auth) | `[AUTH-001]` through `[AUTH-009]` |
-| Privacy zones | `docs/architecture/flows.md` (Privacy Zone) | `[PRIV-001]` through `[PRIV-006]` |
+| Email verification (OTP) | `docs/architecture/flows.md` (OTP Verification) | `[AUTH-004]`, `[AUTH-004b]`, `[AUTH-004c]` (all in `auth_provider.dart`) |
+| Privacy zones | `docs/architecture/flows.md` (Privacy Zone) | `[PRIV-001]` through `[PRIV-009]` |
 | Leaderboard category | `docs/frontend/features.md` (Leaderboard) | `[LEAD-004]`, `LeaderboardCategory` |
-| Prisma RPC spatial query | `docs/backend/schema.md` (RPC Functions) | `get_prismas_in_radius()`, `get_monthly_leaderboard()`, `generate_daily_prismas()` |
+| Prisma generation | `docs/frontend/features.md` (Map) | `PrismaGenerator`, `dailySeedProvider`, `[MAPD-013B]`, `[MAPD-014]` |
+| Prisma collection & cooldowns | `docs/architecture/flows.md` (Prisma) | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]`, `[PROF-005]` |
 
 ---
 

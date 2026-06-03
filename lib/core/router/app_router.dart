@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,7 +13,6 @@ import '../../features/social/screens/feed_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/leaderboard/screens/leaderboard_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
-import '../../features/minigames/screens/minigame_lobby_screen.dart';
 import '../../features/profile/screens/planned_route_editor_screen.dart';
 import '../../shared/widgets/main_shell.dart';
 
@@ -28,33 +28,34 @@ abstract class Routes {
   static const profile      = '/profile';
   static const leaderboard  = '/leaderboard';
   static const settings     = '/settings';
-  static const minigame             = '/minigame/:gameType';
   static const plannedRouteEditor    = '/planned-route-editor';
 }
 
 // ── Router Provider ───────────────────────────────────────────────────────────
 final routerProvider = Provider<GoRouter>((ref) {
-  // Watch auth state so the router refreshes whenever login/logout happens.
-  final authState = ref.watch(authProvider);
+  final listenable = ValueNotifier<bool>(false);
+
+  ref.listen<AuthState>(authProvider, (previous, next) {
+    listenable.value = !listenable.value;
+  });
 
   return GoRouter(
     initialLocation: Routes.splash,
+    refreshListenable: listenable,
     debugLogDiagnostics: false,
-    // Redirect guard: unauthenticated users → /login, authenticated users
-    // cannot access auth-only routes (splash/login/onboarding).
     redirect: (context, state) {
-      final isAuth = authState.isAuthenticated;
+      final authState = ref.read(authProvider);
+      final user = authState.user;
+      final isAuth = user != null && user.emailConfirmedAt != null;
       final isLoading = authState.loading;
 
-      // Don't redirect while the auth state is still resolving.
       if (isLoading) return null;
 
       final loc = state.matchedLocation;
-      final isAuthRoute = loc == Routes.splash ||
-          loc == Routes.login ||
-          loc == Routes.onboarding;
+      final isPublicRoute =
+          loc == Routes.splash || loc == Routes.login;
 
-      if (!isAuth && !isAuthRoute) return Routes.login;
+      if (!isAuth && !isPublicRoute) return Routes.login;
       return null;
     },
     routes: [
@@ -79,12 +80,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const RideSummaryScreen(),
       ),
       GoRoute(
-        path: Routes.minigame,
-        builder: (context, state) => MinigameLobbyScreen(
-          gameType: state.pathParameters['gameType'] ?? 'basketball',
-        ),
-      ),
-      GoRoute(
         path: Routes.plannedRouteEditor,
         builder: (context, state) => PlannedRouteEditorScreen(
           routeId: state.uri.queryParameters['routeId'],
@@ -94,11 +89,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, state, child) => MainShell(child: child),
         routes: [
-          GoRoute(path: Routes.map,         builder: (_, __) => const MapScreen()),
-          GoRoute(path: Routes.feed,        builder: (_, __) => const FeedScreen()),
+          GoRoute(path: Routes.map, builder: (_, __) => const MapScreen()),
+          GoRoute(path: Routes.feed, builder: (_, __) => const FeedScreen()),
           GoRoute(path: Routes.leaderboard, builder: (_, __) => const LeaderboardScreen()),
-          GoRoute(path: Routes.profile,     builder: (_, __) => const ProfileScreen()),
-          GoRoute(path: Routes.settings,    builder: (_, __) => const SettingsScreen()),
+          GoRoute(path: Routes.profile, builder: (_, __) => const ProfileScreen()),
+          GoRoute(path: Routes.settings, builder: (_, __) => const SettingsScreen()),
         ],
       ),
     ],

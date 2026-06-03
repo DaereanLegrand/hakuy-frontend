@@ -3,12 +3,62 @@
 ## Authentication Flow
 
 ```
-User → SplashScreen (2200ms) → SupabaseConfig.currentUser == null → LoginScreen → AuthNotifier.signIn/signUp → Supabase Auth
-                                                                  → user exists → Query profiles.onboarding_complete
-                                                                                  → false → OnboardingScreen (4-step wizard) → UPDATE profiles
-                                                                                  → true → check TrackingNotifier.hasActiveRide()
-                                                                                           → recovery? → set pendingRecoveryRideIdProvider = 'recovery'
-                                                                                           → MapScreen (Main Shell)
+User → SplashScreen (2200ms) → SupabaseConfig.currentUser == null → LoginScreen
+    → Sign In    → AuthNotifier.signInWithEmail → Supabase Auth
+                    → routeAfterAuth → onboarding? → OnboardingScreen → MapScreen
+                    → routeAfterAuth → done → MapScreen (Main Shell)
+    → Sign Up    → AuthNotifier.sendOtp(email) → Supabase sends 6-digit OTP via email
+                    → OtpVerificationScreen (enter code, auto-submit on 6 digits)
+                    → AuthNotifier.verifyOtp(email, token, password) → Supabase verifies OTP
+                    → updateUser(password) → session created → onboarding? → OnboardingScreen
+    → user exists → onboarding_complete?
+                      → false → OnboardingScreen (4-step wizard) → UPDATE profiles → MapScreen
+                      → true → check TrackingNotifier.hasActiveRide()
+                               → recovery? → set pendingRecoveryRideIdProvider = 'recovery'
+                               → MapScreen (Main Shell)
+```
+
+**Note:** The GoRouter redirect guard (`app_router.dart:49`) additionally checks `user.emailConfirmedAt != null`. A session with `User` object alone is insufficient — the email must be confirmed (or OTP-verified) to access auth-only routes.
+
+### OTP Verification Flow (Detailed)
+
+```
+Register:
+  1. LoginScreen (signup mode) → AuthNotifier.sendOtp(email)
+     → calls Supabase.auth.signInWithOtp(email: email, shouldCreateUser: true)
+     → creates auth user if new (triggers handle_new_user → INSERT profiles)
+     → sends 6-digit OTP to email (visible in Mailpit :54324 locally)
+     → NO session created yet (user is NOT authenticated)
+     → client-side 120s resend cooldown starts (AnimationController)
+  2. Push OtpVerificationScreen via `Navigator.push(MaterialPageRoute(...))`
+     with email+password as constructor parameters (not a GoRouter route)
+     → initState: AnimationController (120s), _loadRateLimit(), _startCooldown()
+     → 120s countdown runs silently in background (no UI shown yet)
+  3. User enters 6-digit code (auto-submits on 6 digits)
+     → AuthNotifier.verifyOtp(email, token, password):
+       a. Supabase.auth.verifyOTP(email, token, type: OtpType.email) → creates session
+       b. Supabase.auth.updateUser(UserAttributes(password: password)) → sets password
+       c. Update auth state with user → user is now authenticated
+  4. routeAfterAuth: check profiles.onboarding_complete → /onboarding or /map
+
+Errors during verify:
+  - Server rate-limit (429): _blockedUntilEpochMs set, 5min Timer-based cooldown starts
+  - Wrong OTP: _registerFailedAttempt() increments counter, at 5 → block (5min)
+  - _error is ONLY set for non-cooldown errors: all others show "El codigo es erróneo."
+  - Cooldown/block messages are DYNAMIC (rendered by build, tick in real time, auto-disappear)
+
+Resend:
+  - Button always enabled (unless blocked from too many wrong codes)
+  - If pressed during 120s cooldown → _hasPressedResend = true → build shows
+    "Limite de envio alcanzado. Espera MM:SS e intenta de nuevo." (dynamic, live countdown)
+  - If pressed after 120s → AuthNotifier.resendOtp(email) → signInWithOtp(...) → resets cooldown
+  - Server rate-limit on resend: same 5min block setup (Timer-based, live countdown)
+
+Rate-limit state (client-side, SharedPreferences):
+  - _maxAttempts = 5 (otpRateLimitMaxAttempts, per email, persistent across screen loads)
+  - _cooldownSeconds = 300 (otpRateLimitCooldownSec, — "Demasiados intentos" message)
+  - After 5 wrong OTPs → blocked for 5 minutes → build shows
+    "Demasiados intentos. Intenta de nuevo en MM:SS." (dynamic, live countdown in orange)
 ```
 
 ### Deep Link Handling (Apple Sign-In)
@@ -77,19 +127,32 @@ MapScreen (ConsumerStatefulWidget)
 ### Trail Rendering (ThanosaTrailPainter)
 Per-point algorithm: dynamic buffer (speed×15, 100-800m) → age ratio → culling → pixel size lerp → quadratic opacity → color lerp by intensity → jitter scatter → offscreen culling → Beast glow via MaskFilter.blur → RRect draw
 
-## Prisma Fetch (Radius-Based) & Collection Flow
+## Prisma Generation (Client-Side, Seed-Based) & Collection Flow
 
-*(Source refs: [MAPD-013], [MAPD-013B], [MAPD-013C], [MAPD-016], [MAPS-007], [MAPS-008], [PROF-005], [MAPS-020], [MAPS-014])*
+*(Source refs: dailySeedProvider, PrismaGenerator, [MAPD-013B], [MAPD-016], [MAPS-007], [MAPS-008], [PROF-005], [MAPS-020], [MAPS-014])*
 
-### Radius-Based Fetch (Player Position)
+### Seed Fetch
+```
+App startup (post-auth):
+  → dailySeedProvider fetches today's seed from daily_prisma_seeds table
+    → If null → show error dialog ("No se pudieron cargar los shards")
+    → If loaded → seed becomes available for prisma generation
+```
+
+### Client-Side Prisma Generation (Player Position)
 ```
 Every GPS position update:
-  → MapDataNotifier.refreshPrismasIfNeeded(pos) [MAPD-013B]
-    → Check: user moved ≥ prismaRefreshThreshold (RADIUS/2) since last DB fetch?
-        → YES → call get_prismas_in_radius(pos, prismaFetchRadius=RADIUS×1.5) RPC [MAPD-013]
-                  → server uses GiST index on prismas.location [idx_prismas_location]
-                  → returns prismas within 1.5× RADIUS of player
-                  → refresh cooldowns for new prisma set
+  → MapDataNotifier.refreshPrismasIfNeeded(pos, seed) [MAPD-013B]
+    → Check: user moved ≥ prismaRefreshThreshold (RADIUS/2) since last generation?
+        → YES → PrismaGenerator.generate(seed, center=pos, radiusM=1000)
+                  → Converts pos to Web Mercator (EPSG:3857) projected coords
+                  → Determines overlapping 500m grid cells
+                  → For each cell (cx, cy) and index i in 0..1:
+                      combinedSeed = hashCombine(seed, cx, cy, i)
+                      PRNG seeded → deterministic position in cell, rarity, shard, shape, UUID
+                      UUID = uuid_v5(namespace, "juega:seed:cx:cy:i") — same on all clients
+                  → Filters prismas >1000m from user
+                  → Returns List<PrismaItem>
         → NO  → use cached prisma list
     → Filter cached prismas to prismaViewRadius (RADIUS = 1000m default)
     → Update MapDataState.prismas (visible set)
@@ -101,31 +164,32 @@ First GPS fix:
 
 ### Collection Trigger
 ```
-User within 50m of a visible prisma
+User within prismaCollectRadiusMeters (50m) of a visible prisma [CONST-006C]
   → MapScreen._checkProximity(LatLng) [MAPS-007]
     → for each prisma:
         ├─ isPrismaOnCooldown? → skip [MAPD-008]
         ├─ in _collectingPrismaIds? → skip
-        └─ dist ≤ 50m → _triggerPrismaCollect [MAPS-008]
+        └─ dist ≤ prismaCollectRadiusMeters → _triggerPrismaCollect [MAPS-008]
 
   → _triggerPrismaCollect(prismaId, shardValue, respawnHours):
       1. Guard: reject if on cooldown or already collecting
       2. setState → _collectingPrismaIds.add(prismaId)
-      3. Persist immediately:
-         a. MapDataNotifier.collectPrisma(...) [MAPD-016]
-            → Optimistic cooldown → DB upsert → shard inc
-         b. ProfileNotifier.incrementLocalShards() [PROF-005]
-            → Only on DB success
+       3. Persist immediately:
+          a. MapDataNotifier.collectPrisma(...) [MAPD-016]
+             → Optimistic cooldown → DB upsert user_prisma_collections
+               (includes respawn_hours) → RPC increment_prisma_shards
+          b. ProfileNotifier.incrementLocalShards() [PROF-005]
+             → Only on DB success
       4. _PrismaMarker coin-flip animation (1.2s) [MAPS-020]
       5. Animation ends → remove from _collectingPrismaIds
 
    → MapDataNotifier.collectPrisma(id, shardValue, respawnHours):
-      1. Guard: _collecting dedup Set + cooldown check
-      2. Optimistic: sets PrismaCooldown immediately (UI ghosts marker)
-      3. DB upsert → user_prisma_collections (on conflict user_id+prisma_id)
-      4. DB RPC → increment_prisma_shards (atomic, SECURITY DEFINER)
-      5. social_feed insert → insertPrismaFeedEvent(isPublic: false) (private, non-critical, isolated try/catch)
-      6. On critical DB failure → revert optimistic cooldown so user can retry
+       1. Guard: _collecting dedup Set + cooldown check
+       2. Optimistic: sets PrismaCooldown immediately (UI ghosts marker)
+       3. DB upsert → user_prisma_collections (on conflict user_id+prisma_id)
+          — prisma_id is a deterministic UUID computed client-side
+       4. DB RPC → increment_prisma_shards (atomic, SECURITY DEFINER)
+       5. On critical DB failure → revert optimistic cooldown so user can retry
 ```
 
 ### Cooldown Lifecycle
@@ -159,7 +223,7 @@ FeedScreen (ConsumerWidget)
   → CustomScrollView → RefreshIndicator → SliverList → _FeedCard
     → SocialFeedNotifier.fetchFeed() → Supabase query (social_feed + profiles join)
     → Real data with pagination (20 per page), pull-to-refresh, loadMore cursor
-    → Card types: ride_complete, prisma_earned, minigame_won
+     → Card types: ride_complete
 ```
 
 **Current:** Feed queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated with compound cursor (timestamp + id).
@@ -184,8 +248,6 @@ Three categories:
 - **Velocidad:** Entries sorted by `maxSpeedKmh` descending. Podium/rows display speed in km/h.
 - **Distancia:** Entries sorted by `totalDistanceM` descending. Podium/rows display distance in km.
 - **Puntaje:** Entries sorted by composite `score` descending. Podium/rows display score in pts.
-
-
 
 ## Privacy Zone Flow
 

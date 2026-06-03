@@ -7,9 +7,10 @@
 | Auth | Supabase Auth | `AuthState` | `auth.users` | Implicit (onAuthStateChange) |
 | Profile | Supabase DB | `ProfileState` | `profiles` | No |
 | Tracking | Device Sensors | `TrackingState` | `rides`, `trail_segments` | No (local only) |
-| Map Data | Supabase DB | `MapDataState` | `prismas`, `pit_stops`, `user_prisma_collections` | No |
+| Map Data | Client-side from daily seed | `MapDataState` | `daily_prisma_seeds`, `pit_stops`, `user_prisma_collections` | No |
 | Map Trails | Supabase DB + Sensors | `TrackingState.points` | `public_trails` view | No |
 | Prisma Cooldowns | Supabase DB | `MapDataState.prismaCooldowns` | `user_prisma_collections` | No |
+| Prisma Seed | Supabase DB | `dailySeedProvider` | `daily_prisma_seeds` | No |
 | Social Feed | Supabase DB | `List<FeedItem>` | `social_feed` | No |
 | Leaderboard | Supabase DB (RPC) | `List<LeaderboardEntry>` | `get_monthly_leaderboard()` RPC | No |
 | Avatar | Supabase Storage | `ProfileState.profile['avatar_url']` | `storage.objects` | No |

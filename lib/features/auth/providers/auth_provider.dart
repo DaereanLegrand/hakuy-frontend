@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/router/app_router.dart';
 import '../../../shared/services/supabase_config.dart';
 
 // ── Auth State ────────────────────────────────────────────────────────────────
@@ -25,9 +26,12 @@ class AuthState {
 // ── Auth Notifier ─────────────────────────────────────────────────────────────
 // [AUTH-002]
 class AuthNotifier extends StateNotifier<AuthState> {
+  bool _suppressAuthEvents = false;
+
   AuthNotifier() : super(AuthState(user: SupabaseConfig.currentUser)) {
     // Listen to auth changes from Supabase
     SupabaseConfig.client.auth.onAuthStateChange.listen((data) {
+      if (_suppressAuthEvents) return;
       state = state.copyWith(user: data.session?.user);
     });
   }
@@ -50,19 +54,55 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  // [AUTH-004]
-  Future<void> signUpWithEmail(String email, String password) async {
+  // [AUTH-004] Sends a 6-digit OTP to the user's email for signup verification.
+  /// Creates the auth user if not yet registered (triggers handle_new_user).
+  /// Does NOT create a session — the user is not authenticated until verifyOtp succeeds.
+  Future<void> sendOtp(String email) async {
+    _suppressAuthEvents = true;
     state = state.copyWith(loading: true);
     try {
-      final res = await SupabaseConfig.client.auth.signUp(
+      await SupabaseConfig.client.auth.signInWithOtp(
         email: email,
-        password: password,
+        shouldCreateUser: true,
       );
-      state = state.copyWith(user: res.user, loading: false);
+      _suppressAuthEvents = false;
+      state = state.copyWith(loading: false);
     } on AuthException catch (e) {
+      _suppressAuthEvents = false;
       state = state.copyWith(loading: false, error: e.message);
       rethrow;
     }
+  }
+
+  // [AUTH-004b] Verifies the OTP, creates a session, and sets the password.
+  Future<void> verifyOtp(String email, String token, String password) async {
+    state = state.copyWith(loading: true);
+    try {
+      await SupabaseConfig.client.auth.verifyOTP(
+        email: email,
+        token: token,
+        type: OtpType.email,
+      );
+      await SupabaseConfig.client.auth.updateUser(
+        UserAttributes(password: password),
+      );
+      _suppressAuthEvents = false;
+      final user = SupabaseConfig.client.auth.currentUser;
+      state = AuthState(user: user, loading: false);
+    } catch (e) {
+      _suppressAuthEvents = false;
+      await SupabaseConfig.client.auth.signOut();
+      state = state.copyWith(loading: false, error: e.toString());
+      rethrow;
+    }
+  }
+
+  // [AUTH-004c] Re-sends OTP for signup (for the "resend" button).
+  Future<void> resendOtp(String email) async {
+    await SupabaseConfig.client.auth.signInWithOtp(
+      email: email,
+      shouldCreateUser: false,
+    );
   }
 
   // ── Google Auth ───────────────────────────────────────────
@@ -108,9 +148,55 @@ class AuthNotifier extends StateNotifier<AuthState> {
   // ── Sign Out ───────────────────────────────────────────────
   // [AUTH-007]
   Future<void> signOut() async {
+    _suppressAuthEvents = false;
     await SupabaseConfig.client.auth.signOut();
     await _googleSignIn.signOut();
     state = const AuthState();
+  }
+
+  // ── Helpers ───────────────────────────────────────────────
+  /// Queries profiles.onboarding_complete and returns the next route.
+  /// Returns `Routes.map` if onboarding is done, `Routes.onboarding` otherwise (or null if no user).
+  static Future<String?> routeAfterAuth() async {
+    final user = SupabaseConfig.currentUser;
+    if (user == null) return null;
+    try {
+      final profile = await SupabaseConfig.client
+          .from('profiles')
+          .select('onboarding_complete')
+          .eq('id', user.id)
+          .single();
+      return (profile['onboarding_complete'] as bool?) == true
+          ? Routes.map
+          : Routes.onboarding;
+    } catch (_) {
+      return Routes.onboarding;
+    }
+  }
+
+  /// Returns true if the error indicates an expired OTP token.
+  static bool isExpiredOtpError(Object error) {
+    if (error is AuthException) {
+      return error.code == 'otp_expired';
+    }
+    return false;
+  }
+
+  /// Returns true if the error is a Supabase rate limit (email sent, OTP verification, frequency).
+  static bool isRateLimitError(Object error) {
+    if (error is AuthException) {
+      return error.code == 'over_request_rate_limit' ||
+             error.code == 'over_email_send_rate_limit' ||
+             error.code == 'over_sms_send_rate_limit';
+    }
+    return false;
+  }
+
+  static bool isInvalidCredentialsError(Object error) {
+    if (error is AuthException) {
+      return error.code == 'invalid_credentials';
+    }
+    return false;
   }
 }
 

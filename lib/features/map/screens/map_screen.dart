@@ -22,6 +22,8 @@ import '../../tracking/providers/recovery_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../painters/trail_painter.dart';
 import '../providers/map_data_provider.dart';
+import '../providers/seed_provider.dart';
+import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/widgets/premium_card.dart';
 
 final _log = AppLogger('MapScreen');
@@ -44,6 +46,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   // Tracks prisma IDs currently playing the coin-flip collect animation
   final Set<String> _collectingPrismaIds = {};
+  bool _shownSeedError = false;
 
   @override
   void initState() {
@@ -54,6 +57,30 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       ref.read(profileProvider.notifier).fetchProfile();
       _checkRecovery();
     });
+  }
+
+  void _showSeedErrorDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: JuegaColors.darkSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Error',
+          style: AppTypography.headlineSmall(JuegaColors.error)),
+        content: Text(
+          'No se pudieron cargar los shards. Error interno.',
+          style: AppTypography.bodyMedium(JuegaColors.darkTextMuted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text('Entendido',
+              style: AppTypography.labelMedium(JuegaColors.lightAccent)),
+          ),
+        ],
+      ),
+    );
   }
 
   // [MAPS-022] _checkRecovery — on mount, prompts the user to continue or discard a tracking session that was in progress when the app was last closed.
@@ -98,26 +125,103 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
-  // [MAPS-003] _initLocation — requests GPS permission and starts position stream.
+  // [MAPS-003] _initLocation — requests foreground GPS permission via shared service, then seeds position and starts stream.
   Future<void> _initLocation() async {
-    final granted = await _requestLocationPermission();
+    final granted = await LocationPermissionService.ensureForegroundPermission();
     if (!granted) return;
     await _getCurrentPosition();
     _startPositionStream();
   }
 
-  // [MAPS-004] _requestLocationPermission — checks and requests GPS permission.
-  Future<bool> _requestLocationPermission() async {
-    try {
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      return permission == LocationPermission.whileInUse ||
-          permission == LocationPermission.always;
-    } catch (e) {
-      return false;
+  // [MAPS-004] _handleStartTracking — gates navigation to tracking behind background permission check.
+  Future<void> _handleStartTracking() async {
+    final perm = await Geolocator.checkPermission();
+
+    if (perm == LocationPermission.always) {
+      if (mounted) context.push(Routes.tracking);
+      return;
     }
+
+    if (perm == LocationPermission.denied ||
+        perm == LocationPermission.deniedForever) {
+      if (mounted) _showLocationDeniedDialog();
+      return;
+    }
+
+    final upgraded =
+        await LocationPermissionService.ensureBackgroundPermission();
+    if (!mounted) return;
+
+    if (upgraded) {
+      context.push(Routes.tracking);
+    } else {
+      _showBackgroundUpgradeDialog();
+    }
+  }
+
+  void _showLocationDeniedDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: JuegaColors.darkSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Acceso a ubicación requerido',
+            style: AppTypography.headlineSmall(JuegaColors.lightPrimary)),
+        content: Text(
+          'Para registrar rutas necesitamos acceso a tu ubicación. '
+          'Ve a Configuración para habilitarlo.',
+          style: AppTypography.bodyMedium(JuegaColors.lightTextMuted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child:
+                Text('Cancelar', style: TextStyle(color: JuegaColors.lightTextMuted)),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Geolocator.openLocationSettings();
+            },
+            child: Text('Ir a Configuración',
+                style: TextStyle(color: JuegaColors.lightAccent)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showBackgroundUpgradeDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: JuegaColors.darkSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Ubicación en segundo plano',
+            style: AppTypography.headlineSmall(JuegaColors.lightPrimary)),
+        content: Text(
+          'Para registrar rutas cuando la app está en segundo plano, '
+          'necesitamos acceso a ubicación siempre. '
+          'Ve a Configuración para cambiarlo.',
+          style: AppTypography.bodyMedium(JuegaColors.lightTextMuted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child:
+                Text('Cancelar', style: TextStyle(color: JuegaColors.lightTextMuted)),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Geolocator.openLocationSettings();
+            },
+            child: Text('Ir a Configuración',
+                style: TextStyle(color: JuegaColors.lightAccent)),
+          ),
+        ],
+      ),
+    );
   }
 
   // [MAPS-005] _getCurrentPosition — gets a single GPS fix to seed the map position.
@@ -132,7 +236,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     }
   }
 
-  // [MAPS-006] _startPositionStream — subscribes to GPS updates, triggers radius-based prisma refresh and proximity checks.
+  // [MAPS-006] _startPositionStream — subscribes to GPS updates, triggers prisma generation and proximity checks.
   void _startPositionStream() {
     _positionSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
@@ -144,7 +248,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         if (mounted) {
           final latLng = LatLng(pos.latitude, pos.longitude);
           setState(() => _gpsPosition = latLng);
-          ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(latLng);
+          final seed = ref.read(dailySeedProvider).valueOrNull;
+          if (seed != null) {
+            ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(latLng, seed);
+          }
           ref.read(mapDataProvider.notifier).refreshPublicTrailsIfNeeded();
           _checkProximity(latLng);
         }
@@ -182,7 +289,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         prisma.location.longitude,
       );
       _log.info('  ${prisma.rarity} dist=${dist.toStringAsFixed(1)}m');
-      if (dist <= 50.0) {
+      if (dist <= AppConstants.prismaCollectRadiusMeters) {
         _triggerPrismaCollect(prisma.id, prisma.shardValue, prisma.respawnHours, rarity: prisma.rarity);
       }
     }
@@ -309,6 +416,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   void dispose() {
+    debugPrint('[JUEGA][SCREEN]: MapScreen destroyed');
     _positionSub?.cancel();
     _mapController.dispose();
     super.dispose();
@@ -400,6 +508,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(dailySeedProvider, (_, next) {
+      if (next is AsyncData && next.value != null && _gpsPosition != null && mounted) {
+        ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(_gpsPosition!, next.value!);
+      }
+      if (next is AsyncError && mounted && !_shownSeedError) {
+        _shownSeedError = true;
+        _showSeedErrorDialog();
+      }
+    });
+
     final trackingState = ref.watch(trackingProvider);
     final mapDataState  = ref.watch(mapDataProvider);
     final themeData     = Theme.of(context);
@@ -463,6 +581,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       point: p.location,
       width: 40,
       height: 48,
+      rotate: true,
       child: _PitStopMarker(
         type: p.type,
         name: p.name,
@@ -486,6 +605,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         point: p.location,
         width: 36,
         height: 36,
+        rotate: true,
         child: _PrismaMarker(
           rarity: p.rarity,
           isGhosted: isOnCooldown && !isCollecting,
@@ -659,7 +779,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 _StartStopButton(
                   status: trackingState.status,
                   isBeast: isBeast,
-                  onTap: () => context.push(Routes.tracking),
+                  onTap: () => _handleStartTracking(),
                 ),
               ],
             ),

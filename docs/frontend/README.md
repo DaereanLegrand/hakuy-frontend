@@ -1,6 +1,6 @@
 # Juega! — Frontend Overview
 
-> **Version:** 1.0.1+5
+> **Version:** 1.0.2+6
 > **Flutter SDK:** ^3.5.0
 > **Last Updated:** 2026-05-06
 
@@ -84,6 +84,8 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 lib/
 ├── main.dart                          # App entry point
 ├── core/                              # Cross-cutting concerns
+│   ├── config/
+│   │   └── app_config.dart            # App configuration (OTP cooldowns, rate limits)
 │   ├── constants/
 │   │   └── app_constants.dart         # App-wide constants [CONST-*]
 │   ├── router/
@@ -98,7 +100,7 @@ lib/
 ├── features/                          # Vertical feature slices
 │   ├── auth/
 │   │   ├── providers/auth_provider.dart   # [AUTH-*]
-│   │   └── screens/ (splash, login, onboarding)
+│   │   └── screens/ (splash, login, verify_email, onboarding)
 │   ├── leaderboard/
 │   │   ├── providers/leaderboard_provider.dart # [LEAD-*]
 │   │   └── screens/leaderboard_screen.dart
@@ -106,8 +108,7 @@ lib/
 │   │   ├── painters/trail_painter.dart
 │   │   ├── providers/map_data_provider.dart # [MAPD-*]
 │   │   ├── screens/map_screen.dart          # [MAPS-*]
-│   ├── minigames/
-│   │   └── screens/minigame_lobby_screen.dart
+│   ├── minigames/ (removed)
 │   ├── profile/
 │   │   ├── providers/profile_provider.dart  # [PROF-*]
 │   │   ├── screens/profile_screen.dart
