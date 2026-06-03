@@ -47,6 +47,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   // Tracks prisma IDs currently playing the coin-flip collect animation
   final Set<String> _collectingPrismaIds = {};
   bool _shownSeedError = false;
+  bool _locationAttempted = false;
 
   @override
   void initState() {
@@ -128,9 +129,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   // [MAPS-003] _initLocation — requests foreground GPS permission via shared service, then seeds position and starts stream.
   Future<void> _initLocation() async {
     final granted = await LocationPermissionService.ensureForegroundPermission();
-    if (!granted) return;
-    await _getCurrentPosition();
-    _startPositionStream();
+    if (granted) {
+      await _getCurrentPosition();
+      _startPositionStream();
+    }
+    if (mounted) setState(() => _locationAttempted = true);
   }
 
   // [MAPS-004] _handleStartTracking — gates navigation to tracking behind background permission check.
@@ -517,6 +520,19 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         _showSeedErrorDialog();
       }
     });
+
+    if (!_locationAttempted) {
+      final isDarkCheck = Theme.of(context).brightness == Brightness.dark;
+      return Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(
+            color: isDarkCheck
+                ? JuegaColors.darkAccentBright
+                : JuegaColors.lightAccent,
+          ),
+        ),
+      );
+    }
 
     final trackingState = ref.watch(trackingProvider);
     final mapDataState  = ref.watch(mapDataProvider);

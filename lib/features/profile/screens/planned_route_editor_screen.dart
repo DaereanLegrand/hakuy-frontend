@@ -35,6 +35,7 @@ class _PlannedRouteEditorScreenState
   String? _existingName;
   String? _existingDesc;
   LatLng? _userPosition;
+  bool _locationAttempted = false;
 
   @override
   void initState() {
@@ -58,25 +59,21 @@ class _PlannedRouteEditorScreenState
         _existingDesc = route.description;
         _nameController.text = _existingName ?? '';
         _descController.text = _existingDesc ?? '';
-        if (_points.isNotEmpty) {
-          _mapController.move(
-            LatLng(_points.first.latitude, _points.first.longitude),
-            14.0,
-          );
-        }
       });
     }
   }
 
   Future<void> _initUserPosition() async {
     final granted = await LocationPermissionService.ensureForegroundPermission();
-    if (!granted || !mounted) return;
-    try {
-      final pos = await Geolocator.getCurrentPosition();
-      if (mounted) {
-        setState(() => _userPosition = LatLng(pos.latitude, pos.longitude));
-      }
-    } catch (_) {}
+    if (granted && mounted) {
+      try {
+        final pos = await Geolocator.getCurrentPosition();
+        if (mounted) {
+          _userPosition = LatLng(pos.latitude, pos.longitude);
+        }
+      } catch (_) {}
+    }
+    if (mounted) setState(() => _locationAttempted = true);
   }
 
   @override
@@ -260,6 +257,15 @@ class _PlannedRouteEditorScreenState
     final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
     final accent =
         isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+
+    if (_points.isEmpty && (_isEditing || !_locationAttempted)) {
+      return Scaffold(
+        backgroundColor: bg,
+        body: Center(
+          child: CircularProgressIndicator(color: accent),
+        ),
+      );
+    }
 
     const fallbackDarkUrl =
         'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png';
