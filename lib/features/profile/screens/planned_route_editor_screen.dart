@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../shared/services/location_permission_service.dart';
@@ -35,11 +36,11 @@ class _PlannedRouteEditorScreenState
   String? _existingName;
   String? _existingDesc;
   LatLng? _userPosition;
-  bool _locationAttempted = false;
 
   @override
   void initState() {
     super.initState();
+    _loadCachedPosition();
     if (widget.routeId != null) {
       _isEditing = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -59,21 +60,49 @@ class _PlannedRouteEditorScreenState
         _existingDesc = route.description;
         _nameController.text = _existingName ?? '';
         _descController.text = _existingDesc ?? '';
+        if (_points.isNotEmpty) {
+          _mapController.move(
+            LatLng(_points.first.latitude, _points.first.longitude),
+            14.0,
+          );
+        }
+      });
+    }
+  }
+
+  Future<void> _loadCachedPosition() async {
+    final prefs = await SharedPreferences.getInstance();
+    final lat = prefs.getDouble('cached_lat');
+    final lng = prefs.getDouble('cached_lng');
+    if (lat != null && lng != null && mounted) {
+      final cached = LatLng(lat, lng);
+      setState(() => _userPosition = cached);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _mapController.move(cached, AppConstants.defaultMapZoom);
       });
     }
   }
 
   Future<void> _initUserPosition() async {
     final granted = await LocationPermissionService.ensureForegroundPermission();
-    if (granted && mounted) {
-      try {
-        final pos = await Geolocator.getCurrentPosition();
-        if (mounted) {
-          _userPosition = LatLng(pos.latitude, pos.longitude);
-        }
-      } catch (_) {}
-    }
-    if (mounted) setState(() => _locationAttempted = true);
+    if (!granted || !mounted) return;
+    try {
+      final pos = await Geolocator.getCurrentPosition();
+      if (mounted) {
+        final latLng = LatLng(pos.latitude, pos.longitude);
+        setState(() => _userPosition = latLng);
+        _saveCachedPosition(latLng);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _mapController.move(latLng, AppConstants.defaultMapZoom);
+        });
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _saveCachedPosition(LatLng pos) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('cached_lat', pos.latitude);
+    await prefs.setDouble('cached_lng', pos.longitude);
   }
 
   @override
@@ -257,15 +286,6 @@ class _PlannedRouteEditorScreenState
     final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
     final accent =
         isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-
-    if (_points.isEmpty && (_isEditing || !_locationAttempted)) {
-      return Scaffold(
-        backgroundColor: bg,
-        body: Center(
-          child: CircularProgressIndicator(color: accent),
-        ),
-      );
-    }
 
     const fallbackDarkUrl =
         'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png';

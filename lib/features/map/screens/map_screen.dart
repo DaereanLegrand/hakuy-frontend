@@ -47,11 +47,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   // Tracks prisma IDs currently playing the coin-flip collect animation
   final Set<String> _collectingPrismaIds = {};
   bool _shownSeedError = false;
-  bool _locationAttempted = false;
 
   @override
   void initState() {
     super.initState();
+    _loadCachedPosition();
     _initLocation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(mapDataProvider.notifier).fetchAll();
@@ -129,11 +129,28 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   // [MAPS-003] _initLocation — requests foreground GPS permission via shared service, then seeds position and starts stream.
   Future<void> _initLocation() async {
     final granted = await LocationPermissionService.ensureForegroundPermission();
-    if (granted) {
-      await _getCurrentPosition();
-      _startPositionStream();
+    if (!granted) return;
+    await _getCurrentPosition();
+    _startPositionStream();
+  }
+
+  Future<void> _loadCachedPosition() async {
+    final prefs = await SharedPreferences.getInstance();
+    final lat = prefs.getDouble('cached_lat');
+    final lng = prefs.getDouble('cached_lng');
+    if (lat != null && lng != null && mounted) {
+      final cached = LatLng(lat, lng);
+      setState(() => _gpsPosition = cached);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _mapController.move(cached, AppConstants.defaultMapZoom);
+      });
     }
-    if (mounted) setState(() => _locationAttempted = true);
+  }
+
+  Future<void> _saveCachedPosition(LatLng pos) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('cached_lat', pos.latitude);
+    await prefs.setDouble('cached_lng', pos.longitude);
   }
 
   // [MAPS-004] _handleStartTracking — gates navigation to tracking behind background permission check.
@@ -232,7 +249,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     try {
       final pos = await Geolocator.getCurrentPosition();
       if (mounted) {
-        setState(() => _gpsPosition = LatLng(pos.latitude, pos.longitude));
+        final latLng = LatLng(pos.latitude, pos.longitude);
+        setState(() => _gpsPosition = latLng);
+        _saveCachedPosition(latLng);
       }
     } catch (e) {
       // GPS unavailable — keep null
@@ -251,6 +270,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         if (mounted) {
           final latLng = LatLng(pos.latitude, pos.longitude);
           setState(() => _gpsPosition = latLng);
+          _saveCachedPosition(latLng);
           final seed = ref.read(dailySeedProvider).valueOrNull;
           if (seed != null) {
             ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(latLng, seed);
@@ -520,19 +540,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         _showSeedErrorDialog();
       }
     });
-
-    if (!_locationAttempted) {
-      final isDarkCheck = Theme.of(context).brightness == Brightness.dark;
-      return Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(
-            color: isDarkCheck
-                ? JuegaColors.darkAccentBright
-                : JuegaColors.lightAccent,
-          ),
-        ),
-      );
-    }
 
     final trackingState = ref.watch(trackingProvider);
     final mapDataState  = ref.watch(mapDataProvider);
