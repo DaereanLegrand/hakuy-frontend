@@ -7,6 +7,7 @@ import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../map/providers/map_data_provider.dart';
 
@@ -62,6 +63,7 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
 
   @override
   Widget build(BuildContext context) {
+    final themeState = ref.watch(themeProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final ext = Theme.of(context).extension<JuegaThemeExtension>()!;
     final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
@@ -101,7 +103,7 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
       ),
       children: [
         VectorTileLayer(
-          key: ValueKey(isDark),
+          key: ValueKey(themeState.effectiveTheme.name),
           tileProviders: TileProviders({'protomaps': tileProvider}),
           theme: mapTheme,
           maximumZoom: 19,

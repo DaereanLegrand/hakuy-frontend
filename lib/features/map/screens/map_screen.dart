@@ -543,6 +543,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       }
     });
 
+    final themeState    = ref.watch(themeProvider);
     final trackingState = ref.watch(trackingProvider);
     final mapDataState  = ref.watch(mapDataProvider);
     final themeData     = Theme.of(context);
@@ -658,7 +659,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ),
             children: [
               VectorTileLayer(
-                key: ValueKey(isDark),
+                key: ValueKey(themeState.effectiveTheme.name),
                 tileProviders: TileProviders({'protomaps': tileProvider}),
                 theme: mapTheme,
                 maximumZoom: 19,

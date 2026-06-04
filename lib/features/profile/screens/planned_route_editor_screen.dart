@@ -13,6 +13,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../providers/planned_route_provider.dart';
 
@@ -282,6 +283,7 @@ class _PlannedRouteEditorScreenState
 
   @override
   Widget build(BuildContext context) {
+    final themeState = ref.watch(themeProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
     final text = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
@@ -388,7 +390,7 @@ class _PlannedRouteEditorScreenState
             ),
             children: [
               VectorTileLayer(
-                key: ValueKey(isDark),
+                key: ValueKey(themeState.effectiveTheme.name),
                 tileProviders: TileProviders({'protomaps': tileProvider}),
                 theme: mapTheme,
                 maximumZoom: 19,
