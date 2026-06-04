@@ -579,6 +579,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     }
 
     final mapTheme = isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
+    final resolvedTheme = mapTheme.copyWith(id: isDark ? 'dark_v4' : 'light_v4');
     final tileProvider = NetworkVectorTileProvider(
       urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
       maximumZoom: 15,
@@ -661,7 +662,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               VectorTileLayer(
                 key: ValueKey(themeState.effectiveTheme.name),
                 tileProviders: TileProviders({'protomaps': tileProvider}),
-                theme: mapTheme,
+                theme: resolvedTheme,
                 maximumZoom: 19,
               ),
               // Outer radius: 50m — prisma collection range
