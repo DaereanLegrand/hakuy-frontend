@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vector_map_tiles/vector_map_tiles.dart';
+import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -287,12 +289,11 @@ class _PlannedRouteEditorScreenState
     final accent =
         isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
 
-    const fallbackDarkUrl =
-        'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png';
-    const fallbackLightUrl =
-        'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-    const subdomains = ['a', 'b', 'c', 'd'];
-    final tileUrl = isDark ? fallbackDarkUrl : fallbackLightUrl;
+    final mapTheme = isDark ? ProtomapsThemes.darkV3() : ProtomapsThemes.lightV3();
+    final tileProvider = NetworkVectorTileProvider(
+      urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
+      maximumZoom: 19,
+    );
 
     final center = _points.isNotEmpty
         ? LatLng(_points.first.latitude, _points.first.longitude)
@@ -385,11 +386,9 @@ class _PlannedRouteEditorScreenState
               onTap: (tapPos, latLng) => _addPoint(latLng),
             ),
             children: [
-              TileLayer(
-                urlTemplate: tileUrl,
-                subdomains: subdomains,
-                userAgentPackageName: 'com.qallariy',
-                retinaMode: true,
+              VectorTileLayer(
+                tileProviders: TileProviders({'default': tileProvider}),
+                theme: mapTheme,
               ),
               if (polylines.isNotEmpty)
                 PolylineLayer(polylines: polylines),

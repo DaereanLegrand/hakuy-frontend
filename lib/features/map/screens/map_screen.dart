@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vector_map_tiles/vector_map_tiles.dart';
+import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
@@ -575,10 +577,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       }
     }
 
-    const fallbackDarkUrl = 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png';
-    const fallbackLightUrl = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-    final tileUrl = isDark ? fallbackDarkUrl : fallbackLightUrl;
-    final tileSubdomains = ['a', 'b', 'c', 'd'];
+    final mapTheme = isDark ? ProtomapsThemes.darkV3() : ProtomapsThemes.lightV3();
+    final tileProvider = NetworkVectorTileProvider(
+      urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
+      maximumZoom: 19,
+    );
 
     final mapCenter = realUserLatLng ?? const LatLng(AppConstants.defaultLatitude, AppConstants.defaultLongitude);
 
@@ -653,11 +656,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               onMapEvent: _onMapEvent,
             ),
             children: [
-              TileLayer(
-                urlTemplate: tileUrl,
-                subdomains: tileSubdomains,
-                userAgentPackageName: 'com.qallariy',
-                retinaMode: true,
+              VectorTileLayer(
+                tileProviders: TileProviders({'default': tileProvider}),
+                theme: mapTheme,
               ),
               // Outer radius: 50m — prisma collection range
               if (realUserLatLng != null)

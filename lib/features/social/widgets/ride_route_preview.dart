@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:vector_map_tiles/vector_map_tiles.dart';
+import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -81,9 +83,11 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
     }
 
     final bounds = LatLngBounds.fromPoints(_points!);
-    final tileUrl = isDark
-        ? 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png'
-        : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+    final mapTheme = isDark ? ProtomapsThemes.darkV3() : ProtomapsThemes.lightV3();
+    final tileProvider = NetworkVectorTileProvider(
+      urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
+      maximumZoom: 19,
+    );
 
     return FlutterMap(
       options: MapOptions(
@@ -96,11 +100,9 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
         ),
       ),
       children: [
-        TileLayer(
-          urlTemplate: tileUrl,
-          subdomains: const ['a', 'b', 'c', 'd'],
-          userAgentPackageName: 'com.qallariy',
-          retinaMode: true,
+        VectorTileLayer(
+          tileProviders: TileProviders({'default': tileProvider}),
+          theme: mapTheme,
         ),
         PolylineLayer(
           polylines: [
