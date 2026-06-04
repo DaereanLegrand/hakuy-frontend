@@ -68,6 +68,7 @@ All state is managed via **Riverpod** using `StateNotifier` pattern.
 - `leaderboardProvider` — `StateNotifierProvider<LeaderboardNotifier, LeaderboardState>`
 - `privacyZoneProvider` — `StateNotifierProvider<PrivacyZoneNotifier, PrivacyZoneState>`
 - `plannedRouteProvider` — `StateNotifierProvider<PlannedRouteNotifier, PlannedRouteState>`
+- `friendsGroupsProvider` — `StateNotifierProvider<FriendsGroupsNotifier, FriendsGroupsState>`
 - `currentUserProvider` — `Provider<User?>` (selects from `authProvider`)
 
 ### Dependency Rules

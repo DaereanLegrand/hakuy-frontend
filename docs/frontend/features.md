@@ -118,6 +118,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 
 ### Map Screen (`map_screen.dart` [MAPS-*])
 - **MapScreen** [MAPS-001], `_MapScreenState` [MAPS-002]
+- **Basemap:** Self-hosted vector tiles via `VectorTileLayer` (`vector_map_tiles`) using `NetworkVectorTileProvider` pointed at `https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt`. Uses `ProtomapsThemes.darkV4()` / `lightV4()` for styling. Theme keyed to `ref.watch(themeProvider)` via `ValueKey` so tiles re-render on dark/light toggle. Max zoom 15 (data limit) with `maximumZoom: 19` for on-device scaling. Replaces the previous CartoCDN raster `TileLayer`.
 - **Core methods:**
   - `_initLocation()` [MAPS-003] — requests GPS permission via `LocationPermissionService.ensureForegroundPermission()`
   - `_handleStartTracking()` — gates navigation to `/tracking` behind background location permission. Checks current permission level, upgrades to "Always" if needed, shows dialogs with "Go to Settings" if denied (`_showLocationDeniedDialog`, `_showBackgroundUpgradeDialog`).
@@ -139,7 +140,9 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - Age ratio computed per point → pixel size lerp(14px→2px), quadratic opacity dropoff, color lerp by intensity, jitter scatter, offscreen culling, Beast glow via `MaskFilter.blur`
 - Draws rounded squares with 15% corner radius
 
-## Social Feed (`features/social/`)
+## Social Feed & Community (`features/social/`)
+
+The social feature encompasses three tabs: **Feed** (activity stream), **Amigos** (friends management), and **Equipos** (groups). The `FeedScreen` now uses a `TabBar` with a `TabBarView` hosting these three panes.
 
 ### SocialFeedNotifier (`social_feed_provider.dart` [FEED-*])
 - **FeedItem** model [FEED-001] — `id`, `userId`, `displayName`, `avatarUrl`, `type`, `payload`, `isPublic`, `createdAt`. Derived: `actionText`, `emoji`, `accentColor`.
@@ -149,9 +152,61 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
   - `loadMore()` [FEED-005] — compound cursor pagination (timestamp + id)
   - `insertRideFeedEvent()` [FEED-006] — writes `ride_complete` type with `ride_id`, `distance_m`, `duration_s`
 - **socialFeedProvider** [FEED-008] — `StateNotifierProvider<SocialFeedNotifier, SocialFeedState>`
-- **FeedScreen** — `CustomScrollView` with `RefreshIndicator`, `SliverList` of `_FeedCard` widgets
+- **FeedScreen** — Contains a `TabController` with 3 tabs:
+  - **Feed tab** (`_FeedContent`): `CustomScrollView` with `SliverList` of `_FeedCard` widgets (same feed logic as before)
+  - **Amigos tab** (`FriendsTab`): friends list, requests, search, blocked users
+  - **Equipos tab** (`GroupsTab`): groups list, creation flow, invites
   - `_formatTimeAgo(timestamp)` [FEED-009] — renders relative time ("hace X min", "hace X h")
   - `ride_complete` cards are tappable → opens `RideDetailSheet` for the ride
+
+### Social Models (`models/social_models.dart` [SOC-001])
+- `FriendshipStatus` enum: `pending`, `accepted`, `blocked`
+- `GroupRole` enum: `member`, `group_admin`, `co_admin`
+- `Friendship` — id, requesterId, addresseeId, status, createdAt
+- `VGroup` — id, name, description, coverUrl, createdByUserId, myRole
+- `GroupMember` — id, groupId, userId, role, status, username, avatarUrl
+- `UserSearchResult` — id, username, avatarUrl, friendshipStatus (for user discovery)
+- `FriendRequest` — type (received/sent), friendshipId, userId, username, avatarUrl
+- `GroupInvite` — membershipId, groupId, role, groupName
+
+### Friends & Groups Provider (`providers/friends_groups_provider.dart` [SOC-PRV-*])
+- **FriendsGroupsState** [SOC-PRV-001] — friends list, friendRequests, groupInvites, myGroups, blockedUsers, loading/error/initialized
+- **FriendsGroupsNotifier** [SOC-PRV-002]:
+  - `init()` — lazy-loads friends, requests, and groups on first access
+  - `refreshAll()` — full refresh of all data
+  - `sendFriendRequest(userId)`, `acceptFriendRequest(id)`, `declineFriendRequest(id)`, `cancelFriendRequest(id)`
+  - `removeFriend(id)`, `blockUser(userId)`, `unblockUser(userId)`
+  - `createGroup(name, description?)` — creates group + inserts creator as `group_admin`
+  - `leaveGroup(groupId)` — deletes membership; auto-deletes group if last member
+  - `acceptGroupInvite(id)`, `declineGroupInvite(id)`
+  - `kickMember(groupId, userId)`, `transferAdmin(groupId, newAdminId)`
+- **friendsGroupsProvider** [SOC-PRV-003] — `StateNotifierProvider<FriendsGroupsNotifier, FriendsGroupsState>`
+
+### Social Service (`services/social_service.dart`)
+Data-access layer abstracting Supabase queries for friendships, groups, and user search:
+- `searchUsers(query)` — queries `user_search_view` with `ilike`, returns `UserSearchResult` list with friendship status
+- `getFriends()` — lists accepted friendships for current user
+- `getFriendRequests()` — both received and sent pending requests with profile joins
+- `getFriendshipStatus(userId)`, `getFriendshipIdForUser(userId)` — helper queries
+- `getBlockedUsers()`, `getBlockStatus(userId)`, `blockUser(userId)`, `unblockUser(userId)`
+- `createGroup(name, description?, coverUrl?)` — inserts `groups` row + `group_members` row
+- `getGroup(groupId)`, `getMyGroups()`, `updateGroup(groupId, patch)`
+- `getGroupMembers(groupId)` — with profile join, ordered by role then join date
+- `getGroupInvites()` — queries `group_members` with status `invited`
+- `inviteMember(groupId, userId)`, `kickMember(groupId, userId)`, `leaveGroup(groupId)`
+- `transferAdmin(groupId, newAdminId)` — demotes current admin to `co_admin`, promotes target
+- `setMemberRole(groupId, userId, role)`
+- `getUserProfile(userId)` — reads display_name + avatar_url from profiles
+
+### Social Screens
+- **FriendsTab** (`screens/friends_tab.dart`) — friends list with friend requests badge, search bar, and navigation to `SearchScreen`, `RequestsScreen`, `BlockedUsersScreen`
+- **GroupsTab** (`screens/groups_tab.dart`) — groups list with group cards, create group FAB, group invites section. Empty state when no groups
+- **GroupDetailScreen** (`screens/group_detail_screen.dart`) — group info, member list with role badges, admin controls (invite, kick, transfer admin, leave group). Shows member count at top
+- **CreateGroupScreen** (`screens/create_group_screen.dart`) — form with name, description fields; premium card wrapper with navigation
+- **SearchScreen** (`screens/search_screen.dart`) — user search with 300ms debounce, `TextField`, results as `_SearchResultTile` with add friend / pending / friends / blocked state buttons
+- **RequestsScreen** (`screens/requests_screen.dart`) — friend requests (received + sent) and group invites in a `ListView` with accept/decline actions
+- **BlockedUsersScreen** (`screens/blocked_users_screen.dart`) — list of blocked users with unblock button
+- **PublicProfileScreen** (`screens/public_profile_screen.dart`) — public view of another user's profile (display name, avatar, friend action button)
 
 ## Leaderboard (`features/leaderboard/`)
 

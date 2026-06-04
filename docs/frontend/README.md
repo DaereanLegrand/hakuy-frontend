@@ -2,7 +2,7 @@
 
 > **Version:** 1.0.2+7
 > **Flutter SDK:** ^3.5.0
-> **Last Updated:** 2026-06-03
+> **Last Updated:** 2026-06-04
 
 ## Overview
 
@@ -31,7 +31,8 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 | Package | Version | Purpose |
 |---------|---------|---------|
 | `flutter_map` | ^7.0.2 | OpenStreetMap-based map widget |
-| `flutter_map_cancellable_tile_provider` | ^3.0.0 | Cancellable tile fetching |
+| `vector_map_tiles` | ^8.0.0 | Vector tile rendering (MVT) |
+| `vector_map_tiles_pmtiles` | ^1.5.0 | Protomaps themes for vector tiles |
 | `latlong2` | ^0.9.1 | Latitude/longitude utilities |
 | `geolocator` | ^13.0.2 | GPS positioning & permission handling |
 | `sensors_plus` | ^6.1.0 | Barometer for altitude/slope |
@@ -117,8 +118,12 @@ lib/
 │   │   ├── providers/privacy_zone_provider.dart   # [PRIV-*]
 │   │   └── screens/ (settings, debug_log, eula, privacy_zones)
 │   ├── social/
-│   │   ├── providers/social_feed_provider.dart # [FEED-*]
-│   │   ├── screens/feed_screen.dart
+│   │   ├── models/social_models.dart     # [SOC-001]
+│   │   ├── providers/
+│   │   │   ├── social_feed_provider.dart     # [FEED-*]
+│   │   │   └── friends_groups_provider.dart  # [SOC-PRV-*]
+│   │   ├── screens/ (feed, friends_tab, groups_tab, group_detail, create_group, search, requests, blocked_users, public_profile)
+│   │   ├── services/social_service.dart     # Friendships, groups, user search
 │   │   └── widgets/ride_route_preview.dart
 │   ├── tracking/
 │   │   ├── engine/tracking_engine.dart     # [TRACK-*]

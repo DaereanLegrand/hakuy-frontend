@@ -117,7 +117,7 @@ User taps Start → MapScreen._handleStartTracking() → LocationPermissionServi
 ```
 MapScreen (ConsumerStatefulWidget)
   → FlutterMap
-    ├─ TileLayer (CartoDB light/dark)
+    ├─ VectorTileLayer (Protomaps darkV4/lightV4, self-hosted MVT)
     ├─ _TrailLayer (CustomPaint → ThanosaTrailPainter)
     └─ MarkerLayer → _UserDot (pulse animation)
 ```
@@ -277,6 +277,58 @@ When the `public_trails` view is queried for the public map:
 1. Admin zones (`user_id IS NULL`) block ALL trail segments within their radius
 2. User zones block ONLY segments belonging to that user's rides
 3. Both types are evaluated via `ST_DWithin` in the `public_trails` view
+
+## Friends & Groups Flow
+
+```
+FeedScreen (ConsumerStatefulWidget)
+  → TabBar: Feed | Amigos | Equipos
+    → Feed tab: existing social feed (ride_complete cards)
+    → FriendsTab:
+        initState → friendsGroupsProvider.notifier.init()
+          → SocialService.getFriends() → friendships table (status=accepted)
+          → SocialService.getFriendRequests() → friendships table (pending)
+          → SocialService.getMyGroups() → groups + group_members join
+
+FriendsTab UI:
+  ├─ Friend requests count badge
+  ├─ Search bar → SearchScreen (push Navigation)
+  ├─ Friend list → each user tappable → PublicProfileScreen
+  └─ Bottom links: "Solicitudes" → RequestsScreen, "Bloqueados" → BlockedUsersScreen
+
+SearchScreen:
+  → onSearchChanged (300ms debounce)
+    → SocialService.searchUsers(query) → user_search_view
+    → Each result shows Add Friend / Pending / Amigos / Bloqueados button
+    → Tap user → PublicProfileScreen
+
+RequestsScreen:
+  → Friend requests (received + sent) with accept/decline
+  → Group invites with accept/decline
+
+PublicProfileScreen:
+  → SocialService.getUserProfile(userId)
+  → Shows display_name, avatar_url
+  → Action button: Add Friend / Cancel / Unblock / Remove (based on FriendshipStatus)
+
+Group Creation:
+  → GroupsTab "+" FAB → CreateGroupScreen
+    → Form: name, optional description
+    → FriendsGroupsNotifier.createGroup(name, desc)
+      → INSERT into groups + group_members (role=group_admin)
+    → Pop back → refresh groups list
+
+Group Detail:
+  → GroupsTab tap group → GroupDetailScreen (push)
+    → SocialService.getGroup(groupId)
+    → SocialService.getGroupMembers(groupId)
+    → Admin controls visible for group_admin/co_admin:
+      → Invite member → SocialService.inviteMember(groupId, userId)
+      → Kick member → SocialService.kickMember(groupId, userId)
+      → Transfer admin → SocialService.transferAdmin(groupId, newAdminId)
+    → Regular controls:
+      → Leave group → SocialService.leaveGroup(groupId) → auto-delete if last member
+```
 
 ## Location Permission Flow
 

@@ -1,7 +1,7 @@
 # Juega! — Project Navigation Instructions
 
 > **For:** New developers, LLMs, and anyone analyzing this codebase.  
-> **Last Updated:** 2026-06-03 (refresh — planned routes, iOS native location, store compliance)
+> **Last Updated:** 2026-06-04 (social feature, vector tiles, Friends & Groups)
 
 ---
 
@@ -79,8 +79,21 @@ lib/                               # Flutter application source
 │   │       ├── legal_text_screen.dart    # Reusable legal doc viewer
 │   │       └── privacy_zones_screen.dart
 │   ├── social/
-│   │   ├── providers/social_feed_provider.dart [FEED-*]
-│   │   ├── screens/feed_screen.dart
+│   │   ├── models/social_models.dart               # Friendship, VGroup, GroupMember, etc. [SOC-001]
+│   │   ├── providers/
+│   │   │   ├── social_feed_provider.dart            # [FEED-*]
+│   │   │   └── friends_groups_provider.dart         # [SOC-PRV-*]
+│   │   ├── screens/
+│   │   │   ├── feed_screen.dart                     # TabBar: Feed | Amigos | Equipos
+│   │   │   ├── friends_tab.dart
+│   │   │   ├── groups_tab.dart
+│   │   │   ├── group_detail_screen.dart
+│   │   │   ├── create_group_screen.dart
+│   │   │   ├── search_screen.dart
+│   │   │   ├── requests_screen.dart
+│   │   │   ├── blocked_users_screen.dart
+│   │   │   └── public_profile_screen.dart
+│   │   ├── services/social_service.dart            # Friendships, groups, user search
 │   │   └── widgets/
 │   │       └── ride_route_preview.dart
 │   ├── tracking/
@@ -121,7 +134,8 @@ supabase/                            # Backend
     ├── 20260518000002_get_prismas_in_radius.sql
     ├── 20260520000000_leaderboard_rpc.sql
     ├── 20260527000000_planned_routes.sql
-    └── 20260602000000_daily_prisma_seed.sql
+    ├── 20260602000000_daily_prisma_seed.sql
+    └── 20260603000000_friends_groups.sql
 
 docs/                                # Documentation
 ├── INSTRUCTIONS.md                   # This file — where to start
@@ -168,6 +182,8 @@ Every structural element in the source code is tagged with a unique annotation:
 | `FEED` | `lib/features/social/providers/social_feed_provider.dart`, `lib/features/social/screens/feed_screen.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
 | `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart` |
+| `SOC` | `lib/features/social/models/social_models.dart` |
+| `SOC-PRV` | `lib/features/social/providers/friends_groups_provider.dart` |
 
 **Example:** `// [MAPD-016]` → `lib/features/map/providers/map_data_provider.dart`, element #16 (`collectPrisma` function).
 
@@ -310,9 +326,12 @@ This ensures:
 | Email verification (OTP) | `docs/architecture/flows.md` (OTP Verification) | `[AUTH-004]`, `[AUTH-004b]`, `[AUTH-004c]` (all in `auth_provider.dart`) |
 | Privacy zones | `docs/architecture/flows.md` (Privacy Zone) | `[PRIV-001]` through `[PRIV-009]` |
 | Leaderboard category | `docs/frontend/features.md` (Leaderboard) | `[LEAD-004]`, `LeaderboardCategory` |
+| Map tiles (vector) | `docs/frontend/features.md` (Map) | `VectorTileLayer`, `NetworkVectorTileProvider`, `ProtomapsThemes`, `app_router.dart:92` |
 | Prisma generation | `docs/frontend/features.md` (Map) | `PrismaGenerator`, `dailySeedProvider`, `[MAPD-013B]`, `[MAPD-014]` |
 | Prisma collection & cooldowns | `docs/architecture/flows.md` (Prisma) | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]`, `[PROF-005]` |
 | Planned routes | `docs/architecture/flows.md` (Planned Routes) | `planned_route_provider.dart`, `planned_route_editor_screen.dart`, `planned_route_list_tile.dart` |
+| Friends & Groups | `docs/architecture/flows.md` (Friends & Groups), `docs/frontend/features.md` (Social) | `friends_groups_provider.dart`, `social_service.dart`, `social_models.dart`, `friends_tab.dart`, `groups_tab.dart`, `group_detail_screen.dart`, `search_screen.dart` |
+| Social feed tabs | `docs/frontend/features.md` (Social) | `feed_screen.dart` (TabBar: Feed/Amigos/Equipos) |
 | iOS native location | `docs/frontend/shared.md` (iOS Native Location Service) | `ios_location_service.dart`, `AppDelegate.swift` (LocationService) |
 | Location permissions | `docs/architecture/flows.md` (Location Permission) | `location_permission_service.dart`, `[MAPS-003]`, `[PRIV-009]` |
 | Store compliance | `docs/frontend/misc.md` (Android/iOS compliance) | `PrivacyInfo.xcprivacy`, `network_security_config.xml`, `android/app/build.gradle.kts` |
