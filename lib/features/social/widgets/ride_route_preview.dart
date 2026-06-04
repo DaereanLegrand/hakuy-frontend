@@ -83,10 +83,10 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
     }
 
     final bounds = LatLngBounds.fromPoints(_points!);
-    final mapTheme = isDark ? ProtomapsThemes.darkV3() : ProtomapsThemes.lightV3();
+    final mapTheme = isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
     final tileProvider = NetworkVectorTileProvider(
       urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
-      maximumZoom: 19,
+      maximumZoom: 15,
     );
 
     return FlutterMap(
@@ -101,8 +101,9 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
       ),
       children: [
         VectorTileLayer(
-          tileProviders: TileProviders({'default': tileProvider}),
+          tileProviders: TileProviders({'protomaps': tileProvider}),
           theme: mapTheme,
+          maximumZoom: 19,
         ),
         PolylineLayer(
           polylines: [

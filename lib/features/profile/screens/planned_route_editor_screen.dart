@@ -289,10 +289,10 @@ class _PlannedRouteEditorScreenState
     final accent =
         isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
 
-    final mapTheme = isDark ? ProtomapsThemes.darkV3() : ProtomapsThemes.lightV3();
+    final mapTheme = isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
     final tileProvider = NetworkVectorTileProvider(
       urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
-      maximumZoom: 19,
+      maximumZoom: 15,
     );
 
     final center = _points.isNotEmpty
@@ -383,12 +383,14 @@ class _PlannedRouteEditorScreenState
               initialCenter: center,
               initialZoom:
                   _points.isNotEmpty ? 14.0 : AppConstants.defaultMapZoom,
+              maxZoom: 19,
               onTap: (tapPos, latLng) => _addPoint(latLng),
             ),
             children: [
               VectorTileLayer(
-                tileProviders: TileProviders({'default': tileProvider}),
+                tileProviders: TileProviders({'protomaps': tileProvider}),
                 theme: mapTheme,
+                maximumZoom: 19,
               ),
               if (polylines.isNotEmpty)
                 PolylineLayer(polylines: polylines),

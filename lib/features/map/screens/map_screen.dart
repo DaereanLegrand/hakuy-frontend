@@ -577,10 +577,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       }
     }
 
-    final mapTheme = isDark ? ProtomapsThemes.darkV3() : ProtomapsThemes.lightV3();
+    final mapTheme = isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
     final tileProvider = NetworkVectorTileProvider(
       urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
-      maximumZoom: 19,
+      maximumZoom: 15,
     );
 
     final mapCenter = realUserLatLng ?? const LatLng(AppConstants.defaultLatitude, AppConstants.defaultLongitude);
@@ -653,12 +653,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             options: MapOptions(
               initialCenter: mapCenter,
               initialZoom: AppConstants.defaultMapZoom,
+              maxZoom: 19,
               onMapEvent: _onMapEvent,
             ),
             children: [
               VectorTileLayer(
-                tileProviders: TileProviders({'default': tileProvider}),
+                tileProviders: TileProviders({'protomaps': tileProvider}),
                 theme: mapTheme,
+                maximumZoom: 19,
               ),
               // Outer radius: 50m — prisma collection range
               if (realUserLatLng != null)
