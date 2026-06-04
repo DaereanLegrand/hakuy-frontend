@@ -101,6 +101,7 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
       ),
       children: [
         VectorTileLayer(
+          key: ValueKey(isDark),
           tileProviders: TileProviders({'protomaps': tileProvider}),
           theme: mapTheme,
           maximumZoom: 19,

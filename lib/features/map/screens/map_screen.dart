@@ -658,6 +658,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ),
             children: [
               VectorTileLayer(
+                key: ValueKey(isDark),
                 tileProviders: TileProviders({'protomaps': tileProvider}),
                 theme: mapTheme,
                 maximumZoom: 19,

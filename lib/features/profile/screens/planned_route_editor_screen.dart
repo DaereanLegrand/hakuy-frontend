@@ -388,6 +388,7 @@ class _PlannedRouteEditorScreenState
             ),
             children: [
               VectorTileLayer(
+                key: ValueKey(isDark),
                 tileProviders: TileProviders({'protomaps': tileProvider}),
                 theme: mapTheme,
                 maximumZoom: 19,
