@@ -22,8 +22,9 @@ dependencies:
 
   # ── Maps ─────────────────────────────────────────────────
   flutter_map: ^7.0.2
-  flutter_map_cancellable_tile_provider: ^3.0.0
   latlong2: ^0.9.1
+  vector_map_tiles: ^8.0.0
+  vector_map_tiles_pmtiles: ^1.5.0
 
   # ── GPS & Sensors ─────────────────────────────────────────
   geolocator: ^13.0.2

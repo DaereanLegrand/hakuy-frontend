@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vector_map_tiles/vector_map_tiles.dart';
+import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -11,6 +13,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../providers/planned_route_provider.dart';
 
@@ -280,6 +283,7 @@ class _PlannedRouteEditorScreenState
 
   @override
   Widget build(BuildContext context) {
+    final themeState = ref.watch(themeProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
     final text = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
@@ -287,12 +291,12 @@ class _PlannedRouteEditorScreenState
     final accent =
         isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
 
-    const fallbackDarkUrl =
-        'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png';
-    const fallbackLightUrl =
-        'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-    const subdomains = ['a', 'b', 'c', 'd'];
-    final tileUrl = isDark ? fallbackDarkUrl : fallbackLightUrl;
+    final mapTheme = isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
+    final resolvedTheme = mapTheme.copyWith(id: isDark ? 'dark_v4' : 'light_v4');
+    final tileProvider = NetworkVectorTileProvider(
+      urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
+      maximumZoom: 15,
+    );
 
     final center = _points.isNotEmpty
         ? LatLng(_points.first.latitude, _points.first.longitude)
@@ -382,14 +386,15 @@ class _PlannedRouteEditorScreenState
               initialCenter: center,
               initialZoom:
                   _points.isNotEmpty ? 14.0 : AppConstants.defaultMapZoom,
+              maxZoom: 19,
               onTap: (tapPos, latLng) => _addPoint(latLng),
             ),
             children: [
-              TileLayer(
-                urlTemplate: tileUrl,
-                subdomains: subdomains,
-                userAgentPackageName: 'com.qallariy',
-                retinaMode: true,
+              VectorTileLayer(
+                key: ValueKey(themeState.effectiveTheme.name),
+                tileProviders: TileProviders({'protomaps': tileProvider}),
+                theme: resolvedTheme,
+                maximumZoom: 19,
               ),
               if (polylines.isNotEmpty)
                 PolylineLayer(polylines: polylines),

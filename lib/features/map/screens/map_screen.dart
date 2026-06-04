@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vector_map_tiles/vector_map_tiles.dart';
+import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
@@ -541,6 +543,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       }
     });
 
+    final themeState    = ref.watch(themeProvider);
     final trackingState = ref.watch(trackingProvider);
     final mapDataState  = ref.watch(mapDataProvider);
     final themeData     = Theme.of(context);
@@ -575,10 +578,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       }
     }
 
-    const fallbackDarkUrl = 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png';
-    const fallbackLightUrl = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-    final tileUrl = isDark ? fallbackDarkUrl : fallbackLightUrl;
-    final tileSubdomains = ['a', 'b', 'c', 'd'];
+    final mapTheme = isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
+    final resolvedTheme = mapTheme.copyWith(id: isDark ? 'dark_v4' : 'light_v4');
+    final tileProvider = NetworkVectorTileProvider(
+      urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
+      maximumZoom: 15,
+    );
 
     final mapCenter = realUserLatLng ?? const LatLng(AppConstants.defaultLatitude, AppConstants.defaultLongitude);
 
@@ -650,14 +655,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             options: MapOptions(
               initialCenter: mapCenter,
               initialZoom: AppConstants.defaultMapZoom,
+              maxZoom: 19,
               onMapEvent: _onMapEvent,
             ),
             children: [
-              TileLayer(
-                urlTemplate: tileUrl,
-                subdomains: tileSubdomains,
-                userAgentPackageName: 'com.qallariy',
-                retinaMode: true,
+              VectorTileLayer(
+                key: ValueKey(themeState.effectiveTheme.name),
+                tileProviders: TileProviders({'protomaps': tileProvider}),
+                theme: resolvedTheme,
+                maximumZoom: 19,
               ),
               // Outer radius: 50m — prisma collection range
               if (realUserLatLng != null)
