@@ -47,35 +47,110 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: bg,
-        surfaceTintColor: JuegaColors.transparent,
-        title: Text('Solicitudes de amistad', style: AppTypography.headlineMedium(text)),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: accent),
-          onPressed: () => Navigator.pop(context),
-        ),
-        bottom: TabBar(
-          controller: _tabCtrl,
-          indicatorColor: accent,
-          labelColor: accent,
-          unselectedLabelColor: muted,
-          labelStyle: AppTypography.labelLarge(accent),
-          unselectedLabelStyle: AppTypography.labelMedium(muted),
-          tabs: const [
-            Tab(text: 'Recibidas'),
-            Tab(text: 'Enviadas'),
-            Tab(text: 'Invitaciones'),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 12, 20, 0),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.arrow_back, color: accent),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  Text('Solicitudes', style: AppTypography.headlineMedium(text)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: TabBar(
+                  controller: _tabCtrl,
+                  indicator: BoxDecoration(
+                    color: accent.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  dividerColor: JuegaColors.transparent,
+                  labelColor: accent,
+                  unselectedLabelColor: muted,
+                  labelStyle: AppTypography.labelLarge(accent),
+                  unselectedLabelStyle: AppTypography.labelMedium(muted),
+                  padding: const EdgeInsets.all(4),
+                  tabs: [
+                    Tab(
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          const Text('Recibidas', softWrap: false),
+                          if (received.isNotEmpty)
+                            Positioned(
+                              right: -12,
+                              top: -6,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                decoration: BoxDecoration(
+                                  color: JuegaColors.error,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  '${received.length}',
+                                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const Tab(text: 'Enviadas'),
+                    Tab(
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          const Text('Invitaciones', softWrap: false),
+                          if (invites.isNotEmpty)
+                            Positioned(
+                              right: -12,
+                              top: -6,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                decoration: BoxDecoration(
+                                  color: JuegaColors.error,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  '${invites.length}',
+                                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: TabBarView(
+                controller: _tabCtrl,
+                children: [
+                  _buildReceivedTab(received, accent, muted, text),
+                  _buildSentTab(sent, muted, text),
+                  _buildInvitesTab(invites, accent, muted, text),
+                ],
+              ),
+            ),
           ],
         ),
-      ),
-      body: TabBarView(
-        controller: _tabCtrl,
-        children: [
-          _buildReceivedTab(received, accent, muted, text),
-          _buildSentTab(sent, muted, text),
-          _buildInvitesTab(invites, accent, muted, text),
-        ],
       ),
     );
   }
