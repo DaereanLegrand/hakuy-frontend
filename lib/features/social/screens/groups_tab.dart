@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/main_shell.dart';
 import '../../../core/theme/app_typography.dart';
 import '../providers/friends_groups_provider.dart';
 import '../models/social_models.dart';
@@ -63,7 +64,7 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
                   color: accent,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Text('Crear grupo', style: AppTypography.labelLarge(isDark ? Colors.white : JuegaColors.darkPrimary)),
+                child: Text('Crear grupo', style: AppTypography.labelLarge(isDark ? JuegaColors.darkPrimary : JuegaColors.darkPrimary)),
               ),
             ),
           ],
@@ -109,7 +110,7 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.fromLTRB(16, 0, 16, MainShell.navBarInset(context)),
           sliver: SliverList(
             delegate: SliverChildBuilderDelegate(
               (context, i) {

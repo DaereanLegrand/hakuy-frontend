@@ -49,7 +49,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: JuegaColors.transparent,
         title: Text('Solicitudes de amistad', style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),

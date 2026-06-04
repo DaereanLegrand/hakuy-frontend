@@ -14,6 +14,7 @@ import '../providers/planned_route_provider.dart';
 import '../widgets/ride_detail_sheet.dart';
 import '../widgets/ride_list_tile.dart';
 import '../widgets/planned_route_list_tile.dart';
+import '../../../shared/widgets/main_shell.dart';
 import '../../../shared/widgets/premium_card.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -369,7 +370,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
           if (profileState.rides.isEmpty)
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
+              padding: EdgeInsets.fromLTRB(20, 0, 20, MainShell.navBarInset(context)),
               sliver: SliverToBoxAdapter(
                 child: PremiumCard(
                   padding: const EdgeInsets.all(24),
@@ -388,7 +389,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             )
           else
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
+              padding: EdgeInsets.fromLTRB(20, 0, 20, MainShell.navBarInset(context)),
               sliver: SliverList.builder(
                 itemCount: profileState.rides.length,
                 itemBuilder: (_, i) {

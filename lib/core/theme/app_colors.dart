@@ -70,4 +70,10 @@ class JuegaColors {
   static const Color warning            = Color(0xFFF57F17);
   static const Color error              = Color(0xFFB71C1C);
   static const Color transparent        = Colors.transparent;
+
+  // [COLOR-009]
+  // ── Feed Accent Colors ─────────────────────────────────────
+  static const Color feedAccentCommon   = Color(0xFF9E9E9E);
+  static const Color feedAccentRare     = Color(0xFF1976D2);
+  static const Color feedAccentEpic     = Color(0xFF7B1FA2);
 }

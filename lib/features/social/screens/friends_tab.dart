@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/widgets/main_shell.dart';
 import '../providers/friends_groups_provider.dart';
 import '../services/social_service.dart';
 import 'search_screen.dart';
@@ -123,7 +124,7 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.fromLTRB(16, 0, 16, MainShell.navBarInset(context)),
             sliver: SliverList(
               delegate: SliverChildBuilderDelegate(
                 (context, i) {
@@ -205,7 +206,7 @@ class _ActionTile extends StatelessWidget {
                   ),
                   child: Text(
                     '$badge',
-                    style: AppTypography.labelSmall(Colors.white),
+                    style: AppTypography.labelSmall(JuegaColors.darkPrimary),
                   ),
                 ),
               ),
@@ -234,6 +235,7 @@ class _FriendListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
     final text  = isDark ? JuegaColors.darkPrimary  : JuegaColors.lightPrimary;
     final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
 
@@ -257,13 +259,13 @@ class _FriendListTile extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 22,
-                  backgroundColor: JuegaColors.lightAccent.withValues(alpha: 0.15),
+                  backgroundColor: accent.withValues(alpha: 0.15),
                   backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
                       ? CachedNetworkImageProvider(avatarUrl)
                       : null,
                   child: avatarUrl == null || avatarUrl.isEmpty
                       ? Text(displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                            style: AppTypography.labelLarge(JuegaColors.lightAccent))
+                            style: AppTypography.labelLarge(accent))
                       : null,
                 ),
                 const SizedBox(width: 12),

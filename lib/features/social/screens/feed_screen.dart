@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/action_button.dart';
+import '../../../shared/widgets/main_shell.dart';
 import '../../profile/widgets/ride_detail_sheet.dart';
 import '../providers/social_feed_provider.dart';
 import '../widgets/ride_route_preview.dart';
@@ -82,7 +83,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
                     borderRadius: BorderRadius.circular(14),
                   ),
                   indicatorSize: TabBarIndicatorSize.tab,
-                  dividerColor: Colors.transparent,
+                  dividerColor: JuegaColors.transparent,
                   labelColor: accent,
                   unselectedLabelColor: muted,
                   labelStyle: AppTypography.labelLarge(accent),
@@ -144,7 +145,7 @@ class _FeedContent extends ConsumerWidget {
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.fromLTRB(16, 0, 16, MainShell.navBarInset(context)),
           sliver: SliverList(
             delegate: SliverChildBuilderDelegate(
               (context, i) {

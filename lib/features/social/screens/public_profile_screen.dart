@@ -55,7 +55,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: JuegaColors.transparent,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
           onPressed: () => Navigator.pop(context),
@@ -137,7 +137,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
             color: accent,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Center(child: Text('Agregar Amigo', style: AppTypography.labelLarge(isDark ? Colors.white : JuegaColors.darkPrimary))),
+          child: Center(child: Text('Agregar Amigo', style: AppTypography.labelLarge(isDark ? JuegaColors.darkPrimary : JuegaColors.darkPrimary))),
         ),
       );
     }

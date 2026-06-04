@@ -10,6 +10,11 @@ class MainShell extends ConsumerWidget {
   final Widget child;
   const MainShell({super.key, required this.child});
 
+  /// Returns the bottom inset (system + nav bar visual height) for scrollable content
+  /// to avoid being clipped behind the _FloatingNavBar.
+  static double navBarInset(BuildContext context) =>
+      MediaQuery.of(context).padding.bottom + 20;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).matchedLocation;
@@ -83,7 +88,7 @@ class _FloatingNavBar extends StatelessWidget {
                   duration: 300.ms,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    color: selected ? accent.withValues(alpha: 0.15) : Colors.transparent,
+                    color: selected ? accent.withValues(alpha: 0.15) : JuegaColors.transparent,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(

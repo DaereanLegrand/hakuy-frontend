@@ -322,7 +322,7 @@ void _showFullScreenImage(BuildContext context, List<String> urls, int initial) 
   showDialog(
     context: context,
     builder: (ctx) => Dialog(
-      backgroundColor: Colors.black,
+      backgroundColor: JuegaColors.darkBackground,
       insetPadding: EdgeInsets.zero,
       child: Stack(
         children: [
@@ -336,7 +336,7 @@ void _showFullScreenImage(BuildContext context, List<String> urls, int initial) 
           Positioned(top: 16, right: 16,
             child: GestureDetector(
               onTap: () => Navigator.of(ctx).pop(),
-              child: const Icon(Icons.close, color: Colors.white, size: 28),
+              child: const Icon(Icons.close, color: JuegaColors.darkPrimary, size: 28),
             ),
           ),
         ],
@@ -463,7 +463,7 @@ class _DialogButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: filled ? color.withValues(alpha: 0.1) : Colors.transparent,
+            color: filled ? color.withValues(alpha: 0.1) : JuegaColors.transparent,
             border: Border.all(color: color.withValues(alpha: filled ? 0.0 : 0.4)),
             borderRadius: BorderRadius.circular(12),
           ),

@@ -64,7 +64,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: JuegaColors.transparent,
         title: Text('Buscar amigos', style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),

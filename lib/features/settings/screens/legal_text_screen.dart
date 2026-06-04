@@ -49,7 +49,7 @@ class _LegalTextScreenState extends State<LegalTextScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         title: Text(widget.title, style: AppTypography.labelLarge(text)),
-        backgroundColor: Colors.transparent,
+        backgroundColor: JuegaColors.transparent,
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

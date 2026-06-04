@@ -335,7 +335,7 @@ class _PlannedRouteEditorScreenState
               decoration: BoxDecoration(
                 color: color,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(color: JuegaColors.darkPrimary, width: 2),
                 boxShadow: [
                   BoxShadow(
                       color: color.withValues(alpha: 0.4),
@@ -346,7 +346,7 @@ class _PlannedRouteEditorScreenState
                 child: Text(
                   letter,
                   style: const TextStyle(
-                      color: Colors.white,
+                      color: JuegaColors.darkPrimary,
                       fontWeight: FontWeight.bold,
                       fontSize: 12),
                 ),

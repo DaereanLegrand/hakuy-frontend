@@ -76,7 +76,7 @@ class _InviteScreenState extends State<InviteScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: JuegaColors.transparent,
         title: Text('Invitar miembros', style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
@@ -120,8 +120,8 @@ class _InviteScreenState extends State<InviteScreen> {
                     ),
                     child: Center(
                       child: _loading
-                          ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                          : Text('Invita (${_selectedIds.length})', style: AppTypography.labelLarge(isDark ? Colors.white : JuegaColors.darkPrimary)),
+                          ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: JuegaColors.darkPrimary, strokeWidth: 2))
+                          : Text('Invita (${_selectedIds.length})', style: AppTypography.labelLarge(isDark ? JuegaColors.darkPrimary : JuegaColors.darkPrimary)),
                     ),
                   ),
                 ),
@@ -178,10 +178,10 @@ class _InviteScreenState extends State<InviteScreen> {
                             height: 24,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: selected ? accent : Colors.transparent,
+                              color: selected ? accent : JuegaColors.transparent,
                               border: Border.all(color: selected ? accent : muted, width: 2),
                             ),
-                            child: selected ? const Icon(Icons.check, color: Colors.white, size: 14) : null,
+                            child: selected ? const Icon(Icons.check, color: JuegaColors.darkPrimary, size: 14) : null,
                           ),
                         ],
                       ),

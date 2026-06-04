@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
 
@@ -69,14 +70,14 @@ class FeedItem {
       case 'prisma_earned':
         final rarity = payload['rarity'] as String? ?? 'common';
         switch (rarity) {
-          case 'rare': return const Color(0xFF1976D2);
-          case 'epic': return const Color(0xFF7B1FA2);
-          case 'legendary': return const Color(0xFFFFC107);
-          default: return const Color(0xFF9E9E9E);
+          case 'rare': return JuegaColors.feedAccentRare;
+          case 'epic': return JuegaColors.feedAccentEpic;
+          case 'legendary': return JuegaColors.prismaLegendary;
+          default: return JuegaColors.feedAccentCommon;
         }
       case 'ride_complete':
       default:
-        return const Color(0xFFC9A84C);
+        return JuegaColors.lightAccent;
     }
   }
 }

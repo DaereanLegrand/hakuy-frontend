@@ -26,7 +26,7 @@ class JuegaActionButton extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accent = color ?? (isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent);
     final textStyle = AppTypography.labelLarge(
-      isPrimary ? (isDark ? JuegaColors.darkPrimary : Colors.white) : accent,
+      isPrimary ? (isDark ? JuegaColors.darkPrimary : JuegaColors.lightBackground) : accent,
     );
 
     return MouseRegion(
@@ -37,7 +37,7 @@ class JuegaActionButton extends StatelessWidget {
           duration: 200.ms,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           decoration: BoxDecoration(
-            color: isPrimary ? accent : Colors.transparent,
+            color: isPrimary ? accent : JuegaColors.transparent,
             borderRadius: BorderRadius.circular(16),
             border: isPrimary ? null : Border.all(color: accent, width: 1.5),
             boxShadow: isPrimary
@@ -61,7 +61,7 @@ class JuegaActionButton extends StatelessWidget {
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      isPrimary ? Colors.white : accent,
+                      isPrimary ? JuegaColors.lightBackground : accent,
                     ),
                   ),
                 )
@@ -79,7 +79,7 @@ class JuegaActionButton extends StatelessWidget {
     ).animate(onPlay: (controller) => controller.repeat(reverse: true))
      .shimmer(
        duration: 2.seconds,
-       color: Colors.white.withValues(alpha: 0.1),
+        color: JuegaColors.lightBackground.withValues(alpha: 0.1),
        delay: 3.seconds,
      );
   }

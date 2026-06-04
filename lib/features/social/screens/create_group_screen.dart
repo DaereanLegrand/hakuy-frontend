@@ -52,7 +52,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: JuegaColors.transparent,
         title: Text('Crear grupo', style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
@@ -107,8 +107,8 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                 ),
                 child: Center(
                   child: _loading
-                      ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                      : Text('Crear grupo', style: AppTypography.labelLarge(isDark ? Colors.white : JuegaColors.darkPrimary)),
+                      ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: JuegaColors.darkPrimary, strokeWidth: 2))
+                      : Text('Crear grupo', style: AppTypography.labelLarge(isDark ? JuegaColors.darkPrimary : JuegaColors.darkPrimary)),
                 ),
               ),
             ),

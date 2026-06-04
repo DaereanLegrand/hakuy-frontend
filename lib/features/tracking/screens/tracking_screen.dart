@@ -95,7 +95,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                   gradient: RadialGradient(
                     colors: [
                       JuegaColors.beastAccent.withValues(alpha: 0.1),
-                      Colors.transparent,
+                      JuegaColors.transparent,
                     ],
                     radius: 0.8,
                   ),
@@ -138,7 +138,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                       ),
                     ).animate(key: ValueKey(state.currentSpeedKmh.toInt()))
                         .scale(begin: const Offset(0.9, 0.9), duration: 200.ms, curve: Curves.easeOutBack)
-                        .shimmer(duration: 1.seconds, color: Colors.white.withValues(alpha: 0.2)),
+                        .shimmer(duration: 1.seconds, color: (isBeast ? JuegaColors.beastAccent : accent).withValues(alpha: 0.2)),
                     Text('KM/H', style: AppTypography.hudUnit(muted)),
                   ],
                 ),
@@ -276,7 +276,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(vertical: 20),
                         decoration: BoxDecoration(
-                          color: state.saving ? Colors.transparent : JuegaColors.error,
+                          color: state.saving ? JuegaColors.transparent : JuegaColors.error,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: JuegaColors.error, width: 2),
                         ),
@@ -303,7 +303,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                                 style: AppTypography.labelLarge(
                                   state.saving
                                       ? JuegaColors.error
-                                      : Colors.white,
+                                      : JuegaColors.darkPrimary,
                                 ),
                               ),
                             ],

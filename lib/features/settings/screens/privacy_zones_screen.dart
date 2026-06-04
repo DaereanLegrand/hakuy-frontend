@@ -263,7 +263,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addZone,
         backgroundColor: accent,
-        foregroundColor: Colors.white,
+        foregroundColor: JuegaColors.darkPrimary,
         icon: const Icon(Icons.add_location_alt_outlined),
         label: const Text('Agregar zona'),
       ),

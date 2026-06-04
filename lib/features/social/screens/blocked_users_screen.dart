@@ -46,7 +46,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: JuegaColors.transparent,
         title: Text('Usuarios bloqueados', style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),

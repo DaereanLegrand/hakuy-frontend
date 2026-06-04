@@ -287,7 +287,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                                         color: JuegaColors.error,
                                         shape: BoxShape.circle,
                                       ),
-                                      child: const Icon(Icons.close, size: 14, color: Colors.white),
+                                      child: const Icon(Icons.close, size: 14, color: JuegaColors.darkPrimary),
                                     ),
                                   ),
                                 ),
@@ -411,7 +411,7 @@ class _ActionButton extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
-          color: filled ? color : Colors.transparent,
+          color: filled ? color : JuegaColors.transparent,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: color, width: filled ? 0 : 1.5),
         ),
@@ -424,17 +424,17 @@ class _ActionButton extends StatelessWidget {
                   width: 18, height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: filled ? Colors.white : color,
-                  ),
-                ).animate(onPlay: (c) => c.repeat()).rotate(duration: 1.seconds),
-                const SizedBox(width: 12),
-              ] else ...[
-                Icon(icon, color: filled ? Colors.white : color, size: 20),
+              color: filled ? JuegaColors.darkPrimary : color,
+            ),
+          ).animate(onPlay: (c) => c.repeat()).rotate(duration: 1.seconds),
+          const SizedBox(width: 12),
+        ] else ...[
+          Icon(icon, color: filled ? JuegaColors.darkPrimary : color, size: 20),
                 const SizedBox(width: 10),
               ],
               Text(
                 label,
-                style: AppTypography.labelLarge(filled ? Colors.white : color),
+                style: AppTypography.labelLarge(filled ? JuegaColors.darkPrimary : color),
               ),
             ],
           ),

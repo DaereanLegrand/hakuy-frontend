@@ -935,13 +935,13 @@ class _MapControlPill extends StatelessWidget {
           IconButton(
             icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined, size: 20),
             onPressed: onToggleTheme,
-            color: isDark ? Colors.white : Colors.black87,
+            color: isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary,
           ),
-          Container(width: 1, height: 20, color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.1)),
+          Container(width: 1, height: 20, color: (isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary).withValues(alpha: 0.1)),
           IconButton(
             icon: const Icon(Icons.layers_outlined, size: 20),
             onPressed: () {},
-            color: isDark ? Colors.white : Colors.black87,
+            color: isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary,
           ),
         ],
       ),
@@ -963,7 +963,7 @@ class _FloatingMapButton extends StatelessWidget {
       child: PremiumCard(
         padding: const EdgeInsets.all(12),
         borderRadius: 16,
-        child: Icon(icon, color: isDark ? Colors.white : Colors.black87, size: 24),
+        child: Icon(icon, color: isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary, size: 24),
       ),
     );
   }
@@ -996,7 +996,7 @@ class _StartStopButton extends StatelessWidget {
         ),
         child: Icon(
           isActive ? Icons.stop_rounded : Icons.play_arrow_rounded,
-          color: Colors.white,
+          color: JuegaColors.darkPrimary,
           size: 40,
         ),
       ).animate(onPlay: (c) => c.repeat(reverse: true))
@@ -1017,7 +1017,7 @@ class _UserDot extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 3),
+        border: Border.all(color: JuegaColors.darkPrimary, width: 3),
         boxShadow: [
           BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 10, spreadRadius: 2),
         ],
@@ -1048,14 +1048,14 @@ class _PitStopMarker extends StatelessWidget {
             decoration: BoxDecoration(
               color: color,
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
+              border: Border.all(color: JuegaColors.darkPrimary, width: 2),
               boxShadow: [
                 BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 8),
               ],
             ),
             child: Icon(
               isRanked ? Icons.emoji_events : Icons.local_cafe,
-              color: Colors.white,
+              color: JuegaColors.darkPrimary,
               size: 18,
             ),
           ),

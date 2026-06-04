@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/widgets/main_shell.dart';
 import '../providers/leaderboard_provider.dart';
 
 class LeaderboardScreen extends ConsumerStatefulWidget {
@@ -94,7 +95,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                   }),
                   backgroundColor: WidgetStateProperty.resolveWith((states) {
                     if (states.contains(WidgetState.selected)) return accent.withValues(alpha: 0.15);
-                    return Colors.transparent;
+                    return JuegaColors.transparent;
                   }),
                   side: WidgetStatePropertyAll(BorderSide(color: accent.withValues(alpha: 0.3))),
                 ),
@@ -132,7 +133,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
               // ── Rest of leaderboard ─────────────────────────
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, MainShell.navBarInset(context)),
                   itemCount: rest.length,
                   itemBuilder: (context, i) {
                     final e = rest[i];
@@ -172,15 +173,15 @@ class _Podium extends StatelessWidget {
     } else if (entries.length == 2) {
       // Two entries: 2nd on left (silver), 1st in center (gold)
       podiumColumns = [
-        _PodiumColumn(entry: entries[1], height: 90.0, color: Colors.grey.shade400, isDark: isDark, textColor: text, category: category),
+        _PodiumColumn(entry: entries[1], height: 90.0, color: JuegaColors.prismaPlata, isDark: isDark, textColor: text, category: category),
         _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, isDark: isDark, textColor: text, category: category),
       ];
     } else {
       // Three or more: show 2nd, 1st, 3rd
       podiumColumns = [
-        _PodiumColumn(entry: entries[1], height: 90.0, color: Colors.grey.shade400, isDark: isDark, textColor: text, category: category),
+        _PodiumColumn(entry: entries[1], height: 90.0, color: JuegaColors.prismaPlata, isDark: isDark, textColor: text, category: category),
         _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, isDark: isDark, textColor: text, category: category),
-        _PodiumColumn(entry: entries[2], height: 70.0, color: Colors.brown.shade300, isDark: isDark, textColor: text, category: category),
+        _PodiumColumn(entry: entries[2], height: 70.0, color: JuegaColors.prismaBronce, isDark: isDark, textColor: text, category: category),
       ];
     }
 

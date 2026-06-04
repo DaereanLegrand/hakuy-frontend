@@ -154,7 +154,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
       floatingActionButton: FloatingActionButton.small(
         backgroundColor: accent,
         onPressed: _loadLog,
-        child: const Icon(Icons.refresh, color: Colors.white),
+        child: const Icon(Icons.refresh, color: JuegaColors.darkPrimary),
       ),
     );
   }

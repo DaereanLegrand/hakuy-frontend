@@ -70,7 +70,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
 
     final result = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.transparent,
+      backgroundColor: JuegaColors.transparent,
       builder: (ctx) => Container(
         decoration: BoxDecoration(
           color: isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface,
@@ -117,7 +117,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: JuegaColors.transparent,
         title: Text(widget.groupName, style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
