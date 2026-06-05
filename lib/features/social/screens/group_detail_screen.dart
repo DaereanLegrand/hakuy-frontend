@@ -152,7 +152,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
                     children: [
-                      Text('${_members.length} members', style: AppTypography.headlineSmall(text)),
+                      Text('${_members.length} miembros', style: AppTypography.headlineSmall(text)),
                       const Spacer(),
                       TextButton.icon(
                         onPressed: () async {
@@ -160,10 +160,10 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                             context: context,
                             builder: (c) => AlertDialog(
                               title: Text('¿Dejar grupo?', style: AppTypography.headlineMedium(text)),
-                              content: Text('¿Estás seguro quieres dejar ${widget.groupName}?'),
+                              content: Text('¿Estás seguro quieres dejar el grupo: ${widget.groupName}?'),
                               actions: [
                                 TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-                                TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Leave', style: AppTypography.labelMedium(JuegaColors.error))),
+                                TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Dejar grupo', style: AppTypography.labelMedium(JuegaColors.error))),
                               ],
                             ),
                           );
