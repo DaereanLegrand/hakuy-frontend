@@ -348,12 +348,14 @@ class SocialService {
     try {
       final res = await SupabaseConfig.client
           .from('group_members')
-          .select('id, group_id, role, groups(name)')
+          .select('id, group_id, role, groups!group_members_group_id_fkey(name)')
           .eq('user_id', uid)
           .eq('status', 'invited');
       final rows = res as List<dynamic>? ?? [];
+      _log.info('getGroupInvites raw: $rows');
       return rows.map((r) => GroupInvite.fromJson(r as Map<String, dynamic>)).toList();
-    } catch (_) {
+    } catch (e) {
+      _log.error('getGroupInvites error: $e');
       return [];
     }
   }
