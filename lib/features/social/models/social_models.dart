@@ -134,6 +134,15 @@ class UserSearchResult {
     this.avatarUrl,
     this.friendshipStatus,
   });
+
+  UserSearchResult copyWith({FriendshipStatus? friendshipStatus}) {
+    return UserSearchResult(
+      id: id,
+      username: username,
+      avatarUrl: avatarUrl,
+      friendshipStatus: friendshipStatus ?? this.friendshipStatus,
+    );
+  }
 }
 
 class FriendRequest {

@@ -118,7 +118,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       );
                     },
                     onAction: () {
-                      setState(() {});
+                      final idx = _results.indexWhere((r) => r.id == user.id);
+                      if (idx != -1) {
+                        setState(() {
+                          _results[idx] = _results[idx].copyWith(friendshipStatus: FriendshipStatus.pending);
+                        });
+                      }
                     },
                   );
                 },
