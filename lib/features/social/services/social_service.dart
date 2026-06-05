@@ -346,26 +346,30 @@ class SocialService {
 
   Future<List<GroupInvite>> getGroupInvites() async {
     try {
-      final res = await SupabaseConfig.client
+      final membersRes = await SupabaseConfig.client
+          .from('group_members')
+          .select('id, group_id, role')
+          .eq('user_id', uid)
+          .eq('status', 'invited');
+      final members = (membersRes as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+      _log.info('getGroupInvites members: $members');
+      if (members.isEmpty) return [];
+
+      final groupIds = members.map((m) => m['group_id'] as String).toSet().toList();
+      final groupsRes = await SupabaseConfig.client
           .from('groups')
-          .select('id, name, group_members!inner(id, role)')
-          .eq('group_members.user_id', uid)
-          .eq('group_members.status', 'invited');
-      final rows = res as List<dynamic>? ?? [];
-      _log.info('getGroupInvites raw: $rows');
-      return rows.expand((r) {
-        final g = r as Map<String, dynamic>;
-        final members = g['group_members'] as List<dynamic>? ?? [];
-        return members.map((m) {
-          final member = m as Map<String, dynamic>;
-          return GroupInvite(
-            membershipId: member['id'] as String,
-            groupId: g['id'] as String,
-            role: member['role'] as String? ?? 'member',
-            groupName: g['name'] as String? ?? '',
-          );
-        });
-      }).toList();
+          .select('id, name')
+          .inFilter('id', groupIds);
+      final groups = (groupsRes as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+      _log.info('getGroupInvites groups: $groups');
+      final nameMap = {for (final g in groups) g['id'] as String: g['name'] as String};
+
+      return members.map((m) => GroupInvite(
+        membershipId: m['id'] as String,
+        groupId: m['group_id'] as String,
+        role: m['role'] as String? ?? 'member',
+        groupName: nameMap[m['group_id'] as String] ?? '',
+      )).toList();
     } catch (e) {
       _log.error('getGroupInvites error: $e');
       return [];
