@@ -31,11 +31,22 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
   void initState() {
     super.initState();
     _tabController = TabController(length: _tabCount, vsync: this, initialIndex: 0);
+    _tabController.addListener(_onTabChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(friendsGroupsProvider.notifier).init();
+    });
     debugPrint('[JUEGA][SCREEN]: FeedScreen loaded');
+  }
+
+  void _onTabChanged() {
+    if (!_tabController.indexIsChanging) {
+      setState(() {});
+    }
   }
 
   @override
   void dispose() {
+    _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     debugPrint('[JUEGA][SCREEN]: FeedScreen destroyed');
     super.dispose();
@@ -100,7 +111,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
                         clipBehavior: Clip.none,
                         children: [
                           const Text('Amigos', softWrap: false),
-                          if (pendingCount > 0)
+                          if (pendingCount > 0 && _tabController.index != 1)
                             Positioned(
                               right: -12,
                               top: -6,

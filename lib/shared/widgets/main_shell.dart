@@ -86,6 +86,7 @@ class _FloatingNavBar extends ConsumerWidget {
             children: List.generate(icons.length, (i) {
               final selected = i == selectedIndex;
               final isFeed = i == 1;
+              final isOnFeed = selectedIndex == 1;
               return GestureDetector(
                 onTap: () => onTap(i),
                 behavior: HitTestBehavior.opaque,
@@ -107,7 +108,7 @@ class _FloatingNavBar extends ConsumerWidget {
                             color: selected ? accent : muted,
                             size: 24,
                           ),
-                          if (isFeed && pendingCount > 0)
+                          if (isFeed && !isOnFeed && pendingCount > 0)
                             Positioned(
                               right: -8,
                               top: -4,
