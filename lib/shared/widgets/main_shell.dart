@@ -18,6 +18,7 @@ class MainShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.read(friendsGroupsProvider.notifier).init();
     final location = GoRouterState.of(context).matchedLocation;
 
     int selectedIndex(String loc) {
