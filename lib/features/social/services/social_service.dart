@@ -262,6 +262,7 @@ class SocialService {
       'group_id': groupId,
       'user_id': uid,
       'role': 'group_admin',
+      'status': 'active',
     });
     return VGroup(
       id: groupId,
