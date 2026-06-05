@@ -301,7 +301,8 @@ class SocialService {
       final res = await SupabaseConfig.client
           .from('groups')
           .select('*, group_members!inner(role)')
-          .eq('group_members.user_id', uid);
+          .eq('group_members.user_id', uid)
+          .eq('group_members.status', 'active');
       final rows = res as List<dynamic>? ?? [];
       return rows.map((r) {
         final m = r as Map<String, dynamic>;
