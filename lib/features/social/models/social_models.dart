@@ -174,7 +174,7 @@ class GroupInvite {
       membershipId: json['id'] as String,
       groupId: json['group_id'] as String,
       role: json['role'] as String? ?? 'member',
-      groupName: json['groups'] is Map ? (json['groups'] as Map)['name'] as String? ?? '' : json['group_name'] as String? ?? '',
+      groupName: (json['groups'] as Map<String, dynamic>?)?['name'] as String? ?? json['group_name'] as String? ?? '',
     );
   }
 }

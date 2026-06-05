@@ -302,13 +302,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(inv.groupName, style: AppTypography.bodyMedium(text)),
-                    Text('Rol: ${inv.role}', style: AppTypography.bodySmall(muted)),
-                  ],
-                ),
+                child: Text(inv.groupName, style: AppTypography.bodyMedium(text)),
               ),
               GestureDetector(
                 onTap: () => ref.read(friendsGroupsProvider.notifier).declineGroupInvite(inv.membershipId),
