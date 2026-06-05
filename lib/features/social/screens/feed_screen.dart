@@ -10,6 +10,7 @@ import '../../../shared/widgets/action_button.dart';
 import '../../../shared/widgets/main_shell.dart';
 import '../../profile/widgets/ride_detail_sheet.dart';
 import '../providers/social_feed_provider.dart';
+import '../providers/friends_groups_provider.dart';
 import '../widgets/ride_route_preview.dart';
 import 'friends_tab.dart';
 import 'groups_tab.dart';
@@ -46,6 +47,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
     final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
     final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
     final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+
+    final friendsState = ref.watch(friendsGroupsProvider);
+    final pendingCount = friendsState.friendRequests.where((r) => r.isReceived).length + friendsState.groupInvites.length;
 
     return Scaffold(
       backgroundColor: bg,
@@ -89,10 +93,33 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
                   labelStyle: AppTypography.labelLarge(accent),
                   unselectedLabelStyle: AppTypography.labelMedium(muted),
                   padding: const EdgeInsets.all(4),
-                  tabs: const [
-                    Tab(text: 'Feed'),
-                    Tab(text: 'Amigos'),
-                    Tab(text: 'Equipos'),
+                  tabs: [
+                    const Tab(text: 'Feed'),
+                    Tab(
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          const Text('Amigos', softWrap: false),
+                          if (pendingCount > 0)
+                            Positioned(
+                              right: -12,
+                              top: -6,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                decoration: BoxDecoration(
+                                  color: JuegaColors.error,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  '$pendingCount',
+                                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const Tab(text: 'Equipos'),
                   ],
                 ),
               ),
