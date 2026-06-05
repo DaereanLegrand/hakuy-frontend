@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/router/app_router.dart';
+import '../../features/social/providers/friends_groups_provider.dart';
 import 'premium_card.dart';
 
 class MainShell extends ConsumerWidget {
@@ -49,17 +50,20 @@ class MainShell extends ConsumerWidget {
   }
 }
 
-class _FloatingNavBar extends StatelessWidget {
+class _FloatingNavBar extends ConsumerWidget {
   final int selectedIndex;
   final void Function(int) onTap;
   const _FloatingNavBar({required this.selectedIndex, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
     final muted  = isDark ? JuegaColors.darkTextMuted    : JuegaColors.lightTextMuted;
+
+    final friendsState = ref.watch(friendsGroupsProvider);
+    final pendingCount = friendsState.friendRequests.where((r) => r.isReceived).length + friendsState.groupInvites.length;
 
     final icons = [
       (Icons.map_outlined,         Icons.map),
@@ -81,6 +85,7 @@ class _FloatingNavBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(icons.length, (i) {
               final selected = i == selectedIndex;
+              final isFeed = i == 1;
               return GestureDetector(
                 onTap: () => onTap(i),
                 behavior: HitTestBehavior.opaque,
@@ -94,10 +99,31 @@ class _FloatingNavBar extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        selected ? icons[i].$2 : icons[i].$1,
-                        color: selected ? accent : muted,
-                        size: 24,
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Icon(
+                            selected ? icons[i].$2 : icons[i].$1,
+                            color: selected ? accent : muted,
+                            size: 24,
+                          ),
+                          if (isFeed && pendingCount > 0)
+                            Positioned(
+                              right: -8,
+                              top: -4,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                decoration: BoxDecoration(
+                                  color: JuegaColors.error,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  '$pendingCount',
+                                  style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                       if (selected)
                         Container(
