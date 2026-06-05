@@ -347,25 +347,13 @@ class SocialService {
   Future<List<GroupInvite>> getGroupInvites() async {
     try {
       final res = await SupabaseConfig.client
-          .from('groups')
-          .select('id, name, group_members!inner(id, role)')
-          .eq('group_members.user_id', uid)
-          .eq('group_members.status', 'invited');
+          .from('group_members')
+          .select('id, group_id, role, groups(name)')
+          .eq('user_id', uid)
+          .eq('status', 'invited');
       final rows = res as List<dynamic>? ?? [];
       _log.info('getGroupInvites raw: $rows');
-      return rows.expand((r) {
-        final g = r as Map<String, dynamic>;
-        final members = g['group_members'] as List<dynamic>? ?? [];
-        return members.map((m) {
-          final member = m as Map<String, dynamic>;
-          return GroupInvite(
-            membershipId: member['id'] as String,
-            groupId: g['id'] as String,
-            role: member['role'] as String? ?? 'member',
-            groupName: g['name'] as String? ?? '',
-          );
-        });
-      }).toList();
+      return rows.map((r) => GroupInvite.fromJson(r as Map<String, dynamic>)).toList();
     } catch (e) {
       _log.error('getGroupInvites error: $e');
       return [];
