@@ -223,6 +223,16 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                                   ),
                                   child: Text(roleLabel, style: AppTypography.labelSmall(accent)),
                                 ),
+                              if (m.status == 'invited')
+                                Container(
+                                  margin: const EdgeInsets.only(left: 6),
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.orange.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text('Invitado', style: AppTypography.labelSmall(Colors.orange)),
+                                ),
                             ],
                           ),
                         ),
