@@ -78,6 +78,25 @@ install:
 		adb install -r $(APK); \
 	fi
 
+# ── Clear storage ───────────────────────────────────────────────────────────────────
+
+clear-storage:
+	@if [ "$(TARGET)" = "waydroid" ]; then \
+		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
+		adb connect "$$IP:5555" && adb -s "$$IP:5555" shell pm clear com.qallariy.juega; \
+	elif [ "$(TARGET)" = "android" ]; then \
+		DEV=$$(adb devices | grep -o 'emulator-[0-9]*' | head -1); \
+		if [ -n "$$DEV" ]; then \
+			adb -s "$$DEV" shell pm clear com.qallariy.juega; \
+		else \
+			adb -d install -r $(APK); \
+		fi; \
+	else \
+		adb install -r $(APK); \
+	fi
+
+
+
 # ── Clean ─────────────────────────────────────────────────────────────────────
 
 clean:
