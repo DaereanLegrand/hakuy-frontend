@@ -49,7 +49,6 @@ class VGroup {
   final DateTime createdAt;
   final DateTime updatedAt;
   final String? myRole;
-  final String? status;
 
   const VGroup({
     required this.id,
@@ -60,10 +59,9 @@ class VGroup {
     required this.createdAt,
     required this.updatedAt,
     this.myRole,
-    this.status,
   });
 
-  factory VGroup.fromJson(Map<String, dynamic> json, {String? myRole, String? status}) {
+  factory VGroup.fromJson(Map<String, dynamic> json, {String? myRole}) {
     return VGroup(
       id: json['id'] as String,
       name: json['name'] as String,
@@ -73,7 +71,6 @@ class VGroup {
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
       myRole: myRole ?? json['my_role'] as String?,
-      status: status ?? json['status'] as String?,
     );
   }
 }

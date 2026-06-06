@@ -274,15 +274,14 @@ class SocialService {
     try {
       final res = await SupabaseConfig.client
           .from('groups')
-          .select('*, group_members!inner(role, status)')
+          .select('*, group_members!inner(role)')
           .eq('id', groupId)
           .eq('group_members.user_id', uid)
           .single();
       final m = res as Map<String, dynamic>;
       final members = m['group_members'] as List<dynamic>? ?? [];
       final role = members.isNotEmpty ? (members.first as Map)['role'] as String? : null;
-      final status = members.isNotEmpty ? (members.first as Map)['status'] as String? : null;
-      return VGroup.fromJson(m, myRole: role, status: status);
+      return VGroup.fromJson(m, myRole: role);
     } catch (_) {
       return null;
     }
@@ -296,16 +295,15 @@ class SocialService {
     try {
       final res = await SupabaseConfig.client
           .from('groups')
-          .select('*, group_members!inner(role, status)')
+          .select('*, group_members!inner(role)')
           .eq('group_members.user_id', uid)
-          .in_('group_members.status', ['active', 'invited']);
+          .eq('group_members.status', 'active');
       final rows = res as List<dynamic>? ?? [];
       return rows.map((r) {
         final m = r as Map<String, dynamic>;
         final gm = (m['group_members'] as List<dynamic>?)?.first;
         final role = gm != null ? (gm as Map)['role'] as String? : null;
-        final status = gm != null ? (gm as Map)['status'] as String? : null;
-        return VGroup.fromJson(m, myRole: role, status: status);
+        return VGroup.fromJson(m, myRole: role);
       }).toList();
     } catch (e) {
       _log.error('getMyGroups error: $e');
