@@ -228,10 +228,10 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                                   margin: const EdgeInsets.only(left: 6),
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: Colors.orange.withValues(alpha: 0.1),
+                                    color: JuegaColors.warning.withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: Text('Invitado', style: AppTypography.labelSmall(Colors.orange)),
+                                  child: Text('Invitado', style: AppTypography.labelSmall(JuegaColors.warning)),
                                 ),
                             ],
                           ),
