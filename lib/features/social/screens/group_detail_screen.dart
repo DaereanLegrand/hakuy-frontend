@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/widgets/main_shell.dart';
 import '../models/social_models.dart';
 import '../services/social_service.dart';
 import '../providers/friends_groups_provider.dart';
@@ -68,6 +69,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
 
     if (actions.isEmpty) return;
 
+    final inset = MainShell.navBarInset(context);
     final result = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: JuegaColors.transparent,
@@ -76,7 +78,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
           color: isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + inset),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: actions.map((a) => ListTile(
@@ -181,7 +183,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                 const SizedBox(height: 8),
                 Expanded(
                   child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, MainShell.navBarInset(context)),
                     itemCount: _members.length,
                     itemBuilder: (context, i) {
                       final m = _members[i];
