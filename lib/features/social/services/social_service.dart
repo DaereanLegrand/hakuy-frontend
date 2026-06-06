@@ -313,16 +313,13 @@ class SocialService {
 
   Future<List<GroupMember>> getGroupMembers(String groupId) async {
     try {
-      final res = await SupabaseConfig.client
-          .from('group_members')
-          .select('*, profiles(display_name, avatar_url)')
-          .eq('group_id', groupId)
-          .eq('status', 'active')
-          .order('role')
-          .order('joined_at');
-      final rows = res as List<dynamic>? ?? [];
-      return rows.map((r) => GroupMember.fromJson(r as Map<String, dynamic>)).toList();
-    } catch (_) {
+      final res = await SupabaseConfig.client.rpc(
+        'get_group_members',
+        params: {'p_group_id': groupId},
+      ) as List<dynamic>? ?? [];
+      return res.map((r) => GroupMember.fromJson(r as Map<String, dynamic>)).toList();
+    } catch (e) {
+      _log.error('getGroupMembers error: $e');
       return [];
     }
   }
@@ -376,57 +373,38 @@ class SocialService {
   }
 
   Future<void> leaveGroup(String groupId) async {
-    await SupabaseConfig.client
-        .from('group_members')
-        .delete()
-        .eq('group_id', groupId)
-        .eq('user_id', uid);
-    final res = await SupabaseConfig.client
-        .from('group_members')
-        .select('id')
-        .eq('group_id', groupId);
-    if ((res as List<dynamic>?)?.isEmpty ?? true) {
-      await SupabaseConfig.client.from('groups').delete().eq('id', groupId);
-    }
+    await SupabaseConfig.client.rpc(
+      'leave_group',
+      params: {'p_group_id': groupId},
+    );
   }
 
   Future<void> inviteMember(String groupId, String userId) async {
-    await SupabaseConfig.client.from('group_members').insert({
-      'group_id': groupId,
-      'user_id': userId,
-      'role': 'member',
-      'status': 'invited',
-    });
+    await SupabaseConfig.client.rpc(
+      'invite_member',
+      params: {'p_group_id': groupId, 'p_user_id': userId},
+    );
   }
 
   Future<void> kickMember(String groupId, String userId) async {
-    await SupabaseConfig.client
-        .from('group_members')
-        .delete()
-        .eq('group_id', groupId)
-        .eq('user_id', userId);
+    await SupabaseConfig.client.rpc(
+      'kick_member',
+      params: {'p_group_id': groupId, 'p_user_id': userId},
+    );
   }
 
   Future<void> transferAdmin(String groupId, String newAdminId) async {
-    await SupabaseConfig.client
-        .from('group_members')
-        .update({'role': 'co_admin'})
-        .eq('group_id', groupId)
-        .eq('user_id', uid)
-        .eq('role', 'group_admin');
-    await SupabaseConfig.client
-        .from('group_members')
-        .update({'role': 'group_admin'})
-        .eq('group_id', groupId)
-        .eq('user_id', newAdminId);
+    await SupabaseConfig.client.rpc(
+      'transfer_admin',
+      params: {'p_group_id': groupId, 'p_new_admin_id': newAdminId},
+    );
   }
 
   Future<void> setMemberRole(String groupId, String userId, String role) async {
-    await SupabaseConfig.client
-        .from('group_members')
-        .update({'role': role})
-        .eq('group_id', groupId)
-        .eq('user_id', userId);
+    await SupabaseConfig.client.rpc(
+      'set_member_role',
+      params: {'p_group_id': groupId, 'p_user_id': userId, 'p_role': role},
+    );
   }
 
   Future<Map<String, dynamic>?> getUserProfile(String userId) async {
