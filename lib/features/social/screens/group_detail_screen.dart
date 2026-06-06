@@ -53,12 +53,16 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
     if (member.userId == _service.uid) return;
 
     final actions = <String>[];
-    final isAdmin = _members.any((m) =>
-        m.userId == _service.uid &&
-        (m.role == GroupRole.group_admin || m.role == GroupRole.co_admin));
+    final myMember = _members.where((m) => m.userId == _service.uid).firstOrNull;
+    final isGroupAdmin = myMember?.role == GroupRole.group_admin;
+    final isCoAdmin = myMember?.role == GroupRole.co_admin;
+    final isAdmin = isGroupAdmin || isCoAdmin;
 
     if (isAdmin) {
-      actions.add('Botar');
+      // co-admin cannot kick admin or co-admin
+      if (isGroupAdmin || (member.role != GroupRole.group_admin && member.role != GroupRole.co_admin)) {
+        actions.add('Botar');
+      }
       if (member.role != GroupRole.group_admin) {
         actions.add(member.role == GroupRole.co_admin ? 'Convertir a miembro' : 'Promover a co-admin');
       }
