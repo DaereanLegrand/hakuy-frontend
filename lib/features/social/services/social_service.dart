@@ -250,20 +250,14 @@ class SocialService {
     String? description,
     String? coverUrl,
   }) async {
-    final groupId = _uuid.v4();
-    await SupabaseConfig.client.from('groups').insert({
-      'id': groupId,
-      'name': name,
-      'description': description,
-      'cover_url': coverUrl,
-      'created_by_user_id': uid,
-    });
-    await SupabaseConfig.client.from('group_members').insert({
-      'group_id': groupId,
-      'user_id': uid,
-      'role': 'group_admin',
-      'status': 'active',
-    });
+    final groupId = await SupabaseConfig.client.rpc(
+      'create_group_atomic',
+      params: {
+        'p_name': name,
+        'p_description': description,
+        'p_cover_url': coverUrl,
+      },
+    ) as String;
     return VGroup(
       id: groupId,
       name: name,
