@@ -58,9 +58,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       if (done) {
         final hasActive = await TrackingNotifier.hasActiveRide();
         if (hasActive && mounted) {
-          final wasPaused = await TrackingNotifier.wasRidePaused();
-          ref.read(pendingRecoveryRideIdProvider.notifier).state =
-              wasPaused ? 'recovery_paused' : 'recovery';
+          ref.read(pendingRecoveryRideIdProvider.notifier).state = 'recovery';
         }
       }
 
