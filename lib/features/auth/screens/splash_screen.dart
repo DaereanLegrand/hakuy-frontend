@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/auth_check.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../tracking/providers/recovery_provider.dart';
@@ -35,7 +36,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     if (!mounted) return;
 
     final user = SupabaseConfig.currentUser;
-    if (user == null || user.emailConfirmedAt == null) {
+    if (!isUserAuthenticated(user)) {
       if (user != null) {
         await SupabaseConfig.client.auth.signOut();
       }

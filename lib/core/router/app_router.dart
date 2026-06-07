@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/auth/screens/splash_screen.dart';
+import '../utils/auth_check.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
 import '../../features/map/screens/map_screen.dart';
@@ -46,7 +47,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final authState = ref.read(authProvider);
       final user = authState.user;
-      final isAuth = user != null && user.emailConfirmedAt != null;
+      final isAuth = isUserAuthenticated(user);
       final isLoading = authState.loading;
 
       if (isLoading) return null;
