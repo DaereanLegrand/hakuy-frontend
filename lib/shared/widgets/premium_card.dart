@@ -1,6 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/extensions/juega_theme_context.dart';
+import '../../core/design_tokens/app_radius.dart';
+import '../../core/design_tokens/app_spacing.dart';
 
 class PremiumCard extends StatelessWidget {
   final Widget child;
@@ -18,7 +20,7 @@ class PremiumCard extends StatelessWidget {
     this.padding,
     this.blur = 10.0,
     this.opacity = 0.05,
-    this.borderRadius = 20.0,
+    this.borderRadius = AppRadius.xl,
     this.border,
     this.gradient,
     this.shadow,
@@ -26,21 +28,19 @@ class PremiumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+    final colors = context.juegaColors;
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
         child: Container(
-          padding: padding ?? const EdgeInsets.all(16),
+          padding: padding ?? const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
-            color: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface)
-                .withValues(alpha: opacity),
+            color: colors.surface.withValues(alpha: opacity),
             borderRadius: BorderRadius.circular(borderRadius),
             border: border ?? Border.all(
-              color: (isDark ? JuegaColors.darkBorder : JuegaColors.lightBorder)
-                  .withValues(alpha: 0.2),
+              color: colors.border.withValues(alpha: 0.2),
             ),
             gradient: gradient,
             boxShadow: shadow != null ? [shadow!] : null,

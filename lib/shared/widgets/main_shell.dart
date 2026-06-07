@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_durations.dart';
 import '../../../core/router/app_router.dart';
 import '../../features/social/providers/friends_groups_provider.dart';
 import 'premium_card.dart';
@@ -11,10 +14,8 @@ class MainShell extends ConsumerWidget {
   final Widget child;
   const MainShell({super.key, required this.child});
 
-  /// Returns the bottom inset (system + nav bar visual height) for scrollable content
-  /// to avoid being clipped behind the _FloatingNavBar.
   static double navBarInset(BuildContext context) =>
-      MediaQuery.of(context).padding.bottom + 20;
+      MediaQuery.of(context).padding.bottom + AppSpacing.md + 4;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,8 +34,8 @@ class MainShell extends ConsumerWidget {
     return Scaffold(
       extendBody: true,
       body: child.animate(key: ValueKey(location))
-          .fadeIn(duration: 300.ms, curve: Curves.easeOut)
-          .slideX(begin: 0.05, end: 0, duration: 300.ms, curve: Curves.easeOut),
+          .fadeIn(duration: AppDurations.normal, curve: Curves.easeOut)
+          .slideX(begin: 0.05, end: 0, duration: AppDurations.normal, curve: Curves.easeOut),
       bottomNavigationBar: _FloatingNavBar(
         selectedIndex: selectedIndex(location),
         onTap: (i) {
@@ -58,10 +59,7 @@ class _FloatingNavBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final muted  = isDark ? JuegaColors.darkTextMuted    : JuegaColors.lightTextMuted;
+    final colors = context.juegaColors;
 
     final friendsState = ref.watch(friendsGroupsProvider);
     final pendingCount = friendsState.friendRequests.where((r) => r.isReceived).length + friendsState.groupInvites.length;
@@ -76,10 +74,10 @@ class _FloatingNavBar extends ConsumerWidget {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md + 4),
         child: PremiumCard(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          borderRadius: 24,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 2),
+          borderRadius: AppRadius.xxl,
           blur: 20,
           opacity: 0.1,
           child: Row(
@@ -92,11 +90,11 @@ class _FloatingNavBar extends ConsumerWidget {
                 onTap: () => onTap(i),
                 behavior: HitTestBehavior.opaque,
                 child: AnimatedContainer(
-                  duration: 300.ms,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  duration: AppDurations.normal,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                   decoration: BoxDecoration(
-                    color: selected ? accent.withValues(alpha: 0.15) : JuegaColors.transparent,
-                    borderRadius: BorderRadius.circular(16),
+                    color: selected ? colors.accent.withValues(alpha: 0.15) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -106,18 +104,18 @@ class _FloatingNavBar extends ConsumerWidget {
                         children: [
                           Icon(
                             selected ? icons[i].$2 : icons[i].$1,
-                            color: selected ? accent : muted,
-                            size: 24,
+                            color: selected ? colors.accent : colors.textMuted,
+                            size: AppSpacing.lg,
                           ),
                           if (isFeed && !isOnFeed && pendingCount > 0)
                             Positioned(
-                              right: -8,
-                              top: -4,
+                              right: -AppSpacing.sm,
+                              top: -AppSpacing.xs,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: JuegaColors.error,
-                                  borderRadius: BorderRadius.circular(8),
+                                  color: colors.error,
+                                  borderRadius: BorderRadius.circular(AppRadius.sm),
                                 ),
                                 child: Text(
                                   '$pendingCount',
@@ -129,11 +127,11 @@ class _FloatingNavBar extends ConsumerWidget {
                       ),
                       if (selected)
                         Container(
-                          margin: const EdgeInsets.only(top: 4),
-                          width: 4,
-                          height: 4,
+                          margin: const EdgeInsets.only(top: AppSpacing.xs),
+                          width: AppSpacing.xs,
+                          height: AppSpacing.xs,
                           decoration: BoxDecoration(
-                            color: accent,
+                            color: colors.accent,
                             shape: BoxShape.circle,
                           ),
                         ).animate().scale().fadeIn(),
