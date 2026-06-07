@@ -2,7 +2,7 @@
 
 > **Version:** 1.0.2+7
 > **Flutter SDK:** ^3.5.0
-> **Last Updated:** 2026-06-04
+> **Last Updated:** 2026-06-07 (doc audit — fixed internal inconsistencies)
 
 ## Overview
 

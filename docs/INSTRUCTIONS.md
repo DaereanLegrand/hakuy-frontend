@@ -1,7 +1,7 @@
 # Juega! — Project Navigation Instructions
 
 > **For:** New developers, LLMs, and anyone analyzing this codebase.  
-> **Last Updated:** 2026-06-04 (social feature, vector tiles, Friends & Groups)
+> **Last Updated:** 2026-06-07 (doc audit — friends/groups SECURITY DEFINER, monthly_leaderboard, InviteScreen, badges, 3-tab RequestsScreen)
 
 ---
 
@@ -90,6 +90,7 @@ lib/                               # Flutter application source
 │   │   │   ├── group_detail_screen.dart
 │   │   │   ├── create_group_screen.dart
 │   │   │   ├── search_screen.dart
+│   │   │   ├── invite_screen.dart
 │   │   │   ├── requests_screen.dart
 │   │   │   ├── blocked_users_screen.dart
 │   │   │   └── public_profile_screen.dart
@@ -242,7 +243,7 @@ All state uses `StateNotifier` + `StateNotifierProvider` from Riverpod:
 All database access is governed by RLS policies. See `docs/backend/schema.md` for the full RLS matrix. Key policies:
 - Each user can only SELECT/INSERT their own `user_prisma_collections`.
 - `social_feed` has SELECT (public) and INSERT (own) policies.
-- `prismas` is SELECT map-visible for all, or own for the creator.
+- Trails are filtered through the `public_trails` view with fog-of-war privacy zones.
 
 ### Supabase Client
 Access the singleton via `SupabaseConfig.client` anywhere. See `[SUPA-005]`.
@@ -259,55 +260,18 @@ make supabase-start     # Start local Supabase
 make supabase-stop      # Stop local stack (keeps data)
 make supabase-status    # Show Supabase service URLs and keys
 make supabase-reset     # Reset DB + re-run migrations + seeds
-make dev                # Run Flutter with local credentials
-make dev TARGET=ios     # Build unsigned .ipa for AltStore
-make dev TARGET=device  # Run on specific Android device
-make prod               # Run Flutter against production Supabase
-make build-local        # Build debug APK (local Supabase)
-make install            # adb install release APK
-make test               # Launch app via ADB monkey
-make clean              # Remove APK/IPA outputs
-make android-logs       # Stream Android logs
-make ios-logs           # Stream iOS device logs (requires libimobiledevice)
+make dev                # Run Flutter with local Supabase
+make dev TARGET=waydroid # Resolve Waydroid IP and run on Waydroid
+make dev TARGET=android # Run on first emulator device
+make dev TARGET=<id>    # Run on specific device
+make build              # Build release APK (add PROD=true for AAB)
+make install            # adb install -r release APK
+make clear-storage      # Clear app data via ADB
+make clean              # Remove build outputs
 flutter analyze         # Static analysis
 ```
 
-**PREVIOUS=X flag:** `build-local`, `install`, and `ios-install` accept `PREVIOUS=X` to checkout `HEAD~X`, build/install, then restore to the original HEAD:
-
-```bash
-make build-local PREVIOUS=3      # Build debug APK from HEAD~3
-make ios-install PREVIOUS=1      # Build+install IPA from previous commit
-```
-
 DB access: `ssh pc psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres"`
-
-### Version Bump Workflow
-
-**Every time you build an IPA for iOS testing, bump the build number** in `pubspec.yaml`:
-
-```bash
-# Read current version
-grep '^version:' pubspec.yaml
-# Example: version: 1.0.0+2
-
-# Increment the +N number manually:
-#   version: 1.0.0+2  →  version: 1.0.0+3
-```
-
-This ensures:
-1. Each installed build has a unique version, so you know which one is on the device
-2. AltStore / iOS won't refuse to install over a same-version build
-3. Debug logs can be correlated to a specific build
-
-**Note about `.ipa` in Documents:** AltStore caches the `.ipa` file (~13MB) inside the app's sandboxed `Documents/` directory during installation. This is normal AltStore behavior and not a bug — the file is used for app refresh/sideload verification. It does NOT consume user-visible storage and is isolated to the app's own container.
-
-| Command | Purpose |
-|---------|---------|
-| `make dev TARGET=ios` | Build IPA with LOCAL=true + dart-define (uses `.env.local`) |
-| `make build-local TARGET=ios` | Same as above, without running |
-| `make ipa-local` | Shorthand for `make build-local TARGET=ios` |
-| `make clean` | Remove old APK/IPA from `build/` |
-| `make ios-logs` | Stream iOS device logs (requires `libimobiledevice` installed) |
 
 ---
 
@@ -330,7 +294,7 @@ This ensures:
 | Prisma generation | `docs/frontend/features.md` (Map) | `PrismaGenerator`, `dailySeedProvider`, `[MAPD-013B]`, `[MAPD-014]` |
 | Prisma collection & cooldowns | `docs/architecture/flows.md` (Prisma) | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]`, `[PROF-005]` |
 | Planned routes | `docs/architecture/flows.md` (Planned Routes) | `planned_route_provider.dart`, `planned_route_editor_screen.dart`, `planned_route_list_tile.dart` |
-| Friends & Groups | `docs/architecture/flows.md` (Friends & Groups), `docs/frontend/features.md` (Social) | `friends_groups_provider.dart`, `social_service.dart`, `social_models.dart`, `friends_tab.dart`, `groups_tab.dart`, `group_detail_screen.dart`, `search_screen.dart` |
+| Friends & Groups | `docs/architecture/flows.md` (Friends & Groups), `docs/frontend/features.md` (Social) | `friends_groups_provider.dart`, `social_service.dart`, `social_models.dart`, `friends_tab.dart`, `groups_tab.dart`, `group_detail_screen.dart`, `search_screen.dart`, `invite_screen.dart`, `requests_screen.dart`, `blocked_users_screen.dart`, `public_profile_screen.dart`, `create_group_screen.dart` |
 | Social feed tabs | `docs/frontend/features.md` (Social) | `feed_screen.dart` (TabBar: Feed/Amigos/Equipos) |
 | iOS native location | `docs/frontend/shared.md` (iOS Native Location Service) | `ios_location_service.dart`, `AppDelegate.swift` (LocationService) |
 | Location permissions | `docs/architecture/flows.md` (Location Permission) | `location_permission_service.dart`, `[MAPS-003]`, `[PRIV-009]` |

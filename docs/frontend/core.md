@@ -18,6 +18,7 @@ The routing system is built around two key elements:
 | `leaderboard` | `/leaderboard` | Auth-only (shell) |
 | `profile` | `/profile` | Auth-only (shell) |
 | `settings` | `/settings` | Auth-only (shell) |
+| `plannedRouteEditor` | `/planned-route-editor` | Auth-only |
 
 ### Redirect Guard Logic
 - Watches `authProvider` for state changes
@@ -36,7 +37,7 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 
 **Light Theme (Clásico/Día):** [COLOR-002] Background `#F5F0E8`, Surface `#FDFBF7`, Primary `#1A1A1A`, Accent `#C9A84C`, Border `#D4CCBB`, Text Muted `#7A7469`
 
-**Dark Theme (Dracula/Noche):** [COLOR-003] Background `#000000`, Surface `#080808`, Primary `#FFFFFF`, Accent `#8B0000`, Border `#1A1A1A`, Text Muted `#666666`
+**Dark Theme (Dracula/Noche):** [COLOR-003] Background `#000000`, Surface `#080808`, Primary `#FFFFFF`, Accent `#5C0000`, Border `#1A1A1A`, Text Muted `#666666`
 
 **Beast Mode (Override):** [COLOR-004] Always dark, Accent `#FF0000`, Glow `#66FF0000`, Edge `#CC0000`
 
@@ -46,7 +47,9 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 
 **Prisma Rarities:** [COLOR-007] Bronce `#8B4513`, Plata `#C0C0C0`, Oro `#FFD700`, Legendary `#FFC107`
 
-**Shared:** [COLOR-008] Success `#2E7D32`, Warning `#F57F17`, Error `#B71C1C`
+**Feed Accent Colors:** [COLOR-009] Common `#9E9E9E`, Rare `#1976D2`, Epic `#7B1FA2`
+
+**Shared:** [COLOR-008] Success `#2E7D32`, Warning `#F57F17`, Error `#B71C1C`, Transparent `Colors.transparent`
 
 ### Typography (`lib/core/theme/app_typography.dart`)
 - **Space Grotesk** — Display, headlines, labels, HUD numerics

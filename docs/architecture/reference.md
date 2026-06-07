@@ -12,9 +12,9 @@
 | Prisma Cooldowns | Supabase DB | `MapDataState.prismaCooldowns` | `user_prisma_collections` | No |
 | Prisma Seed | Supabase DB | `dailySeedProvider` | `daily_prisma_seeds` | No |
 | Social Feed | Supabase DB | `List<FeedItem>` | `social_feed` | No |
-| Friends & Groups | Supabase DB | `FriendsGroupsState` | `friendships`, `groups`, `group_members` | No |
+| Friends & Groups | Supabase DB | `FriendsGroupsState` | `friendships`, `groups`, `group_members` + SECURITY DEFINER RPCs | No |
 | User Search | Supabase DB | (inline in SearchScreen) | `user_search_view` | No |
-| Leaderboard | Supabase DB (RPC) | `List<LeaderboardEntry>` | `get_monthly_leaderboard()` RPC | No |
+| Leaderboard | Supabase DB (table + RPC) | `List<LeaderboardEntry>` | `monthly_leaderboard` table, `get_monthly_leaderboard()` RPC | No |
 | Avatar | Supabase Storage | `ProfileState.profile['avatar_url']` | `storage.objects` | No |
 | Theme | Local Prefs | `ThemeState` | — | No |
 | Map Tiles | Self-hosted server | `VectorTileLayer` | `https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt` | No |

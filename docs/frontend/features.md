@@ -158,6 +158,8 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
   - **Equipos tab** (`GroupsTab`): groups list, creation flow, invites
   - `_formatTimeAgo(timestamp)` [FEED-009] — renders relative time ("hace X min", "hace X h")
   - `ride_complete` cards are tappable → opens `RideDetailSheet` for the ride
+  - **Badges:** The Amigos tab shows a red badge counting pending received friend requests + group invites. The `MainShell` nav bar also shows a badge on the Feed icon when the user is on a different tab and has pending requests/invites.
+  - The `accentColor` getter maps `ride_complete` → `JuegaColors.lightAccent`, `prisma_earned` → rarity-based colors (`feedAccentCommon`, `feedAccentRare`, `feedAccentEpic`, `prismaLegendary`).
 
 ### Social Models (`models/social_models.dart` [SOC-001])
 - `FriendshipStatus` enum: `pending`, `accepted`, `blocked`
@@ -172,14 +174,15 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
 ### Friends & Groups Provider (`providers/friends_groups_provider.dart` [SOC-PRV-*])
 - **FriendsGroupsState** [SOC-PRV-001] — friends list, friendRequests, groupInvites, myGroups, blockedUsers, loading/error/initialized
 - **FriendsGroupsNotifier** [SOC-PRV-002]:
-  - `init()` — lazy-loads friends, requests, and groups on first access
-  - `refreshAll()` — full refresh of all data
+  - `init()` — lazy-loads friends, requests, and groups on first access (does NOT fetch blocked users)
+  - `refreshAll()` — full refresh of all data including blocked users
   - `sendFriendRequest(userId)`, `acceptFriendRequest(id)`, `declineFriendRequest(id)`, `cancelFriendRequest(id)`
   - `removeFriend(id)`, `blockUser(userId)`, `unblockUser(userId)`
-  - `createGroup(name, description?)` — creates group + inserts creator as `group_admin`
-  - `leaveGroup(groupId)` — deletes membership; auto-deletes group if last member
+  - `createGroup(name, description?)` — calls `create_group_atomic()` RPC which atomically creates the group + inserts creator as `group_admin`
+  - `leaveGroup(groupId)` — calls `leave_group()` SECURITY DEFINER RPC; auto-transfers admin if leaver is admin, auto-deletes group if empty
   - `acceptGroupInvite(id)`, `declineGroupInvite(id)`
-  - `kickMember(groupId, userId)`, `transferAdmin(groupId, newAdminId)`
+  - `kickMember(groupId, userId)` — calls `kick_member()` SECURITY DEFINER RPC
+  - `transferAdmin(groupId, newAdminId)` — calls `transfer_admin()` SECURITY DEFINER RPC
 - **friendsGroupsProvider** [SOC-PRV-003] — `StateNotifierProvider<FriendsGroupsNotifier, FriendsGroupsState>`
 
 ### Social Service (`services/social_service.dart`)
@@ -189,22 +192,27 @@ Data-access layer abstracting Supabase queries for friendships, groups, and user
 - `getFriendRequests()` — both received and sent pending requests with profile joins
 - `getFriendshipStatus(userId)`, `getFriendshipIdForUser(userId)` — helper queries
 - `getBlockedUsers()`, `getBlockStatus(userId)`, `blockUser(userId)`, `unblockUser(userId)`
-- `createGroup(name, description?, coverUrl?)` — inserts `groups` row + `group_members` row
+- `createGroup(name, description?, coverUrl?)` — calls `create_group_atomic()` RPC which atomically inserts `groups` row + `group_members` row
 - `getGroup(groupId)`, `getMyGroups()`, `updateGroup(groupId, patch)`
-- `getGroupMembers(groupId)` — with profile join, ordered by role then join date
-- `getGroupInvites()` — queries `group_members` with status `invited`
-- `inviteMember(groupId, userId)`, `kickMember(groupId, userId)`, `leaveGroup(groupId)`
-- `transferAdmin(groupId, newAdminId)` — demotes current admin to `co_admin`, promotes target
-- `setMemberRole(groupId, userId, role)`
+- `getGroupMembers(groupId)` — calls `get_group_members()` SECURITY DEFINER RPC (with profile join, ordered by role then join date)
+- `getGroupInvites()` — queries `group_members` with status `invited` and `groups` join for group name
+- `inviteMember(groupId, userId)` — calls `invite_member()` SECURITY DEFINER RPC
+- `kickMember(groupId, userId)` — calls `kick_member()` SECURITY DEFINER RPC
+- `leaveGroup(groupId)` — calls `leave_group()` SECURITY DEFINER RPC
+- `transferAdmin(groupId, newAdminId)` — calls `transfer_admin()` SECURITY DEFINER RPC
+- `setMemberRole(groupId, userId, role)` — calls `set_member_role()` SECURITY DEFINER RPC
+- `joinGroup(groupId)` — inserts caller as `member` into `group_members` (used for direct join flows)
+- `getUserGroupCount()` — returns count of groups where caller is `group_admin`
 - `getUserProfile(userId)` — reads display_name + avatar_url from profiles
 
 ### Social Screens
-- **FriendsTab** (`screens/friends_tab.dart`) — friends list with friend requests badge, search bar, and navigation to `SearchScreen`, `RequestsScreen`, `BlockedUsersScreen`
+- **FriendsTab** (`screens/friends_tab.dart`) — friends list with friend requests badge, search bar, and 3 action tiles (Buscar, Solicitudes with badge count, Bloqueados) navigating to `SearchScreen`, `RequestsScreen`, `BlockedUsersScreen`
 - **GroupsTab** (`screens/groups_tab.dart`) — groups list with group cards, create group FAB, group invites section. Empty state when no groups
-- **GroupDetailScreen** (`screens/group_detail_screen.dart`) — group info, member list with role badges, admin controls (invite, kick, transfer admin, leave group). Shows member count at top
+- **GroupDetailScreen** (`screens/group_detail_screen.dart`) — group info, member list with role badges ("Admin", "Co-Admin", "Invitado"), admin controls (invite, kick, promote/demote, transfer admin, leave group). Shows member count at top. Uses `InviteScreen` for member invitations
 - **CreateGroupScreen** (`screens/create_group_screen.dart`) — form with name, description fields; premium card wrapper with navigation
+- **InviteScreen** (`screens/invite_screen.dart`) — user search with 300ms debounce, multi-select checkboxes, "Invita (N)" button. Filters out existing members. Calls `invite_member()` SECURITY DEFINER RPC for each selected user
 - **SearchScreen** (`screens/search_screen.dart`) — user search with 300ms debounce, `TextField`, results as `_SearchResultTile` with add friend / pending / friends / blocked state buttons
-- **RequestsScreen** (`screens/requests_screen.dart`) — friend requests (received + sent) and group invites in a `ListView` with accept/decline actions
+- **RequestsScreen** (`screens/requests_screen.dart`) — 3-tab layout: "Recibidas" (received friend requests with accept/decline), "Enviadas" (sent friend requests with cancel), "Invitaciones" (group invites with accept/decline). Each tab has a badge counter. Calls `refreshAll()` on init to ensure up-to-date data
 - **BlockedUsersScreen** (`screens/blocked_users_screen.dart`) — list of blocked users with unblock button
 - **PublicProfileScreen** (`screens/public_profile_screen.dart`) — public view of another user's profile (display name, avatar, friend action button)
 
@@ -240,11 +248,11 @@ Thin `StatelessWidget` wrapper around `LegalTextScreen` with title "Términos de
 Thin `StatelessWidget` wrapper around `LegalTextScreen` with title "Política de Privacidad", loading `assets/legal/privacy_policy.txt`. Full Spanish privacy policy covering data collected, usage, storage, user rights, and contact info.
 
 ### Privacy Zones Screen (`privacy_zones_screen.dart` [PRIV-*])
-- Shows a list of user-defined privacy zones (geofenced areas where trail data is redacted from public view)
-- Each zone displayed as a card with name, radius, and coordinates
+- **PrivacyZonesScreen** [PRIV-008] — list of user-defined privacy zones (geofenced areas where trail data is redacted from public view)
+- Each zone displayed as a card (`_PrivacyZoneCard` [PRIV-009]) with name, radius, and coordinates
 - Swipe-to-refresh and pull-to-refresh support
 - Empty state with explanation when no zones exist
-- **Add Zone:** FAB button → `LocationPermissionService.ensureForegroundPermission()` → gets current location → dialog for name/radius → inserts via `privacyZoneProvider`
+- **Add Zone (`_addZone`):** `LocationPermissionService.ensureForegroundPermission()` → gets current location → dialog for name/radius → inserts via `privacyZoneProvider`
 - **Delete Zone:** Delete icon per card → confirmation dialog → removes via `privacyZoneProvider`
 - Uses `LocationPermissionService` (persistent "was prompted" flags) instead of inline permission checks
 
@@ -256,11 +264,6 @@ Thin `StatelessWidget` wrapper around `LegalTextScreen` with title "Política de
   - `addZone()` [PRIV-005] — inserts a new zone with WKT point format
   - `deleteZone()` [PRIV-006] — deletes a zone by id (with user_id guard)
 - **privacyZoneProvider** [PRIV-007] — `StateNotifierProvider<PrivacyZoneNotifier, PrivacyZoneState>`
-
-### Privacy Zones Screen (`privacy_zones_screen.dart` [PRIV-*])
-- **PrivacyZonesScreen** [PRIV-008] — list of user-defined privacy zones with add/delete
-- `_addZone()` — FAB action: GPS permission → current location → name/radius dialog → insert via provider
-- `_PrivacyZoneCard` [PRIV-009] — card widget displaying a single zone with name, radius, location, and delete
 
 ## Minigames (`features/minigames/`)
 

@@ -40,8 +40,11 @@ Reusable `StatefulWidget` for displaying static legal documents. Accepts constru
 
 ### Main Shell (`lib/shared/widgets/main_shell.dart`)
 - Wraps ShellRoute children
+- On build, calls `ref.read(friendsGroupsProvider.notifier).init()` to eagerly load social data for badge counts
 - Determines selected index from `GoRouterState.matchedLocation`
+- `static double navBarInset(BuildContext)` — returns `MediaQuery.padding.bottom + 20` for scrollable content to avoid clipping behind the floating nav bar. Used by `FeedScreen`, `GroupsTab`, `FriendsTab`, `GroupDetailScreen`, and `BlockedUsersScreen`
 - `_FloatingNavBar`: PremiumCard with blur, 5 tabs (Map, Feed, Leaderboard, Profile, Settings), animated selection indicator, `flutter_animate` page transitions
+- **Badges:** The Feed tab icon shows a red badge counting pending received friend requests + group invites when the user is on a different tab
 
 ### Premium Card (`lib/shared/widgets/premium_card.dart`)
 Reusable glassmorphism container: `ClipRRect` → `BackdropFilter` (Gaussian blur) → `Container` with semi-transparent surface, 1px border at 20% opacity, optional custom gradient/shadow/padding. Defaults: `blur=10`, `opacity=0.05`, `borderRadius=20`.

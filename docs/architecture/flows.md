@@ -281,6 +281,7 @@ When the `public_trails` view is queried for the public map:
 ## Friends & Groups Flow
 
 ```
+MainShell.build() → friendsGroupsProvider.notifier.init() (eager load for nav badge)
 FeedScreen (ConsumerStatefulWidget)
   → TabBar: Feed | Amigos | Equipos
     → Feed tab: existing social feed (ride_complete cards)
@@ -288,13 +289,14 @@ FeedScreen (ConsumerStatefulWidget)
         initState → friendsGroupsProvider.notifier.init()
           → SocialService.getFriends() → friendships table (status=accepted)
           → SocialService.getFriendRequests() → friendships table (pending)
-          → SocialService.getMyGroups() → groups + group_members join
+          → SocialService.getMyGroups() → groups + group_members join (status=active)
+    → GroupsTab:
+        initState → friendsGroupsProvider.notifier.init()
 
 FriendsTab UI:
-  ├─ Friend requests count badge
-  ├─ Search bar → SearchScreen (push Navigation)
+  ├─ 3 action tiles: Buscar (search), Solicitudes (badge count), Bloqueados (blocked)
   ├─ Friend list → each user tappable → PublicProfileScreen
-  └─ Bottom links: "Solicitudes" → RequestsScreen, "Bloqueados" → BlockedUsersScreen
+  └─ MainShell nav bar shows pending badge on Feed icon when on other tabs
 
 SearchScreen:
   → onSearchChanged (300ms debounce)
@@ -303,8 +305,11 @@ SearchScreen:
     → Tap user → PublicProfileScreen
 
 RequestsScreen:
-  → Friend requests (received + sent) with accept/decline
+  → 3-tab layout: "Recibidas" (received), "Enviadas" (sent), "Invitaciones" (group invites)
+  → Friend requests (received + sent) with accept/decline/cancel actions
   → Group invites with accept/decline
+  → Each tab shows a badge counter when items exist
+  → Calls refreshAll() on init to ensure up-to-date data
 
 PublicProfileScreen:
   → SocialService.getUserProfile(userId)
@@ -315,19 +320,22 @@ Group Creation:
   → GroupsTab "+" FAB → CreateGroupScreen
     → Form: name, optional description
     → FriendsGroupsNotifier.createGroup(name, desc)
-      → INSERT into groups + group_members (role=group_admin)
+      → `create_group_atomic()` RPC → INSERT into groups + group_members (role=group_admin) atomically
     → Pop back → refresh groups list
 
 Group Detail:
   → GroupsTab tap group → GroupDetailScreen (push)
     → SocialService.getGroup(groupId)
-    → SocialService.getGroupMembers(groupId)
+    → SocialService.getGroupMembers(groupId) → `get_group_members()` SECURITY DEFINER RPC
     → Admin controls visible for group_admin/co_admin:
-      → Invite member → SocialService.inviteMember(groupId, userId)
-      → Kick member → SocialService.kickMember(groupId, userId)
-      → Transfer admin → SocialService.transferAdmin(groupId, newAdminId)
+      → Invite member → push InviteScreen(groupId, existingMemberIds)
+        → User search with 300ms debounce, multi-select checkboxes, "Invita (N)" button
+        → For each selected user: SocialService.inviteMember(groupId, userId) → `invite_member()` SECURITY DEFINER RPC
+      → Kick member → SocialService.kickMember(groupId, userId) → `kick_member()` SECURITY DEFINER RPC
+        (co-admin cannot kick admin/co-admin; auto-promotes next admin if target is group_admin)
+      → Transfer admin → SocialService.transferAdmin(groupId, newAdminId) → `transfer_admin()` SECURITY DEFINER RPC
     → Regular controls:
-      → Leave group → SocialService.leaveGroup(groupId) → auto-delete if last member
+      → Leave group → SocialService.leaveGroup(groupId) → `leave_group()` SECURITY DEFINER RPC (auto-transfers admin if leaver is admin, auto-deletes if last member)
 ```
 
 ## Location Permission Flow

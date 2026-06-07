@@ -89,10 +89,10 @@ clear-storage:
 		if [ -n "$$DEV" ]; then \
 			adb -s "$$DEV" shell pm clear com.qallariy.juega; \
 		else \
-			adb -d install -r $(APK); \
+			adb -d shell pm clear com.qallariy.juega; \
 		fi; \
 	else \
-		adb install -r $(APK); \
+		adb shell pm clear com.qallariy.juega; \
 	fi
 
 

@@ -124,6 +124,7 @@ class TrackingState {
 }
 
 // [TRACK-006] TrackingNotifier — StateNotifier managing GPS+barometer streams, Kalman filtering, speed smoothing, beast mode detection, ride persistence (save/publish/discard), and photo upload.
+// [TRACK-007] — removed (retired, do not reuse)
 class TrackingNotifier extends StateNotifier<TrackingState> {
   TrackingNotifier(this._ref) : super(const TrackingState());
 

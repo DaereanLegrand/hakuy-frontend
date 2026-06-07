@@ -210,6 +210,7 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
   }
 }
 
+// [FEED-007] — removed (retired, do not reuse)
 // [FEED-008]
 final socialFeedProvider = StateNotifierProvider<SocialFeedNotifier, SocialFeedState>(
   (ref) => SocialFeedNotifier(),

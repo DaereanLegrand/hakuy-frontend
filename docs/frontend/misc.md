@@ -22,23 +22,13 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 | `make supabase-status` | Show Supabase service URLs and keys |
 | `make supabase-reset` | Resets DB and re-applies migrations + seeds |
 | `make dev` | Runs Flutter against local Supabase (reads `.env.local`) |
-| `make dev TARGET=ios` | Builds unsigned IPA for AltStore sideloading |
 | `make dev TARGET=waydroid` | Resolves Waydroid IP and runs on Waydroid Android emulator |
+| `make dev TARGET=android` | Runs on first emulator device |
 | `make dev TARGET=<device-id>` | Runs on a specific Android device |
-| `make build-local TARGET=ios` | Same as above, without running |
-| `make prod` | Run Flutter against production Supabase (requires `PROD_ANON_KEY`) |
-| `make run` | Runs Flutter without credential injection |
-| `make build-local` | Debug APK with local credentials |
+| `make build` | Build release APK (add `PROD=true` for AAB) |
 | `make install` | `adb install -r` release APK |
-| `make ios-install` | Build IPA on macvm, pull back, sideload via AltServer |
-| `make test` | Launch app via ADB monkey (alias for `adb shell monkey`) |
+| `make clear-storage` | Clear app data via ADB (accepts `TARGET=waydroid` or `TARGET=android`) |
 | `make clean` | Deletes APK/IPA outputs |
-| `make android-logs` | Stream Android logs filtered to Flutter + crashes |
-| `make ios-logs` | Stream iOS device system logs (requires `libimobiledevice`) |
-| `make android-debug` | Run Android debug with DevTools and local credentials |
-| `make ipa-local` | Shorthand for `make build-local TARGET=ios` |
-
-**PREVIOUS=X flag:** The `build-local`, `install`, and `ios-install` targets accept `PREVIOUS=X` to checkout `HEAD~X`, build/install from that commit, then restore to the original HEAD. Example: `make build-local PREVIOUS=3` builds the debug APK from 3 commits ago.
 
 **Dart Defines:**
 - `LOCAL=true`
