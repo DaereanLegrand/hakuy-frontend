@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/config/app_config.dart';
@@ -277,17 +279,10 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final bg = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
-    final text = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
-    final muted =
-        isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-    final accent =
-        isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final colors = context.juegaColors;
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -295,7 +290,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.pin_outlined, size: 64, color: accent)
+                Icon(Icons.pin_outlined, size: 64, color: colors.accent)
                     .animate()
                     .scale(
                       begin: const Offset(0.6, 0.6),
@@ -307,15 +302,15 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
 
                 Text(
                   'Verifica tu correo',
-                  style: AppTypography.headlineMedium(text),
+                  style: AppTypography.headlineMedium(colors.primary),
                   textAlign: TextAlign.center,
                 ).animate(delay: 200.ms).fadeIn(),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
 
                 Text(
                   'Enviamos un codigo de 6 digitos a\n${widget.email}',
-                  style: AppTypography.bodyMedium(muted),
+                  style: AppTypography.bodyMedium(colors.textMuted),
                   textAlign: TextAlign.center,
                 ).animate(delay: 400.ms).fadeIn(),
 
@@ -323,7 +318,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
 
                 Text(
                   'El codigo expira en 1 hora',
-                  style: AppTypography.bodySmall(muted),
+                  style: AppTypography.bodySmall(colors.textMuted),
                   textAlign: TextAlign.center,
                 ).animate(delay: 450.ms).fadeIn(),
 
@@ -337,7 +332,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                     textAlign: TextAlign.center,
                     maxLength: 6,
                     enabled: !_isBlocked,
-                    style: AppTypography.otpInputText(text),
+                    style: AppTypography.otpInputText(colors.primary),
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
                     ],
@@ -350,23 +345,21 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                   ),
                 ).animate(delay: 600.ms).fadeIn(),
 
-                // Attempts remaining indicator
                 if (!_isBlocked && _attempts > 0) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     '$_remainingAttempts intento${_remainingAttempts == 1 ? '' : 's'} restante${_remainingAttempts == 1 ? '' : 's'}',
                     style: AppTypography.bodySmall(
                       _remainingAttempts <= 1
                           ? JuegaColors.error
-                          : muted,
+                          : colors.textMuted,
                     ),
                     textAlign: TextAlign.center,
                   ),
                 ],
 
-                // Cooldown indicator
                 if (_isBlocked) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Demasiados intentos. Intenta de nuevo en ${_formatCooldown(_cooldownRemainingSec)}.',
                     style: AppTypography.bodySmall(JuegaColors.warning),
@@ -374,9 +367,8 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                   ),
                 ],
 
-                // Error message
                 if (_error != null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.sm + 4),
                   Text(
                     _error!,
                     style: AppTypography.bodySmall(JuegaColors.error),
@@ -400,11 +392,11 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                   ),
                 ).animate(delay: 700.ms).fadeIn(),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
 
                 if (_hasPressedResend && _isOnCooldown)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: Text(
                       'Limite de envio alcanzado.\nEspera $_cooldownLabel e intenta de nuevo.',
                       style: AppTypography.bodySmall(JuegaColors.warning),
@@ -423,7 +415,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                       : Text(
                           'Reenviar codigo',
                           style: AppTypography.labelMedium(
-                            _isBlocked ? muted : accent,
+                            _isBlocked ? colors.textMuted : colors.accent,
                           ),
                         ),
                 ),
@@ -432,7 +424,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                   onPressed: _back,
                   child: Text(
                     'Volver al inicio de sesion',
-                    style: AppTypography.labelMedium(muted),
+                    style: AppTypography.labelMedium(colors.textMuted),
                   ),
                 ),
               ],
