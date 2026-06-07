@@ -97,7 +97,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _finish() async {
     const activityMap = ['bike', 'run', 'both'];
     const themeMap = ['auto', 'light', 'dark'];
-    const privacyMap = [false, false, true];
+    const privacyMap = ['always_private', 'ask_every_time', 'public'];
     const obfuscationMap = [15, 30, 60];
 
     final updates = <String, dynamic>{
