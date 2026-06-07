@@ -11,6 +11,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../shared/services/location_permission_service.dart';
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
@@ -206,21 +210,16 @@ class _PlannedRouteEditorScreenState
       _descController.text = _existingDesc ?? '';
     }
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final surface = isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface;
-    final primary =
-        isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
+    final colors = context.juegaColors;
 
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         title: Text(
           _isEditing ? 'Editar ruta' : 'Guardar ruta',
-          style: AppTypography.headlineSmall(primary),
+          style: AppTypography.headlineSmall(colors.primary),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -228,29 +227,29 @@ class _PlannedRouteEditorScreenState
             TextField(
               controller: _nameController,
               maxLength: 100,
-              style: AppTypography.bodyLarge(primary),
+              style: AppTypography.bodyLarge(colors.primary),
               decoration: InputDecoration(
                 hintText: 'Nombre de la ruta',
-                hintStyle: AppTypography.bodyMedium(muted),
+                hintStyle: AppTypography.bodyMedium(colors.textMuted),
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
                 contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm + 4),
             TextField(
               controller: _descController,
               maxLines: 3,
               maxLength: 250,
-              style: AppTypography.bodyMedium(primary),
+              style: AppTypography.bodyMedium(colors.primary),
               decoration: InputDecoration(
                 hintText: 'Descripción (opcional)',
-                hintStyle: AppTypography.bodyMedium(muted),
+                hintStyle: AppTypography.bodyMedium(colors.textMuted),
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
                 contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4),
               ),
             ),
           ],
@@ -259,12 +258,12 @@ class _PlannedRouteEditorScreenState
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text('Cancelar',
-                style: AppTypography.labelMedium(muted)),
+                style: AppTypography.labelMedium(colors.textMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text('Guardar',
-                style: AppTypography.labelMedium(accent)),
+                style: AppTypography.labelMedium(colors.accent)),
           ),
         ],
       ),
@@ -276,7 +275,7 @@ class _PlannedRouteEditorScreenState
       SnackBar(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       ),
     );
   }
@@ -284,12 +283,12 @@ class _PlannedRouteEditorScreenState
   @override
   Widget build(BuildContext context) {
     final themeState = ref.watch(themeProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
-    final text = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
-    final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-    final accent =
-        isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final colors = context.juegaColors;
+    final bg = colors.background;
+    final text = colors.primary;
+    final muted = colors.textMuted;
+    final accent = colors.accent;
+    final isDark = context.isDark;
 
     final mapTheme = isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
     final resolvedTheme = mapTheme.copyWith(id: isDark ? 'dark_v4' : 'light_v4');
@@ -406,18 +405,18 @@ class _PlannedRouteEditorScreenState
           SafeArea(
             child: Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm),
               child: PremiumCard(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                borderRadius: 16,
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                borderRadius: AppRadius.card,
                 child: Row(
                   children: [
                     GestureDetector(
                       onTap: () => context.pop(),
-                      child: Icon(Icons.close, color: text, size: 22),
+                      child: Icon(Icons.close, color: text, size: AppSpacing.lg - 2),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.sm + 4),
                     Expanded(
                       child: Text(
                         _isEditing ? 'Editar ruta' : 'Nueva ruta',
@@ -426,8 +425,8 @@ class _PlannedRouteEditorScreenState
                     ),
                     if (_saving)
                       SizedBox(
-                        width: 20,
-                        height: 20,
+                        width: AppSpacing.lg - 4,
+                        height: AppSpacing.lg - 4,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: accent,
@@ -454,20 +453,20 @@ class _PlannedRouteEditorScreenState
               left: 24,
               right: 24,
               child: PremiumCard(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(AppSpacing.lg - 4),
                 blur: 4,
                 opacity: 0.9,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.touch_app, size: 36, color: accent),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       'Toca el mapa para agregar puntos',
                       style: AppTypography.headlineMedium(text),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       'Primer toque = punto de inicio\nToques siguientes = waypoints\nPresiona "Finalizar" para el punto final',
                       style: AppTypography.bodySmall(muted),
@@ -486,8 +485,8 @@ class _PlannedRouteEditorScreenState
               right: 16,
               child: PremiumCard(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                borderRadius: 20,
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 4),
+                borderRadius: AppRadius.xl,
                 blur: 12,
                 opacity: 0.85,
                 child: Row(
@@ -551,12 +550,12 @@ class _ControlButton extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(width: 6),
+            Icon(icon, color: color, size: AppIconSizes.md),
+            const SizedBox(width: AppSpacing.xs + 2),
             Text(label, style: AppTypography.labelMedium(color)),
           ],
         ),

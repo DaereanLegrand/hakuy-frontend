@@ -5,7 +5,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -99,29 +102,26 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _confirmDeletePlannedRoute(String id, String name) async {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = context.juegaColors;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         title: Text('Eliminar ruta',
-            style: AppTypography.headlineSmall(
-                isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary)),
+            style: AppTypography.headlineSmall(colors.primary)),
         content: Text('¿Eliminar "$name"?',
-            style: AppTypography.bodyMedium(
-                isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted)),
+            style: AppTypography.bodyMedium(colors.textMuted)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text('Cancelar',
-                style: AppTypography.labelMedium(
-                    isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted)),
+                style: AppTypography.labelMedium(colors.textMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text('Eliminar',
-                style: AppTypography.labelMedium(JuegaColors.error)),
+                style: AppTypography.labelMedium(colors.error)),
           ),
         ],
       ),
@@ -135,7 +135,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         SnackBar(
           content: Text(success ? 'Ruta eliminada' : 'Error al eliminar la ruta'),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         ),
       );
     }
@@ -143,11 +143,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
-    final text   = isDark ? JuegaColors.darkPrimary     : JuegaColors.lightPrimary;
-    final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final colors = context.juegaColors;
+    final bg     = colors.background;
+    final text   = colors.primary;
+    final muted  = colors.textMuted;
+    final accent = colors.accent;
 
     final user = ref.watch(currentUserProvider);
     final profileState = ref.watch(profileProvider);
@@ -189,13 +189,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const SizedBox(height: 20),
+                        const SizedBox(height: AppSpacing.lg - 4),
                         Hero(
                           tag: 'profile_avatar',
                           child: GestureDetector(
                             onTap: _pickAvatar,
                             child: Container(
-                              padding: const EdgeInsets.all(4),
+                              padding: const EdgeInsets.all(AppSpacing.xs),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle, border: Border.all(color: accent, width: 2),
                               ),
@@ -211,15 +211,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ),
                           ),
                         ).animate().fadeIn().scale(duration: 400.ms, curve: Curves.easeOutBack),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.sm + 4),
                         GestureDetector(
                           onTap: () => _editDisplayName(displayName),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(displayName, style: AppTypography.headlineLarge(text)),
-                              const SizedBox(width: 6),
-                              Icon(Icons.edit, size: 16, color: muted),
+                              const SizedBox(width: AppSpacing.xs + 2),
+                              Icon(Icons.edit, size: AppIconSizes.sm, color: muted),
                             ],
                           ),
                         ).animate().fadeIn(delay: 200.ms),
@@ -235,37 +235,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
           if (profileState.loading)
             const SliverToBoxAdapter(
-              child: Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+              child: Padding(padding: EdgeInsets.all(AppSpacing.lg), child: Center(child: CircularProgressIndicator())),
             ),
 
           if (profileState.error != null)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Text('Error: ${profileState.error}',
-                  style: AppTypography.bodySmall(JuegaColors.error), textAlign: TextAlign.center),
+                  style: AppTypography.bodySmall(colors.error), textAlign: TextAlign.center),
               ),
             ),
 
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg - 4, AppSpacing.sm + 2, AppSpacing.lg - 4, 0),
             sliver: SliverToBoxAdapter(
               child: Row(
                 children: [
-                  _StatCard(label: 'km / mes', value: _formatDistance(stats.totalDistanceM), isDark: isDark, accent: accent),
-                  const SizedBox(width: 12),
-                  _StatCard(label: 'Shards', value: '$prismaShards 🔮', isDark: isDark, accent: accent),
-                  const SizedBox(width: 12),
-                  _StatCard(label: 'Carreras', value: '${stats.totalRides} 🔥', isDark: isDark, accent: accent),
+                  _StatCard(label: 'km / mes', value: _formatDistance(stats.totalDistanceM), muted: muted, accent: accent),
+                  const SizedBox(width: AppSpacing.sm + 4),
+                  _StatCard(label: 'Shards', value: '$prismaShards 🔮', muted: muted, accent: accent),
+                  const SizedBox(width: AppSpacing.sm + 4),
+                  _StatCard(label: 'Carreras', value: '${stats.totalRides} 🔥', muted: muted, accent: accent),
                 ],
               ).animate(delay: 400.ms).fadeIn().slideY(begin: 0.1),
             ),
           ),
 
-          const SliverToBoxAdapter(child: SizedBox(height: 32)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
 
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4),
             sliver: SliverToBoxAdapter(
               child: Row(
                 children: [
@@ -279,16 +279,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4),
             sliver: SliverToBoxAdapter(
               child: PremiumCard(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Column(
                   children: [
-                    Icon(Icons.diamond_outlined, size: 40, color: muted),
-                    const SizedBox(height: 8),
+                    Icon(Icons.diamond_outlined, size: AppSpacing.avatar, color: muted),
+                    const SizedBox(height: AppSpacing.sm),
                     Text('Aún no tienes prismas', style: AppTypography.bodyMedium(muted)),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text('Completa carreras para descubrirlos en el mapa.',
                       style: AppTypography.bodySmall(muted), textAlign: TextAlign.center),
                   ],
@@ -297,7 +297,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
 
-          const SliverToBoxAdapter(child: SizedBox(height: 32)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
 
           // ── Rutas creadas ───────────────────────────────────
           SliverPadding(
@@ -309,27 +309,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   const Spacer(),
                   GestureDetector(
                     onTap: () => context.push(Routes.plannedRouteEditor),
-                    child: Icon(Icons.add, size: 24, color: accent),
+                    child: Icon(Icons.add, size: AppIconSizes.lg, color: accent),
                   ),
                 ],
               ).animate(delay: 500.ms).fadeIn(),
             ),
           ),
 
-          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
 
           if (plannedRoutesState.routes.isEmpty)
             SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4),
               sliver: SliverToBoxAdapter(
                 child: PremiumCard(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   child: Column(
                     children: [
-                      Icon(Icons.route, size: 40, color: muted),
-                      const SizedBox(height: 8),
+                      Icon(Icons.route, size: AppSpacing.avatar, color: muted),
+                      const SizedBox(height: AppSpacing.sm),
                       Text('Sin rutas planificadas', style: AppTypography.bodyMedium(muted)),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text('Planifica tus rutas con anticipación\npara tenerlas siempre a mano.',
                         style: AppTypography.bodySmall(muted), textAlign: TextAlign.center),
                     ],
@@ -339,7 +339,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             )
           else
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg - 4, 0, AppSpacing.lg - 4, 0),
               sliver: SliverList.builder(
                 itemCount: plannedRoutesState.routes.length,
                 itemBuilder: (_, i) {
@@ -356,30 +356,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ),
 
-          const SliverToBoxAdapter(child: SizedBox(height: 32)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
 
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4),
             sliver: SliverToBoxAdapter(
               child: Text('Actividad reciente', style: AppTypography.headlineMedium(text))
                   .animate(delay: 600.ms).fadeIn(),
             ),
           ),
 
-          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
 
           if (profileState.rides.isEmpty)
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(20, 0, 20, MainShell.navBarInset(context)),
+              padding: EdgeInsets.fromLTRB(AppSpacing.lg - 4, 0, AppSpacing.lg - 4, MainShell.navBarInset(context)),
               sliver: SliverToBoxAdapter(
                 child: PremiumCard(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   child: Column(
                     children: [
-                      Icon(Icons.directions_bike, size: 40, color: muted),
-                      const SizedBox(height: 8),
+                      Icon(Icons.directions_bike, size: AppSpacing.avatar, color: muted),
+                      const SizedBox(height: AppSpacing.sm),
                       Text('Sin actividad reciente', style: AppTypography.bodyMedium(muted)),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text('Tus próximas carreras aparecerán aquí.',
                         style: AppTypography.bodySmall(muted), textAlign: TextAlign.center),
                     ],
@@ -410,23 +410,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 class _StatCard extends StatelessWidget {
   final String label;
   final String value;
-  final bool isDark;
+  final Color muted;
   final Color accent;
 
-  const _StatCard({required this.label, required this.value, required this.isDark, required this.accent});
+  const _StatCard({required this.label, required this.value, required this.muted, required this.accent});
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: PremiumCard(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(value, style: AppTypography.headlineMedium(accent)),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Text(label,
-              style: AppTypography.labelSmall(isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted)),
+              style: AppTypography.labelSmall(muted)),
           ],
         ),
       ),
