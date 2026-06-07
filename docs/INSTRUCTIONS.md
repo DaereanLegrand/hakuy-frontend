@@ -317,4 +317,48 @@ Example: If a code annotation reference (`[MAPD-016]`) points to a function that
 
 ---
 
-*End of Instructions*
+## 9. 🔴 Build Warning — Kotlin Gradle Plugin (KGP) Migration
+
+**Last assessed:** 2026-06-07 — Flutter 3.44.0, AGP 8.11.1, `android.builtInKotlin=false`
+
+AGP 9.0 ships built-in Kotlin, making the explicit `kotlin-android` plugin incompatible. Flutter temporarily disables built-in Kotlin via `android.builtInKotlin=false` (added automatically by the Flutter migrator) to keep builds working while the plugin ecosystem catches up.
+
+### Warning
+```
+WARNING: Your app uses plugins that apply Kotlin Gradle Plugin (KGP): [...]
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+```
+This is **not an error** — the build succeeds. It warns that these plugins will break once `builtInKotlin=false` is removed (**AGP 10.0, expected mid-to-late 2026**).
+
+### Plugin Migration Status
+
+| Plugin | Current Ver. | KGP-free? | ETA / Notes |
+|--------|-------------|-----------|-------------|
+| `audioplayers_android` | 5.2.1 | ❌ (PR merged Jun 6) | [Issue #1984](https://github.com/bluefireteam/audioplayers/issues/1984) closed. Pub release imminent. |
+| `device_info_plus` | 11.5.0 | ❌ | [Issue #3745](https://github.com/fluttercommunity/plus_plugins/issues/3745). Maintainer waits on Flutter green light. |
+| `sensors_plus` | 6.1.2 | ❌ | Same repo as `device_info_plus`. |
+| `sign_in_with_apple` | 6.1.4 | ❌ | [Issue #483](https://github.com/aboutyou/dart_packages/issues/483). Maintainer waits on Flutter. |
+| `file_picker` | 11.0.2 | ✅ (conditional) | KGP-free at v11. Warns only while `builtInKotlin=false`. |
+| `shared_preferences_android` | 2.4.25 | ✅ | KGP-free since 2.4.24. |
+| `url_launcher_android` | 6.3.32 | ✅ | KGP-free since 6.3.31. |
+
+### When Will This Break?
+
+| Event | Timeline | Impact |
+|-------|----------|--------|
+| AGP 10.0 removes `builtInKotlin=false` opt-out | **Mid-to-late 2026** | Hard break. `builtInKotlin=false` becomes unrecognized. |
+| Flutter removes KGP compat shim | Unspecified ("future version") | Apps/plugins applying KGP will fail to build. |
+
+**You have months.** Re-assess and re-run migration steps as plugins release KGP-free versions.
+
+### What to Do When a Plugin Releases a KGP-Free Version
+
+1. Upgrade the plugin in `pubspec.yaml`
+2. If `file_picker`: update API calls (`FilePicker.platform.pickFiles(...)` → `FilePicker.pickFiles(...)`)
+3. Once **all** 4 remaining plugins are KGP-free:
+   - Set `android.builtInKotlin=true` in `android/gradle.properties`
+   - Remove `id("kotlin-android")` from `android/app/build.gradle.kts`
+   - Replace `kotlinOptions { jvmTarget = ... }` with `kotlin { compilerOptions { jvmTarget = ... } }` in `android/app/build.gradle.kts`
+   - Remove `id("org.jetbrains.kotlin.android")` from `android/settings.gradle.kts`
+
+*(End of Instructions)*
