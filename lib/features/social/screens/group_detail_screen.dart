@@ -2,7 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/main_shell.dart';
 import '../models/social_models.dart';
@@ -47,8 +49,8 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
   }
 
   Future<void> _showMemberActions(GroupMember member) async {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final colors = context.juegaColors;
+    final accent = colors.accent;
 
     if (member.userId == _service.uid) return;
 
@@ -76,18 +78,18 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
     final inset = MainShell.navBarInset(context);
     final result = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: JuegaColors.transparent,
+      backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         decoration: BoxDecoration(
-          color: isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          color: colors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xxl)),
         ),
-        padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + inset),
+        padding: EdgeInsets.fromLTRB(AppSpacing.lg - 4, AppSpacing.lg - 4, AppSpacing.lg - 4, AppSpacing.lg - 4 + inset),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: actions.map((a) => ListTile(
             leading: Icon(a.contains('Kick') ? Icons.remove_circle : Icons.swap_horiz, color: accent),
-            title: Text(a, style: AppTypography.bodyMedium(isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary)),
+            title: Text(a, style: AppTypography.bodyMedium(colors.primary)),
             onTap: () => Navigator.pop(ctx, a),
           )).toList(),
         ),
@@ -110,11 +112,11 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
-    final text   = isDark ? JuegaColors.darkPrimary     : JuegaColors.lightPrimary;
+    final colors = context.juegaColors;
+    final bg     = colors.background;
+    final accent = colors.accent;
+    final muted  = colors.textMuted;
+    final text   = colors.primary;
     final myMember = _members.where((m) => m.userId == _service.uid).firstOrNull;
     final isAdmin = myMember != null &&
         (myMember.role == GroupRole.group_admin || myMember.role == GroupRole.co_admin);
@@ -123,7 +125,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
-        surfaceTintColor: JuegaColors.transparent,
+        surfaceTintColor: Colors.transparent,
         title: Text(widget.groupName, style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
@@ -151,11 +153,11 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
               children: [
                 if (_group?.description != null && _group!.description!.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg - 4, AppSpacing.sm, AppSpacing.lg - 4, AppSpacing.md),
                     child: Text(_group!.description!, style: AppTypography.bodyMedium(muted)),
                   ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4),
                   child: Row(
                     children: [
                       Text('${_members.length} miembros', style: AppTypography.headlineSmall(text)),
@@ -169,7 +171,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                               content: Text('¿Estás seguro quieres dejar el grupo: ${widget.groupName}?'),
                               actions: [
                                 TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-                                TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Dejar grupo', style: AppTypography.labelMedium(JuegaColors.error))),
+                                TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Dejar grupo', style: AppTypography.labelMedium(colors.error))),
                               ],
                             ),
                           );
@@ -178,16 +180,15 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                             if (mounted) Navigator.pop(context);
                           }
                         },
-                        icon: Icon(Icons.exit_to_app, color: JuegaColors.error),
-                        label: Text('Dejar', style: AppTypography.labelMedium(JuegaColors.error)),
+                        icon: Icon(Icons.exit_to_app, color: colors.error),
+                        label: Text('Dejar', style: AppTypography.labelMedium(colors.error)),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 8),
                 Expanded(
                   child: ListView.builder(
-                    padding: EdgeInsets.fromLTRB(16, 0, 16, MainShell.navBarInset(context)),
+                    padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
                     itemCount: _members.length,
                     itemBuilder: (context, i) {
                       final m = _members[i];
@@ -200,11 +201,11 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                       return GestureDetector(
                         onTap: () => _showMemberActions(m),
                         child: Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 4),
                           decoration: BoxDecoration(
-                            color: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.3),
-                            borderRadius: BorderRadius.circular(16),
+                            color: colors.surface.withValues(alpha: 0.3),
+                            borderRadius: BorderRadius.circular(AppRadius.card),
                           ),
                           child: Row(
                             children: [
@@ -218,24 +219,24 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                                     ? Text((m.username ?? '?')[0].toUpperCase(), style: AppTypography.labelLarge(accent))
                                     : null,
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: AppSpacing.sm + 4),
                               Expanded(child: Text(m.username ?? 'Usuario', style: AppTypography.bodyMedium(text))),
                               if (roleLabel.isNotEmpty)
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs),
                                   decoration: BoxDecoration(
                                     color: accent.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                                   ),
                                   child: Text(roleLabel, style: AppTypography.labelSmall(accent)),
                                 ),
                               if (m.status == 'invited')
                                 Container(
-                                  margin: const EdgeInsets.only(left: 6),
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  margin: const EdgeInsets.only(left: AppSpacing.xs + 2),
+                                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs),
                                   decoration: BoxDecoration(
                                     color: muted.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                                   ),
                                   child: Text('Invitado', style: AppTypography.labelSmall(muted)),
                                 ),
