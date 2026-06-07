@@ -2,6 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../models/social_models.dart';
@@ -45,17 +48,17 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
-    final text   = isDark ? JuegaColors.darkPrimary     : JuegaColors.lightPrimary;
+    final colors = context.juegaColors;
+    final bg     = colors.background;
+    final accent = colors.accent;
+    final muted  = colors.textMuted;
+    final text   = colors.primary;
 
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
-        surfaceTintColor: JuegaColors.transparent,
+        surfaceTintColor: Colors.transparent,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
           onPressed: () => Navigator.pop(context),
@@ -99,31 +102,31 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
               ? Center(child: Text('Usuario no encontrado', style: AppTypography.bodyMedium(muted)))
               : Column(
                   children: [
-                    const SizedBox(height: 24),
-                    CircleAvatar(
-                      radius: 48,
-                      backgroundColor: accent.withValues(alpha: 0.15),
-                      backgroundImage: _profile!['avatar_url'] != null && (_profile!['avatar_url'] as String).isNotEmpty
-                          ? CachedNetworkImageProvider(_profile!['avatar_url'] as String)
-                          : null,
-                      child: _profile!['avatar_url'] == null
-                          ? Text(((_profile!['display_name'] as String?) ?? '?')[0].toUpperCase(),
-                                style: AppTypography.displayLarge(accent))
-                          : null,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(_profile!['display_name'] as String? ?? 'Usuario', style: AppTypography.headlineLarge(text)),
-                    const SizedBox(height: 24),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 32),
-                      child: _buildFriendButton(accent, isDark),
+                      const SizedBox(height: AppSpacing.lg),
+                      CircleAvatar(
+                        radius: 48,
+                        backgroundColor: accent.withValues(alpha: 0.15),
+                        backgroundImage: _profile!['avatar_url'] != null && (_profile!['avatar_url'] as String).isNotEmpty
+                            ? CachedNetworkImageProvider(_profile!['avatar_url'] as String)
+                            : null,
+                        child: _profile!['avatar_url'] == null
+                            ? Text(((_profile!['display_name'] as String?) ?? '?')[0].toUpperCase(),
+                                  style: AppTypography.displayLarge(accent))
+                            : null,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(_profile!['display_name'] as String? ?? 'Usuario', style: AppTypography.headlineLarge(text)),
+                      const SizedBox(height: AppSpacing.lg),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                        child: _buildFriendButton(accent, colors),
                     ),
                   ],
                 ),
     );
   }
 
-  Widget _buildFriendButton(Color accent, bool isDark) {
+  Widget _buildFriendButton(Color accent, JuegaColorScheme colors) {
     if (_status == null) {
       return GestureDetector(
         onTap: () async {
@@ -132,12 +135,12 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
         },
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           decoration: BoxDecoration(
             color: accent,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.card),
           ),
-          child: Center(child: Text('Agregar Amigo', style: AppTypography.labelLarge(isDark ? JuegaColors.darkPrimary : JuegaColors.darkPrimary))),
+          child: Center(child: Text('Agregar Amigo', style: AppTypography.labelLarge(JuegaColors.darkPrimary))),
         ),
       );
     }
@@ -145,30 +148,30 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
       case FriendshipStatus.pending:
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           decoration: BoxDecoration(
             color: accent.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.card),
           ),
           child: Center(child: Text('Pending', style: AppTypography.labelLarge(accent))),
         );
       case FriendshipStatus.accepted:
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           decoration: BoxDecoration(
             color: JuegaColors.success.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.card),
           ),
           child: Center(child: Text('Friends', style: AppTypography.labelLarge(JuegaColors.success))),
         );
       case FriendshipStatus.blocked:
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           decoration: BoxDecoration(
             color: JuegaColors.error.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.card),
           ),
           child: Center(child: Text('Blocked', style: AppTypography.labelLarge(JuegaColors.error))),
         );

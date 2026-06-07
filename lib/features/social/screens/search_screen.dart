@@ -4,6 +4,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_durations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../models/social_models.dart';
@@ -40,7 +44,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       });
       return;
     }
-    _debounce = Timer(const Duration(milliseconds: 300), () async {
+    _debounce = Timer(AppDurations.normal, () async {
       setState(() => _loading = true);
       final results = await _service.searchUsers(query.trim());
       if (mounted) {
@@ -54,17 +58,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
-    final text   = isDark ? JuegaColors.darkPrimary     : JuegaColors.lightPrimary;
+    final colors = context.juegaColors;
+    final bg     = colors.background;
+    final accent = colors.accent;
+    final muted  = colors.textMuted;
+    final text   = colors.primary;
 
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
-        surfaceTintColor: JuegaColors.transparent,
+        surfaceTintColor: Colors.transparent,
         title: Text('Buscar amigos', style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
@@ -74,7 +78,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4, vertical: AppSpacing.sm),
             child: TextField(
               controller: _searchCtrl,
               onChanged: _onSearchChanged,
@@ -84,13 +88,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 hintText: 'Ingresa el nombre de usuario...',
                 hintStyle: AppTypography.bodyMedium(muted),
                 filled: true,
-                fillColor: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.5),
+                fillColor: colors.surface.withValues(alpha: 0.5),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                   borderSide: BorderSide.none,
                 ),
                 prefixIcon: Icon(Icons.search, color: muted),
-                contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
               ),
             ),
           ),
@@ -105,7 +109,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           else
             Expanded(
               child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 itemCount: _results.length,
                 itemBuilder: (context, i) {
                   final user = _results[i];
@@ -150,19 +154,18 @@ class _SearchResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final text   = isDark ? JuegaColors.darkPrimary  : JuegaColors.lightPrimary;
-    final muted  = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final colors = context.juegaColors;
+    final text   = colors.primary;
+    final accent = colors.accent;
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 4),
         decoration: BoxDecoration(
-          color: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(16),
+          color: colors.surface.withValues(alpha: 0.3),
+          borderRadius: BorderRadius.circular(AppRadius.card),
         ),
         child: Row(
           children: [
@@ -177,7 +180,7 @@ class _SearchResultTile extends StatelessWidget {
                         style: AppTypography.labelLarge(accent))
                   : null,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.sm + 4),
             Expanded(
               child: Text(user.username, style: AppTypography.bodyMedium(text)),
             ),
@@ -189,8 +192,7 @@ class _SearchResultTile extends StatelessWidget {
   }
 
   Widget _buildActionButton(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final accent = context.juegaColors.accent;
 
     final status = user.friendshipStatus;
     if (status == null) {
@@ -226,10 +228,10 @@ class _SmallButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.sm + 4),
         ),
         child: Text(label, style: AppTypography.labelMedium(color)),
       ),

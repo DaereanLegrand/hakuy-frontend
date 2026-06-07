@@ -2,7 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_typography.dart';
 import '../providers/friends_groups_provider.dart';
 import '../services/social_service.dart';
@@ -36,17 +38,17 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
-    final text   = isDark ? JuegaColors.darkPrimary     : JuegaColors.lightPrimary;
+    final colors = context.juegaColors;
+    final bg     = colors.background;
+    final accent = colors.accent;
+    final muted  = colors.textMuted;
+    final text   = colors.primary;
 
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
-        surfaceTintColor: JuegaColors.transparent,
+        surfaceTintColor: Colors.transparent,
         title: Text('Usuarios bloqueados', style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
@@ -56,17 +58,17 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
       body: _profiles.isEmpty
           ? Center(child: Text('No hay usuarios bloqueados', style: AppTypography.bodyMedium(muted)))
           : ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.md),
               itemCount: _profiles.length,
               itemBuilder: (context, i) {
                 final p = _profiles[i];
                 final uid = p['id'] as String;
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 4),
                   decoration: BoxDecoration(
-                    color: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(16),
+                    color: colors.surface.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
                   ),
                   child: Row(
                     children: [
@@ -81,7 +83,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                                   style: AppTypography.labelLarge(accent))
                             : null,
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpacing.sm + 4),
                       Expanded(child: Text(p['display_name'] as String? ?? 'Usuario', style: AppTypography.bodyMedium(text))),
                       GestureDetector(
                         onTap: () async {
@@ -89,10 +91,10 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                           _load();
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 6, vertical: AppSpacing.sm),
                           decoration: BoxDecoration(
                             color: accent.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadius.sm + 4),
                           ),
                           child: Text('Desbloquear', style: AppTypography.labelMedium(accent)),
                         ),
