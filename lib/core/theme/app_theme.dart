@@ -2,200 +2,165 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
+import '../design_tokens/app_radius.dart';
+import '../design_tokens/app_spacing.dart';
 
-// ── Theme Mode Enum ───────────────────────────────────────────────────────────
 enum JuegaThemeMode { auto, light, dark, beast }
 
-// ── Theme Builder ─────────────────────────────────────────────────────────────
 class AppTheme {
   AppTheme._();
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // LIGHT THEME
-  // ══════════════════════════════════════════════════════════════════════════
-  static ThemeData get light => ThemeData(
-        useMaterial3: true,
+  static final ColorScheme _lightScheme = const ColorScheme.light(
+    surface: JuegaColors.lightSurface,
+    primary: JuegaColors.lightPrimary,
+    secondary: JuegaColors.lightAccent,
+    error: JuegaColors.error,
+    onPrimary: JuegaColors.lightBackground,
+    onSecondary: JuegaColors.lightBackground,
+    onSurface: JuegaColors.lightPrimary,
+  );
+
+  static final ColorScheme _darkScheme = const ColorScheme.dark(
+    surface: JuegaColors.darkSurface,
+    primary: JuegaColors.darkPrimary,
+    secondary: JuegaColors.darkAccentBright,
+    error: JuegaColors.error,
+    onPrimary: JuegaColors.darkBackground,
+    onSecondary: JuegaColors.darkBackground,
+    onSurface: JuegaColors.darkPrimary,
+  );
+
+  static ThemeData _buildTheme({
+    required Brightness brightness,
+    required ColorScheme colorScheme,
+    required Color background,
+    required Color surface,
+    required Color primary,
+    required Color accent,
+    required Color border,
+    required Color textMuted,
+    required Color bottomNavSelected,
+    required SystemUiOverlayStyle overlayStyle,
+    required JuegaThemeExtension themeExtension,
+  }) {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      scaffoldBackgroundColor: background,
+      colorScheme: colorScheme,
+      appBarTheme: AppBarTheme(
+        backgroundColor: background,
+        foregroundColor: primary,
+        elevation: 0,
+        centerTitle: false,
+        titleTextStyle: AppTypography.headlineMedium(primary),
+        systemOverlayStyle: overlayStyle,
+      ),
+      cardTheme: CardThemeData(
+        color: surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          side: BorderSide(color: border, width: 1),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primary,
+          foregroundColor: background,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.buttonPadding,
+            vertical: AppSpacing.buttonPadding,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.button),
+          ),
+          textStyle: AppTypography.labelLarge(background),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: primary,
+          side: BorderSide(color: border, width: 1.5),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.buttonPadding,
+            vertical: AppSpacing.buttonPadding,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.button),
+          ),
+          textStyle: AppTypography.labelLarge(primary),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: surface,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: BorderSide(color: border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: BorderSide(color: border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: BorderSide(color: accent, width: 2),
+        ),
+        labelStyle: AppTypography.bodyMedium(textMuted),
+        hintStyle: AppTypography.bodyMedium(textMuted),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.md,
+        ),
+      ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: surface,
+        selectedItemColor: bottomNavSelected,
+        unselectedItemColor: textMuted,
+        showSelectedLabels: false,
+        showUnselectedLabels: false,
+        elevation: 0,
+        type: BottomNavigationBarType.fixed,
+      ),
+      dividerTheme: DividerThemeData(
+        color: border,
+        thickness: 1,
+        space: 0,
+      ),
+      extensions: [themeExtension],
+    );
+  }
+
+  static ThemeData get light => _buildTheme(
         brightness: Brightness.light,
-        scaffoldBackgroundColor: JuegaColors.lightBackground,
-        colorScheme: const ColorScheme.light(
-          surface: JuegaColors.lightSurface,
-          primary: JuegaColors.lightPrimary,
-          secondary: JuegaColors.lightAccent,
-          error: JuegaColors.error,
-          onPrimary: JuegaColors.lightBackground,
-          onSecondary: JuegaColors.lightBackground,
-          onSurface: JuegaColors.lightPrimary,
-        ),
-        appBarTheme: AppBarTheme(
-          backgroundColor: JuegaColors.lightBackground,
-          foregroundColor: JuegaColors.lightPrimary,
-          elevation: 0,
-          centerTitle: false,
-          titleTextStyle:
-              AppTypography.headlineMedium(JuegaColors.lightPrimary),
-          systemOverlayStyle: SystemUiOverlayStyle.dark,
-        ),
-        cardTheme: CardThemeData(
-          color: JuegaColors.lightSurface,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: JuegaColors.lightBorder, width: 1),
-          ),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: JuegaColors.lightPrimary,
-            foregroundColor: JuegaColors.lightBackground,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            textStyle: AppTypography.labelLarge(JuegaColors.lightBackground),
-          ),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: JuegaColors.lightPrimary,
-            side: const BorderSide(color: JuegaColors.lightPrimary, width: 1.5),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            textStyle: AppTypography.labelLarge(JuegaColors.lightPrimary),
-          ),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: JuegaColors.lightSurface,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: JuegaColors.lightBorder),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: JuegaColors.lightBorder),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide:
-                const BorderSide(color: JuegaColors.lightAccent, width: 2),
-          ),
-          labelStyle: AppTypography.bodyMedium(JuegaColors.lightTextMuted),
-          hintStyle: AppTypography.bodyMedium(JuegaColors.lightTextMuted),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        ),
-        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: JuegaColors.lightSurface,
-          selectedItemColor: JuegaColors.lightPrimary,
-          unselectedItemColor: JuegaColors.lightTextMuted,
-          showSelectedLabels: false,
-          showUnselectedLabels: false,
-          elevation: 0,
-          type: BottomNavigationBarType.fixed,
-        ),
-        dividerTheme: const DividerThemeData(
-          color: JuegaColors.lightBorder,
-          thickness: 1,
-          space: 0,
-        ),
-        extensions: const [JuegaThemeExtension.light],
+        colorScheme: _lightScheme,
+        background: JuegaColors.lightBackground,
+        surface: JuegaColors.lightSurface,
+        primary: JuegaColors.lightPrimary,
+        accent: JuegaColors.lightAccent,
+        border: JuegaColors.lightBorder,
+        textMuted: JuegaColors.lightTextMuted,
+        bottomNavSelected: JuegaColors.lightPrimary,
+        overlayStyle: SystemUiOverlayStyle.dark,
+        themeExtension: JuegaThemeExtension.light,
       );
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // DARK THEME
-  // ══════════════════════════════════════════════════════════════════════════
-  static ThemeData get dark => ThemeData(
-        useMaterial3: true,
+  static ThemeData get dark => _buildTheme(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: JuegaColors.darkBackground,
-        colorScheme: const ColorScheme.dark(
-          surface: JuegaColors.darkSurface,
-          primary: JuegaColors.darkPrimary,
-          secondary: JuegaColors.darkAccentBright,
-          error: JuegaColors.error,
-          onPrimary: JuegaColors.darkBackground,
-          onSecondary: JuegaColors.darkBackground,
-          onSurface: JuegaColors.darkPrimary,
-        ),
-        appBarTheme: AppBarTheme(
-          backgroundColor: JuegaColors.darkBackground,
-          foregroundColor: JuegaColors.darkPrimary,
-          elevation: 0,
-          centerTitle: false,
-          titleTextStyle: AppTypography.headlineMedium(JuegaColors.darkPrimary),
-          systemOverlayStyle: SystemUiOverlayStyle.light,
-        ),
-        cardTheme: CardThemeData(
-          color: JuegaColors.darkSurface,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: JuegaColors.darkBorder, width: 1),
-          ),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: JuegaColors.darkAccentBright,
-            foregroundColor: JuegaColors.darkPrimary,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            textStyle: AppTypography.labelLarge(JuegaColors.darkPrimary),
-          ),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: JuegaColors.darkPrimary,
-            side: const BorderSide(color: JuegaColors.darkBorder, width: 1.5),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            textStyle: AppTypography.labelLarge(JuegaColors.darkPrimary),
-          ),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: JuegaColors.darkSurface,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: JuegaColors.darkBorder),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: JuegaColors.darkBorder),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide:
-                const BorderSide(color: JuegaColors.darkAccentBright, width: 2),
-          ),
-          labelStyle: AppTypography.bodyMedium(JuegaColors.darkTextMuted),
-          hintStyle: AppTypography.bodyMedium(JuegaColors.darkTextMuted),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        ),
-        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: JuegaColors.darkSurface,
-          selectedItemColor: JuegaColors.darkAccentBright,
-          unselectedItemColor: JuegaColors.darkTextMuted,
-          showSelectedLabels: false,
-          showUnselectedLabels: false,
-          elevation: 0,
-          type: BottomNavigationBarType.fixed,
-        ),
-        dividerTheme: const DividerThemeData(
-          color: JuegaColors.darkBorder,
-          thickness: 1,
-          space: 0,
-        ),
-        extensions: const [JuegaThemeExtension.dark],
+        colorScheme: _darkScheme,
+        background: JuegaColors.darkBackground,
+        surface: JuegaColors.darkSurface,
+        primary: JuegaColors.darkPrimary,
+        accent: JuegaColors.darkAccentBright,
+        border: JuegaColors.darkBorder,
+        textMuted: JuegaColors.darkTextMuted,
+        bottomNavSelected: JuegaColors.darkAccentBright,
+        overlayStyle: SystemUiOverlayStyle.light,
+        themeExtension: JuegaThemeExtension.dark,
       );
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // BEAST MODE THEME (overrides dark)
-  // ══════════════════════════════════════════════════════════════════════════
   static ThemeData get beast => dark.copyWith(
         colorScheme: dark.colorScheme.copyWith(
           surface: JuegaColors.beastSurface,
@@ -205,7 +170,6 @@ class AppTheme {
       );
 }
 
-// ── Custom Theme Extension ────────────────────────────────────────────────────
 @immutable
 class JuegaThemeExtension extends ThemeExtension<JuegaThemeExtension> {
   final Color trailColorLow;
