@@ -5,7 +5,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../shared/services/supabase_config.dart';
@@ -63,14 +64,13 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.juegaColors;
     final themeState = ref.watch(themeProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final ext = Theme.of(context).extension<JuegaThemeExtension>()!;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
 
     if (_loading) {
       return Center(
-        child: CircularProgressIndicator(color: accent, strokeWidth: 2),
+        child: CircularProgressIndicator(color: colors.accent, strokeWidth: 2),
       );
     }
 
@@ -78,13 +78,14 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
       return Center(
         child: Icon(
           Icons.map_outlined,
-          color: (isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted).withValues(alpha: 0.3),
+          color: colors.textMuted.withValues(alpha: 0.3),
           size: 48,
         ),
       );
     }
 
     final bounds = LatLngBounds.fromPoints(_points!);
+    final isDark = context.isDark;
     final mapTheme = isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
     final resolvedTheme = mapTheme.copyWith(id: isDark ? 'dark_v4' : 'light_v4');
     final tileProvider = NetworkVectorTileProvider(
@@ -96,7 +97,7 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
       options: MapOptions(
         initialCameraFit: CameraFit.bounds(
           bounds: bounds,
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(AppSpacing.lg),
         ),
         interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.none,
