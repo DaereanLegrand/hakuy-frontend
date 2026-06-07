@@ -65,11 +65,6 @@ class AppConstants {
   /// Maximum distance (meters) between user and prisma to trigger collection.
   static const double prismaCollectRadiusMeters = 50.0;
 
-  // [CONST-007] Prisma Economy — cooldown durations by rarity (hours)
-  static const int prismaCooldownBronceHours = 6;
-  static const int prismaCooldownPlataHours = 12;
-  static const int prismaCooldownOroHours = 24;
-
   // [CONST-008] Map — zoom & center
   static const double defaultMapZoom = 15.0;
   static const double trackingMapZoom = 17.0;
