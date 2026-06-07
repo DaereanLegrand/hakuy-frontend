@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 
 class LegalTextScreen extends StatefulWidget {
@@ -41,23 +42,21 @@ class _LegalTextScreenState extends State<LegalTextScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
-    final text = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
+    final colors = context.juegaColors;
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        title: Text(widget.title, style: AppTypography.labelLarge(text)),
-        backgroundColor: JuegaColors.transparent,
+        title: Text(widget.title, style: AppTypography.labelLarge(colors.primary)),
+        backgroundColor: Colors.transparent,
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(AppSpacing.lg - 4),
               child: Text(
                 _text,
-                style: AppTypography.bodySmall(text),
+                style: AppTypography.bodySmall(colors.primary),
               ),
             ),
     );

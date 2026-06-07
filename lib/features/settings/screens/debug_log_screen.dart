@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 
@@ -21,14 +24,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
   @override
   void initState() {
     super.initState();
-    debugPrint('[JUEGA][SCREEN]: DebugLogScreen loaded');
     _loadLog();
-  }
-
-  @override
-  void dispose() {
-    debugPrint('[JUEGA][SCREEN]: DebugLogScreen destroyed');
-    super.dispose();
   }
 
   Future<void> _loadLog() async {
@@ -70,20 +66,21 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
   }
 
   Future<void> _clearLog() async {
+    final colors = context.juegaColors;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: JuegaColors.darkSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         title: Text('Limpiar registro',
-          style: AppTypography.headlineSmall(JuegaColors.darkPrimary)),
+          style: AppTypography.headlineSmall(colors.primary)),
         content: Text('¿Eliminar todo el historial de depuración?',
-          style: AppTypography.bodyMedium(JuegaColors.darkTextMuted)),
+          style: AppTypography.bodyMedium(colors.textMuted)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text('Cancelar',
-              style: AppTypography.labelMedium(JuegaColors.darkTextMuted)),
+              style: AppTypography.labelMedium(colors.textMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
@@ -114,19 +111,16 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
-    final text   = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final colors = context.juegaColors;
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        backgroundColor: bg,
-        title: Text('Registro de depuración', style: AppTypography.headlineSmall(text)),
+        backgroundColor: colors.background,
+        title: Text('Registro de depuración', style: AppTypography.headlineSmall(colors.primary)),
         actions: [
           IconButton(
-            icon: Icon(Icons.share_outlined, color: accent),
+            icon: Icon(Icons.share_outlined, color: colors.accent),
             tooltip: 'Exportar',
             onPressed: _content.isNotEmpty ? _exportLog : null,
           ),
@@ -140,19 +134,19 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: SelectableText(
                 _content,
                 style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 11,
-                  color: text,
+                  color: colors.primary,
                   height: 1.5,
                 ),
               ),
             ),
       floatingActionButton: FloatingActionButton.small(
-        backgroundColor: accent,
+        backgroundColor: colors.accent,
         onPressed: _loadLog,
         child: const Icon(Icons.refresh, color: JuegaColors.darkPrimary),
       ),

@@ -3,6 +3,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
@@ -11,7 +15,6 @@ import '../providers/privacy_zone_provider.dart';
 
 final _log = AppLogger('PrivacyZonesScreen');
 
-// [PRIV-008] PrivacyZonesScreen — lets the user manage their privacy zones (fog-of-war areas).
 class PrivacyZonesScreen extends ConsumerStatefulWidget {
   const PrivacyZonesScreen({super.key});
 
@@ -61,98 +64,74 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
 
     if (!mounted) return;
 
-    // Show dialog to name the zone and choose radius
     final nameController = TextEditingController(text: 'Mi zona');
     double radiusM = 100;
     final radiusController = TextEditingController(text: '100');
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(context).brightness == Brightness.dark
-            ? JuegaColors.darkSurface
-            : JuegaColors.lightSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Nueva zona de privacidad',
-            style: AppTypography.headlineSmall(
-                Theme.of(context).brightness == Brightness.dark
-                    ? JuegaColors.darkPrimary
-                    : JuegaColors.lightPrimary)),
-        content: StatefulBuilder(
-          builder: (ctx, setDialogState) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameController,
-                decoration: const InputDecoration(labelText: 'Nombre'),
-                style: TextStyle(
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? JuegaColors.darkPrimary
-                      : JuegaColors.lightPrimary,
+      builder: (ctx) {
+        final cColors = context.juegaColors;
+        return AlertDialog(
+          backgroundColor: cColors.surface,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
+          title: Text('Nueva zona de privacidad',
+              style: AppTypography.headlineSmall(cColors.primary)),
+          content: StatefulBuilder(
+            builder: (ctx, setDialogState) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameController,
+                  decoration: const InputDecoration(labelText: 'Nombre'),
+                  style: TextStyle(color: cColors.primary),
                 ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: radiusController,
-                decoration: const InputDecoration(
-                  labelText: 'Radio (metros)',
-                  suffixText: 'm',
-                ),
-                keyboardType: TextInputType.number,
-                style: TextStyle(
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? JuegaColors.darkPrimary
-                      : JuegaColors.lightPrimary,
-                ),
-                onChanged: (v) {
-                  final parsed = double.tryParse(v);
-                  if (parsed != null && parsed > 0) {
-                    setDialogState(() => radiusM = parsed);
-                  }
-                },
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Icon(Icons.location_on,
-                      size: 16,
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? JuegaColors.darkAccentBright
-                          : JuegaColors.lightAccent),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}',
-                      style: AppTypography.bodySmall(
-                          Theme.of(context).brightness == Brightness.dark
-                              ? JuegaColors.darkTextMuted
-                              : JuegaColors.lightTextMuted),
-                    ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: radiusController,
+                  decoration: const InputDecoration(
+                    labelText: 'Radio (metros)',
+                    suffixText: 'm',
                   ),
-                ],
-              ),
-            ],
+                  keyboardType: TextInputType.number,
+                  style: TextStyle(color: cColors.primary),
+                  onChanged: (v) {
+                    final parsed = double.tryParse(v);
+                    if (parsed != null && parsed > 0) {
+                      setDialogState(() => radiusM = parsed);
+                    }
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    Icon(Icons.location_on, size: AppIconSizes.md, color: cColors.accent),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        '${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}',
+                        style: AppTypography.bodySmall(cColors.textMuted),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancelar',
-                style: AppTypography.labelMedium(
-                    Theme.of(context).brightness == Brightness.dark
-                        ? JuegaColors.darkTextMuted
-                        : JuegaColors.lightTextMuted)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Guardar',
-                style: AppTypography.labelMedium(
-                    Theme.of(context).brightness == Brightness.dark
-                        ? JuegaColors.darkAccentBright
-                        : JuegaColors.lightAccent)),
-          ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text('Cancelar',
+                  style: AppTypography.labelMedium(cColors.textMuted)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text('Guardar',
+                  style: AppTypography.labelMedium(cColors.accent)),
+            ),
+          ],
+        );
+      },
     );
 
     if (confirmed != true || !mounted) return;
@@ -175,30 +154,23 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
       SnackBar(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.juegaColors;
     final state = ref.watch(privacyZoneProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
-    final text = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
-    final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final surface = isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface;
-    final border = isDark ? JuegaColors.darkBorder : JuegaColors.lightBorder;
-    final success = JuegaColors.success;
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        backgroundColor: surface,
-        title: Text('Zonas de privacidad', style: AppTypography.headlineSmall(text)),
+        backgroundColor: colors.surface,
+        title: Text('Zonas de privacidad', style: AppTypography.headlineSmall(colors.primary)),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: text),
+          icon: Icon(Icons.arrow_back, color: colors.primary),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -217,19 +189,19 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
                             padding: const EdgeInsets.all(32),
                             child: Column(
                               children: [
-                                Icon(Icons.shield_outlined, size: 64, color: muted),
-                                const SizedBox(height: 16),
+                                Icon(Icons.shield_outlined, size: 64, color: colors.textMuted),
+                                const SizedBox(height: AppSpacing.md),
                                 Text(
                                   'Sin zonas de privacidad',
-                                  style: AppTypography.headlineMedium(text),
+                                  style: AppTypography.headlineMedium(colors.primary),
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: AppSpacing.sm),
                                 Text(
                                   'Agrega zonas alrededor de tu casa, trabajo\n'
                                   'o cualquier lugar sensible para ocultar\n'
                                   'tus rutas del mapa público.',
                                   textAlign: TextAlign.center,
-                                  style: AppTypography.bodyMedium(muted),
+                                  style: AppTypography.bodyMedium(colors.textMuted),
                                 ),
                               ],
                             ),
@@ -238,20 +210,14 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
                       ],
                     )
                   : ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
                       itemCount: state.zones.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm + 4),
                       itemBuilder: (context, index) {
                         final zone = state.zones[index];
                         return _PrivacyZoneCard(
                           zone: zone,
-                          isDark: isDark,
-                          surface: surface,
-                          border: border,
-                          text: text,
-                          muted: muted,
-                          accent: accent,
-                          success: success,
+                          colors: colors,
                           onDelete: () => _confirmDelete(zone),
                         ).animate().fadeIn(
                           duration: 300.ms,
@@ -262,7 +228,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
             ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addZone,
-        backgroundColor: accent,
+        backgroundColor: colors.accent,
         foregroundColor: JuegaColors.darkPrimary,
         icon: const Icon(Icons.add_location_alt_outlined),
         label: const Text('Agregar zona'),
@@ -271,34 +237,24 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
   }
 
   Future<void> _confirmDelete(PrivacyZone zone) async {
+    final colors = context.juegaColors;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(context).brightness == Brightness.dark
-            ? JuegaColors.darkSurface
-            : JuegaColors.lightSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         title: Text('Eliminar zona',
-            style: AppTypography.headlineSmall(
-                Theme.of(context).brightness == Brightness.dark
-                    ? JuegaColors.darkPrimary
-                    : JuegaColors.lightPrimary)),
+            style: AppTypography.headlineSmall(colors.primary)),
         content: Text(
           '¿Eliminar "${zone.name}"?\n'
           'Los segmentos de ruta en esta zona volverán a ser visibles en el mapa público.',
-          style: AppTypography.bodyMedium(
-              Theme.of(context).brightness == Brightness.dark
-                  ? JuegaColors.darkTextMuted
-                  : JuegaColors.lightTextMuted),
+          style: AppTypography.bodyMedium(colors.textMuted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text('Cancelar',
-                style: AppTypography.labelMedium(
-                    Theme.of(context).brightness == Brightness.dark
-                        ? JuegaColors.darkTextMuted
-                        : JuegaColors.lightTextMuted)),
+                style: AppTypography.labelMedium(colors.textMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
@@ -318,27 +274,14 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
   }
 }
 
-// [PRIV-009] _PrivacyZoneCard — displays a single privacy zone with name, radius, location, and delete button.
 class _PrivacyZoneCard extends StatelessWidget {
   final PrivacyZone zone;
-  final bool isDark;
-  final Color surface;
-  final Color border;
-  final Color text;
-  final Color muted;
-  final Color accent;
-  final Color success;
+  final JuegaColorScheme colors;
   final VoidCallback onDelete;
 
   const _PrivacyZoneCard({
     required this.zone,
-    required this.isDark,
-    required this.surface,
-    required this.border,
-    required this.text,
-    required this.muted,
-    required this.accent,
-    required this.success,
+    required this.colors,
     required this.onDelete,
   });
 
@@ -346,41 +289,41 @@ class _PrivacyZoneCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: border),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: colors.border),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
           children: [
             Container(
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.1),
+                color: colors.accent.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.shield, color: accent, size: 22),
+              child: Icon(Icons.shield, color: colors.accent, size: AppIconSizes.lg - 2),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(zone.name, style: AppTypography.bodyMedium(text)),
-                  const SizedBox(height: 4),
+                  Text(zone.name, style: AppTypography.bodyMedium(colors.primary)),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     'Radio: ${zone.radiusM.toInt()}m · '
                     '${zone.location.latitude.toStringAsFixed(4)}, '
                     '${zone.location.longitude.toStringAsFixed(4)}',
-                    style: AppTypography.bodySmall(muted),
+                    style: AppTypography.bodySmall(colors.textMuted),
                   ),
                 ],
               ),
             ),
             IconButton(
-              icon: Icon(Icons.delete_outline, color: JuegaColors.error, size: 20),
+              icon: Icon(Icons.delete_outline, color: JuegaColors.error, size: AppIconSizes.md + 4),
               onPressed: onDelete,
             ),
           ],
