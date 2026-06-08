@@ -179,19 +179,30 @@ class _FeedContent extends ConsumerWidget {
         final hasMore = feed.hasMore;
 
         if (items.isEmpty) {
-          return Center(child: Text(l10n.noActivity, style: AppTypography.bodyMedium(muted)));
+          return RefreshIndicator(
+            onRefresh: () async {
+              await ref.read(socialFeedProvider.notifier).refresh();
+            },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.6,
+                  child: Center(
+                    child: Text(l10n.noActivity, style: AppTypography.bodyMedium(muted)),
+                  ),
+                ),
+              ],
+            ),
+          );
         }
 
         return RefreshIndicator(
           onRefresh: () async {
-            final notifier = ref.read(socialFeedProvider.notifier);
-            final prevCount = items.length;
-            final result = await notifier.refresh();
-            if (result.items.length == prevCount && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No hay novedades')));
-            }
+            await ref.read(socialFeedProvider.notifier).refresh();
           },
           child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
