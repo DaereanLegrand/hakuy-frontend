@@ -14,6 +14,7 @@ class UserSearchResult with _$UserSearchResult {
     required String username,
     @JsonKey(name: 'avatar_url') String? avatarUrl,
     FriendshipStatus? friendshipStatus,
+    @JsonKey(name: 'friendship_requester_id') String? friendshipRequesterId, // [OPT-013]
   }) = _UserSearchResult;
 
   factory UserSearchResult.fromJson(Map<String, dynamic> json) =>

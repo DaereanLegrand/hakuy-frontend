@@ -25,6 +25,8 @@ mixin _$UserSearchResult {
   @JsonKey(name: 'avatar_url')
   String? get avatarUrl => throw _privateConstructorUsedError;
   FriendshipStatus? get friendshipStatus => throw _privateConstructorUsedError;
+  @JsonKey(name: 'friendship_requester_id')
+  String? get friendshipRequesterId => throw _privateConstructorUsedError;
 
   /// Serializes this UserSearchResult to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -46,7 +48,8 @@ abstract class $UserSearchResultCopyWith<$Res> {
       {String id,
       String username,
       @JsonKey(name: 'avatar_url') String? avatarUrl,
-      FriendshipStatus? friendshipStatus});
+      FriendshipStatus? friendshipStatus,
+      @JsonKey(name: 'friendship_requester_id') String? friendshipRequesterId});
 }
 
 /// @nodoc
@@ -68,6 +71,7 @@ class _$UserSearchResultCopyWithImpl<$Res, $Val extends UserSearchResult>
     Object? username = null,
     Object? avatarUrl = freezed,
     Object? friendshipStatus = freezed,
+    Object? friendshipRequesterId = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -86,6 +90,10 @@ class _$UserSearchResultCopyWithImpl<$Res, $Val extends UserSearchResult>
           ? _value.friendshipStatus
           : friendshipStatus // ignore: cast_nullable_to_non_nullable
               as FriendshipStatus?,
+      friendshipRequesterId: freezed == friendshipRequesterId
+          ? _value.friendshipRequesterId
+          : friendshipRequesterId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -102,7 +110,8 @@ abstract class _$$UserSearchResultImplCopyWith<$Res>
       {String id,
       String username,
       @JsonKey(name: 'avatar_url') String? avatarUrl,
-      FriendshipStatus? friendshipStatus});
+      FriendshipStatus? friendshipStatus,
+      @JsonKey(name: 'friendship_requester_id') String? friendshipRequesterId});
 }
 
 /// @nodoc
@@ -122,6 +131,7 @@ class __$$UserSearchResultImplCopyWithImpl<$Res>
     Object? username = null,
     Object? avatarUrl = freezed,
     Object? friendshipStatus = freezed,
+    Object? friendshipRequesterId = freezed,
   }) {
     return _then(_$UserSearchResultImpl(
       id: null == id
@@ -140,6 +150,10 @@ class __$$UserSearchResultImplCopyWithImpl<$Res>
           ? _value.friendshipStatus
           : friendshipStatus // ignore: cast_nullable_to_non_nullable
               as FriendshipStatus?,
+      friendshipRequesterId: freezed == friendshipRequesterId
+          ? _value.friendshipRequesterId
+          : friendshipRequesterId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -151,7 +165,8 @@ class _$UserSearchResultImpl implements _UserSearchResult {
       {required this.id,
       required this.username,
       @JsonKey(name: 'avatar_url') this.avatarUrl,
-      this.friendshipStatus});
+      this.friendshipStatus,
+      @JsonKey(name: 'friendship_requester_id') this.friendshipRequesterId});
 
   factory _$UserSearchResultImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserSearchResultImplFromJson(json);
@@ -165,10 +180,13 @@ class _$UserSearchResultImpl implements _UserSearchResult {
   final String? avatarUrl;
   @override
   final FriendshipStatus? friendshipStatus;
+  @override
+  @JsonKey(name: 'friendship_requester_id')
+  final String? friendshipRequesterId;
 
   @override
   String toString() {
-    return 'UserSearchResult(id: $id, username: $username, avatarUrl: $avatarUrl, friendshipStatus: $friendshipStatus)';
+    return 'UserSearchResult(id: $id, username: $username, avatarUrl: $avatarUrl, friendshipStatus: $friendshipStatus, friendshipRequesterId: $friendshipRequesterId)';
   }
 
   @override
@@ -182,13 +200,15 @@ class _$UserSearchResultImpl implements _UserSearchResult {
             (identical(other.avatarUrl, avatarUrl) ||
                 other.avatarUrl == avatarUrl) &&
             (identical(other.friendshipStatus, friendshipStatus) ||
-                other.friendshipStatus == friendshipStatus));
+                other.friendshipStatus == friendshipStatus) &&
+            (identical(other.friendshipRequesterId, friendshipRequesterId) ||
+                other.friendshipRequesterId == friendshipRequesterId));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, username, avatarUrl, friendshipStatus);
+  int get hashCode => Object.hash(runtimeType, id, username, avatarUrl,
+      friendshipStatus, friendshipRequesterId);
 
   /// Create a copy of UserSearchResult
   /// with the given fields replaced by the non-null parameter values.
@@ -212,7 +232,9 @@ abstract class _UserSearchResult implements UserSearchResult {
       {required final String id,
       required final String username,
       @JsonKey(name: 'avatar_url') final String? avatarUrl,
-      final FriendshipStatus? friendshipStatus}) = _$UserSearchResultImpl;
+      final FriendshipStatus? friendshipStatus,
+      @JsonKey(name: 'friendship_requester_id')
+      final String? friendshipRequesterId}) = _$UserSearchResultImpl;
 
   factory _UserSearchResult.fromJson(Map<String, dynamic> json) =
       _$UserSearchResultImpl.fromJson;
@@ -226,6 +248,9 @@ abstract class _UserSearchResult implements UserSearchResult {
   String? get avatarUrl;
   @override
   FriendshipStatus? get friendshipStatus;
+  @override
+  @JsonKey(name: 'friendship_requester_id')
+  String? get friendshipRequesterId;
 
   /// Create a copy of UserSearchResult
   /// with the given fields replaced by the non-null parameter values.

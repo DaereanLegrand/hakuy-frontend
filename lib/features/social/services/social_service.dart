@@ -79,37 +79,36 @@ class SocialService {
     }
   }
 
+  // [OPT-013] 1 query (no N+1) — view returns friendship_status + friendship_requester_id
   Future<List<UserSearchResult>> searchUsers(String query) async {
     try {
       final res = await SupabaseConfig.client
           .from('user_search_view')
-          .select('id, username, avatar_url')
+          .select('id, username, avatar_url, friendship_status, friendship_requester_id')
           .ilike('username', '$query%')
           .neq('id', uid)
           .limit(50);
       final rows = res as List<dynamic>? ?? [];
-      final results = <UserSearchResult>[];
-      for (final r in rows) {
-        final m = r as Map<String, dynamic>;
-        final otherId = m['id'] as String;
-        final status = await getFriendshipStatus(otherId);
-        if (status == FriendshipStatus.blocked) {
-          final detail = await getFriendshipDetail(otherId);
-          if (detail != null && detail.requesterId == uid) continue;
-        }
-        results.add(UserSearchResult(
-          id: otherId,
-          username: m['username'] as String? ?? 'Anónimo',
-          avatarUrl: SupabaseConfig.normalizeStorageUrl(m['avatar_url'] as String?),
-          friendshipStatus: status,
-        ));
-      }
-      return results;
+      return rows
+          .map((r) {
+            final u = UserSearchResult.fromJson(r as Map<String, dynamic>);
+            return u.copyWith(
+              avatarUrl: SupabaseConfig.normalizeStorageUrl(u.avatarUrl),
+            );
+          })
+          // [OPT-013] Filter sent-blocks in memory (no extra DB call)
+          .where((u) => !_isSentBlock(u))
+          .toList();
     } catch (e) {
       _log.error('searchUsers error: $e');
       return [];
     }
   }
+
+  // [OPT-013] Skip users where current user is the blocker (sent block)
+  bool _isSentBlock(UserSearchResult u) =>
+      u.friendshipStatus == FriendshipStatus.blocked &&
+      u.friendshipRequesterId == uid;
 
   Future<void> sendFriendRequest(String userId) async {
     final existingId = await getFriendshipIdForUser(userId);

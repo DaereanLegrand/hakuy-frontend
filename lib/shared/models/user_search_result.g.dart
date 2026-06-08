@@ -14,6 +14,7 @@ _$UserSearchResultImpl _$$UserSearchResultImplFromJson(
       avatarUrl: json['avatar_url'] as String?,
       friendshipStatus: $enumDecodeNullable(
           _$FriendshipStatusEnumMap, json['friendshipStatus']),
+      friendshipRequesterId: json['friendship_requester_id'] as String?,
     );
 
 Map<String, dynamic> _$$UserSearchResultImplToJson(
@@ -23,6 +24,7 @@ Map<String, dynamic> _$$UserSearchResultImplToJson(
       'username': instance.username,
       'avatar_url': instance.avatarUrl,
       'friendshipStatus': _$FriendshipStatusEnumMap[instance.friendshipStatus],
+      'friendship_requester_id': instance.friendshipRequesterId,
     };
 
 const _$FriendshipStatusEnumMap = {
