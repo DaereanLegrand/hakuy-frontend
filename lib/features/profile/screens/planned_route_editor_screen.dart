@@ -19,6 +19,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
+import '../../../shared/widgets/juega_alert_dialog.dart';
 import '../providers/planned_route_provider.dart';
 import '../../../shared/models/planned_route.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
@@ -61,7 +62,7 @@ class _PlannedRouteEditorScreenState
   }
 
   void _loadExisting() {
-    final routes = ref.read(plannedRouteProvider).valueOrNull ?? [];
+    final routes = ref.read(plannedRouteProvider).maybeWhen(data: (d) => d, orElse: () => <PlannedRoute>[]);
     final route = routes.where((r) => r.id == widget.routeId).firstOrNull;
     if (route != null && mounted) {
       setState(() {
@@ -217,61 +218,44 @@ class _PlannedRouteEditorScreenState
     final colors = context.juegaColors;
     final l10n = AppLocalizations.of(context);
 
-    return showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: colors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-        title: Text(
-          _isEditing ? l10n.editRouteTitle : l10n.saveRoute,
-          style: AppTypography.headlineSmall(colors.primary),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _nameController,
-              maxLength: 100,
-              style: AppTypography.bodyLarge(colors.primary),
-              decoration: InputDecoration(
-                hintText: l10n.routeName,
-                hintStyle: AppTypography.bodyMedium(colors.textMuted),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4),
-              ),
+    return JuegaAlertDialog.show(
+      context,
+      title: _isEditing ? l10n.editRouteTitle : l10n.saveRoute,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _nameController,
+            maxLength: 100,
+            style: AppTypography.bodyLarge(colors.primary),
+            decoration: InputDecoration(
+              hintText: l10n.routeName,
+              hintStyle: AppTypography.bodyMedium(colors.textMuted),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4),
             ),
-            const SizedBox(height: AppSpacing.sm + 4),
-            TextField(
-              controller: _descController,
-              maxLines: 3,
-              maxLength: 250,
-              style: AppTypography.bodyMedium(colors.primary),
-              decoration: InputDecoration(
-                hintText: l10n.descriptionOptional,
-                hintStyle: AppTypography.bodyMedium(colors.textMuted),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.cancel,
-                style: AppTypography.labelMedium(colors.textMuted)),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.save,
-                style: AppTypography.labelMedium(colors.accent)),
+          const SizedBox(height: AppSpacing.sm + 4),
+          TextField(
+            controller: _descController,
+            maxLines: 3,
+            maxLength: 250,
+            style: AppTypography.bodyMedium(colors.primary),
+            decoration: InputDecoration(
+              hintText: l10n.descriptionOptional,
+              hintStyle: AppTypography.bodyMedium(colors.textMuted),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4),
+            ),
           ),
         ],
       ),
+      confirmText: l10n.save,
+      cancelText: l10n.cancel,
     );
   }
 
@@ -396,7 +380,7 @@ class _PlannedRouteEditorScreenState
             ),
             children: [
               VectorTileLayer(
-                key: ValueKey(themeAsync.valueOrNull?.effectiveTheme.name ?? 'light'),
+                key: ValueKey(themeAsync.maybeWhen(data: (t) => t.effectiveTheme.name, orElse: () => 'light')),
                 tileProviders: TileProviders({'protomaps': tileProvider}),
                 theme: resolvedTheme,
                 maximumZoom: 19,

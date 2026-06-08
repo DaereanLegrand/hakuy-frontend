@@ -1,6 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/friend.dart';
 import '../../../shared/models/friend_request.dart';
 import '../../../shared/models/group_invite.dart';
@@ -42,7 +40,6 @@ class FriendsGroupsState {
 
 // [SOC-PRV-002] FriendsGroupsNotifier
 class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
-  final _log = AppLogger('FriendsGroups');
   final SocialService _service = SocialService();
 
   @override

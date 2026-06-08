@@ -45,10 +45,10 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                     l10n.monthJuly, l10n.monthAugust, l10n.monthSeptember, l10n.monthOctober, l10n.monthNovember, l10n.monthDecember];
     final monthLabel = '${months[now.month - 1]} ${now.year}';
 
-    final category = leaderboardAsync.valueOrNull?.selectedCategory ?? LeaderboardCategory.speed;
-    final entries = leaderboardAsync.valueOrNull?.entries ?? [];
-    final top3 = entries.take(3).toList();
-    final rest = entries.length > 3 ? entries.sublist(3) : <LeaderboardEntry>[];
+    final category = leaderboardAsync.maybeWhen(
+      data: (d) => d.selectedCategory,
+      orElse: () => LeaderboardCategory.speed,
+    );
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -99,44 +99,47 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
 
             const SizedBox(height: AppSpacing.md),
 
-            if (leaderboardAsync.isLoading)
-              Expanded(
-                child: Center(
-                  child: CircularProgressIndicator(color: colors.accent),
-                ),
-              )
-            else if (leaderboardAsync.hasError)
-              Expanded(
-                child: Center(
-                  child: Text(l10n.leaderboardError(leaderboardAsync.error!.toAppError().message), style: AppTypography.bodyMedium(colors.textMuted)),
-                ),
-              )
-            else if (entries.isEmpty)
-              Expanded(
-                child: Center(
-                  child: Text(l10n.noRankings, style: AppTypography.bodyMedium(colors.textMuted)),
-                ),
-              )
-            else ...[
-              if (top3.isNotEmpty)
-                _Podium(entries: top3, colors: colors, category: category)
-                    .animate(delay: 100.ms).fadeIn().slideY(begin: 0.1),
-
-              const SizedBox(height: AppSpacing.md),
-
-              Expanded(
-                child: ListView.builder(
-                  padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
-                  itemCount: rest.length,
-                  itemBuilder: (context, i) {
-                    final e = rest[i];
-                    return _LeaderboardRow(entry: e, colors: colors, category: category)
-                        .animate(delay: Duration(milliseconds: 200 + i * 50))
-                        .fadeIn().slideX(begin: 0.05);
-                  },
-                ),
+            leaderboardAsync.when(
+              loading: () => Expanded(
+                child: Center(child: CircularProgressIndicator(color: colors.accent)),
               ),
-            ],
+              error: (e, _) => Expanded(
+                child: Center(child: Text(l10n.leaderboardError(e.toAppError().message), style: AppTypography.bodyMedium(colors.textMuted))),
+              ),
+              data: (data) {
+                final entries = data.entries;
+                final category = data.selectedCategory;
+                if (entries.isEmpty) {
+                  return Expanded(
+                    child: Center(child: Text(l10n.noRankings, style: AppTypography.bodyMedium(colors.textMuted))),
+                  );
+                }
+                final top3 = entries.take(3).toList();
+                final rest = entries.length > 3 ? entries.sublist(3) : <LeaderboardEntry>[];
+                return Expanded(
+                  child: Column(
+                    children: [
+                      if (top3.isNotEmpty)
+                        _Podium(entries: top3, colors: colors, category: category)
+                            .animate(delay: 100.ms).fadeIn().slideY(begin: 0.1),
+                      const SizedBox(height: AppSpacing.md),
+                      Expanded(
+                        child: ListView.builder(
+                          padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
+                          itemCount: rest.length,
+                          itemBuilder: (context, i) {
+                            final e = rest[i];
+                            return _LeaderboardRow(entry: e, colors: colors, category: category)
+                                .animate(delay: Duration(milliseconds: 200 + i * 50))
+                                .fadeIn().slideX(begin: 0.05);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),

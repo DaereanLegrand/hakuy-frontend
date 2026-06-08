@@ -28,14 +28,14 @@ class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
     final zones = rows.map((r) {
       final json = r as Map<String, dynamic>;
       final loc = parseGeography(json['location']);
-      return PrivacyZone(
-        id: json['id'] as String,
-        name: json['name'] as String? ?? '',
-        latitude: loc.latitude,
-        longitude: loc.longitude,
-        radiusM: (json['radius_m'] as num?)?.toDouble() ?? 100.0,
-        isActive: json['is_active'] as bool? ?? true,
-      );
+      return PrivacyZone.fromJson({
+        'id': json['id'],
+        'name': json['name'] ?? '',
+        'latitude': loc.latitude,
+        'longitude': loc.longitude,
+        'radiusM': json['radius_m'],
+        'isActive': json['is_active'],
+      });
     }).toList();
 
     _log.info('Loaded ${zones.length} privacy zones');

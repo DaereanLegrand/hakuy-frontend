@@ -32,7 +32,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     debugPrint('[JUEGA][SCREEN]: TrackingScreen loaded');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final trackingState = ref.read(trackingProvider);
-      if (trackingState.valueOrNull?.status == TrackingStatus.idle) {
+      if (trackingState.whenOrNull(data: (s) => s.status == TrackingStatus.idle) ?? false) {
         ref.read(trackingProvider.notifier).startTracking();
       }
     });
@@ -42,19 +42,19 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     await ref.read(trackingProvider.notifier).stopTracking();
     if (!mounted) return;
 
-    final trackingState = ref.read(trackingProvider);
-
-    if (trackingState.error != null) {
-      return;
-    }
-
-    if (trackingState.valueOrNull?.lastRide != null) {
-      _log.info('Navigating to ride-summary');
-      context.pushReplacement('/ride-summary');
-    } else {
-      _log.info('No lastRide, popping to map');
-      context.pop();
-    }
+    ref.read(trackingProvider).when(
+      data: (state) {
+        if (state.lastRide != null) {
+          _log.info('Navigating to ride-summary');
+          context.pushReplacement('/ride-summary');
+        } else {
+          _log.info('No lastRide, popping to map');
+          context.pop();
+        }
+      },
+      error: (_, __) => null,
+      loading: () => null,
+    );
   }
 
   @override
@@ -71,7 +71,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
   Widget build(BuildContext context) {
     final colors = context.juegaColors;
     final trackingAsync = ref.watch(trackingProvider);
-    final state = trackingAsync.valueOrNull;
+    final state = trackingAsync.whenOrNull(data: (s) => s);
     final ext    = Theme.of(context).extension<JuegaThemeExtension>()!;
     final isBeast = ext.isBeastMode;
 

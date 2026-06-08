@@ -12,8 +12,10 @@ import '../../../core/theme/app_typography.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/juega_error_view.dart';
+import '../../../shared/widgets/juega_alert_dialog.dart';
 import '../../../features/social/widgets/ride_route_preview.dart';
 import '../providers/profile_provider.dart';
+import '../../../shared/models/ride_item.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
 import 'package:juega/core/constants/supabase_schema.dart';
 
@@ -41,7 +43,7 @@ class _RideDetailContent extends ConsumerStatefulWidget {
 }
 
 class _RideDetailContentState extends ConsumerState<_RideDetailContent> {
-  Map<String, dynamic>? _ride;
+  RideItem? _ride;
   List<String>? _photoUrls;
   bool _loading = true;
   String? _error;
@@ -60,7 +62,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent> {
           .eq(SupabaseSchema.colId, widget.rideId)
           .maybeSingle();
       if (res != null && mounted) {
-        setState(() { _ride = res as Map<String, dynamic>?; });
+        setState(() { _ride = RideItem.fromJson(res); });
       }
 
       final photos = await SupabaseConfig.client
@@ -173,7 +175,7 @@ class RideStatsDisplay extends StatelessWidget {
 }
 
 class _RideContent extends StatelessWidget {
-  final Map<String, dynamic> ride;
+  final RideItem ride;
   final List<String>? photoUrls;
   final bool isOwner;
   final WidgetRef ref;
@@ -188,18 +190,17 @@ class _RideContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final distM   = (ride['distance_m'] as num?)?.toDouble() ?? 0;
-    final durS    = (ride['duration_s'] as num?)?.toInt() ?? 0;
-    final avgSpd  = (ride['avg_speed_kmh'] as num?)?.toDouble() ?? 0;
-    final maxSpd  = (ride['max_speed_kmh'] as num?)?.toDouble() ?? 0;
-    final elev    = (ride['elevation_gain_m'] as num?)?.toDouble() ?? 0;
-    final started = ride['started_at'] as String?;
-    final beast   = (ride['beast_mode_triggered'] as bool?) ?? false;
-    final isPub   = (ride['is_public'] as bool?) ?? false;
-    final rideId  = ride['id'] as String;
+    final distM   = ride.distanceM;
+    final durS    = ride.durationS;
+    final avgSpd  = ride.avgSpeedKmh;
+    final maxSpd  = ride.maxSpeedKmh;
+    final elev    = ride.elevationGainM;
+    final started = ride.startedAt;
+    final beast   = ride.beastModeTriggered;
+    final rideId  = ride.id;
 
     final dateStr = started != null
-        ? DateFormat('dd MMM yyyy, HH:mm', 'es').format(DateTime.parse(started))
+        ? DateFormat('dd MMM yyyy, HH:mm', 'es').format(started)
         : '—';
 
     return SingleChildScrollView(
@@ -210,14 +211,14 @@ class _RideContent extends StatelessWidget {
           Row(children: [
             const Icon(Icons.directions_bike, size: 24),
             const SizedBox(width: AppSpacing.sm),
-            Expanded(child: Text(ride['name'] as String? ?? l10n.unnamedRide,
+            Expanded(child: Text(ride.name ?? l10n.unnamedRide,
                 style: AppTypography.headlineSmall(colors.accent))),
-            Icon(isPub ? Icons.public : Icons.lock_outline, size: AppIconSizes.xs + 6, color: colors.textMuted),
+            Icon(ride.isPublic ? Icons.public : Icons.lock_outline, size: AppIconSizes.xs + 6, color: colors.textMuted),
           ]),
           const SizedBox(height: AppSpacing.xs),
-          if ((ride['description'] as String?)?.isNotEmpty == true)
+          if (ride.description?.isNotEmpty == true)
             Padding(padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Text(ride['description'] as String, style: AppTypography.bodyMedium(colors.textMuted))),
+              child: Text(ride.description!, style: AppTypography.bodyMedium(colors.textMuted))),
           Text(dateStr, style: AppTypography.labelSmall(colors.textMuted)),
           const SizedBox(height: AppSpacing.md),
           RideStatsDisplay(
@@ -266,7 +267,7 @@ class _RideContent extends StatelessWidget {
                 child: _DialogButton(label: l10n.edit, icon: Icons.edit, color: colors.accent, onTap: () async {
                   final navigator = Navigator.of(context);
                   await _showEditRideDialog(context, ref, rideId,
-                    ride['name'] as String? ?? '', ride['description'] as String? ?? '');
+                    ride.name ?? '', ride.description ?? '');
                   if (context.mounted) navigator.pop();
                   onRefresh();
                 }),
@@ -276,20 +277,14 @@ class _RideContent extends StatelessWidget {
                 child: _DialogButton(label: l10n.delete, icon: Icons.delete_outline, color: JuegaColors.error,
                   onTap: () async {
                     final navigator = Navigator.of(context);
-                    final conf = await showDialog<bool>(context: context, builder: (c) {
-                      final cColors = context.juegaColors;
-                      final cL10n = AppLocalizations.of(context);
-                      return AlertDialog(
-                        backgroundColor: cColors.surface,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-                        title: Text(cL10n.confirmDeleteRide, style: AppTypography.headlineSmall(cColors.primary)),
-                        content: Text(cL10n.deletePermanentWarning, style: AppTypography.bodyMedium(cColors.textMuted)),
-                        actions: [
-                          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(cL10n.cancel, style: AppTypography.labelMedium(cColors.textMuted))),
-                          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(cL10n.delete, style: AppTypography.labelMedium(JuegaColors.error))),
-                        ],
-                      );
-                    });
+                    final conf = await JuegaAlertDialog.show(
+                      context,
+                      title: l10n.confirmDeleteRide,
+                      message: l10n.deletePermanentWarning,
+                      confirmText: l10n.delete,
+                      cancelText: l10n.cancel,
+                      isDestructive: true,
+                    );
                     if (conf == true) {
                       await ref.read(profileProvider.notifier).deleteRide(rideId);
                       if (context.mounted) navigator.pop();
@@ -352,39 +347,42 @@ class _NotFoundView extends StatelessWidget {
 }
 
 Future<void> _showEditRideDialog(BuildContext context, WidgetRef ref, String rideId, String name, String desc) async {
-  final colors = context.juegaColors;
   final l10n = AppLocalizations.of(context);
   final nameCtrl = TextEditingController(text: name);
   final descCtrl = TextEditingController(text: desc);
 
   final result = await showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: colors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-      title: Text(l10n.editRideTitle, style: AppTypography.headlineSmall(colors.primary)),
-      content: ConstrainedBox(constraints: const BoxConstraints(minWidth: 300), child: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(
-          controller: nameCtrl, maxLength: 100,
-          style: AppTypography.bodyLarge(colors.primary),
-          decoration: InputDecoration(hintText: l10n.rideName, hintStyle: AppTypography.bodyMedium(colors.textMuted),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4)),
+    builder: (ctx) {
+      final cColors = context.juegaColors;
+      return JuegaAlertDialog(
+        title: l10n.editRideTitle,
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 300),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+              controller: nameCtrl, maxLength: 100,
+              style: AppTypography.bodyLarge(cColors.primary),
+              decoration: InputDecoration(hintText: l10n.rideName, hintStyle: AppTypography.bodyMedium(cColors.textMuted),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4)),
+            ),
+            const SizedBox(height: AppSpacing.sm + 4),
+            TextField(
+              controller: descCtrl, maxLength: 250, maxLines: 3,
+              style: AppTypography.bodyMedium(cColors.primary),
+              decoration: InputDecoration(hintText: l10n.rideDescription, hintStyle: AppTypography.bodyMedium(cColors.textMuted),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4)),
+            ),
+          ]),
         ),
-        const SizedBox(height: AppSpacing.sm + 4),
-        TextField(
-          controller: descCtrl, maxLength: 250, maxLines: 3,
-          style: AppTypography.bodyMedium(colors.primary),
-          decoration: InputDecoration(hintText: l10n.rideDescription, hintStyle: AppTypography.bodyMedium(colors.textMuted),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4)),
-        ),
-      ])),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel, style: AppTypography.labelMedium(colors.textMuted))),
-        TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.save, style: AppTypography.labelMedium(colors.accent))),
-      ],
-    ),
+        confirmText: l10n.save,
+        cancelText: l10n.cancel,
+        onConfirm: () => Navigator.pop(ctx, true),
+        onCancel: () => Navigator.pop(ctx, false),
+      );
+    },
   );
 
   final newName = nameCtrl.text.trim();

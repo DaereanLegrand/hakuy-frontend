@@ -236,7 +236,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           final latLng = LatLng(pos.latitude, pos.longitude);
           setState(() => _gpsPosition = latLng);
           _saveCachedPosition(latLng);
-          final seed = ref.read(dailySeedProvider).valueOrNull;
+          final seed = ref.read(dailySeedProvider).whenOrNull(data: (s) => s);
           if (seed != null) {
             ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(latLng, seed);
           }
@@ -484,13 +484,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final l10n = AppLocalizations.of(context);
 
     // Real user coordinates only — null when no GPS permission or no fix.
-    final trackingPoints = trackingState.valueOrNull?.points ?? <dynamic>[];
+    final trackingPoints = trackingState.whenOrNull(data: (s) => s.points) ?? <dynamic>[];
     final LatLng? realUserLatLng = trackingPoints.isNotEmpty
         ? LatLng(trackingPoints.last.latitude, trackingPoints.last.longitude)
         : _gpsPosition;
 
     final profileAsync = ref.watch(profileProvider);
-    final prismaShards = profileAsync.valueOrNull?.profile.prismaShards ?? 0;
+    final prismaShards = profileAsync.whenOrNull(data: (d) => d.profile.prismaShards) ?? 0;
 
     if (_followUser && realUserLatLng != null) {
       // Only move map if position changed by meaningful threshold to avoid
@@ -527,10 +527,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final radiusStrokeInner = colors.accent.withValues(alpha: 0.75);
 
     // Build public trail polylines (group by ride_id)
-    final publicTrailPolylines = _buildPublicTrailPolylines(mapDataState.valueOrNull?.publicTrails ?? [], ext);
+    final publicTrailPolylines = _buildPublicTrailPolylines(mapDataState.whenOrNull(data: (d) => d.publicTrails) ?? [], ext);
 
     // Build pit stop markers
-    final pitStopMarkers = (mapDataState.valueOrNull?.pitStops ?? []).map((p) => Marker(
+    final pitStopMarkers = (mapDataState.whenOrNull(data: (d) => d.pitStops) ?? []).map((p) => Marker(
       point: p.location,
       width: 40,
       height: 48,
@@ -543,8 +543,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     )).toList();
 
     // Build prisma markers (normal + ghosted/cooldown)
-    final prismaMarkers = (mapDataState.valueOrNull?.prismas ?? []).map((p) {
-      final isOnCooldown = mapDataState.valueOrNull?.isPrismaOnCooldown(p.id) ?? false;
+    final prismaMarkers = (mapDataState.whenOrNull(data: (d) => d.prismas) ?? []).map((p) {
+      final isOnCooldown = mapDataState.whenOrNull(data: (d) => d.isPrismaOnCooldown(p.id)) ?? false;
       final isCollecting = _collectingPrismaIds.contains(p.id);
       final dist = realUserLatLng != null
           ? Geolocator.distanceBetween(
@@ -564,7 +564,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           isGhosted: isOnCooldown && !isCollecting,
           isCollecting: isCollecting,
           onTap: () {
-            final cd = mapDataState.valueOrNull?.getPrismaCooldown(p.id);
+            final cd = mapDataState.whenOrNull(data: (d) => d.getPrismaCooldown(p.id));
             _showPrismaSheet(p, cooldown: cd, distanceM: dist);
           },
         ),
@@ -585,7 +585,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ),
             children: [
               VectorTileLayer(
-                key: ValueKey(themeAsync.valueOrNull?.effectiveTheme.name ?? 'light'),
+                key: ValueKey(themeAsync.whenOrNull(data: (t) => t.effectiveTheme.name) ?? 'light'),
                 tileProviders: TileProviders({'protomaps': tileProvider}),
                 theme: resolvedTheme,
                 maximumZoom: 19,
@@ -624,9 +624,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   polylines: publicTrailPolylines,
                 ),
               // User's own live trail
-              if ((trackingState.valueOrNull?.points ?? []).isNotEmpty)
+              if ((trackingState.whenOrNull(data: (s) => s.points) ?? []).isNotEmpty)
                 _TrailLayer(
-                  points: trackingState.valueOrNull?.points ?? [],
+                  points: trackingState.whenOrNull(data: (s) => s.points) ?? [],
                   userLatLng: realUserLatLng!,
                   trailColorLow: ext.trailColorLow,
                   trailColorHigh: ext.trailColorHigh,
@@ -732,7 +732,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   ).animate().scale().fadeIn(),
                 const Spacer(),
                 _StartStopButton(
-                  status: trackingState.valueOrNull?.status ?? TrackingStatus.idle,
+                  status: trackingState.whenOrNull(data: (s) => s.status) ?? TrackingStatus.idle,
                   isBeast: isBeast,
                   onTap: () => _handleStartTracking(),
                 ),

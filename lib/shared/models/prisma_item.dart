@@ -9,7 +9,7 @@ part 'prisma_item.freezed.dart';
 class PrismaItem with _$PrismaItem {
   const factory PrismaItem({
     required String id,
-    required LatLng location,
+    @JsonKey(fromJson: _parseGeography) required LatLng location,
     @Default('bronce') String rarity,
     String? shape,
     @JsonKey(name: 'shard_value') @Default(0) int shardValue,

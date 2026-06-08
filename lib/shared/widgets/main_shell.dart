@@ -60,7 +60,11 @@ class _FloatingNavBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.juegaColors;
 
-    final friendsState = ref.watch(friendsGroupsProvider).valueOrNull ?? const FriendsGroupsState();
+    final friendsState = ref.watch(friendsGroupsProvider).when(
+      data: (s) => s,
+      loading: () => const FriendsGroupsState(),
+      error: (_, __) => const FriendsGroupsState(),
+    );
     final pendingCount = friendsState.friendRequests.where((r) => r.isReceived).length + friendsState.groupInvites.length;
 
     final icons = [

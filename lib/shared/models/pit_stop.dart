@@ -11,7 +11,7 @@ part 'pit_stop.freezed.dart';
 class PitStop with _$PitStop {
   const factory PitStop({
     required String id,
-    required LatLng location,
+    @JsonKey(fromJson: _parseGeography) required LatLng location,
     required String name,
     @Default('casual') String type,
     @JsonKey(name: 'challenge_description') String? challengeDescription,

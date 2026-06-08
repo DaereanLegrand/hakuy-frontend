@@ -8,6 +8,8 @@ import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/main_shell.dart';
+import '../../../shared/widgets/juega_alert_dialog.dart';
+import '../../../shared/widgets/juega_bottom_sheet.dart';
 import '../../../shared/models/vgroup.dart';
 import '../../../shared/models/group_member.dart';
 import '../services/social_service.dart';
@@ -78,24 +80,15 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
 
     if (actions.isEmpty) return;
 
-    final inset = MainShell.navBarInset(context);
-    final result = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xxl)),
-        ),
-        padding: EdgeInsets.fromLTRB(AppSpacing.lg - 4, AppSpacing.lg - 4, AppSpacing.lg - 4, AppSpacing.lg - 4 + inset),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: actions.map((a) => ListTile(
-            leading: Icon(a.contains('Kick') ? Icons.remove_circle : Icons.swap_horiz, color: accent),
-            title: Text(a, style: AppTypography.bodyMedium(colors.primary)),
-            onTap: () => Navigator.pop(ctx, a),
-          )).toList(),
-        ),
+    final result = await JuegaBottomSheet.show<String>(
+      context,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: actions.map((a) => ListTile(
+          leading: Icon(a.contains('Kick') ? Icons.remove_circle : Icons.swap_horiz, color: accent),
+          title: Text(a, style: AppTypography.bodyMedium(colors.primary)),
+          onTap: () => Navigator.pop(context, a),
+        )).toList(),
       ),
     );
 
@@ -168,16 +161,13 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                       const Spacer(),
                       TextButton.icon(
                         onPressed: () async {
-                          final confirm = await showDialog<bool>(
-                            context: context,
-                            builder: (c) => AlertDialog(
-                              title: Text(l10n.confirmLeaveGroup, style: AppTypography.headlineMedium(text)),
-                              content: Text(l10n.confirmLeaveGroupMsg(widget.groupName)),
-                              actions: [
-                                TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l10n.cancel)),
-                                TextButton(onPressed: () => Navigator.pop(c, true), child: Text(l10n.leaveGroup, style: AppTypography.labelMedium(colors.error))),
-                              ],
-                            ),
+                          final confirm = await JuegaAlertDialog.show(
+                            context,
+                            title: l10n.confirmLeaveGroup,
+                            message: l10n.confirmLeaveGroupMsg(widget.groupName),
+                            confirmText: l10n.leaveGroup,
+                            cancelText: l10n.cancel,
+                            isDestructive: true,
                           );
                           if (confirm == true) {
                             ref.read(friendsGroupsProvider.notifier).leaveGroup(widget.groupId);

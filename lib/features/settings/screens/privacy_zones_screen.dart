@@ -12,6 +12,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/models/privacy_zone.dart';
+import '../../../shared/widgets/juega_alert_dialog.dart';
 import '../providers/privacy_zone_provider.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
 
@@ -75,11 +76,8 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
       context: context,
       builder: (ctx) {
         final cColors = context.juegaColors;
-        return AlertDialog(
-          backgroundColor: cColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-          title: Text(l10n.newZoneTitle,
-              style: AppTypography.headlineSmall(cColors.primary)),
+        return JuegaAlertDialog(
+          title: l10n.newZoneTitle,
           content: StatefulBuilder(
             builder: (ctx, setDialogState) => Column(
               mainAxisSize: MainAxisSize.min,
@@ -121,18 +119,10 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
               ],
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(l10n.cancel,
-                  style: AppTypography.labelMedium(cColors.textMuted)),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(l10n.save,
-                  style: AppTypography.labelMedium(cColors.accent)),
-            ),
-          ],
+          confirmText: l10n.save,
+          cancelText: l10n.cancel,
+          onConfirm: () => Navigator.pop(ctx, true),
+          onCancel: () => Navigator.pop(ctx, false),
         );
       },
     );
@@ -167,7 +157,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
     final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final zonesAsync = ref.watch(privacyZoneProvider);
-    final zones = zonesAsync.valueOrNull ?? [];
+    final zones = zonesAsync.whenOrNull(data: (z) => z) ?? [];
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -179,9 +169,9 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: zonesAsync.isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
+      body: zonesAsync.maybeWhen(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        orElse: () => RefreshIndicator(
               onRefresh: () async => ref.invalidate(privacyZoneProvider),
               child: zones.isEmpty
                   ? ListView(
@@ -228,7 +218,8 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
                         );
                       },
                     ),
-            ),
+        ),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addZone,
         backgroundColor: colors.accent,
@@ -241,31 +232,13 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
 
   Future<void> _confirmDelete(PrivacyZone zone) async {
     final l10n = AppLocalizations.of(context);
-    final colors = context.juegaColors;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: colors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-        title: Text(l10n.deleteZone,
-            style: AppTypography.headlineSmall(colors.primary)),
-        content: Text(
-          l10n.confirmDeleteZone(zone.name),
-          style: AppTypography.bodyMedium(colors.textMuted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.cancel,
-                style: AppTypography.labelMedium(colors.textMuted)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.delete,
-                style: AppTypography.labelMedium(JuegaColors.error)),
-          ),
-        ],
-      ),
+    final confirmed = await JuegaAlertDialog.show(
+      context,
+      title: l10n.deleteZone,
+      message: l10n.confirmDeleteZone(zone.name),
+      confirmText: l10n.delete,
+      cancelText: l10n.cancel,
+      isDestructive: true,
     );
 
     if (confirmed != true || !mounted) return;

@@ -49,10 +49,9 @@ class LeaderboardNotifier extends AsyncNotifier<LeaderboardState> {
     final yearMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
     final res = await SupabaseConfig.client
         .rpc('get_monthly_leaderboard', params: {'p_year_month': yearMonth, 'p_limit': 10});
-    final rows = res as List<dynamic>? ?? [];
+    final rows = (res as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
     var entries = rows
-        .map((r) {
-          final m = r as Map<String, dynamic>;
+        .map((m) {
           final clean = Map<String, dynamic>.from(m);
           if (clean[SupabaseSchema.colAvatarUrl] != null) {
             clean[SupabaseSchema.colAvatarUrl] = SupabaseConfig.normalizeStorageUrl(clean[SupabaseSchema.colAvatarUrl] as String?);

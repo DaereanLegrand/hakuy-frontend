@@ -48,9 +48,8 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
           .limit(_pageSize);
 
       final res = await query;
-      final rows = res as List<dynamic>? ?? [];
-      final newItems = rows.map((r) {
-        final m = r as Map<String, dynamic>;
+      final rows = (res as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+      final newItems = rows.map((m) {
         final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
         final clean = Map<String, dynamic>.from(m);
         if (profile != null) {

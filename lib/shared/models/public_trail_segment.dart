@@ -10,7 +10,7 @@ class PublicTrailSegment with _$PublicTrailSegment {
   const factory PublicTrailSegment({
     required String id,
     @JsonKey(name: 'ride_id') required String rideId,
-    required LatLng point,
+    @JsonKey(fromJson: _parseGeography) required LatLng point,
     @JsonKey(name: 'speed_kmh') @Default(0.0) double speedKmh,
     @JsonKey(name: 'slope_pct') @Default(0.0) double slopePct,
     @Default(0.0) double intensity,

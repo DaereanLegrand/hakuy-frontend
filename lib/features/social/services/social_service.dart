@@ -1,5 +1,3 @@
-import 'package:uuid/uuid.dart';
-
 import '../../../core/constants/supabase_schema.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/friend.dart';
@@ -14,7 +12,9 @@ import '../../../shared/services/supabase_config.dart';
 
 class SocialService {
   static final _log = AppLogger('SocialService');
-  static const _uuid = Uuid();
+
+  static Map<String, dynamic> _cleanRow(dynamic row) => row as Map<String, dynamic>;
+  static List<Map<String, dynamic>> _cleanRows(List<dynamic> rows) => rows.map(_cleanRow).toList();
 
   String get uid => SupabaseConfig.currentUser!.id;
 
@@ -89,10 +89,10 @@ class SocialService {
           .ilike('username', '$query%')
           .neq(SupabaseSchema.colId, uid)
           .limit(50);
-      final rows = res as List<dynamic>? ?? [];
+      final rows = _cleanRows(res as List<dynamic>? ?? []);
       return rows
-          .map((r) {
-            final u = UserSearchResult.fromJson(r as Map<String, dynamic>);
+          .map((m) {
+            final u = UserSearchResult.fromJson(m);
             return u.copyWith(
               avatarUrl: SupabaseConfig.normalizeStorageUrl(u.avatarUrl),
             );
@@ -182,9 +182,8 @@ class SocialService {
           .select('${SupabaseSchema.colId}, ${SupabaseSchema.colRequesterId}, ${SupabaseSchema.colAddresseeId}')
           .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
           .eq(SupabaseSchema.colFriendshipStatus, 'accepted');
-      final rows = res as List<dynamic>? ?? [];
-      return rows.map((r) {
-        final m = r as Map<String, dynamic>;
+      final rows = _cleanRows(res as List<dynamic>? ?? []);
+      return rows.map((m) {
         final otherId = m[SupabaseSchema.colRequesterId] == uid
             ? m[SupabaseSchema.colAddresseeId] as String
             : m[SupabaseSchema.colRequesterId] as String;
@@ -316,9 +315,8 @@ class SocialService {
           .select('*, group_members!inner(${SupabaseSchema.colRole})')
           .eq('group_members.${SupabaseSchema.colUserId}', uid)
           .eq('group_members.${SupabaseSchema.colMemberStatus}', 'active');
-      final rows = res as List<dynamic>? ?? [];
-      return rows.map((r) {
-        final m = r as Map<String, dynamic>;
+      final rows = _cleanRows(res as List<dynamic>? ?? []);
+      return rows.map((m) {
         final gm = (m[SupabaseSchema.groupMembers] as List<dynamic>?)?.first;
         final role = gm != null ? (gm as Map)[SupabaseSchema.colRole] as String? : null;
         final clean = Map<String, dynamic>.from(m);
@@ -337,8 +335,8 @@ class SocialService {
         SupabaseSchema.getGroupMembers,
         params: {'p_group_id': groupId},
       ) as List<dynamic>? ?? [];
-      return (res as List<dynamic>? ?? []).map((r) {
-        final m = r as Map<String, dynamic>;
+      final rows = _cleanRows(res as List<dynamic>? ?? []);
+      return rows.map((m) {
         final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
         final clean = Map<String, dynamic>.from(m);
         if (profile != null) {
@@ -373,10 +371,9 @@ class SocialService {
           .select('${SupabaseSchema.colId}, ${SupabaseSchema.colGroupId}, ${SupabaseSchema.colRole}, groups(${SupabaseSchema.colName})')
           .eq(SupabaseSchema.colUserId, uid)
           .eq(SupabaseSchema.colMemberStatus, 'invited');
-      final rows = res as List<dynamic>? ?? [];
+      final rows = _cleanRows(res as List<dynamic>? ?? []);
       _log.info('getGroupInvites raw: $rows');
-      return rows.map((r) {
-        final m = r as Map<String, dynamic>;
+      return rows.map((m) {
         final group = m[SupabaseSchema.groups] as Map<String, dynamic>?;
         final clean = Map<String, dynamic>.from(m);
         clean['group_name'] = group?[SupabaseSchema.colName] as String? ?? '';

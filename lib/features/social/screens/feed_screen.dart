@@ -170,57 +170,56 @@ class _FeedContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final feedAsync = ref.watch(socialFeedProvider);
-    final items = feedAsync.valueOrNull?.items ?? [];
-    final hasMore = feedAsync.valueOrNull?.hasMore ?? true;
 
-    if (feedAsync.isLoading && feedAsync.valueOrNull == null) {
-      return Center(child: CircularProgressIndicator(color: accent));
-    }
+    return feedAsync.when(
+      loading: () => Center(child: CircularProgressIndicator(color: accent)),
+      error: (e, _) => Center(child: Text(l10n.feedError(e.toAppError().message), style: AppTypography.bodyMedium(muted))),
+      data: (feed) {
+        final items = feed.items;
+        final hasMore = feed.hasMore;
 
-    if (feedAsync.hasError && items.isEmpty) {
-      return Center(child: Text(l10n.feedError(feedAsync.error!.toAppError().message), style: AppTypography.bodyMedium(muted)));
-    }
+        if (items.isEmpty) {
+          return Center(child: Text(l10n.noActivity, style: AppTypography.bodyMedium(muted)));
+        }
 
-    if (items.isEmpty) {
-      return Center(child: Text(l10n.noActivity, style: AppTypography.bodyMedium(muted)));
-    }
-
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, i) {
-                if (i >= items.length) {
-                  if (hasMore) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      ref.read(socialFeedProvider.notifier).loadMore();
-                    });
-                  }
-                  return hasMore
-                      ? Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: Center(child: CircularProgressIndicator(color: accent)),
-                        )
-                      : const SizedBox.shrink();
-                }
-                final item = items[i];
-                final colors = context.juegaColors;
-                return _FeedCard(
-                  item: item,
-                  colors: colors,
-                  accent: accent,
-                  onTapRide: item.type == 'ride_complete'
-                      ? () => showRideDetail(context, ref, item.payload['ride_id'] as String)
-                      : null,
-                ).animate(delay: Duration(milliseconds: (i % 20) * 80)).fadeIn().slideY(begin: 0.1, curve: Curves.easeOutCubic);
-              },
-              childCount: items.length + 1,
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) {
+                    if (i >= items.length) {
+                      if (hasMore) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          ref.read(socialFeedProvider.notifier).loadMore();
+                        });
+                      }
+                      return hasMore
+                          ? Padding(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: Center(child: CircularProgressIndicator(color: accent)),
+                            )
+                          : const SizedBox.shrink();
+                    }
+                    final item = items[i];
+                    final colors = context.juegaColors;
+                    return _FeedCard(
+                      item: item,
+                      colors: colors,
+                      accent: accent,
+                      onTapRide: item.type == 'ride_complete'
+                          ? () => showRideDetail(context, ref, item.payload['ride_id'] as String)
+                          : null,
+                    ).animate(delay: Duration(milliseconds: (i % 20) * 80)).fadeIn().slideY(begin: 0.1, curve: Curves.easeOutCubic);
+                  },
+                  childCount: items.length + 1,
+                ),
+              ),
             ),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 }

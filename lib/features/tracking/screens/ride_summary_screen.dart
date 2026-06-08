@@ -128,7 +128,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   Widget build(BuildContext context) {
     final colors = context.juegaColors;
     final trackingAsync = ref.watch(trackingProvider);
-    final ride = trackingAsync.valueOrNull?.lastRide;
+    final ride = trackingAsync.whenOrNull(data: (s) => s.lastRide);
     final l10n  = AppLocalizations.of(context);
 
     if (ride == null) {

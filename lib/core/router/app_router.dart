@@ -46,18 +46,19 @@ final routerProvider = Provider<GoRouter>((ref) {
     debugLogDiagnostics: false,
     redirect: (context, state) {
       final authAsync = ref.read(authProvider);
-      final user = authAsync.valueOrNull?.user;
-      final isAuth = isUserAuthenticated(user);
-      final isLoading = authAsync.isLoading;
-
-      if (isLoading) return null;
-
       final loc = state.matchedLocation;
-      final isPublicRoute =
-          loc == Routes.splash || loc == Routes.login;
 
-      if (!isAuth && !isPublicRoute) return Routes.login;
-      return null;
+      final redirect = authAsync.when(
+        data: (auth) {
+          final isAuth = isUserAuthenticated(auth.user);
+          final isPublicRoute = loc == Routes.splash || loc == Routes.login;
+          if (!isAuth && !isPublicRoute) return Routes.login;
+          return null;
+        },
+        loading: () => null,
+        error: (_, __) => Routes.login,
+      );
+      return redirect;
     },
     routes: [
       GoRoute(
