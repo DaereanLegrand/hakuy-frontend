@@ -37,6 +37,8 @@ import '../providers/map_data_provider.dart';
 import '../providers/seed_provider.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/widgets/premium_card.dart';
+import '../../../shared/widgets/juega_alert_dialog.dart';
+import '../../../shared/widgets/juega_bottom_sheet.dart';
 
 final _log = AppLogger('MapScreen');
 
@@ -73,28 +75,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   void _showSeedErrorDialog() {
-    final colors = context.juegaColors;
     final l10n = AppLocalizations.of(context);
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: colors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-        title: Text(l10n.seedErrorTitle,
-          style: AppTypography.headlineSmall(colors.error)),
-        content: Text(
-          l10n.seedErrorMessage,
-          style: AppTypography.bodyMedium(colors.textMuted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.understood,
-              style: AppTypography.labelMedium(colors.accent)),
-          ),
-        ],
-      ),
+    JuegaAlertDialog.show(
+      context,
+      title: l10n.seedErrorTitle,
+      message: l10n.seedErrorMessage,
+      confirmText: l10n.understood,
     );
   }
 
@@ -106,33 +92,31 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final bool wasPaused = recoveryId == 'recovery_paused';
     ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
 
-    final colors = context.juegaColors;
     final l10n = AppLocalizations.of(context);
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: colors.surface,
+        backgroundColor: context.juegaColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         title: Text(wasPaused ? l10n.recoveryPaused : l10n.recoveryInProgress,
-          style: AppTypography.headlineSmall(colors.primary)),
+          style: AppTypography.headlineSmall(context.juegaColors.primary)),
         content: Text(wasPaused
             ? l10n.recoveryPausedMsg
             : l10n.recoveryInProgressMsg,
-          style: AppTypography.bodyMedium(colors.textMuted)),
+          style: AppTypography.bodyMedium(context.juegaColors.textMuted)),
         actions: [
           TextButton(
             onPressed: () async {
               Navigator.of(ctx).pop();
               ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
-              // Clear the SharedPreferences flags so the dialog won't reappear
               final prefs = await SharedPreferences.getInstance();
               await prefs.setBool('tracking_in_progress', false);
               await prefs.setBool('tracking_was_paused', false);
             },
             child: Text(l10n.discard,
-              style: AppTypography.labelMedium(colors.error)),
+              style: AppTypography.labelMedium(JuegaColors.error)),
           ),
           TextButton(
             onPressed: () {
@@ -140,7 +124,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               if (mounted) context.push(Routes.tracking);
             },
             child: Text(l10n.continueAction,
-              style: AppTypography.labelMedium(colors.accent)),
+              style: AppTypography.labelMedium(context.juegaColors.accent)),
           ),
         ],
       ),
@@ -202,65 +186,25 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   void _showLocationDeniedDialog() {
     final l10n = AppLocalizations.of(context);
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: JuegaColors.darkSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(l10n.locationRequiredTitle,
-            style: AppTypography.headlineSmall(JuegaColors.lightPrimary)),
-        content: Text(
-          l10n.locationRequiredMsg,
-          style: AppTypography.bodyMedium(JuegaColors.lightTextMuted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child:
-                Text(l10n.cancel, style: TextStyle(color: JuegaColors.lightTextMuted)),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Geolocator.openLocationSettings();
-            },
-            child: Text(l10n.openSettings,
-                style: TextStyle(color: JuegaColors.lightAccent)),
-          ),
-        ],
-      ),
+    JuegaAlertDialog.show(
+      context,
+      title: l10n.locationRequiredTitle,
+      message: l10n.locationRequiredMsg,
+      cancelText: l10n.cancel,
+      confirmText: l10n.openSettings,
+      onConfirmAction: () => Geolocator.openLocationSettings(),
     );
   }
 
   void _showBackgroundUpgradeDialog() {
     final l10n = AppLocalizations.of(context);
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: JuegaColors.darkSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(l10n.backgroundLocationTitle,
-            style: AppTypography.headlineSmall(JuegaColors.lightPrimary)),
-        content: Text(
-          l10n.backgroundLocationMsg,
-          style: AppTypography.bodyMedium(JuegaColors.lightTextMuted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child:
-                Text(l10n.cancel, style: TextStyle(color: JuegaColors.lightTextMuted)),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Geolocator.openLocationSettings();
-            },
-            child: Text(l10n.openSettings,
-                style: TextStyle(color: JuegaColors.lightAccent)),
-          ),
-        ],
-      ),
+    JuegaAlertDialog.show(
+      context,
+      title: l10n.backgroundLocationTitle,
+      message: l10n.backgroundLocationMsg,
+      cancelText: l10n.cancel,
+      confirmText: l10n.openSettings,
+      onConfirmAction: () => Geolocator.openLocationSettings(),
     );
   }
 
@@ -383,77 +327,59 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final colors = context.juegaColors;
     final text   = colors.primary;
     final muted  = colors.textMuted;
-    final surface= colors.surface;
     final isLocked = cooldown != null && !cooldown.isExpired;
     final l10n = AppLocalizations.of(context);
 
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xxl)),
-      ),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: AppSpacing.avatar,
-                  height: AppSpacing.xs,
-                  decoration: BoxDecoration(
-                    color: muted.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
+    JuegaBottomSheet.show(
+      context,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                _PrismaMarker(rarity: prisma.rarity, isGhosted: isLocked),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Prisma ${_prismaDisplayName(prisma.rarity, l10n)}', style: AppTypography.headlineSmall(text)),
+                      Text(
+                        isLocked ? l10n.prismaCollected : l10n.prismaAvailable,
+                        style: AppTypography.bodySmall(muted),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  _PrismaMarker(rarity: prisma.rarity, isGhosted: isLocked),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Prisma ${_prismaDisplayName(prisma.rarity, l10n)}', style: AppTypography.headlineSmall(text)),
-                        Text(
-                          isLocked ? l10n.prismaCollected : l10n.prismaAvailable,
-                          style: AppTypography.bodySmall(muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(l10n.distanceLabel, style: AppTypography.labelLarge(muted)),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                distanceM >= 1000
-                    ? '${(distanceM / 1000).toStringAsFixed(2)} km'
-                    : '${distanceM.toStringAsFixed(0)} m',
-                style: AppTypography.headlineLarge(text),
-              ),
-              if (isLocked) ...[
-                const SizedBox(height: AppSpacing.md),
-                Text(l10n.availableIn, style: AppTypography.labelLarge(muted)),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  () {
-                    final hrs = cooldown.remaining.inHours;
-                    final mins = cooldown.remaining.inMinutes.remainder(60);
-                    return hrs > 0 ? '${hrs}h ${mins}m' : '${mins}m';
-                  }(),
-                  style: AppTypography.headlineLarge(text),
                 ),
               ],
-              const SizedBox(height: AppSpacing.sm),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(l10n.distanceLabel, style: AppTypography.labelLarge(muted)),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              distanceM >= 1000
+                  ? '${(distanceM / 1000).toStringAsFixed(2)} km'
+                  : '${distanceM.toStringAsFixed(0)} m',
+              style: AppTypography.headlineLarge(text),
+            ),
+            if (isLocked) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(l10n.availableIn, style: AppTypography.labelLarge(muted)),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                () {
+                  final hrs = cooldown.remaining.inHours;
+                  final mins = cooldown.remaining.inMinutes.remainder(60);
+                  return hrs > 0 ? '${hrs}h ${mins}m' : '${mins}m';
+                }(),
+                style: AppTypography.headlineLarge(text),
+              ),
             ],
-          ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
         ),
       ),
     );
@@ -480,73 +406,55 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final text   = colors.primary;
     final muted  = colors.textMuted;
     final accent = colors.accent;
-    final surface= colors.surface;
     final l10n = AppLocalizations.of(context);
 
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xxl)),
-      ),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: AppSpacing.avatar,
-                  height: AppSpacing.xs,
+    JuegaBottomSheet.show(
+      context,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
-                    color: muted.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
+                    color: accent.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    pit.type == 'ranked' ? Icons.emoji_events : Icons.local_cafe,
+                    color: accent,
                   ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      pit.type == 'ranked' ? Icons.emoji_events : Icons.local_cafe,
-                      color: accent,
-                    ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(pit.name, style: AppTypography.headlineSmall(text)),
+                      Text(
+                        pit.type == 'ranked' ? l10n.pitStopCompetitive : l10n.pitStopCasual,
+                        style: AppTypography.bodySmall(muted),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(pit.name, style: AppTypography.headlineSmall(text)),
-                        Text(
-                          pit.type == 'ranked' ? l10n.pitStopCompetitive : l10n.pitStopCasual,
-                          style: AppTypography.bodySmall(muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              if (pit.challengeDescription != null) ...[
-                Text(l10n.challengeLabel, style: AppTypography.labelLarge(accent)),
-                const SizedBox(height: AppSpacing.xs),
-                Text(pit.challengeDescription!, style: AppTypography.bodyMedium(text)),
-                const SizedBox(height: AppSpacing.md),
+                ),
               ],
-              Text(l10n.radiusLabel('${pit.radiusM.toInt()}'), style: AppTypography.bodySmall(muted)),
-              const SizedBox(height: AppSpacing.sm),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (pit.challengeDescription != null) ...[
+              Text(l10n.challengeLabel, style: AppTypography.labelLarge(accent)),
+              const SizedBox(height: AppSpacing.xs),
+              Text(pit.challengeDescription!, style: AppTypography.bodyMedium(text)),
+              const SizedBox(height: AppSpacing.md),
             ],
-          ),
+            Text(l10n.radiusLabel('${pit.radiusM.toInt()}'), style: AppTypography.bodySmall(muted)),
+            const SizedBox(height: AppSpacing.sm),
+          ],
         ),
       ),
     );

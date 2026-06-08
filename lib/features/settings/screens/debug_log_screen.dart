@@ -7,10 +7,10 @@ import 'package:path_provider/path_provider.dart';
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
-import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
+import '../../../shared/widgets/juega_alert_dialog.dart';
 
 class DebugLogScreen extends StatefulWidget {
   const DebugLogScreen({super.key});
@@ -71,29 +71,13 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
 
   Future<void> _clearLog() async {
     final l10n = AppLocalizations.of(context);
-    final colors = context.juegaColors;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: colors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-        title: Text(l10n.clearLog,
-          style: AppTypography.headlineSmall(colors.primary)),
-        content: Text(l10n.confirmClearLog,
-          style: AppTypography.bodyMedium(colors.textMuted)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.cancel,
-              style: AppTypography.labelMedium(colors.textMuted)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.clear,
-              style: AppTypography.labelMedium(JuegaColors.error)),
-          ),
-        ],
-      ),
+    final confirmed = await JuegaAlertDialog.show(
+      context,
+      title: l10n.clearLog,
+      message: l10n.confirmClearLog,
+      cancelText: l10n.cancel,
+      confirmText: l10n.clear,
+      isDestructive: true,
     );
 
     if (confirmed != true) return;

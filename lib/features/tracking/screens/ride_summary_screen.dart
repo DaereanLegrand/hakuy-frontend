@@ -15,6 +15,8 @@ import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/premium_card.dart';
+import '../../../shared/widgets/juega_alert_dialog.dart';
+import '../../../shared/widgets/juega_error_banner.dart';
 import '../../profile/widgets/ride_detail_sheet.dart';
 import '../engine/tracking_engine.dart';
 import '../../profile/providers/profile_provider.dart';
@@ -107,30 +109,14 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   }
 
   Future<void> _confirmDiscard() async {
-    final colors = context.juegaColors;
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: colors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-        title: Text(l10n.confirmDiscardRide,
-          style: AppTypography.headlineSmall(colors.primary)),
-        content: Text(l10n.discardWarning,
-          style: AppTypography.bodyMedium(colors.textMuted)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.cancel,
-              style: AppTypography.labelMedium(colors.textMuted)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.discard,
-              style: AppTypography.labelMedium(JuegaColors.error)),
-          ),
-        ],
-      ),
+    final confirmed = await JuegaAlertDialog.show(
+      context,
+      title: l10n.confirmDiscardRide,
+      message: l10n.discardWarning,
+      cancelText: l10n.cancel,
+      confirmText: l10n.discard,
+      isDestructive: true,
     );
 
     if (confirmed == true) {
@@ -317,17 +303,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
               const SizedBox(height: 32),
 
               if (_error != null) ...[
-                PremiumCard(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  borderRadius: AppRadius.card,
-                  child: Row(
-                    children: [
-                      Icon(Icons.warning_amber_rounded, color: JuegaColors.warning),
-                      const SizedBox(width: AppSpacing.sm + 4),
-                      Expanded(child: Text(_error!, style: AppTypography.bodySmall(JuegaColors.warning))),
-                    ],
-                  ),
-                ),
+                JuegaErrorBanner(message: _error!),
                 const SizedBox(height: AppSpacing.lg),
               ],
 
