@@ -46,6 +46,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       return;
     }
 
+    if (user == null) {
+      if (!mounted) return;
+      context.go(Routes.login);
+      return;
+    }
+
     try {
       final profile = await SupabaseConfig.client
           .from('profiles')
