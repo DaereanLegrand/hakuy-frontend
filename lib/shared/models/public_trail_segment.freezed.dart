@@ -19,6 +19,7 @@ mixin _$PublicTrailSegment {
   String get id => throw _privateConstructorUsedError;
   @JsonKey(name: 'ride_id')
   String get rideId => throw _privateConstructorUsedError;
+  @JsonKey(fromJson: _parseGeography)
   LatLng get point => throw _privateConstructorUsedError;
   @JsonKey(name: 'speed_kmh')
   double get speedKmh => throw _privateConstructorUsedError;
@@ -42,7 +43,7 @@ abstract class $PublicTrailSegmentCopyWith<$Res> {
   $Res call(
       {String id,
       @JsonKey(name: 'ride_id') String rideId,
-      LatLng point,
+      @JsonKey(fromJson: _parseGeography) LatLng point,
       @JsonKey(name: 'speed_kmh') double speedKmh,
       @JsonKey(name: 'slope_pct') double slopePct,
       double intensity});
@@ -110,7 +111,7 @@ abstract class _$$PublicTrailSegmentImplCopyWith<$Res>
   $Res call(
       {String id,
       @JsonKey(name: 'ride_id') String rideId,
-      LatLng point,
+      @JsonKey(fromJson: _parseGeography) LatLng point,
       @JsonKey(name: 'speed_kmh') double speedKmh,
       @JsonKey(name: 'slope_pct') double slopePct,
       double intensity});
@@ -171,7 +172,7 @@ class _$PublicTrailSegmentImpl implements _PublicTrailSegment {
   const _$PublicTrailSegmentImpl(
       {required this.id,
       @JsonKey(name: 'ride_id') required this.rideId,
-      required this.point,
+      @JsonKey(fromJson: _parseGeography) required this.point,
       @JsonKey(name: 'speed_kmh') this.speedKmh = 0.0,
       @JsonKey(name: 'slope_pct') this.slopePct = 0.0,
       this.intensity = 0.0});
@@ -182,6 +183,7 @@ class _$PublicTrailSegmentImpl implements _PublicTrailSegment {
   @JsonKey(name: 'ride_id')
   final String rideId;
   @override
+  @JsonKey(fromJson: _parseGeography)
   final LatLng point;
   @override
   @JsonKey(name: 'speed_kmh')
@@ -232,7 +234,7 @@ abstract class _PublicTrailSegment implements PublicTrailSegment {
   const factory _PublicTrailSegment(
       {required final String id,
       @JsonKey(name: 'ride_id') required final String rideId,
-      required final LatLng point,
+      @JsonKey(fromJson: _parseGeography) required final LatLng point,
       @JsonKey(name: 'speed_kmh') final double speedKmh,
       @JsonKey(name: 'slope_pct') final double slopePct,
       final double intensity}) = _$PublicTrailSegmentImpl;
@@ -243,6 +245,7 @@ abstract class _PublicTrailSegment implements PublicTrailSegment {
   @JsonKey(name: 'ride_id')
   String get rideId;
   @override
+  @JsonKey(fromJson: _parseGeography)
   LatLng get point;
   @override
   @JsonKey(name: 'speed_kmh')

@@ -9,34 +9,34 @@ part of 'profile.dart';
 _$ProfileImpl _$$ProfileImplFromJson(Map<String, dynamic> json) =>
     _$ProfileImpl(
       id: json['id'] as String,
-      displayName: json['displayName'] as String?,
-      avatarUrl: json['avatarUrl'] as String?,
-      activityType: json['activityType'] as String? ?? 'bike',
-      nationId: json['nationId'] as String?,
-      teamId: json['teamId'] as String?,
-      prismaShards: (json['prismaShards'] as num?)?.toInt() ?? 0,
-      themePreference: json['themePreference'] as String? ?? 'auto',
+      displayName: json['display_name'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
+      activityType: json['activity_type'] as String? ?? 'bike',
+      nationId: json['nation_id'] as String?,
+      teamId: json['team_id'] as String?,
+      prismaShards: (json['prisma_shards'] as num?)?.toInt() ?? 0,
+      themePreference: json['theme_preference'] as String? ?? 'auto',
       timeObfuscationMinutes:
-          (json['timeObfuscationMinutes'] as num?)?.toInt() ?? 30,
-      isPublicByDefault: json['isPublicByDefault'] as bool? ?? false,
-      onboardingComplete: json['onboardingComplete'] as bool? ?? false,
-      createdAt: json['createdAt'] == null
+          (json['time_obfuscation_minutes'] as num?)?.toInt() ?? 30,
+      isPublicByDefault: json['is_public_by_default'] as bool? ?? false,
+      onboardingComplete: json['onboarding_complete'] as bool? ?? false,
+      createdAt: json['created_at'] == null
           ? null
-          : DateTime.parse(json['createdAt'] as String),
+          : DateTime.parse(json['created_at'] as String),
     );
 
 Map<String, dynamic> _$$ProfileImplToJson(_$ProfileImpl instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'displayName': instance.displayName,
-      'avatarUrl': instance.avatarUrl,
-      'activityType': instance.activityType,
-      'nationId': instance.nationId,
-      'teamId': instance.teamId,
-      'prismaShards': instance.prismaShards,
-      'themePreference': instance.themePreference,
-      'timeObfuscationMinutes': instance.timeObfuscationMinutes,
-      'isPublicByDefault': instance.isPublicByDefault,
-      'onboardingComplete': instance.onboardingComplete,
-      'createdAt': instance.createdAt?.toIso8601String(),
+      'display_name': instance.displayName,
+      'avatar_url': instance.avatarUrl,
+      'activity_type': instance.activityType,
+      'nation_id': instance.nationId,
+      'team_id': instance.teamId,
+      'prisma_shards': instance.prismaShards,
+      'theme_preference': instance.themePreference,
+      'time_obfuscation_minutes': instance.timeObfuscationMinutes,
+      'is_public_by_default': instance.isPublicByDefault,
+      'onboarding_complete': instance.onboardingComplete,
+      'created_at': instance.createdAt?.toIso8601String(),
     };

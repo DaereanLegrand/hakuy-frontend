@@ -23,7 +23,7 @@ Map<String, dynamic> _$$UserSearchResultImplToJson(
       'id': instance.id,
       'username': instance.username,
       'avatar_url': instance.avatarUrl,
-      'friendshipStatus': _$FriendshipStatusEnumMap[instance.friendshipStatus],
+      'friendship_status': _$FriendshipStatusEnumMap[instance.friendshipStatus],
       'friendship_requester_id': instance.friendshipRequesterId,
     };
 

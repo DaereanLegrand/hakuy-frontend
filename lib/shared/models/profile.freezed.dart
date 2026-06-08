@@ -21,16 +21,27 @@ Profile _$ProfileFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$Profile {
   String get id => throw _privateConstructorUsedError;
+  @JsonKey(name: 'display_name')
   String? get displayName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'avatar_url')
   String? get avatarUrl => throw _privateConstructorUsedError;
+  @JsonKey(name: 'activity_type')
   String get activityType => throw _privateConstructorUsedError;
+  @JsonKey(name: 'nation_id')
   String? get nationId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'team_id')
   String? get teamId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'prisma_shards')
   int get prismaShards => throw _privateConstructorUsedError;
+  @JsonKey(name: 'theme_preference')
   String get themePreference => throw _privateConstructorUsedError;
+  @JsonKey(name: 'time_obfuscation_minutes')
   int get timeObfuscationMinutes => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_public_by_default')
   bool get isPublicByDefault => throw _privateConstructorUsedError;
+  @JsonKey(name: 'onboarding_complete')
   bool get onboardingComplete => throw _privateConstructorUsedError;
+  @JsonKey(name: 'created_at')
   DateTime? get createdAt => throw _privateConstructorUsedError;
 
   /// Serializes this Profile to a JSON map.
@@ -49,17 +60,17 @@ abstract class $ProfileCopyWith<$Res> {
   @useResult
   $Res call(
       {String id,
-      String? displayName,
-      String? avatarUrl,
-      String activityType,
-      String? nationId,
-      String? teamId,
-      int prismaShards,
-      String themePreference,
-      int timeObfuscationMinutes,
-      bool isPublicByDefault,
-      bool onboardingComplete,
-      DateTime? createdAt});
+      @JsonKey(name: 'display_name') String? displayName,
+      @JsonKey(name: 'avatar_url') String? avatarUrl,
+      @JsonKey(name: 'activity_type') String activityType,
+      @JsonKey(name: 'nation_id') String? nationId,
+      @JsonKey(name: 'team_id') String? teamId,
+      @JsonKey(name: 'prisma_shards') int prismaShards,
+      @JsonKey(name: 'theme_preference') String themePreference,
+      @JsonKey(name: 'time_obfuscation_minutes') int timeObfuscationMinutes,
+      @JsonKey(name: 'is_public_by_default') bool isPublicByDefault,
+      @JsonKey(name: 'onboarding_complete') bool onboardingComplete,
+      @JsonKey(name: 'created_at') DateTime? createdAt});
 }
 
 /// @nodoc
@@ -152,17 +163,17 @@ abstract class _$$ProfileImplCopyWith<$Res> implements $ProfileCopyWith<$Res> {
   @useResult
   $Res call(
       {String id,
-      String? displayName,
-      String? avatarUrl,
-      String activityType,
-      String? nationId,
-      String? teamId,
-      int prismaShards,
-      String themePreference,
-      int timeObfuscationMinutes,
-      bool isPublicByDefault,
-      bool onboardingComplete,
-      DateTime? createdAt});
+      @JsonKey(name: 'display_name') String? displayName,
+      @JsonKey(name: 'avatar_url') String? avatarUrl,
+      @JsonKey(name: 'activity_type') String activityType,
+      @JsonKey(name: 'nation_id') String? nationId,
+      @JsonKey(name: 'team_id') String? teamId,
+      @JsonKey(name: 'prisma_shards') int prismaShards,
+      @JsonKey(name: 'theme_preference') String themePreference,
+      @JsonKey(name: 'time_obfuscation_minutes') int timeObfuscationMinutes,
+      @JsonKey(name: 'is_public_by_default') bool isPublicByDefault,
+      @JsonKey(name: 'onboarding_complete') bool onboardingComplete,
+      @JsonKey(name: 'created_at') DateTime? createdAt});
 }
 
 /// @nodoc
@@ -249,17 +260,18 @@ class __$$ProfileImplCopyWithImpl<$Res>
 class _$ProfileImpl implements _Profile {
   const _$ProfileImpl(
       {required this.id,
-      this.displayName,
-      this.avatarUrl,
-      this.activityType = 'bike',
-      this.nationId,
-      this.teamId,
-      this.prismaShards = 0,
-      this.themePreference = 'auto',
+      @JsonKey(name: 'display_name') this.displayName,
+      @JsonKey(name: 'avatar_url') this.avatarUrl,
+      @JsonKey(name: 'activity_type') this.activityType = 'bike',
+      @JsonKey(name: 'nation_id') this.nationId,
+      @JsonKey(name: 'team_id') this.teamId,
+      @JsonKey(name: 'prisma_shards') this.prismaShards = 0,
+      @JsonKey(name: 'theme_preference') this.themePreference = 'auto',
+      @JsonKey(name: 'time_obfuscation_minutes')
       this.timeObfuscationMinutes = 30,
-      this.isPublicByDefault = false,
-      this.onboardingComplete = false,
-      this.createdAt});
+      @JsonKey(name: 'is_public_by_default') this.isPublicByDefault = false,
+      @JsonKey(name: 'onboarding_complete') this.onboardingComplete = false,
+      @JsonKey(name: 'created_at') this.createdAt});
 
   factory _$ProfileImpl.fromJson(Map<String, dynamic> json) =>
       _$$ProfileImplFromJson(json);
@@ -267,32 +279,37 @@ class _$ProfileImpl implements _Profile {
   @override
   final String id;
   @override
+  @JsonKey(name: 'display_name')
   final String? displayName;
   @override
+  @JsonKey(name: 'avatar_url')
   final String? avatarUrl;
   @override
-  @JsonKey()
+  @JsonKey(name: 'activity_type')
   final String activityType;
   @override
+  @JsonKey(name: 'nation_id')
   final String? nationId;
   @override
+  @JsonKey(name: 'team_id')
   final String? teamId;
   @override
-  @JsonKey()
+  @JsonKey(name: 'prisma_shards')
   final int prismaShards;
   @override
-  @JsonKey()
+  @JsonKey(name: 'theme_preference')
   final String themePreference;
   @override
-  @JsonKey()
+  @JsonKey(name: 'time_obfuscation_minutes')
   final int timeObfuscationMinutes;
   @override
-  @JsonKey()
+  @JsonKey(name: 'is_public_by_default')
   final bool isPublicByDefault;
   @override
-  @JsonKey()
+  @JsonKey(name: 'onboarding_complete')
   final bool onboardingComplete;
   @override
+  @JsonKey(name: 'created_at')
   final DateTime? createdAt;
 
   @override
@@ -365,43 +382,55 @@ class _$ProfileImpl implements _Profile {
 abstract class _Profile implements Profile {
   const factory _Profile(
       {required final String id,
-      final String? displayName,
-      final String? avatarUrl,
-      final String activityType,
-      final String? nationId,
-      final String? teamId,
-      final int prismaShards,
-      final String themePreference,
+      @JsonKey(name: 'display_name') final String? displayName,
+      @JsonKey(name: 'avatar_url') final String? avatarUrl,
+      @JsonKey(name: 'activity_type') final String activityType,
+      @JsonKey(name: 'nation_id') final String? nationId,
+      @JsonKey(name: 'team_id') final String? teamId,
+      @JsonKey(name: 'prisma_shards') final int prismaShards,
+      @JsonKey(name: 'theme_preference') final String themePreference,
+      @JsonKey(name: 'time_obfuscation_minutes')
       final int timeObfuscationMinutes,
-      final bool isPublicByDefault,
-      final bool onboardingComplete,
-      final DateTime? createdAt}) = _$ProfileImpl;
+      @JsonKey(name: 'is_public_by_default') final bool isPublicByDefault,
+      @JsonKey(name: 'onboarding_complete') final bool onboardingComplete,
+      @JsonKey(name: 'created_at') final DateTime? createdAt}) = _$ProfileImpl;
 
   factory _Profile.fromJson(Map<String, dynamic> json) = _$ProfileImpl.fromJson;
 
   @override
   String get id;
   @override
+  @JsonKey(name: 'display_name')
   String? get displayName;
   @override
+  @JsonKey(name: 'avatar_url')
   String? get avatarUrl;
   @override
+  @JsonKey(name: 'activity_type')
   String get activityType;
   @override
+  @JsonKey(name: 'nation_id')
   String? get nationId;
   @override
+  @JsonKey(name: 'team_id')
   String? get teamId;
   @override
+  @JsonKey(name: 'prisma_shards')
   int get prismaShards;
   @override
+  @JsonKey(name: 'theme_preference')
   String get themePreference;
   @override
+  @JsonKey(name: 'time_obfuscation_minutes')
   int get timeObfuscationMinutes;
   @override
+  @JsonKey(name: 'is_public_by_default')
   bool get isPublicByDefault;
   @override
+  @JsonKey(name: 'onboarding_complete')
   bool get onboardingComplete;
   @override
+  @JsonKey(name: 'created_at')
   DateTime? get createdAt;
 
   /// Create a copy of Profile

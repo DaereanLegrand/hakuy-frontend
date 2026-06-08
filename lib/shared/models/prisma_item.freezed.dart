@@ -17,6 +17,7 @@ final _privateConstructorUsedError = UnsupportedError(
 /// @nodoc
 mixin _$PrismaItem {
   String get id => throw _privateConstructorUsedError;
+  @JsonKey(fromJson: _parseGeography)
   LatLng get location => throw _privateConstructorUsedError;
   String get rarity => throw _privateConstructorUsedError;
   String? get shape => throw _privateConstructorUsedError;
@@ -40,7 +41,7 @@ abstract class $PrismaItemCopyWith<$Res> {
   @useResult
   $Res call(
       {String id,
-      LatLng location,
+      @JsonKey(fromJson: _parseGeography) LatLng location,
       String rarity,
       String? shape,
       @JsonKey(name: 'shard_value') int shardValue,
@@ -108,7 +109,7 @@ abstract class _$$PrismaItemImplCopyWith<$Res>
   @useResult
   $Res call(
       {String id,
-      LatLng location,
+      @JsonKey(fromJson: _parseGeography) LatLng location,
       String rarity,
       String? shape,
       @JsonKey(name: 'shard_value') int shardValue,
@@ -169,7 +170,7 @@ class __$$PrismaItemImplCopyWithImpl<$Res>
 class _$PrismaItemImpl implements _PrismaItem {
   const _$PrismaItemImpl(
       {required this.id,
-      required this.location,
+      @JsonKey(fromJson: _parseGeography) required this.location,
       this.rarity = 'bronce',
       this.shape,
       @JsonKey(name: 'shard_value') this.shardValue = 0,
@@ -178,6 +179,7 @@ class _$PrismaItemImpl implements _PrismaItem {
   @override
   final String id;
   @override
+  @JsonKey(fromJson: _parseGeography)
   final LatLng location;
   @override
   @JsonKey()
@@ -228,7 +230,7 @@ class _$PrismaItemImpl implements _PrismaItem {
 abstract class _PrismaItem implements PrismaItem {
   const factory _PrismaItem(
           {required final String id,
-          required final LatLng location,
+          @JsonKey(fromJson: _parseGeography) required final LatLng location,
           final String rarity,
           final String? shape,
           @JsonKey(name: 'shard_value') final int shardValue,
@@ -238,6 +240,7 @@ abstract class _PrismaItem implements PrismaItem {
   @override
   String get id;
   @override
+  @JsonKey(fromJson: _parseGeography)
   LatLng get location;
   @override
   String get rarity;

@@ -24,6 +24,7 @@ mixin _$UserSearchResult {
   String get username => throw _privateConstructorUsedError;
   @JsonKey(name: 'avatar_url')
   String? get avatarUrl => throw _privateConstructorUsedError;
+  @JsonKey(name: 'friendship_status')
   FriendshipStatus? get friendshipStatus => throw _privateConstructorUsedError;
   @JsonKey(name: 'friendship_requester_id')
   String? get friendshipRequesterId => throw _privateConstructorUsedError;
@@ -48,7 +49,7 @@ abstract class $UserSearchResultCopyWith<$Res> {
       {String id,
       String username,
       @JsonKey(name: 'avatar_url') String? avatarUrl,
-      FriendshipStatus? friendshipStatus,
+      @JsonKey(name: 'friendship_status') FriendshipStatus? friendshipStatus,
       @JsonKey(name: 'friendship_requester_id') String? friendshipRequesterId});
 }
 
@@ -110,7 +111,7 @@ abstract class _$$UserSearchResultImplCopyWith<$Res>
       {String id,
       String username,
       @JsonKey(name: 'avatar_url') String? avatarUrl,
-      FriendshipStatus? friendshipStatus,
+      @JsonKey(name: 'friendship_status') FriendshipStatus? friendshipStatus,
       @JsonKey(name: 'friendship_requester_id') String? friendshipRequesterId});
 }
 
@@ -165,7 +166,7 @@ class _$UserSearchResultImpl implements _UserSearchResult {
       {required this.id,
       required this.username,
       @JsonKey(name: 'avatar_url') this.avatarUrl,
-      this.friendshipStatus,
+      @JsonKey(name: 'friendship_status') this.friendshipStatus,
       @JsonKey(name: 'friendship_requester_id') this.friendshipRequesterId});
 
   factory _$UserSearchResultImpl.fromJson(Map<String, dynamic> json) =>
@@ -179,6 +180,7 @@ class _$UserSearchResultImpl implements _UserSearchResult {
   @JsonKey(name: 'avatar_url')
   final String? avatarUrl;
   @override
+  @JsonKey(name: 'friendship_status')
   final FriendshipStatus? friendshipStatus;
   @override
   @JsonKey(name: 'friendship_requester_id')
@@ -232,6 +234,7 @@ abstract class _UserSearchResult implements UserSearchResult {
       {required final String id,
       required final String username,
       @JsonKey(name: 'avatar_url') final String? avatarUrl,
+      @JsonKey(name: 'friendship_status')
       final FriendshipStatus? friendshipStatus,
       @JsonKey(name: 'friendship_requester_id')
       final String? friendshipRequesterId}) = _$UserSearchResultImpl;
@@ -247,6 +250,7 @@ abstract class _UserSearchResult implements UserSearchResult {
   @JsonKey(name: 'avatar_url')
   String? get avatarUrl;
   @override
+  @JsonKey(name: 'friendship_status')
   FriendshipStatus? get friendshipStatus;
   @override
   @JsonKey(name: 'friendship_requester_id')

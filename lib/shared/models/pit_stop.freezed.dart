@@ -17,6 +17,7 @@ final _privateConstructorUsedError = UnsupportedError(
 /// @nodoc
 mixin _$PitStop {
   String get id => throw _privateConstructorUsedError;
+  @JsonKey(fromJson: _parseGeography)
   LatLng get location => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   String get type => throw _privateConstructorUsedError;
@@ -38,7 +39,7 @@ abstract class $PitStopCopyWith<$Res> {
   @useResult
   $Res call(
       {String id,
-      LatLng location,
+      @JsonKey(fromJson: _parseGeography) LatLng location,
       String name,
       String type,
       @JsonKey(name: 'challenge_description') String? challengeDescription,
@@ -105,7 +106,7 @@ abstract class _$$PitStopImplCopyWith<$Res> implements $PitStopCopyWith<$Res> {
   @useResult
   $Res call(
       {String id,
-      LatLng location,
+      @JsonKey(fromJson: _parseGeography) LatLng location,
       String name,
       String type,
       @JsonKey(name: 'challenge_description') String? challengeDescription,
@@ -166,7 +167,7 @@ class __$$PitStopImplCopyWithImpl<$Res>
 class _$PitStopImpl implements _PitStop {
   const _$PitStopImpl(
       {required this.id,
-      required this.location,
+      @JsonKey(fromJson: _parseGeography) required this.location,
       required this.name,
       this.type = 'casual',
       @JsonKey(name: 'challenge_description') this.challengeDescription,
@@ -176,6 +177,7 @@ class _$PitStopImpl implements _PitStop {
   @override
   final String id;
   @override
+  @JsonKey(fromJson: _parseGeography)
   final LatLng location;
   @override
   final String name;
@@ -225,7 +227,7 @@ class _$PitStopImpl implements _PitStop {
 abstract class _PitStop implements PitStop {
   const factory _PitStop(
       {required final String id,
-      required final LatLng location,
+      @JsonKey(fromJson: _parseGeography) required final LatLng location,
       required final String name,
       final String type,
       @JsonKey(name: 'challenge_description')
@@ -235,6 +237,7 @@ abstract class _PitStop implements PitStop {
   @override
   String get id;
   @override
+  @JsonKey(fromJson: _parseGeography)
   LatLng get location;
   @override
   String get name;

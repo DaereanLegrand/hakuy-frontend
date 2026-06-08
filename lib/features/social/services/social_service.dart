@@ -452,13 +452,13 @@ class SocialService {
           .single();
       final m = res as Map<String, dynamic>?;
       if (m == null) return null;
-      final clean = Map<String, dynamic>.from(m);
-      clean['displayName'] = clean.remove(SupabaseSchema.colDisplayName);
-      clean['avatarUrl'] = clean.remove(SupabaseSchema.colAvatarUrl);
-      if (clean['avatarUrl'] != null) {
-        clean['avatarUrl'] = SupabaseConfig.normalizeStorageUrl(clean['avatarUrl'] as String?);
+      final profile = Profile.fromJson(m);
+      if (profile.avatarUrl != null) {
+        return profile.copyWith(
+          avatarUrl: SupabaseConfig.normalizeStorageUrl(profile.avatarUrl!),
+        );
       }
-      return Profile.fromJson(clean);
+      return profile;
     } catch (_) {
       return null;
     }
