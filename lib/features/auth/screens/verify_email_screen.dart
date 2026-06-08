@@ -12,6 +12,7 @@ import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/config/app_config.dart';
+import '../../../generated/l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 
 class OtpVerificationScreen extends ConsumerStatefulWidget {
@@ -176,8 +177,9 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
 
   Future<void> _verify() async {
     final code = _codeCtrl.text.trim();
+    final l10n = AppLocalizations.of(context);
     if (code.length != 6) {
-      setState(() => _error = 'Ingresa el codigo de 6 digitos');
+      setState(() => _error = l10n.otpRequired);
       return;
     }
 
@@ -213,7 +215,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
       }
       if (!_isBlocked && !isRateLimit) {
         setState(() {
-          _error = 'El codigo es erróneo.';
+          _error = AppLocalizations.of(context).otpIncorrect;
         });
       }
     } finally {
@@ -245,8 +247,8 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
           _codeCtrl.clear();
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Nuevo codigo enviado a tu correo'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).otpResent),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -280,6 +282,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
   @override
   Widget build(BuildContext context) {
     final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -301,7 +304,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                 const SizedBox(height: 32),
 
                 Text(
-                  'Verifica tu correo',
+                  l10n.verifyEmailTitle,
                   style: AppTypography.headlineMedium(colors.primary),
                   textAlign: TextAlign.center,
                 ).animate(delay: 200.ms).fadeIn(),
@@ -309,7 +312,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                 const SizedBox(height: AppSpacing.md),
 
                 Text(
-                  'Enviamos un codigo de 6 digitos a\n${widget.email}',
+                  '${l10n.otpSentMessage}\n${widget.email}',
                   style: AppTypography.bodyMedium(colors.textMuted),
                   textAlign: TextAlign.center,
                 ).animate(delay: 400.ms).fadeIn(),
@@ -317,7 +320,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                 const SizedBox(height: 6),
 
                 Text(
-                  'El codigo expira en 1 hora',
+                  l10n.otpExpiresIn,
                   style: AppTypography.bodySmall(colors.textMuted),
                   textAlign: TextAlign.center,
                 ).animate(delay: 450.ms).fadeIn(),
@@ -348,7 +351,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                 if (!_isBlocked && _attempts > 0) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    '$_remainingAttempts intento${_remainingAttempts == 1 ? '' : 's'} restante${_remainingAttempts == 1 ? '' : 's'}',
+                    l10n.otpAttemptsRemaining('$_remainingAttempts'),
                     style: AppTypography.bodySmall(
                       _remainingAttempts <= 1
                           ? JuegaColors.error
@@ -361,7 +364,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                 if (_isBlocked) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Demasiados intentos. Intenta de nuevo en ${_formatCooldown(_cooldownRemainingSec)}.',
+                    l10n.otpTooManyAttempts(_formatCooldown(_cooldownRemainingSec)),
                     style: AppTypography.bodySmall(JuegaColors.warning),
                     textAlign: TextAlign.center,
                   ),
@@ -388,7 +391,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                             width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Verificar'),
+                        : Text(l10n.verify),
                   ),
                 ).animate(delay: 700.ms).fadeIn(),
 
@@ -398,7 +401,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: Text(
-                      'Limite de envio alcanzado.\nEspera $_cooldownLabel e intenta de nuevo.',
+                      l10n.otpResendLimit(_cooldownLabel),
                       style: AppTypography.bodySmall(JuegaColors.warning),
                       textAlign: TextAlign.center,
                     ),
@@ -413,7 +416,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Text(
-                          'Reenviar codigo',
+                          l10n.resendCode,
                           style: AppTypography.labelMedium(
                             _isBlocked ? colors.textMuted : colors.accent,
                           ),
@@ -422,8 +425,8 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
 
                 TextButton(
                   onPressed: _back,
-                  child: Text(
-                    'Volver al inicio de sesion',
+                  child:                   Text(
+                    l10n.backToLogin,
                     style: AppTypography.labelMedium(colors.textMuted),
                   ),
                 ),

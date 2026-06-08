@@ -9,6 +9,7 @@ import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
+import '../../../generated/l10n/app_localizations.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../providers/auth_provider.dart';
 import 'verify_email_screen.dart';
@@ -75,12 +76,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
       }
     } catch (e) {
+      final l10n = AppLocalizations.of(context);
       if (AuthNotifier.isRateLimitError(e)) {
-        setState(() => _error =
-            'Intentaste registrate recientemente, inténtalo en un par de minutos.');
+        setState(() => _error = l10n.rateLimitError);
       } else if (AuthNotifier.isInvalidCredentialsError(e)) {
-        setState(() => _error =
-            'Las credenciales ingresadas no son válidas.');
+        setState(() => _error = l10n.invalidCredentials);
       } else {
         setState(() => _error = e.toString());
       }
@@ -116,6 +116,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -125,11 +126,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Juega!', style: AppTypography.displayLarge(colors.accent))
+              Text(l10n.appName, style: AppTypography.displayLarge(colors.accent))
                   .animate().fadeIn(duration: 500.ms).slideY(begin: -0.2),
               const SizedBox(height: 6),
               Text(
-                _isLogin ? 'Bienvenido de vuelta.' : 'Crea tu cuenta.',
+                _isLogin ? l10n.welcomeBack : l10n.createAccount,
                 style: AppTypography.bodyLarge(colors.textMuted),
               ).animate(delay: 100.ms).fadeIn(),
 
@@ -143,18 +144,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       controller: _emailCtrl,
                       keyboardType: TextInputType.emailAddress,
                       style: AppTypography.bodyMedium(colors.primary),
-                      decoration: const InputDecoration(labelText: 'Correo electrónico'),
+                      decoration: InputDecoration(labelText: l10n.emailLabel),
                       validator: (v) =>
-                          v == null || !v.contains('@') ? 'Correo inválido' : null,
+                          v == null || !v.contains('@') ? l10n.emailInvalid : null,
                     ),
                     const SizedBox(height: AppSpacing.md),
                     TextFormField(
                       controller: _passCtrl,
                       obscureText: true,
                       style: AppTypography.bodyMedium(colors.primary),
-                      decoration: const InputDecoration(labelText: 'Contraseña'),
+                      decoration: InputDecoration(labelText: l10n.passwordLabel),
                       validator: (v) =>
-                          v == null || v.length < 6 ? 'Mínimo 6 caracteres' : null,
+                          v == null || v.length < 6 ? l10n.passwordMinLength : null,
                     ),
                     if (!_isLogin) ...[
                       const SizedBox(height: AppSpacing.md),
@@ -162,9 +163,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         controller: _passConfirmationCtrl,
                         obscureText: true,
                         style: AppTypography.bodyMedium(colors.primary),
-                        decoration: const InputDecoration(labelText: 'Repite la contraseña'),
+                        decoration: InputDecoration(labelText: l10n.confirmPasswordLabel),
                         validator: (v) =>
-                            v == _passCtrl.text ? null : 'Las contraseñas no coinciden',
+                            v == _passCtrl.text ? null : l10n.passwordsDoNotMatch,
                       ),
                     ],
                     const SizedBox(height: AppSpacing.sm),
@@ -181,7 +182,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: _loading
                             ? const SizedBox(height: 20, width: 20,
                                 child: CircularProgressIndicator(strokeWidth: 2))
-                            : Text(_isLogin ? 'Iniciar sesión' : 'Registrarse'),
+                            : Text(_isLogin ? l10n.signIn : l10n.signUp),
                       ),
                     ),
                   ],
@@ -195,8 +196,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   onPressed: () => setState(() => _isLogin = !_isLogin),
                   child: Text(
                     _isLogin
-                        ? '¿Sin cuenta? Regístrate'
-                        : '¿Ya tienes cuenta? Inicia sesión',
+                        ? l10n.toggleSignUp
+                        : l10n.toggleSignIn,
                     style: AppTypography.labelMedium(colors.accent),
                   ),
                 ),
@@ -208,7 +209,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Expanded(child: Divider(color: colors.border)),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                  child: Text('o', style: AppTypography.bodySmall(colors.textMuted)),
+                  child: Text(l10n.orDivider, style: AppTypography.bodySmall(colors.textMuted)),
                 ),
                 Expanded(child: Divider(color: colors.border)),
               ]).animate(delay: 350.ms).fadeIn(),
@@ -218,13 +219,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Column(
                 children: [
                   _SocialButton(
-                    label: 'Continuar con Google',
+                    label: l10n.continueWithGoogle,
                     icon: Icons.g_mobiledata,
                     onTap: _signInGoogle,
                   ),
                   const SizedBox(height: AppSpacing.sm + 4),
                   _SocialButton(
-                    label: 'Continuar con Apple',
+                    label: l10n.continueWithApple,
                     icon: Icons.apple,
                     onTap: _signInApple,
                   ),

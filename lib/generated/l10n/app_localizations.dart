@@ -274,17 +274,23 @@ abstract class AppLocalizations {
   /// **'Nuevo codigo enviado a tu correo'**
   String get otpResent;
 
-  /// Warning when resend cooldown is active — {cooldown} is dynamic time remaining
+  /// Warning when resend cooldown is active
   ///
   /// In es, this message translates to:
-  /// **'Limite de envio alcanzado.\nEspera @cooldown e intenta de nuevo.'**
-  String get otpResendLimit;
+  /// **'Limite de envio alcanzado.\nEspera {cooldown} e intenta de nuevo.'**
+  String otpResendLimit(String cooldown);
 
-  /// Warning when blocked due to too many wrong attempts — {time} is dynamic
+  /// Warning when blocked due to too many wrong attempts
   ///
   /// In es, this message translates to:
-  /// **'Demasiados intentos. Intenta de nuevo en @time.'**
-  String get otpTooManyAttempts;
+  /// **'Demasiados intentos. Intenta de nuevo en {time}.'**
+  String otpTooManyAttempts(String time);
+
+  /// Remaining OTP attempts — {count} is the number, singular assumed
+  ///
+  /// In es, this message translates to:
+  /// **'{count} intento restante'**
+  String otpAttemptsRemaining(String count);
 
   /// Onboarding step 1 title — activity type
   ///
@@ -694,11 +700,11 @@ abstract class AppLocalizations {
   /// **'No se pudo leer la imagen.'**
   String get imageReadError;
 
-  /// Error when avatar upload fails — {error} is dynamic
+  /// Error when avatar upload fails
   ///
   /// In es, this message translates to:
-  /// **'Error al cambiar avatar: @error'**
-  String get avatarUploadError;
+  /// **'Error al cambiar avatar: {error}'**
+  String avatarUploadError(String error);
 
   /// Delete planned route dialog title
   ///
@@ -709,8 +715,8 @@ abstract class AppLocalizations {
   /// Delete confirmation — {name} is route name
   ///
   /// In es, this message translates to:
-  /// **'¿Eliminar \"@name\"?'**
-  String get confirmDeleteRoute;
+  /// **'¿Eliminar \"{name}\"?'**
+  String confirmDeleteRoute(String name);
 
   /// Success snackbar after deleting route
   ///
@@ -724,11 +730,11 @@ abstract class AppLocalizations {
   /// **'Error al eliminar la ruta'**
   String get routeDeleteError;
 
-  /// Profile subtitle with activity and rank — {activityLabel} is dynamic
+  /// Profile subtitle with activity and rank
   ///
   /// In es, this message translates to:
-  /// **'@activityLabel • Rango V'**
-  String get profileRank;
+  /// **'{activityLabel} • Rango V'**
+  String profileRank(String activityLabel);
 
   /// Screen title — creating new route
   ///
@@ -1060,29 +1066,29 @@ abstract class AppLocalizations {
   /// **'La ruta se eliminará permanentemente y no se podrá recuperar.'**
   String get discardWarning;
 
-  /// GPS stream error — {error} is dynamic
+  /// GPS stream error
   ///
   /// In es, this message translates to:
-  /// **'Error del GPS: @error'**
-  String get gpsError;
+  /// **'Error del GPS: {error}'**
+  String gpsError(String error);
 
-  /// Error when tracking fails to start — {error} is dynamic
+  /// Error when tracking fails to start
   ///
   /// In es, this message translates to:
-  /// **'No se pudo iniciar el seguimiento: @error'**
-  String get trackingStartError;
+  /// **'No se pudo iniciar el seguimiento: {error}'**
+  String trackingStartError(String error);
 
-  /// Error when publishing ride fails — {error} is dynamic
+  /// Error when publishing ride fails
   ///
   /// In es, this message translates to:
-  /// **'No se pudo publicar la ruta: @error'**
-  String get ridePublishError;
+  /// **'No se pudo publicar la ruta: {error}'**
+  String ridePublishError(String error);
 
-  /// Error when saving private ride fails — {error} is dynamic
+  /// Error when saving private ride fails
   ///
   /// In es, this message translates to:
-  /// **'No se pudo guardar la ruta: @error'**
-  String get rideSaveError;
+  /// **'No se pudo guardar la ruta: {error}'**
+  String rideSaveError(String error);
 
   /// Privacy zones screen title
   ///
@@ -1171,8 +1177,8 @@ abstract class AppLocalizations {
   /// Delete zone confirmation — {name} is zone name
   ///
   /// In es, this message translates to:
-  /// **'¿Eliminar \"@name\"?\nLos segmentos de ruta en esta zona volverán a ser visibles en el mapa público.'**
-  String get confirmDeleteZone;
+  /// **'¿Eliminar \"{name}\"?\nLos segmentos de ruta en esta zona volverán a ser visibles en el mapa público.'**
+  String confirmDeleteZone(String name);
 
   /// Success snackbar after deleting zone
   ///
@@ -1198,11 +1204,11 @@ abstract class AppLocalizations {
   /// **'Registro copiado al portapapeles'**
   String get logCopied;
 
-  /// Export error — {error} is dynamic
+  /// Export error
   ///
   /// In es, this message translates to:
-  /// **'Error al exportar: @error'**
-  String get logExportError;
+  /// **'Error al exportar: {error}'**
+  String logExportError(String error);
 
   /// Clear log dialog title
   ///
@@ -1222,11 +1228,11 @@ abstract class AppLocalizations {
   /// **'Registro limpiado.'**
   String get logCleared;
 
-  /// Error when clearing log fails — {error} is dynamic
+  /// Error when clearing log fails
   ///
   /// In es, this message translates to:
-  /// **'Error al limpiar: @error'**
-  String get logClearError;
+  /// **'Error al limpiar: {error}'**
+  String logClearError(String error);
 
   /// Debug log screen title
   ///
@@ -1306,11 +1312,11 @@ abstract class AppLocalizations {
   /// **'Aún no hay actividad'**
   String get noActivity;
 
-  /// Feed error state — {error} is dynamic
+  /// Feed error state
   ///
   /// In es, this message translates to:
-  /// **'Error: @error'**
-  String get feedError;
+  /// **'Error: {error}'**
+  String feedError(String error);
 
   /// Fallback display name
   ///
@@ -1318,23 +1324,23 @@ abstract class AppLocalizations {
   /// **'Anónimo'**
   String get anonymous;
 
-  /// Time ago format — days, {d} is number
+  /// Time ago format — days
   ///
   /// In es, this message translates to:
-  /// **'Hace @d d'**
-  String get timeAgoDays;
+  /// **'Hace {d} d'**
+  String timeAgoDays(String d);
 
-  /// Time ago format — hours, {h} is number
+  /// Time ago format — hours
   ///
   /// In es, this message translates to:
-  /// **'Hace @h h'**
-  String get timeAgoHours;
+  /// **'Hace {h} h'**
+  String timeAgoHours(String h);
 
-  /// Time ago format — minutes, {m} is number
+  /// Time ago format — minutes
   ///
   /// In es, this message translates to:
-  /// **'Hace @m m'**
-  String get timeAgoMinutes;
+  /// **'Hace {m} m'**
+  String timeAgoMinutes(String m);
 
   /// Time ago format — just now
   ///
@@ -1474,11 +1480,11 @@ abstract class AppLocalizations {
   /// **'Invitar miembros'**
   String get inviteMembers;
 
-  /// Invite button with selected count — {count} is dynamic
+  /// Invite button with selected count
   ///
   /// In es, this message translates to:
-  /// **'Invita (@count)'**
-  String get inviteButton;
+  /// **'Invita ({count})'**
+  String inviteButton(String count);
 
   /// Requests screen title
   ///
@@ -1567,8 +1573,8 @@ abstract class AppLocalizations {
   /// Leave group confirmation — {name} is group name
   ///
   /// In es, this message translates to:
-  /// **'¿Estás seguro quieres dejar el grupo: @name?'**
-  String get confirmLeaveGroupMsg;
+  /// **'¿Estás seguro quieres dejar el grupo: {name}?'**
+  String confirmLeaveGroupMsg(String name);
 
   /// Leave group action
   ///
@@ -1648,11 +1654,11 @@ abstract class AppLocalizations {
   /// **'Aún no hay rankings este mes'**
   String get noRankings;
 
-  /// Leaderboard error state — {error} is dynamic
+  /// Leaderboard error state
   ///
   /// In es, this message translates to:
-  /// **'Error: @error'**
-  String get leaderboardError;
+  /// **'Error: {error}'**
+  String leaderboardError(String error);
 
   /// Speed unit in leaderboard
   ///
@@ -1891,8 +1897,8 @@ abstract class AppLocalizations {
   /// Pit stop radius — {radius} is dynamic integer
   ///
   /// In es, this message translates to:
-  /// **'Radio: @radius m'**
-  String get radiusLabel;
+  /// **'Radio: {radius} m'**
+  String radiusLabel(String radius);
 
   /// Map screen HUD header
   ///

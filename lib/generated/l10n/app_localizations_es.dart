@@ -101,12 +101,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get otpResent => 'Nuevo codigo enviado a tu correo';
 
   @override
-  String get otpResendLimit =>
-      'Limite de envio alcanzado.\nEspera @cooldown e intenta de nuevo.';
+  String otpResendLimit(String cooldown) {
+    return 'Limite de envio alcanzado.\nEspera $cooldown e intenta de nuevo.';
+  }
 
   @override
-  String get otpTooManyAttempts =>
-      'Demasiados intentos. Intenta de nuevo en @time.';
+  String otpTooManyAttempts(String time) {
+    return 'Demasiados intentos. Intenta de nuevo en $time.';
+  }
+
+  @override
+  String otpAttemptsRemaining(String count) {
+    return '$count intento restante';
+  }
 
   @override
   String get onboardingStep1Title => '¿Cómo te mueves por Arequipa?';
@@ -318,13 +325,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get imageReadError => 'No se pudo leer la imagen.';
 
   @override
-  String get avatarUploadError => 'Error al cambiar avatar: @error';
+  String avatarUploadError(String error) {
+    return 'Error al cambiar avatar: $error';
+  }
 
   @override
   String get deleteRoute => 'Eliminar ruta';
 
   @override
-  String get confirmDeleteRoute => '¿Eliminar \"@name\"?';
+  String confirmDeleteRoute(String name) {
+    return '¿Eliminar \"$name\"?';
+  }
 
   @override
   String get routeDeleted => 'Ruta eliminada';
@@ -333,7 +344,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get routeDeleteError => 'Error al eliminar la ruta';
 
   @override
-  String get profileRank => '@activityLabel • Rango V';
+  String profileRank(String activityLabel) {
+    return '$activityLabel • Rango V';
+  }
 
   @override
   String get newRoute => 'Nueva ruta';
@@ -504,16 +517,24 @@ class AppLocalizationsEs extends AppLocalizations {
       'La ruta se eliminará permanentemente y no se podrá recuperar.';
 
   @override
-  String get gpsError => 'Error del GPS: @error';
+  String gpsError(String error) {
+    return 'Error del GPS: $error';
+  }
 
   @override
-  String get trackingStartError => 'No se pudo iniciar el seguimiento: @error';
+  String trackingStartError(String error) {
+    return 'No se pudo iniciar el seguimiento: $error';
+  }
 
   @override
-  String get ridePublishError => 'No se pudo publicar la ruta: @error';
+  String ridePublishError(String error) {
+    return 'No se pudo publicar la ruta: $error';
+  }
 
   @override
-  String get rideSaveError => 'No se pudo guardar la ruta: @error';
+  String rideSaveError(String error) {
+    return 'No se pudo guardar la ruta: $error';
+  }
 
   @override
   String get privacyZonesTitle => 'Zonas de privacidad';
@@ -559,8 +580,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deleteZone => 'Eliminar zona';
 
   @override
-  String get confirmDeleteZone =>
-      '¿Eliminar \"@name\"?\nLos segmentos de ruta en esta zona volverán a ser visibles en el mapa público.';
+  String confirmDeleteZone(String name) {
+    return '¿Eliminar \"$name\"?\nLos segmentos de ruta en esta zona volverán a ser visibles en el mapa público.';
+  }
 
   @override
   String get zoneDeleted => 'Zona eliminada';
@@ -575,7 +597,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get logCopied => 'Registro copiado al portapapeles';
 
   @override
-  String get logExportError => 'Error al exportar: @error';
+  String logExportError(String error) {
+    return 'Error al exportar: $error';
+  }
 
   @override
   String get clearLog => 'Limpiar registro';
@@ -587,7 +611,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get logCleared => 'Registro limpiado.';
 
   @override
-  String get logClearError => 'Error al limpiar: @error';
+  String logClearError(String error) {
+    return 'Error al limpiar: $error';
+  }
 
   @override
   String get debugLogTitle => 'Registro de depuración';
@@ -630,19 +656,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noActivity => 'Aún no hay actividad';
 
   @override
-  String get feedError => 'Error: @error';
+  String feedError(String error) {
+    return 'Error: $error';
+  }
 
   @override
   String get anonymous => 'Anónimo';
 
   @override
-  String get timeAgoDays => 'Hace @d d';
+  String timeAgoDays(String d) {
+    return 'Hace $d d';
+  }
 
   @override
-  String get timeAgoHours => 'Hace @h h';
+  String timeAgoHours(String h) {
+    return 'Hace $h h';
+  }
 
   @override
-  String get timeAgoMinutes => 'Hace @m m';
+  String timeAgoMinutes(String m) {
+    return 'Hace $m m';
+  }
 
   @override
   String get timeAgoNow => 'Ahora';
@@ -714,7 +748,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inviteMembers => 'Invitar miembros';
 
   @override
-  String get inviteButton => 'Invita (@count)';
+  String inviteButton(String count) {
+    return 'Invita ($count)';
+  }
 
   @override
   String get requestsTitle => 'Solicitudes';
@@ -759,8 +795,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get confirmLeaveGroup => '¿Dejar grupo?';
 
   @override
-  String get confirmLeaveGroupMsg =>
-      '¿Estás seguro quieres dejar el grupo: @name?';
+  String confirmLeaveGroupMsg(String name) {
+    return '¿Estás seguro quieres dejar el grupo: $name?';
+  }
 
   @override
   String get leaveGroup => 'Dejar grupo';
@@ -802,7 +839,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noRankings => 'Aún no hay rankings este mes';
 
   @override
-  String get leaderboardError => 'Error: @error';
+  String leaderboardError(String error) {
+    return 'Error: $error';
+  }
 
   @override
   String get unitSpeed => 'km/h';
@@ -927,7 +966,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get challengeLabel => 'Desafío:';
 
   @override
-  String get radiusLabel => 'Radio: @radius m';
+  String radiusLabel(String radius) {
+    return 'Radio: $radius m';
+  }
 
   @override
   String get mapHudTitle => 'Juega!';

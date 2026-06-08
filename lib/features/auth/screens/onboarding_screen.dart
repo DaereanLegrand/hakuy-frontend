@@ -11,36 +11,37 @@ import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
+import '../../../generated/l10n/app_localizations.dart';
 import '../../profile/providers/profile_provider.dart';
 
 // ── Onboarding Steps ──────────────────────────────────────────────────────────
-const _steps = [
+List<_OnboardingStep> _buildSteps(AppLocalizations l10n) => [
   _OnboardingStep(
     emoji: '🚴',
-    title: '¿Cómo te mueves por Arequipa?',
-    description: 'Tu actividad principal nos ayuda a personalizar tu experiencia.',
-    options: ['Ciclista', 'Corredor', 'Ambos'],
+    title: l10n.onboardingStep1Title,
+    description: l10n.onboardingStep1Desc,
+    options: [l10n.activityCyclist, l10n.activityRunner, l10n.activityBoth],
     field: 'activity_type',
   ),
   _OnboardingStep(
     emoji: '🎨',
-    title: '¿Cuál es tu estilo visual?',
-    description: 'Puedes cambiarlo cuando quieras en ajustes.',
-    options: ['Automático (día/noche)', 'Clásico (claro)', 'Oscuro (Dracula)'],
+    title: l10n.onboardingStep2Title,
+    description: l10n.onboardingStep2Desc,
+    options: [l10n.themeAuto, l10n.themeLight, l10n.themeDark],
     field: 'theme_preference',
   ),
   _OnboardingStep(
     emoji: '🔒',
-    title: '¿Quieres que tus rutas sean públicas?',
-    description: 'Por defecto eres invisible. Solo tú ves tus trails.',
-    options: ['Privado siempre', 'Preguntarme cada vez', 'Público por defecto'],
+    title: l10n.onboardingStep3Title,
+    description: l10n.onboardingStep3Desc,
+    options: [l10n.privacyAlwaysPrivate, l10n.privacyAskEveryTime, l10n.privacyPublicByDefault],
     field: 'privacy_default',
   ),
   _OnboardingStep(
     emoji: '⏱️',
-    title: '¿Cuánto difuminar tus tiempos?',
-    description: 'Protege tu privacidad mostrando tiempos aproximados.',
-    options: ['±15 minutos', '±30 minutos', '±1 hora'],
+    title: l10n.onboardingStep4Title,
+    description: l10n.onboardingStep4Desc,
+    options: [l10n.obfuscation15min, l10n.obfuscation30min, l10n.obfuscation1hour],
     field: 'time_obfuscation',
   ),
 ];
@@ -73,10 +74,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _currentPage = 0;
   final Map<String, int> _answers = {};
 
-  @override
-  void initState() {
-    super.initState();
-  }
+  List<_OnboardingStep> get _steps => _buildSteps(AppLocalizations.of(context));
 
   @override
   void dispose() {
@@ -180,8 +178,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       : null,
                   child: Text(
                     _currentPage < _steps.length - 1
-                        ? 'Siguiente'
-                        : '¡Empezar a Jugar!',
+                        ? AppLocalizations.of(context).next
+                        : AppLocalizations.of(context).startPlaying,
                   ),
                 ),
               ),
