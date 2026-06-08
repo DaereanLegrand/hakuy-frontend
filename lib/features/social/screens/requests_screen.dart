@@ -148,18 +148,13 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
             ),
             const SizedBox(height: AppSpacing.sm + 4),
             Expanded(
-              child: RefreshIndicator(
-                onRefresh: () async {
-                  ref.invalidate(friendsGroupsProvider);
-                },
-                child: TabBarView(
-                  controller: _tabCtrl,
-                  children: [
-                    _buildReceivedTab(received, accent, muted, text),
-                    _buildSentTab(sent, muted, text),
-                    _buildInvitesTab(invites, accent, muted, text),
-                  ],
-                ),
+              child: TabBarView(
+                controller: _tabCtrl,
+                children: [
+                  _buildReceivedTab(received, accent, muted, text),
+                  _buildSentTab(sent, muted, text),
+                  _buildInvitesTab(invites, accent, muted, text),
+                ],
               ),
             ),
           ],
@@ -170,213 +165,243 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
 
   Widget _buildReceivedTab(List<FriendRequest> items, Color accent, Color muted, Color text) {
     final l10n = AppLocalizations.of(context);
+    Widget content;
     if (items.isEmpty) {
-      return Center(child: Text(l10n.noPendingRequests, style: AppTypography.bodyMedium(muted)));
+      content = ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [SizedBox(height: MediaQuery.of(context).size.height * 0.4, child: Center(child: Text(l10n.noPendingRequests, style: AppTypography.bodyMedium(muted))))],
+      );
+    } else {
+      content = ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        itemCount: items.length,
+        itemBuilder: (context, i) {
+          final r = items[i];
+          return Container(
+            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.all(AppSpacing.sm + 6),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(AppRadius.card),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: accent.withValues(alpha: 0.15),
+                  backgroundImage: r.avatarUrl != null && r.avatarUrl!.isNotEmpty
+                      ? CachedNetworkImageProvider(r.avatarUrl!)
+                      : null,
+                  child: r.avatarUrl == null || r.avatarUrl!.isEmpty
+                      ? Text((r.username ?? '?')[0].toUpperCase(), style: AppTypography.labelLarge(accent))
+                      : null,
+                ),
+                const SizedBox(width: AppSpacing.sm + 4),
+                Expanded(
+                  child: Text(r.username ?? l10n.user, style: AppTypography.bodyMedium(text)),
+                ),
+                GestureDetector(
+                  onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
+                      ? null
+                      : () async {
+                          await ref.read(friendsGroupsProvider.notifier).declineFriendRequest(r.friendshipId);
+                        },
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: JuegaColors.error.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+                    ),
+                    child: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.error))
+                        : const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                GestureDetector(
+                  onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
+                      ? null
+                      : () async {
+                          await ref.read(friendsGroupsProvider.notifier).acceptFriendRequest(r.friendshipId);
+                        },
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: JuegaColors.success.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+                    ),
+                    child: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.success))
+                        : const Icon(Icons.check, color: JuegaColors.success, size: AppIconSizes.md),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
     }
-    return ListView.builder(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      itemCount: items.length,
-      itemBuilder: (context, i) {
-        final r = items[i];
-        return Container(
-          margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-          padding: const EdgeInsets.all(AppSpacing.sm + 6),
-          decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(AppRadius.card),
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: accent.withValues(alpha: 0.15),
-                backgroundImage: r.avatarUrl != null && r.avatarUrl!.isNotEmpty
-                    ? CachedNetworkImageProvider(r.avatarUrl!)
-                    : null,
-                child: r.avatarUrl == null || r.avatarUrl!.isEmpty
-                    ? Text((r.username ?? '?')[0].toUpperCase(), style: AppTypography.labelLarge(accent))
-                    : null,
-              ),
-              const SizedBox(width: AppSpacing.sm + 4),
-              Expanded(
-                child: Text(r.username ?? l10n.user, style: AppTypography.bodyMedium(text)),
-              ),
-              GestureDetector(
-                onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
-                    ? null
-                    : () async {
-                        await ref.read(friendsGroupsProvider.notifier).declineFriendRequest(r.friendshipId);
-                      },
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: JuegaColors.error.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(AppRadius.sm + 2),
-                  ),
-                  child: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.error))
-                      : const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              GestureDetector(
-                onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
-                    ? null
-                    : () async {
-                        await ref.read(friendsGroupsProvider.notifier).acceptFriendRequest(r.friendshipId);
-                      },
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: JuegaColors.success.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(AppRadius.sm + 2),
-                  ),
-                  child: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.success))
-                      : const Icon(Icons.check, color: JuegaColors.success, size: AppIconSizes.md),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+    return RefreshIndicator(
+      onRefresh: () async { ref.invalidate(friendsGroupsProvider); },
+      child: content,
     );
   }
 
   Widget _buildSentTab(List<FriendRequest> items, Color muted, Color text) {
     final l10n = AppLocalizations.of(context);
+    Widget content;
     if (items.isEmpty) {
-      return Center(child: Text(l10n.noSentRequests, style: AppTypography.bodyMedium(muted)));
-    }
-    return ListView.builder(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      itemCount: items.length,
-      itemBuilder: (context, i) {
-        final r = items[i];
-        return Container(
-          margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-          padding: const EdgeInsets.all(AppSpacing.sm + 6),
-          decoration: BoxDecoration(
-            color: muted.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(AppRadius.card),
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: muted.withValues(alpha: 0.15),
-                backgroundImage: r.avatarUrl != null && r.avatarUrl!.isNotEmpty
-                    ? CachedNetworkImageProvider(r.avatarUrl!)
-                    : null,
-                child: r.avatarUrl == null || r.avatarUrl!.isEmpty
-                    ? Text((r.username ?? '?')[0].toUpperCase(), style: AppTypography.labelLarge(muted))
-                    : null,
-              ),
-              const SizedBox(width: AppSpacing.sm + 4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(r.username ?? l10n.user, style: AppTypography.bodyMedium(text)),
-                    Text(l10n.pendingDot, style: AppTypography.bodySmall(muted)),
-                  ],
+      content = ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [SizedBox(height: MediaQuery.of(context).size.height * 0.4, child: Center(child: Text(l10n.noSentRequests, style: AppTypography.bodyMedium(muted))))],
+      );
+    } else {
+      content = ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        itemCount: items.length,
+        itemBuilder: (context, i) {
+          final r = items[i];
+          return Container(
+            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.all(AppSpacing.sm + 6),
+            decoration: BoxDecoration(
+              color: muted.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(AppRadius.card),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: muted.withValues(alpha: 0.15),
+                  backgroundImage: r.avatarUrl != null && r.avatarUrl!.isNotEmpty
+                      ? CachedNetworkImageProvider(r.avatarUrl!)
+                      : null,
+                  child: r.avatarUrl == null || r.avatarUrl!.isEmpty
+                      ? Text((r.username ?? '?')[0].toUpperCase(), style: AppTypography.labelLarge(muted))
+                      : null,
                 ),
-              ),
-              GestureDetector(
-                onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
-                    ? null
-                    : () async {
-                        await ref.read(friendsGroupsProvider.notifier).cancelFriendRequest(r.friendshipId);
-                      },
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: JuegaColors.error.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+                const SizedBox(width: AppSpacing.sm + 4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(r.username ?? l10n.user, style: AppTypography.bodyMedium(text)),
+                      Text(l10n.pendingDot, style: AppTypography.bodySmall(muted)),
+                    ],
                   ),
-                  child: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.error))
-                      : const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
                 ),
-              ),
-            ],
-          ),
-        );
-      },
+                GestureDetector(
+                  onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
+                      ? null
+                      : () async {
+                          await ref.read(friendsGroupsProvider.notifier).cancelFriendRequest(r.friendshipId);
+                        },
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: JuegaColors.error.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+                    ),
+                    child: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.error))
+                        : const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
+    return RefreshIndicator(
+      onRefresh: () async { ref.invalidate(friendsGroupsProvider); },
+      child: content,
     );
   }
 
   Widget _buildInvitesTab(List<GroupInvite> items, Color accent, Color muted, Color text) {
     final l10n = AppLocalizations.of(context);
+    Widget content;
     if (items.isEmpty) {
-      return Center(child: Text(l10n.noInvitations, style: AppTypography.bodyMedium(muted)));
+      content = ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [SizedBox(height: MediaQuery.of(context).size.height * 0.4, child: Center(child: Text(l10n.noInvitations, style: AppTypography.bodyMedium(muted))))],
+      );
+    } else {
+      content = ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        itemCount: items.length,
+        itemBuilder: (context, i) {
+          final inv = items[i];
+          return Container(
+            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.all(AppSpacing.sm + 6),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(AppRadius.card),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(AppRadius.sm + 6),
+                  ),
+                  child: Icon(Icons.groups, color: accent, size: AppIconSizes.lg),
+                ),
+                const SizedBox(width: AppSpacing.sm + 4),
+                Expanded(
+                  child: Text(inv.groupName ?? '', style: AppTypography.bodyMedium(text)),
+                ),
+                GestureDetector(
+                  onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
+                      ? null
+                      : () async {
+                          await ref.read(friendsGroupsProvider.notifier).declineGroupInvite(inv.membershipId);
+                        },
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: JuegaColors.error.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+                    ),
+                    child: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.error))
+                        : const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                GestureDetector(
+                  onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
+                      ? null
+                      : () async {
+                          await ref.read(friendsGroupsProvider.notifier).acceptGroupInvite(inv.membershipId);
+                        },
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: JuegaColors.success.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+                    ),
+                    child: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.success))
+                        : const Icon(Icons.check, color: JuegaColors.success, size: AppIconSizes.md),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
     }
-    return ListView.builder(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      itemCount: items.length,
-      itemBuilder: (context, i) {
-        final inv = items[i];
-        return Container(
-          margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-          padding: const EdgeInsets.all(AppSpacing.sm + 6),
-          decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(AppRadius.card),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(AppRadius.sm + 6),
-                ),
-                child: Icon(Icons.groups, color: accent, size: AppIconSizes.lg),
-              ),
-              const SizedBox(width: AppSpacing.sm + 4),
-              Expanded(
-                child: Text(inv.groupName ?? '', style: AppTypography.bodyMedium(text)),
-              ),
-              GestureDetector(
-                onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
-                    ? null
-                    : () async {
-                        await ref.read(friendsGroupsProvider.notifier).declineGroupInvite(inv.membershipId);
-                      },
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: JuegaColors.error.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(AppRadius.sm + 2),
-                  ),
-                  child: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.error))
-                      : const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              GestureDetector(
-                onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
-                    ? null
-                    : () async {
-                        await ref.read(friendsGroupsProvider.notifier).acceptGroupInvite(inv.membershipId);
-                      },
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: JuegaColors.success.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(AppRadius.sm + 2),
-                  ),
-                  child: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.success))
-                      : const Icon(Icons.check, color: JuegaColors.success, size: AppIconSizes.md),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+    return RefreshIndicator(
+      onRefresh: () async { ref.invalidate(friendsGroupsProvider); },
+      child: content,
     );
   }
 }

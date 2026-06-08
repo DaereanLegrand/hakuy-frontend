@@ -36,33 +36,44 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
       error: (e, _) => Center(child: Text('Error', style: AppTypography.bodyMedium(muted))),
       data: (state) {
         if (state.myGroups.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+          return RefreshIndicator(
+            onRefresh: () => ref.read(friendsGroupsProvider.notifier).refreshGroups(),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               children: [
-                Icon(Icons.groups_outlined, size: AppIconSizes.xxl, color: muted),
-                const SizedBox(height: AppSpacing.sm + 4),
-                Text(l10n.noGroups, style: AppTypography.bodyMedium(muted)),
-                const SizedBox(height: AppSpacing.sm),
-                Text(l10n.noGroupsHint,
-                    style: AppTypography.bodySmall(muted)),
-                const SizedBox(height: AppSpacing.lg - 4),
-                GestureDetector(
-                  onTap: () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const CreateGroupScreen()),
-                    );
-                    if (mounted) {
-                      ref.invalidate(friendsGroupsProvider);
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm + 6),
-                    decoration: BoxDecoration(
-                      color: accent,
-                      borderRadius: BorderRadius.circular(AppRadius.card),
+                SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.5,
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.groups_outlined, size: AppIconSizes.xxl, color: muted),
+                        const SizedBox(height: AppSpacing.sm + 4),
+                        Text(l10n.noGroups, style: AppTypography.bodyMedium(muted)),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(l10n.noGroupsHint,
+                            style: AppTypography.bodySmall(muted)),
+                        const SizedBox(height: AppSpacing.lg - 4),
+                        GestureDetector(
+                          onTap: () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => const CreateGroupScreen()),
+                            );
+                            if (mounted) {
+                              ref.invalidate(friendsGroupsProvider);
+                            }
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm + 6),
+                            decoration: BoxDecoration(
+                              color: accent,
+                              borderRadius: BorderRadius.circular(AppRadius.card),
+                            ),
+                            child: Text(l10n.createTeam, style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
+                          ),
+                        ),
+                      ],
                     ),
-                    child: Text(l10n.createTeam, style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
                   ),
                 ),
               ],

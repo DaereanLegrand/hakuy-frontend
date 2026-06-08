@@ -89,7 +89,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
               if (_status == FriendshipStatus.blocked) {
                 items.add(PopupMenuItem(value: 'unblock', child: Text(l10n.unblock, style: AppTypography.bodyMedium(text))));
               } else {
-                items.add(PopupMenuItem(value: 'block', child: Text(l10n.blockUser, style: AppTypography.bodyMedium(JuegaColors.error))));
+                items.add(PopupMenuItem(value: 'block', child: Text(l10n.blockUser, style: AppTypography.bodyMedium(colors.error))));
               }
               return items;
             },
@@ -141,7 +141,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
             color: accent,
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
-          child: Center(child: Text(l10n.addFriendLabel, style: AppTypography.labelLarge(JuegaColors.darkPrimary))),
+          child: Center(child: Text(l10n.addFriendLabel, style: AppTypography.labelLarge(colors.primary))),
         ),
       );
     }
@@ -163,10 +163,10 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
               decoration: BoxDecoration(
-                color: JuegaColors.success.withValues(alpha: 0.15),
+                color: accent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(AppRadius.card),
               ),
-              child: Center(child: Text(l10n.alreadyFriends, style: AppTypography.labelLarge(JuegaColors.success))),
+              child: Center(child: Text(l10n.alreadyFriends, style: AppTypography.labelLarge(accent))),
             ),
             const SizedBox(height: AppSpacing.sm),
             GestureDetector(
@@ -181,10 +181,10 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: JuegaColors.error.withValues(alpha: 0.15),
+                  color: colors.error.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
-                child: Center(child: Text(l10n.removeFriend, style: AppTypography.labelLarge(JuegaColors.error))),
+                child: Center(child: Text(l10n.removeFriend, style: AppTypography.labelLarge(colors.error))),
               ),
             ),
           ],
@@ -196,10 +196,10 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
               decoration: BoxDecoration(
-                color: JuegaColors.error.withValues(alpha: 0.15),
+                color: colors.error.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(AppRadius.card),
               ),
-              child: Center(child: Text(l10n.blockedStatus, style: AppTypography.labelLarge(JuegaColors.error))),
+              child: Center(child: Text(l10n.blockedStatus, style: AppTypography.labelLarge(colors.error))),
             ),
             const SizedBox(height: AppSpacing.sm),
             GestureDetector(

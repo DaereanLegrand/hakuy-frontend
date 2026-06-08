@@ -13,7 +13,7 @@ class UserSearchResult with _$UserSearchResult {
     required String id,
     required String username,
     @JsonKey(name: 'avatar_url') String? avatarUrl,
-    FriendshipStatus? friendshipStatus,
+    @JsonKey(name: 'friendship_status') FriendshipStatus? friendshipStatus,
     @JsonKey(name: 'friendship_requester_id') String? friendshipRequesterId, // [OPT-013]
   }) = _UserSearchResult;
 

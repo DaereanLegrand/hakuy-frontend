@@ -52,6 +52,7 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
         return RefreshIndicator(
           onRefresh: () => ref.read(friendsGroupsProvider.notifier).refreshFriends(),
           child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -110,18 +111,20 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
                 ),
               ),
               if (state.friends.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.people_outline, size: AppIconSizes.xxl, color: muted),
-                      const SizedBox(height: AppSpacing.sm + 4),
-                      Text(l10n.noFriends, style: AppTypography.bodyMedium(muted)),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(l10n.noFriendsHint,
-                          style: AppTypography.bodySmall(muted)),
-                    ],
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.6,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.people_outline, size: AppIconSizes.xxl, color: muted),
+                        const SizedBox(height: AppSpacing.sm + 4),
+                        Text(l10n.noFriends, style: AppTypography.bodyMedium(muted)),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(l10n.noFriendsHint,
+                            style: AppTypography.bodySmall(muted)),
+                      ],
+                    ),
                   ),
                 )
               else

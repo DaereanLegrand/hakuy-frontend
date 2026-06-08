@@ -31,20 +31,24 @@ class SocialService {
     try {
       final res = await SupabaseConfig.client
           .from(SupabaseSchema.friendships)
-          .select(SupabaseSchema.colFriendshipStatus)
+          .select('${SupabaseSchema.colId}, ${SupabaseSchema.colRequesterId}, ${SupabaseSchema.colAddresseeId}, ${SupabaseSchema.colFriendshipStatus}')
           .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
           .or('${SupabaseSchema.colRequesterId}.eq.$userId,${SupabaseSchema.colAddresseeId}.eq.$userId');
       final rows = res as List<dynamic>? ?? [];
+      _log.info('getFriendshipStatus rows: ${rows.length} for uid=$uid userId=$userId');
       if (rows.isEmpty) return null;
       final bothMatch = rows.where((r) {
         final m = r as Map<String, dynamic>;
         return (m[SupabaseSchema.colRequesterId] == uid && m[SupabaseSchema.colAddresseeId] == userId) ||
             (m[SupabaseSchema.colRequesterId] == userId && m[SupabaseSchema.colAddresseeId] == uid);
       });
+      _log.info('getFriendshipStatus bothMatch: ${bothMatch.length}');
       if (bothMatch.isEmpty) return null;
       final status = bothMatch.first[SupabaseSchema.colFriendshipStatus] as String?;
+      _log.info('getFriendshipStatus status: $status');
       return _parseStatus(status);
     } catch (e) {
+      _log.error('getFriendshipStatus error: $e');
       return null;
     }
   }

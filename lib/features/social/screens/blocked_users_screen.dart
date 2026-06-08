@@ -66,11 +66,15 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
       ),
       body: _isLoading && _profiles.isEmpty
           ? Center(child: CircularProgressIndicator(color: accent))
-          : _profiles.isEmpty
-              ? Center(child: Text(l10n.noBlockedUsers, style: AppTypography.bodyMedium(muted)))
           : RefreshIndicator(
               onRefresh: _load,
-              child: ListView.builder(
+              child: _profiles.isEmpty
+                  ? ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [SizedBox(height: MediaQuery.of(context).size.height * 0.4, child: Center(child: Text(l10n.noBlockedUsers, style: AppTypography.bodyMedium(muted))))],
+                    )
+                  : ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppSpacing.md),
               itemCount: _profiles.length,
               itemBuilder: (context, i) {

@@ -13,7 +13,7 @@ _$UserSearchResultImpl _$$UserSearchResultImplFromJson(
       username: json['username'] as String,
       avatarUrl: json['avatar_url'] as String?,
       friendshipStatus: $enumDecodeNullable(
-          _$FriendshipStatusEnumMap, json['friendshipStatus']),
+          _$FriendshipStatusEnumMap, json['friendship_status']),
       friendshipRequesterId: json['friendship_requester_id'] as String?,
     );
 
