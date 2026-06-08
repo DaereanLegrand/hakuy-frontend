@@ -15,6 +15,7 @@ import '../../../shared/widgets/juega_error_view.dart';
 import '../../../features/social/widgets/ride_route_preview.dart';
 import '../providers/profile_provider.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:juega/core/constants/supabase_schema.dart';
 
 void showRideDetail(BuildContext context, WidgetRef ref, String rideId, {bool isOwner = false}) {
   showDialog(
@@ -54,19 +55,19 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent> {
   Future<void> _fetch() async {
     try {
       final res = await SupabaseConfig.client
-          .from('rides')
+          .from(SupabaseSchema.rides)
           .select()
-          .eq('id', widget.rideId)
+          .eq(SupabaseSchema.colId, widget.rideId)
           .maybeSingle();
       if (res != null && mounted) {
         setState(() { _ride = res as Map<String, dynamic>?; });
       }
 
       final photos = await SupabaseConfig.client
-          .from('ride_photos')
-          .select('photo_url')
-          .eq('ride_id', widget.rideId)
-          .order('created_at');
+          .from(SupabaseSchema.ridePhotos)
+          .select(SupabaseSchema.colPhotoUrl)
+          .eq(SupabaseSchema.colRideId, widget.rideId)
+          .order(SupabaseSchema.colCreatedAt);
       if (mounted) {
         final urls = (photos as List<dynamic>?)
             ?.map((p) => (p as Map<String, dynamic>)['photo_url'] as String)

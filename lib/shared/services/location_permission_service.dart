@@ -1,9 +1,11 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/constants/shared_prefs_keys.dart';
+
 abstract final class LocationPermissionService {
-  static const _fgPromptedKey = 'loc_fg_prompted';
-  static const _bgPromptedKey = 'loc_bg_prompted';
+  static const _fgPromptedKey = SharedPrefsKeys.locationFgPrompted;
+  static const _bgPromptedKey = SharedPrefsKeys.locationBgPrompted;
 
   static Future<LocationPermission> get currentPermission =>
       Geolocator.checkPermission();

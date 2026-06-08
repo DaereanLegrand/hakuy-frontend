@@ -22,6 +22,7 @@ import '../../../shared/widgets/premium_card.dart';
 import '../providers/planned_route_provider.dart';
 import '../../../shared/models/planned_route.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:juega/core/constants/shared_prefs_keys.dart';
 
 class PlannedRouteEditorScreen extends ConsumerStatefulWidget {
   final String? routeId;
@@ -81,8 +82,8 @@ class _PlannedRouteEditorScreenState
 
   Future<void> _loadCachedPosition() async {
     final prefs = await SharedPreferences.getInstance();
-    final lat = prefs.getDouble('cached_lat');
-    final lng = prefs.getDouble('cached_lng');
+    final lat = prefs.getDouble(SharedPrefsKeys.cachedLat);
+    final lng = prefs.getDouble(SharedPrefsKeys.cachedLng);
     if (lat != null && lng != null && mounted) {
       final cached = LatLng(lat, lng);
       setState(() => _userPosition = cached);
@@ -110,8 +111,8 @@ class _PlannedRouteEditorScreenState
 
   Future<void> _saveCachedPosition(LatLng pos) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble('cached_lat', pos.latitude);
-    await prefs.setDouble('cached_lng', pos.longitude);
+    await prefs.setDouble(SharedPrefsKeys.cachedLat, pos.latitude);
+    await prefs.setDouble(SharedPrefsKeys.cachedLng, pos.longitude);
   }
 
   @override

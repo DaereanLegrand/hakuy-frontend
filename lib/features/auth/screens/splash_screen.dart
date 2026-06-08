@@ -12,6 +12,7 @@ import '../../../core/utils/auth_check.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../tracking/providers/recovery_provider.dart';
+import '../../../core/constants/supabase_schema.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -54,12 +55,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
     try {
       final profile = await SupabaseConfig.client
-          .from('profiles')
-          .select('onboarding_complete')
-          .eq('id', user.id)
+          .from(SupabaseSchema.profiles)
+          .select(SupabaseSchema.colOnboardingComplete)
+          .eq(SupabaseSchema.colId, user.id)
           .single();
       if (!mounted) return;
-      final done = (profile['onboarding_complete'] as bool?) ?? false;
+      final done = (profile[SupabaseSchema.colOnboardingComplete] as bool?) ?? false;
 
       if (done) {
         final hasActive = await TrackingNotifier.hasActiveRide();

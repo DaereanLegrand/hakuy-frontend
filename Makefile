@@ -1,4 +1,4 @@
-.PHONY: build dev install clean supabase-start supabase-stop supabase-status supabase-reset
+.PHONY: build dev install clean supabase-start supabase-stop supabase-status supabase-reset test-unit test-backend test-integration test-all
 
 APP_NAME := juega
 APK := build/app/outputs/flutter-apk/app-release.apk
@@ -114,3 +114,32 @@ supabase-status:
 
 supabase-reset:
 	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) supabase db reset
+
+# ── Tests ──────────────────────────────────────────────────────────────────
+
+test-unit:
+	flutter test test/
+
+test-backend:
+	@for f in test/opt-*.sh; do \
+		echo "━━━ Running $$f ━━━"; \
+		bash "$$f" || exit 1; \
+	done
+
+test-integration:
+	@if [ "$(TARGET)" = "waydroid" ]; then \
+		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
+		adb connect "$$IP:5555"; \
+		flutter test integration_test/ -d "$$IP:5555"; \
+	elif [ "$(TARGET)" = "android" ]; then \
+		DEV=$$(adb devices | grep -o 'emulator-[0-9]*' | head -1); \
+		if [ -n "$$DEV" ]; then \
+			flutter test integration_test/ -d "$$DEV"; \
+		else \
+			flutter test integration_test/; \
+		fi; \
+	else \
+		flutter test integration_test/; \
+	fi
+
+test-all: test-unit test-backend test-integration

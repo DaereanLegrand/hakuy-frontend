@@ -13,6 +13,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:juega/core/constants/supabase_schema.dart';
+import 'package:juega/core/constants/shared_prefs_keys.dart';
+
 import '../../../core/constants/app_constants.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/theme/theme_provider.dart';
@@ -170,8 +173,8 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
     // Mark in-progress locally
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('tracking_in_progress', true);
-    await prefs.setString('tracking_started_at', _startedAt!.toIso8601String());
+    await prefs.setBool(SharedPrefsKeys.trackingInProgress, true);
+    await prefs.setString(SharedPrefsKeys.trackingStartedAt, _startedAt!.toIso8601String());
     _log.sync('startTracking() — prefs written, about to update state');
 
     state = AsyncData(const TrackingState(
@@ -461,7 +464,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
     // Clear local in-progress flag
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('tracking_in_progress', false);
+    await prefs.setBool(SharedPrefsKeys.trackingInProgress, false);
 
     try {
       FlutterBackgroundService().invoke('stop');
@@ -492,7 +495,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       }).toList();
 
       try {
-        await SupabaseConfig.client.from('trail_segments').insert(rows);
+        await SupabaseConfig.client.from(SupabaseSchema.trailSegments).insert(rows);
       } catch (e) {
         _log.error('Segment batch insert error: $e');
         throw e; // rethrow so caller knows save failed
@@ -521,7 +524,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       final routeWkt = 'LINESTRING($coordsStr)';
       final expiresAt = ride.endedAt.add(Duration(days: AppConstants.trailExpiryDays));
 
-      await SupabaseConfig.client.from('rides').insert({
+      await SupabaseConfig.client.from(SupabaseSchema.rides).insert({
         'id': rideId,
         'user_id': user.id,
         'route': routeWkt,
@@ -538,7 +541,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         'expires_at': expiresAt.toIso8601String(),
         'name': name,
         'description': description,
-      }).select('id').single();
+      }).select(SupabaseSchema.colId).single();
 
       await _uploadRidePhotos(rideId, photos, photoPaths);
       await _insertAllSegments(rideId, ride.points);
@@ -585,7 +588,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       final routeWkt = 'LINESTRING($coordsStr)';
       final expiresAt = ride.endedAt.add(Duration(days: AppConstants.trailExpiryDays));
 
-      await SupabaseConfig.client.from('rides').insert({
+      await SupabaseConfig.client.from(SupabaseSchema.rides).insert({
         'id': rideId,
         'user_id': user.id,
         'route': routeWkt,
@@ -602,7 +605,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         'expires_at': expiresAt.toIso8601String(),
         'name': name,
         'description': description,
-      }).select('id').single();
+      }).select(SupabaseSchema.colId).single();
 
       await _uploadRidePhotos(rideId, photos, photoPaths);
       await _insertAllSegments(rideId, ride.points);
@@ -685,10 +688,10 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       final fileOptions = contentType != null
           ? FileOptions(upsert: true, contentType: contentType)
           : const FileOptions(upsert: true);
-      final publicUrl = SupabaseConfig.client.storage.from('ride_photos').getPublicUrl(path);
-      await SupabaseConfig.client.storage.from('ride_photos')
+      final publicUrl = SupabaseConfig.client.storage.from(SupabaseSchema.bucketRidePhotos).getPublicUrl(path);
+      await SupabaseConfig.client.storage.from(SupabaseSchema.bucketRidePhotos)
           .uploadBinary(path, bytes, fileOptions: fileOptions);
-      await SupabaseConfig.client.from('ride_photos').insert({
+      await SupabaseConfig.client.from(SupabaseSchema.ridePhotos).insert({
         'ride_id': rideId, 'photo_url': publicUrl,
       });
       uploadedPaths.add(path);
@@ -699,11 +702,11 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   // [TRACK-017] _cleanupRide — rollback helper that deletes the ride row and removes uploaded photos on publish/save failure.
   Future<void> _cleanupRide(String rideId, List<String> photoPaths) async {
     try {
-      await SupabaseConfig.client.from('rides').delete().eq('id', rideId);
+      await SupabaseConfig.client.from(SupabaseSchema.rides).delete().eq(SupabaseSchema.colId, rideId);
     } catch (_) {}
     if (photoPaths.isNotEmpty) {
       try {
-        await SupabaseConfig.client.storage.from('ride_photos').remove(photoPaths);
+        await SupabaseConfig.client.storage.from(SupabaseSchema.bucketRidePhotos).remove(photoPaths);
       } catch (_) {}
     }
   }
@@ -711,7 +714,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   // [TRACK-018] hasActiveRide — static check if a tracking session was in progress (used for crash recovery across app restarts).
   static Future<bool> hasActiveRide() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool('tracking_in_progress') ?? false;
+    return prefs.getBool(SharedPrefsKeys.trackingInProgress) ?? false;
   }
 
   // [TRACK-019] updateBeastThresholds — dynamically adjusts Beast Mode activation thresholds (future leaderboard integration).

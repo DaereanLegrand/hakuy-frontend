@@ -13,6 +13,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../../profile/providers/profile_provider.dart';
+import '../../../core/constants/supabase_schema.dart';
 
 // ── Onboarding Steps ──────────────────────────────────────────────────────────
 List<_OnboardingStep> _buildSteps(AppLocalizations l10n) => [
@@ -21,14 +22,14 @@ List<_OnboardingStep> _buildSteps(AppLocalizations l10n) => [
     title: l10n.onboardingStep1Title,
     description: l10n.onboardingStep1Desc,
     options: [l10n.activityCyclist, l10n.activityRunner, l10n.activityBoth],
-    field: 'activity_type',
+    field: SupabaseSchema.colActivityType,
   ),
   _OnboardingStep(
     emoji: '🎨',
     title: l10n.onboardingStep2Title,
     description: l10n.onboardingStep2Desc,
     options: [l10n.themeAuto, l10n.themeLight, l10n.themeDark],
-    field: 'theme_preference',
+    field: SupabaseSchema.colThemePreference,
   ),
   _OnboardingStep(
     emoji: '🔒',
@@ -104,11 +105,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     const obfuscationMap = [15, 30, 60];
 
     final updates = <String, dynamic>{
-      'activity_type': activityMap[_answers['activity_type'] ?? 0],
-      'theme_preference': themeMap[_answers['theme_preference'] ?? 0],
-      'is_public_by_default': privacyMap[_answers['privacy_default'] ?? 0],
-      'time_obfuscation_minutes': obfuscationMap[_answers['time_obfuscation'] ?? 1],
-      'onboarding_complete': true,
+      SupabaseSchema.colActivityType: activityMap[_answers['activity_type'] ?? 0],
+      SupabaseSchema.colThemePreference: themeMap[_answers['theme_preference'] ?? 0],
+      SupabaseSchema.colIsPublicByDefault: privacyMap[_answers['privacy_default'] ?? 0],
+      SupabaseSchema.colTimeObfuscationMinutes: obfuscationMap[_answers['time_obfuscation'] ?? 1],
+      SupabaseSchema.colOnboardingComplete: true,
     };
 
     await ref.read(profileProvider.notifier).updateProfile(updates);

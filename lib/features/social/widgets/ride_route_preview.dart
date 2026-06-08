@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 
+import '../../../core/constants/supabase_schema.dart';
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -36,15 +37,15 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
   Future<void> _fetchRoute() async {
     try {
       final res = await SupabaseConfig.client
-          .from('trail_segments')
-          .select('point')
-          .eq('ride_id', widget.rideId)
-          .order('segment_index', ascending: true)
+          .from(SupabaseSchema.trailSegments)
+          .select(SupabaseSchema.colPoint)
+          .eq(SupabaseSchema.colRideId, widget.rideId)
+          .order(SupabaseSchema.colSegmentIndex, ascending: true)
           .limit(500);
 
       final rows = res as List<dynamic>? ?? [];
       final points = rows
-          .map((r) => parseGeography((r as Map<String, dynamic>)['point']))
+          .map((r) => parseGeography((r as Map<String, dynamic>)[SupabaseSchema.colPoint]))
           .toList();
 
       if (mounted) {

@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/constants/supabase_schema.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/feed_item.dart';
@@ -28,36 +30,36 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
   Future<SocialFeedState> _fetchPage({List<FeedItem>? existing}) async {
     try {
       dynamic query = SupabaseConfig.client
-          .from('social_feed')
-          .select('*, profiles(display_name, avatar_url)')
-          .eq('is_public', true);
+          .from(SupabaseSchema.socialFeed)
+          .select('*, profiles(${SupabaseSchema.colDisplayName}, ${SupabaseSchema.colAvatarUrl})')
+          .eq(SupabaseSchema.colIsPublic, true);
 
       // If loading more, use compound cursor
       if (existing != null && existing.isNotEmpty) {
         final lastItem = existing.last;
         query = query.or(
-          'created_at.lt.${lastItem.createdAt.toIso8601String()},'
-          'and(created_at.eq.${lastItem.createdAt.toIso8601String()},id.lt.${lastItem.id})',
+          '${SupabaseSchema.colCreatedAt}.lt.${lastItem.createdAt.toIso8601String()},'
+          'and(${SupabaseSchema.colCreatedAt}.eq.${lastItem.createdAt.toIso8601String()},${SupabaseSchema.colId}.lt.${lastItem.id})',
         );
       }
 
       query = query
-          .order('created_at', ascending: false)
+          .order(SupabaseSchema.colCreatedAt, ascending: false)
           .limit(_pageSize);
 
       final res = await query;
       final rows = res as List<dynamic>? ?? [];
       final newItems = rows.map((r) {
         final m = r as Map<String, dynamic>;
-        final profile = m['profiles'] as Map<String, dynamic>?;
+        final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
         final clean = Map<String, dynamic>.from(m);
         if (profile != null) {
-          clean['display_name'] ??= profile['display_name'];
-          clean['avatar_url'] = SupabaseConfig.normalizeStorageUrl(
-            profile['avatar_url'] as String? ?? m['avatar_url'] as String?,
+          clean[SupabaseSchema.colDisplayName] ??= profile[SupabaseSchema.colDisplayName];
+          clean[SupabaseSchema.colAvatarUrl] = SupabaseConfig.normalizeStorageUrl(
+            profile[SupabaseSchema.colAvatarUrl] as String? ?? m[SupabaseSchema.colAvatarUrl] as String?,
           );
         }
-        clean['display_name'] ??= 'Anónimo';
+        clean[SupabaseSchema.colDisplayName] ??= 'Anónimo';
         return FeedItem.fromJson(clean);
       }).toList();
       final allItems = existing != null ? [...existing, ...newItems] : newItems;
@@ -65,7 +67,7 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
       return SocialFeedState(items: allItems, hasMore: newItems.length >= _pageSize);
     } catch (e) {
       _log.error('Error: $e');
-      throw e.toAppError(); // Will be caught by AsyncValue
+      throw e.toAppError();
     }
   }
 
@@ -87,15 +89,15 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
     final user = SupabaseConfig.currentUser;
     if (user == null) return;
 
-    await SupabaseConfig.client.from('social_feed').insert({
-      'user_id': user.id,
-      'type': 'ride_complete',
-      'payload': {
+    await SupabaseConfig.client.from(SupabaseSchema.socialFeed).insert({
+      SupabaseSchema.colUserId: user.id,
+      SupabaseSchema.colFeedType: 'ride_complete',
+      SupabaseSchema.colPayload: {
         'ride_id': rideId,
         'distance_m': distanceM,
         'duration_s': durationS,
       },
-      'is_public': isPublic,
+      SupabaseSchema.colIsPublic: isPublic,
     });
   }
 }

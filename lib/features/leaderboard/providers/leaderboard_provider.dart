@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/supabase_schema.dart';
 import '../../../shared/models/leaderboard_entry.dart';
 import '../../../shared/services/supabase_config.dart';
 
@@ -47,14 +48,14 @@ class LeaderboardNotifier extends AsyncNotifier<LeaderboardState> {
     final now = DateTime.now();
     final yearMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
     final res = await SupabaseConfig.client
-        .rpc('get_monthly_leaderboard', params: {'p_year_month': yearMonth});
+        .rpc('get_monthly_leaderboard', params: {'p_year_month': yearMonth, 'p_limit': 10});
     final rows = res as List<dynamic>? ?? [];
     var entries = rows
         .map((r) {
           final m = r as Map<String, dynamic>;
           final clean = Map<String, dynamic>.from(m);
-          if (clean['avatar_url'] != null) {
-            clean['avatar_url'] = SupabaseConfig.normalizeStorageUrl(clean['avatar_url'] as String?);
+          if (clean[SupabaseSchema.colAvatarUrl] != null) {
+            clean[SupabaseSchema.colAvatarUrl] = SupabaseConfig.normalizeStorageUrl(clean[SupabaseSchema.colAvatarUrl] as String?);
           }
           return LeaderboardEntry.fromJson(clean);
         })

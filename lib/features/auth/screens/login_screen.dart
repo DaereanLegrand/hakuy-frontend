@@ -14,6 +14,7 @@ import '../../../generated/l10n/app_localizations.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../providers/auth_provider.dart';
 import 'verify_email_screen.dart';
+import '../../../core/constants/supabase_schema.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -44,11 +45,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (user == null) return;
     try {
       final profile = await SupabaseConfig.client
-          .from('profiles')
-          .select('onboarding_complete')
-          .eq('id', user.id)
+          .from(SupabaseSchema.profiles)
+          .select(SupabaseSchema.colOnboardingComplete)
+          .eq(SupabaseSchema.colId, user.id)
           .single();
-      final done = (profile['onboarding_complete'] as bool?) ?? false;
+      final done = (profile[SupabaseSchema.colOnboardingComplete] as bool?) ?? false;
       if (mounted) context.go(done ? Routes.map : Routes.onboarding);
     } catch (_) {
       if (mounted) context.go(Routes.onboarding);

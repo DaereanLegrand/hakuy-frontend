@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/supabase_schema.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
 
@@ -12,9 +13,9 @@ final dailySeedProvider = FutureProvider<String?>((ref) async {
 
   try {
     final res = await SupabaseConfig.client
-        .from('daily_prisma_seeds')
-        .select('seed')
-        .eq('created_at', dateStr)
+        .from(SupabaseSchema.dailyPrismaSeeds)
+        .select(SupabaseSchema.colSeed)
+        .eq(SupabaseSchema.colCreatedAt, dateStr)
         .single();
 
     return res['seed'] as String;

@@ -18,6 +18,7 @@ import '../../../shared/models/prisma_item.dart';
 import '../../../shared/models/prisma_cooldown.dart';
 import '../../../shared/models/public_trail_segment.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/shared_prefs_keys.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -112,8 +113,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               Navigator.of(ctx).pop();
               ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
               final prefs = await SharedPreferences.getInstance();
-              await prefs.setBool('tracking_in_progress', false);
-              await prefs.setBool('tracking_was_paused', false);
+              await prefs.setBool(SharedPrefsKeys.trackingInProgress, false);
+              await prefs.setBool(SharedPrefsKeys.trackingWasPaused, false);
             },
             child: Text(l10n.discard,
               style: AppTypography.labelMedium(JuegaColors.error)),
@@ -141,8 +142,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   Future<void> _loadCachedPosition() async {
     final prefs = await SharedPreferences.getInstance();
-    final lat = prefs.getDouble('cached_lat');
-    final lng = prefs.getDouble('cached_lng');
+    final lat = prefs.getDouble(SharedPrefsKeys.cachedLat);
+    final lng = prefs.getDouble(SharedPrefsKeys.cachedLng);
     if (lat != null && lng != null && mounted) {
       final cached = LatLng(lat, lng);
       setState(() => _gpsPosition = cached);
@@ -154,8 +155,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   Future<void> _saveCachedPosition(LatLng pos) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble('cached_lat', pos.latitude);
-    await prefs.setDouble('cached_lng', pos.longitude);
+    await prefs.setDouble(SharedPrefsKeys.cachedLat, pos.latitude);
+    await prefs.setDouble(SharedPrefsKeys.cachedLng, pos.longitude);
   }
 
   // [MAPS-004] _handleStartTracking — gates navigation to tracking behind background permission check.

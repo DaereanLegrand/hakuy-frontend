@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 
+import '../../../core/constants/supabase_schema.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/friend.dart';
 import '../../../shared/models/friend_request.dart';
@@ -29,19 +30,19 @@ class SocialService {
   Future<FriendshipStatus?> getFriendshipStatus(String userId) async {
     try {
       final res = await SupabaseConfig.client
-          .from('friendships')
-          .select('status')
-          .or('requester_id.eq.$uid,addressee_id.eq.$uid')
-          .or('requester_id.eq.$userId,addressee_id.eq.$userId');
+          .from(SupabaseSchema.friendships)
+          .select(SupabaseSchema.colFriendshipStatus)
+          .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
+          .or('${SupabaseSchema.colRequesterId}.eq.$userId,${SupabaseSchema.colAddresseeId}.eq.$userId');
       final rows = res as List<dynamic>? ?? [];
       if (rows.isEmpty) return null;
       final bothMatch = rows.where((r) {
         final m = r as Map<String, dynamic>;
-        return (m['requester_id'] == uid && m['addressee_id'] == userId) ||
-            (m['requester_id'] == userId && m['addressee_id'] == uid);
+        return (m[SupabaseSchema.colRequesterId] == uid && m[SupabaseSchema.colAddresseeId] == userId) ||
+            (m[SupabaseSchema.colRequesterId] == userId && m[SupabaseSchema.colAddresseeId] == uid);
       });
       if (bothMatch.isEmpty) return null;
-      final status = bothMatch.first['status'] as String?;
+      final status = bothMatch.first[SupabaseSchema.colFriendshipStatus] as String?;
       return _parseStatus(status);
     } catch (e) {
       return null;
@@ -51,10 +52,10 @@ class SocialService {
   Future<Friendship?> getFriendshipDetail(String userId) async {
     try {
       final res = await SupabaseConfig.client
-          .from('friendships')
+          .from(SupabaseSchema.friendships)
           .select()
-          .or('requester_id.eq.$uid,addressee_id.eq.$uid')
-          .or('requester_id.eq.$userId,addressee_id.eq.$userId')
+          .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
+          .or('${SupabaseSchema.colRequesterId}.eq.$userId,${SupabaseSchema.colAddresseeId}.eq.$userId')
           .limit(1)
           .single();
       return Friendship.fromJson(res);
@@ -66,14 +67,14 @@ class SocialService {
   Future<String?> getFriendshipIdForUser(String userId) async {
     try {
       final res = await SupabaseConfig.client
-          .from('friendships')
-          .select('id')
-          .or('requester_id.eq.$uid,addressee_id.eq.$uid')
-          .or('requester_id.eq.$userId,addressee_id.eq.$userId')
+          .from(SupabaseSchema.friendships)
+          .select(SupabaseSchema.colId)
+          .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
+          .or('${SupabaseSchema.colRequesterId}.eq.$userId,${SupabaseSchema.colAddresseeId}.eq.$userId')
           .limit(1)
           .maybeSingle();
       final row = res;
-      return row?['id'] as String?;
+      return row?[SupabaseSchema.colId] as String?;
     } catch (_) {
       return null;
     }
@@ -83,10 +84,10 @@ class SocialService {
   Future<List<UserSearchResult>> searchUsers(String query) async {
     try {
       final res = await SupabaseConfig.client
-          .from('user_search_view')
-          .select('id, username, avatar_url, friendship_status, friendship_requester_id')
+          .from(SupabaseSchema.userSearchView)
+          .select('${SupabaseSchema.colId}, username, ${SupabaseSchema.colAvatarUrl}, friendship_status, friendship_requester_id')
           .ilike('username', '$query%')
-          .neq('id', uid)
+          .neq(SupabaseSchema.colId, uid)
           .limit(50);
       final rows = res as List<dynamic>? ?? [];
       return rows
@@ -113,48 +114,48 @@ class SocialService {
   Future<void> sendFriendRequest(String userId) async {
     final existingId = await getFriendshipIdForUser(userId);
     if (existingId != null) return;
-    await SupabaseConfig.client.from('friendships').insert({
-      'requester_id': uid,
-      'addressee_id': userId,
-      'status': 'pending',
+    await SupabaseConfig.client.from(SupabaseSchema.friendships).insert({
+      SupabaseSchema.colRequesterId: uid,
+      SupabaseSchema.colAddresseeId: userId,
+      SupabaseSchema.colFriendshipStatus: 'pending',
     });
   }
 
   Future<void> acceptFriendRequest(String friendshipId) async {
     await SupabaseConfig.client
-        .from('friendships')
-        .update({'status': 'accepted'})
-        .eq('id', friendshipId);
+        .from(SupabaseSchema.friendships)
+        .update({SupabaseSchema.colFriendshipStatus: 'accepted'})
+        .eq(SupabaseSchema.colId, friendshipId);
   }
 
   Future<void> declineFriendRequest(String friendshipId) async {
-    await SupabaseConfig.client.from('friendships').delete().eq('id', friendshipId);
+    await SupabaseConfig.client.from(SupabaseSchema.friendships).delete().eq(SupabaseSchema.colId, friendshipId);
   }
 
   Future<void> blockUser(String userId) async {
     final existingId = await getFriendshipIdForUser(userId);
     if (existingId != null) {
-      await SupabaseConfig.client.from('friendships').delete().eq('id', existingId);
+      await SupabaseConfig.client.from(SupabaseSchema.friendships).delete().eq(SupabaseSchema.colId, existingId);
     }
-    await SupabaseConfig.client.from('friendships').insert({
-      'requester_id': uid,
-      'addressee_id': userId,
-      'status': 'blocked',
+    await SupabaseConfig.client.from(SupabaseSchema.friendships).insert({
+      SupabaseSchema.colRequesterId: uid,
+      SupabaseSchema.colAddresseeId: userId,
+      SupabaseSchema.colFriendshipStatus: 'blocked',
     });
   }
 
   Future<void> unblockUser(String userId) async {
     try {
       final res = await SupabaseConfig.client
-          .from('friendships')
-          .select('id')
-          .or('requester_id.eq.$uid,addressee_id.eq.$uid')
-          .or('requester_id.eq.$userId,addressee_id.eq.$userId')
-          .eq('status', 'blocked')
+          .from(SupabaseSchema.friendships)
+          .select(SupabaseSchema.colId)
+          .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
+          .or('${SupabaseSchema.colRequesterId}.eq.$userId,${SupabaseSchema.colAddresseeId}.eq.$userId')
+          .eq(SupabaseSchema.colFriendshipStatus, 'blocked')
           .maybeSingle();
       final row = res;
       if (row != null) {
-        await SupabaseConfig.client.from('friendships').delete().eq('id', row['id'] as String);
+        await SupabaseConfig.client.from(SupabaseSchema.friendships).delete().eq(SupabaseSchema.colId, row[SupabaseSchema.colId] as String);
       }
     } catch (_) {}
   }
@@ -162,11 +163,11 @@ class SocialService {
   Future<bool> getBlockStatus(String userId) async {
     try {
       final res = await SupabaseConfig.client
-          .from('friendships')
-          .select('id')
-          .or('requester_id.eq.$uid,addressee_id.eq.$uid')
-          .or('requester_id.eq.$userId,addressee_id.eq.$userId')
-          .eq('status', 'blocked')
+          .from(SupabaseSchema.friendships)
+          .select(SupabaseSchema.colId)
+          .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
+          .or('${SupabaseSchema.colRequesterId}.eq.$userId,${SupabaseSchema.colAddresseeId}.eq.$userId')
+          .eq(SupabaseSchema.colFriendshipStatus, 'blocked')
           .maybeSingle();
       return res != null;
     } catch (_) {
@@ -177,18 +178,18 @@ class SocialService {
   Future<List<Friend>> getFriends() async {
     try {
       final res = await SupabaseConfig.client
-          .from('friendships')
-          .select('id, requester_id, addressee_id')
-          .or('requester_id.eq.$uid,addressee_id.eq.$uid')
-          .eq('status', 'accepted');
+          .from(SupabaseSchema.friendships)
+          .select('${SupabaseSchema.colId}, ${SupabaseSchema.colRequesterId}, ${SupabaseSchema.colAddresseeId}')
+          .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
+          .eq(SupabaseSchema.colFriendshipStatus, 'accepted');
       final rows = res as List<dynamic>? ?? [];
       return rows.map((r) {
         final m = r as Map<String, dynamic>;
-        final otherId = m['requester_id'] == uid
-            ? m['addressee_id'] as String
-            : m['requester_id'] as String;
+        final otherId = m[SupabaseSchema.colRequesterId] == uid
+            ? m[SupabaseSchema.colAddresseeId] as String
+            : m[SupabaseSchema.colRequesterId] as String;
         return Friend(
-          friendshipId: m['id'] as String,
+          friendshipId: m[SupabaseSchema.colId] as String,
           userId: otherId,
         );
       }).toList();
@@ -198,45 +199,45 @@ class SocialService {
   }
 
   Future<void> removeFriend(String friendshipId) async {
-    await SupabaseConfig.client.from('friendships').delete().eq('id', friendshipId);
+    await SupabaseConfig.client.from(SupabaseSchema.friendships).delete().eq(SupabaseSchema.colId, friendshipId);
   }
 
   Future<List<FriendRequest>> getFriendRequests() async {
     try {
       final received = await SupabaseConfig.client
-          .from('friendships')
-          .select('id, requester_id, created_at, profiles!friendships_requester_id_fkey(display_name, avatar_url)')
-          .eq('addressee_id', uid)
-          .eq('status', 'pending');
+          .from(SupabaseSchema.friendships)
+          .select('${SupabaseSchema.colId}, ${SupabaseSchema.colRequesterId}, ${SupabaseSchema.colCreatedAt}, profiles!friendships_requester_id_fkey(${SupabaseSchema.colDisplayName}, ${SupabaseSchema.colAvatarUrl})')
+          .eq(SupabaseSchema.colAddresseeId, uid)
+          .eq(SupabaseSchema.colFriendshipStatus, 'pending');
       final sent = await SupabaseConfig.client
-          .from('friendships')
-          .select('id, addressee_id, created_at, profiles!friendships_addressee_id_fkey(display_name, avatar_url)')
-          .eq('requester_id', uid)
-          .eq('status', 'pending');
+          .from(SupabaseSchema.friendships)
+          .select('${SupabaseSchema.colId}, ${SupabaseSchema.colAddresseeId}, ${SupabaseSchema.colCreatedAt}, profiles!friendships_addressee_id_fkey(${SupabaseSchema.colDisplayName}, ${SupabaseSchema.colAvatarUrl})')
+          .eq(SupabaseSchema.colRequesterId, uid)
+          .eq(SupabaseSchema.colFriendshipStatus, 'pending');
 
       final result = <FriendRequest>[];
       for (final r in (received as List<dynamic>? ?? [])) {
         final m = r as Map<String, dynamic>;
-        final profile = m['profiles'] as Map<String, dynamic>?;
+        final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
         result.add(FriendRequest(
           type: 'received',
-          friendshipId: m['id'] as String,
-          userId: m['requester_id'] as String,
-          createdAt: DateTime.parse(m['created_at'] as String),
-          username: profile?['display_name'] as String?,
-          avatarUrl: SupabaseConfig.normalizeStorageUrl(profile?['avatar_url'] as String?),
+          friendshipId: m[SupabaseSchema.colId] as String,
+          userId: m[SupabaseSchema.colRequesterId] as String,
+          createdAt: DateTime.parse(m[SupabaseSchema.colCreatedAt] as String),
+          username: profile?[SupabaseSchema.colDisplayName] as String?,
+          avatarUrl: SupabaseConfig.normalizeStorageUrl(profile?[SupabaseSchema.colAvatarUrl] as String?),
         ));
       }
       for (final r in (sent as List<dynamic>? ?? [])) {
         final m = r as Map<String, dynamic>;
-        final profile = m['profiles'] as Map<String, dynamic>?;
+        final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
         result.add(FriendRequest(
           type: 'sent',
-          friendshipId: m['id'] as String,
-          userId: m['addressee_id'] as String,
-          createdAt: DateTime.parse(m['created_at'] as String),
-          username: profile?['display_name'] as String?,
-          avatarUrl: SupabaseConfig.normalizeStorageUrl(profile?['avatar_url'] as String?),
+          friendshipId: m[SupabaseSchema.colId] as String,
+          userId: m[SupabaseSchema.colAddresseeId] as String,
+          createdAt: DateTime.parse(m[SupabaseSchema.colCreatedAt] as String),
+          username: profile?[SupabaseSchema.colDisplayName] as String?,
+          avatarUrl: SupabaseConfig.normalizeStorageUrl(profile?[SupabaseSchema.colAvatarUrl] as String?),
         ));
       }
       return result;
@@ -249,12 +250,12 @@ class SocialService {
   Future<List<UserSearchResult>> getBlockedUsers() async {
     try {
       final res = await SupabaseConfig.client
-          .from('friendships')
-          .select('addressee_id')
-          .eq('requester_id', uid)
-          .eq('status', 'blocked');
+          .from(SupabaseSchema.friendships)
+          .select(SupabaseSchema.colAddresseeId)
+          .eq(SupabaseSchema.colRequesterId, uid)
+          .eq(SupabaseSchema.colFriendshipStatus, 'blocked');
       final rows = res as List<dynamic>? ?? [];
-      return rows.map((r) => UserSearchResult(id: (r as Map)['addressee_id'] as String, username: '')).toList();
+      return rows.map((r) => UserSearchResult(id: (r as Map)[SupabaseSchema.colAddresseeId] as String, username: '')).toList();
     } catch (_) {
       return [];
     }
@@ -266,7 +267,7 @@ class SocialService {
     String? coverUrl,
   }) async {
     final groupId = await SupabaseConfig.client.rpc(
-      'create_group_atomic',
+      SupabaseSchema.createGroupAtomic,
       params: {
         'p_name': name,
         'p_description': description,
@@ -288,14 +289,14 @@ class SocialService {
   Future<VGroup?> getGroup(String groupId) async {
     try {
       final res = await SupabaseConfig.client
-          .from('groups')
-          .select('*, group_members!inner(role)')
-          .eq('id', groupId)
-          .eq('group_members.user_id', uid)
+          .from(SupabaseSchema.groups)
+          .select('*, group_members!inner(${SupabaseSchema.colRole})')
+          .eq(SupabaseSchema.colId, groupId)
+          .eq('group_members.${SupabaseSchema.colUserId}', uid)
           .single();
       final m = res;
-      final members = m['group_members'] as List<dynamic>? ?? [];
-      final role = members.isNotEmpty ? (members.first as Map)['role'] as String? : null;
+      final members = m[SupabaseSchema.groupMembers] as List<dynamic>? ?? [];
+      final role = members.isNotEmpty ? (members.first as Map)[SupabaseSchema.colRole] as String? : null;
       final clean = Map<String, dynamic>.from(m);
       if (role != null) clean['my_role'] = role;
       return VGroup.fromJson(clean);
@@ -305,21 +306,21 @@ class SocialService {
   }
 
   Future<void> updateGroup(String groupId, Map<String, dynamic> patch) async {
-    await SupabaseConfig.client.from('groups').update(patch).eq('id', groupId);
+    await SupabaseConfig.client.from(SupabaseSchema.groups).update(patch).eq(SupabaseSchema.colId, groupId);
   }
 
   Future<List<VGroup>> getMyGroups() async {
     try {
       final res = await SupabaseConfig.client
-          .from('groups')
-          .select('*, group_members!inner(role)')
-          .eq('group_members.user_id', uid)
-          .eq('group_members.status', 'active');
+          .from(SupabaseSchema.groups)
+          .select('*, group_members!inner(${SupabaseSchema.colRole})')
+          .eq('group_members.${SupabaseSchema.colUserId}', uid)
+          .eq('group_members.${SupabaseSchema.colMemberStatus}', 'active');
       final rows = res as List<dynamic>? ?? [];
       return rows.map((r) {
         final m = r as Map<String, dynamic>;
-        final gm = (m['group_members'] as List<dynamic>?)?.first;
-        final role = gm != null ? (gm as Map)['role'] as String? : null;
+        final gm = (m[SupabaseSchema.groupMembers] as List<dynamic>?)?.first;
+        final role = gm != null ? (gm as Map)[SupabaseSchema.colRole] as String? : null;
         final clean = Map<String, dynamic>.from(m);
         if (role != null) clean['my_role'] = role;
         return VGroup.fromJson(clean);
@@ -333,16 +334,16 @@ class SocialService {
   Future<List<GroupMember>> getGroupMembers(String groupId) async {
     try {
       final res = await SupabaseConfig.client.rpc(
-        'get_group_members',
+        SupabaseSchema.getGroupMembers,
         params: {'p_group_id': groupId},
       ) as List<dynamic>? ?? [];
       return (res as List<dynamic>? ?? []).map((r) {
         final m = r as Map<String, dynamic>;
-        final profile = m['profiles'] as Map<String, dynamic>?;
+        final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
         final clean = Map<String, dynamic>.from(m);
         if (profile != null) {
-          clean['username'] ??= profile['display_name'];
-          clean['avatar_url'] ??= profile['avatar_url'];
+          clean['username'] ??= profile[SupabaseSchema.colDisplayName];
+          clean[SupabaseSchema.colAvatarUrl] ??= profile[SupabaseSchema.colAvatarUrl];
         }
         return GroupMember.fromJson(clean);
       }).toList();
@@ -355,10 +356,10 @@ class SocialService {
   Future<int> getUserGroupCount() async {
     try {
       final res = await SupabaseConfig.client
-          .from('group_members')
-          .select('id')
-          .eq('user_id', uid)
-          .eq('role', 'group_admin');
+          .from(SupabaseSchema.groupMembers)
+          .select(SupabaseSchema.colId)
+          .eq(SupabaseSchema.colUserId, uid)
+          .eq(SupabaseSchema.colRole, 'group_admin');
       return (res as List<dynamic>?)?.length ?? 0;
     } catch (_) {
       return 0;
@@ -368,17 +369,17 @@ class SocialService {
   Future<List<GroupInvite>> getGroupInvites() async {
     try {
       final res = await SupabaseConfig.client
-          .from('group_members')
-          .select('id, group_id, role, groups(name)')
-          .eq('user_id', uid)
-          .eq('status', 'invited');
+          .from(SupabaseSchema.groupMembers)
+          .select('${SupabaseSchema.colId}, ${SupabaseSchema.colGroupId}, ${SupabaseSchema.colRole}, groups(${SupabaseSchema.colName})')
+          .eq(SupabaseSchema.colUserId, uid)
+          .eq(SupabaseSchema.colMemberStatus, 'invited');
       final rows = res as List<dynamic>? ?? [];
       _log.info('getGroupInvites raw: $rows');
       return rows.map((r) {
         final m = r as Map<String, dynamic>;
-        final group = m['groups'] as Map<String, dynamic>?;
+        final group = m[SupabaseSchema.groups] as Map<String, dynamic>?;
         final clean = Map<String, dynamic>.from(m);
-        clean['group_name'] = group?['name'] as String? ?? '';
+        clean['group_name'] = group?[SupabaseSchema.colName] as String? ?? '';
         return GroupInvite.fromJson(clean);
       }).toList();
     } catch (e) {
@@ -389,54 +390,54 @@ class SocialService {
 
   Future<void> acceptGroupInvite(String membershipId) async {
     await SupabaseConfig.client
-        .from('group_members')
-        .update({'status': 'active'})
-        .eq('id', membershipId);
+        .from(SupabaseSchema.groupMembers)
+        .update({SupabaseSchema.colMemberStatus: 'active'})
+        .eq(SupabaseSchema.colId, membershipId);
   }
 
   Future<void> declineGroupInvite(String membershipId) async {
-    await SupabaseConfig.client.from('group_members').delete().eq('id', membershipId);
+    await SupabaseConfig.client.from(SupabaseSchema.groupMembers).delete().eq(SupabaseSchema.colId, membershipId);
   }
 
   Future<void> joinGroup(String groupId) async {
-    await SupabaseConfig.client.from('group_members').insert({
-      'group_id': groupId,
-      'user_id': uid,
-      'role': 'member',
+    await SupabaseConfig.client.from(SupabaseSchema.groupMembers).insert({
+      SupabaseSchema.colGroupId: groupId,
+      SupabaseSchema.colUserId: uid,
+      SupabaseSchema.colRole: 'member',
     });
   }
 
   Future<void> leaveGroup(String groupId) async {
     await SupabaseConfig.client.rpc(
-      'leave_group',
+      SupabaseSchema.leaveGroup,
       params: {'p_group_id': groupId},
     );
   }
 
   Future<void> inviteMember(String groupId, String userId) async {
     await SupabaseConfig.client.rpc(
-      'invite_member',
+      SupabaseSchema.inviteMember,
       params: {'p_group_id': groupId, 'p_user_id': userId},
     );
   }
 
   Future<void> kickMember(String groupId, String userId) async {
     await SupabaseConfig.client.rpc(
-      'kick_member',
+      SupabaseSchema.kickMember,
       params: {'p_group_id': groupId, 'p_user_id': userId},
     );
   }
 
   Future<void> transferAdmin(String groupId, String newAdminId) async {
     await SupabaseConfig.client.rpc(
-      'transfer_admin',
+      SupabaseSchema.transferAdmin,
       params: {'p_group_id': groupId, 'p_new_admin_id': newAdminId},
     );
   }
 
   Future<void> setMemberRole(String groupId, String userId, String role) async {
     await SupabaseConfig.client.rpc(
-      'set_member_role',
+      SupabaseSchema.setMemberRole,
       params: {'p_group_id': groupId, 'p_user_id': userId, 'p_role': role},
     );
   }
@@ -444,15 +445,15 @@ class SocialService {
   Future<Profile?> getUserProfile(String userId) async {
     try {
       final res = await SupabaseConfig.client
-          .from('profiles')
-          .select('id, display_name, avatar_url')
-          .eq('id', userId)
+          .from(SupabaseSchema.profiles)
+          .select('${SupabaseSchema.colId}, ${SupabaseSchema.colDisplayName}, ${SupabaseSchema.colAvatarUrl}')
+          .eq(SupabaseSchema.colId, userId)
           .single();
       final m = res as Map<String, dynamic>?;
       if (m == null) return null;
       final clean = Map<String, dynamic>.from(m);
-      clean['displayName'] = clean.remove('display_name');
-      clean['avatarUrl'] = clean.remove('avatar_url');
+      clean['displayName'] = clean.remove(SupabaseSchema.colDisplayName);
+      clean['avatarUrl'] = clean.remove(SupabaseSchema.colAvatarUrl);
       if (clean['avatarUrl'] != null) {
         clean['avatarUrl'] = SupabaseConfig.normalizeStorageUrl(clean['avatarUrl'] as String?);
       }

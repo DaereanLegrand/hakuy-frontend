@@ -15,6 +15,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/config/app_config.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
+import '../../../core/constants/shared_prefs_keys.dart';
 
 class OtpVerificationScreen extends ConsumerStatefulWidget {
   final String email;
@@ -43,8 +44,8 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
 
   static const int _maxAttempts = AppConfig.otpRateLimitMaxAttempts;
   static const int _cooldownSeconds = AppConfig.otpRateLimitCooldownSec;
-  static const String _prefAttemptsPrefix = 'otp_attempts_';
-  static const String _prefBlockedPrefix = 'otp_blocked_until_';
+  static const String _prefAttemptsPrefix = SharedPrefsKeys.otpAttemptsPrefix;
+  static const String _prefBlockedPrefix = SharedPrefsKeys.otpBlockedPrefix;
 
   int _attempts = 0;
   int? _blockedUntilEpochMs;

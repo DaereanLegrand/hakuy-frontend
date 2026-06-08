@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../../../core/constants/supabase_schema.dart';
 
 // ── Auth State ────────────────────────────────────────────────────────────────
 // [AUTH-001]
@@ -162,11 +163,11 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     if (user == null) return null;
     try {
       final profile = await SupabaseConfig.client
-          .from('profiles')
-          .select('onboarding_complete')
-          .eq('id', user.id)
+          .from(SupabaseSchema.profiles)
+          .select(SupabaseSchema.colOnboardingComplete)
+          .eq(SupabaseSchema.colId, user.id)
           .single();
-      return (profile['onboarding_complete'] as bool?) == true
+      return (profile[SupabaseSchema.colOnboardingComplete] as bool?) == true
           ? Routes.map
           : Routes.onboarding;
     } catch (_) {

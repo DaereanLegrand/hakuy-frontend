@@ -10,6 +10,7 @@ import '../../../shared/models/ride_item.dart';
 import '../../../shared/models/ride_stats.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../auth/providers/auth_provider.dart';
+import 'package:juega/core/constants/supabase_schema.dart';
 
 // [PROF-002]
 class ProfileScreenData {
@@ -53,9 +54,9 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
 
   Future<Profile> _fetchProfile(String userId) async {
     final res = await SupabaseConfig.client
-        .from('profiles')
+        .from(SupabaseSchema.profiles)
         .select()
-        .eq('id', userId)
+        .eq(SupabaseSchema.colId, userId)
         .single();
     final profile = Profile.fromJson(res);
     if (profile.avatarUrl != null) {
@@ -68,16 +69,16 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
 
   Future<RideStats> _fetchRideStats(String userId) async {
     final res = await SupabaseConfig.client
-        .from('rides')
-        .select('id, name, distance_m, duration_s, avg_speed_kmh, max_speed_kmh, elevation_gain_m, started_at, is_public, beast_mode_triggered, description')
-        .eq('user_id', userId)
-        .order('started_at', ascending: false)
+        .from(SupabaseSchema.rides)
+        .select('${SupabaseSchema.colId}, ${SupabaseSchema.colName}, ${SupabaseSchema.colDistanceM}, ${SupabaseSchema.colDurationS}, ${SupabaseSchema.colAvgSpeedKmh}, ${SupabaseSchema.colMaxSpeedKmh}, ${SupabaseSchema.colElevationGainM}, ${SupabaseSchema.colStartedAt}, ${SupabaseSchema.colIsPublic}, ${SupabaseSchema.colBeastModeTriggered}, ${SupabaseSchema.colDescription}')
+        .eq(SupabaseSchema.colUserId, userId)
+        .order(SupabaseSchema.colStartedAt, ascending: false)
         .limit(20);
 
     final countRes = await SupabaseConfig.client
-        .from('rides')
-        .select('id')
-        .eq('user_id', userId);
+        .from(SupabaseSchema.rides)
+        .select(SupabaseSchema.colId)
+        .eq(SupabaseSchema.colUserId, userId);
 
     final rows = res as List<dynamic>? ?? [];
     final typed = rows.map((r) => RideItem.fromJson(r as Map<String, dynamic>)).toList();
@@ -110,9 +111,9 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     state = AsyncLoading<ProfileScreenData>().copyWithPrevious(state);
     state = await AsyncValue.guard(() async {
       await SupabaseConfig.client
-          .from('profiles')
+          .from(SupabaseSchema.profiles)
           .update(updates)
-          .eq('id', user.id);
+          .eq(SupabaseSchema.colId, user.id);
       final current = state.valueOrNull!;
       final updatedProfile = Profile.fromJson({
         ...current.profile.toJson(),
@@ -140,14 +141,14 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     if (user == null) return;
     try {
       await SupabaseConfig.client
-          .from('social_feed')
+          .from(SupabaseSchema.socialFeed)
           .delete()
           .filter('payload->>ride_id', 'eq', rideId);
       await SupabaseConfig.client
-          .from('rides')
+          .from(SupabaseSchema.rides)
           .delete()
-          .eq('id', rideId)
-          .eq('user_id', user.id);
+          .eq(SupabaseSchema.colId, rideId)
+          .eq(SupabaseSchema.colUserId, user.id);
       await fetchRideStats();
     } catch (e) {
       state = AsyncError(e.toAppError(), StackTrace.current);
@@ -160,10 +161,10 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     if (user == null) return;
     try {
       await SupabaseConfig.client
-          .from('rides')
-          .update({'name': name, 'description': description})
-          .eq('id', rideId)
-          .eq('user_id', user.id);
+          .from(SupabaseSchema.rides)
+          .update({SupabaseSchema.colName: name, SupabaseSchema.colDescription: description})
+          .eq(SupabaseSchema.colId, rideId)
+          .eq(SupabaseSchema.colUserId, user.id);
       await fetchRideStats();
     } catch (e) {
       state = AsyncError(e.toAppError(), StackTrace.current);
@@ -178,14 +179,14 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     state = await AsyncValue.guard(() async {
       final path = '${user.id}/$fileName';
       await SupabaseConfig.client.storage
-          .from('avatars')
+          .from(SupabaseSchema.bucketAvatars)
           .uploadBinary(path, bytes, fileOptions: const FileOptions(upsert: true));
-      final rawUrl = SupabaseConfig.client.storage.from('avatars').getPublicUrl(path);
+      final rawUrl = SupabaseConfig.client.storage.from(SupabaseSchema.bucketAvatars).getPublicUrl(path);
       final publicUrl = SupabaseConfig.normalizeStorageUrl(rawUrl);
       await SupabaseConfig.client
-          .from('profiles')
-          .update({'avatar_url': publicUrl})
-          .eq('id', user.id);
+          .from(SupabaseSchema.profiles)
+          .update({SupabaseSchema.colAvatarUrl: publicUrl})
+          .eq(SupabaseSchema.colId, user.id);
       final current = state.valueOrNull!;
       return current.copyWith(
         profile: current.profile.copyWith(avatarUrl: publicUrl),

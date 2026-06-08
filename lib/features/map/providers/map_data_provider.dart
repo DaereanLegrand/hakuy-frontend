@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/supabase_schema.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/pit_stop.dart';
@@ -151,9 +152,9 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
   Future<List<PitStop>> _fetchPitStops() async {
     try {
       final res = await SupabaseConfig.client
-          .from('pit_stops')
+          .from(SupabaseSchema.pitStops)
           .select()
-          .eq('is_active', true)
+          .eq(SupabaseSchema.colIsActive, true)
           .limit(500);
 
       final rows = res as List<dynamic>? ?? [];
@@ -221,9 +222,9 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
       _log.info('_fetchPrismaCooldowns: querying for user ${user.id.substring(0, 8)}');
 
       final res = await SupabaseConfig.client
-          .from('user_prisma_collections')
-          .select('prisma_id, collected_at, respawn_hours')
-          .eq('user_id', user.id);
+          .from(SupabaseSchema.userPrismaCollections)
+          .select('${SupabaseSchema.colPrismaId}, ${SupabaseSchema.colCollectedAt}, ${SupabaseSchema.colRespawnHours}')
+          .eq(SupabaseSchema.colUserId, user.id);
 
       final rows = res as List<dynamic>? ?? [];
       _log.info('_fetchPrismaCooldowns: got ${rows.length} collection records from DB');
@@ -255,9 +256,9 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
   Future<List<PublicTrailSegment>> _fetchPublicTrails() async {
     try {
       final res = await SupabaseConfig.client
-          .from('public_trails')
+          .from(SupabaseSchema.publicTrails)
           .select()
-          .order('recorded_at', ascending: false)
+          .order(SupabaseSchema.colRecordedAt, ascending: false)
           .limit(2000);
 
       final rows = res as List<dynamic>? ?? [];
@@ -304,7 +305,7 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
     state = AsyncData(current.copyWith(prismaCooldowns: updatedCooldowns));
 
     try {
-      await SupabaseConfig.client.from('user_prisma_collections').upsert({
+      await SupabaseConfig.client.from(SupabaseSchema.userPrismaCollections).upsert({
         'user_id': user.id,
         'prisma_id': prismaId,
         'collected_at': collectedAt.toIso8601String(),

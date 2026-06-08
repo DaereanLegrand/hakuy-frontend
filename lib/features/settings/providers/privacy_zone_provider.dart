@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/supabase_schema.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/privacy_zone.dart';
@@ -18,10 +19,10 @@ class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
 
   Future<List<PrivacyZone>> _fetchZones(String userId) async {
     final res = await SupabaseConfig.client
-        .from('privacy_zones')
+        .from(SupabaseSchema.privacyZones)
         .select()
-        .eq('user_id', userId)
-        .order('created_at', ascending: true);
+        .eq(SupabaseSchema.colUserId, userId)
+        .order(SupabaseSchema.colCreatedAt, ascending: true);
 
     final rows = res as List<dynamic>? ?? [];
     final zones = rows.map((r) {
@@ -51,7 +52,7 @@ class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
     if (user == null) return false;
 
     try {
-      await SupabaseConfig.client.from('privacy_zones').insert({
+      await SupabaseConfig.client.from(SupabaseSchema.privacyZones).insert({
         'user_id': user.id,
         'name': name,
         'location': 'POINT($longitude $latitude)',
@@ -75,10 +76,10 @@ class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
 
     try {
       await SupabaseConfig.client
-          .from('privacy_zones')
+          .from(SupabaseSchema.privacyZones)
           .delete()
-          .eq('id', id)
-          .eq('user_id', user.id);
+          .eq(SupabaseSchema.colId, id)
+          .eq(SupabaseSchema.colUserId, user.id);
 
       ref.invalidateSelf();
       _log.info('Deleted privacy zone: $id');
