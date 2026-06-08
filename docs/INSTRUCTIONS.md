@@ -28,10 +28,18 @@ lib/                               # Flutter application source
 │   │   └── app_config.dart          # App configuration (OTP cooldowns, rate limits)
 │   ├── constants/
 │   │   └── app_constants.dart       # App-wide constants [CONST-*]
+│   ├── design_tokens/               # Design token system (spacing, radius, durations)
+│   │   ├── app_spacing.dart
+│   │   ├── app_radius.dart
+│   │   ├── app_durations.dart
+│   │   ├── app_elevation.dart
+│   │   └── app_icons.dart
+│   ├── extensions/
+│   │   └── juega_theme_context.dart # BuildContext extension (juegaColors, isDark)
 │   ├── router/
 │   │   └── app_router.dart          # GoRouter routes + auth guards
 │   ├── theme/
-│   │   ├── app_colors.dart          # Color palettes [COLOR-*]
+│   │   ├── app_colors.dart          # Color palettes [COLOR-*] + JuegaColorScheme
 │   │   ├── app_theme.dart           # ThemeData builders
 │   │   ├── app_typography.dart      # Text styles
 │   │   └── theme_provider.dart      # Theme state + persistence [THEME-*]

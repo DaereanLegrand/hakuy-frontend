@@ -79,6 +79,33 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 | `otpRateLimitCooldownSec` | `300` | Rate-limit block duration (seconds) — Timer-based live countdown |
 | `otpExpirySec` | `3600` | OTP code validity (seconds) — mirrors server-side `otp_expiry` in config.toml |
 
+## Design Token System (`lib/core/design_tokens/`)
+
+Centralized constants for UI spacing, radius, durations, elevations, and icon sizes. Eliminates hardcoded values (`EdgeInsets.all(16)`, `BorderRadius.circular(12)`) across all screen files.
+
+### Tokens
+
+| File | Class | Values |
+|------|-------|--------|
+| `app_spacing.dart` | `AppSpacing` | `none(0)`, `xs(4)`, `sm(8)`, `md(16)`, `lg(24)`, `xl(32)`, `xxl(48)` + semantic aliases (`screenHorizontal`, `cardPadding`, `buttonPadding`) |
+| `app_radius.dart` | `AppRadius` | `none(0)`, `xs(4)`, `sm(8)`, `md(12)`, `lg(16)`, `xl(20)`, `xxl(24)`, `full(999)` + semantic aliases (`button`, `card`, `bottomSheet`) |
+| `app_durations.dart` | `AppDurations` | `instant(50ms)`, `fast(150ms)`, `normal(300ms)`, `slow(500ms)`, `shimmer(2s)`, `splash(2200ms)` + prisma cooldown hours |
+| `app_elevation.dart` | `AppElevation` | `none`, `card`, `bottomNav` BoxShadow definitions |
+| `app_icons.dart` | `AppIconSizes` | `xs(12)`, `sm(16)`, `md(20)`, `lg(24)`, `xl(32)`, `xxl(48)`, `avatar(40)`, `avatarLarge(80)` |
+
+### Theme Context Extension
+
+`JuegaThemeContext` on `BuildContext` provides:
+- `context.isDark` — replaces `Theme.of(context).brightness == Brightness.dark`
+- `context.juegaColors` — returns `JuegaColorScheme` (light/dark), replaces `isDark ? JuegaColors.darkX : JuegaColors.lightX` ternaries
+- `context.juegaText` — shorthand for `Theme.of(context).textTheme`
+
+`JuegaColorScheme` (in `app_colors.dart`) bundles all theme colors into a single object:
+```dart
+JuegaColorScheme.light  // background, surface, primary, accent, border, textMuted, error, success
+JuegaColorScheme.dark   // same fields, dark values
+```
+
 ## Constants (`lib/core/constants/app_constants.dart` [CONST-*])
 
 `AppConstants` [CONST-000] is the centralized repository for all app-wide immutable configuration values.
@@ -102,7 +129,7 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 | `prismaRefreshThreshold` | `prismaViewRadius / 2` | Distance (m) player must move to trigger local prisma regeneration — derived from RADIUS [CONST-006B] |
 | `prismaCellSize` | `500.0` | World grid cell size (meters) for deterministic prisma cell addressing [CONST-006B] |
 | `prismaCollectRadiusMeters` | `50.0` | Max distance (m) between user and prisma to trigger collection [CONST-006C] |
-| `prismaCooldownBronce/Plata/OroHours` | `6` / `12` / `24` | Cooldown by rarity [CONST-007] |
+| `prismaCooldownBronce/Plata/OroHours` | `6` / `12` / `24` | Cooldown by rarity — moved to `AppDurations` [CONST-007] |
 | `defaultMapZoom` / `trackingMapZoom` | `15.0` / `17.0` | Map zoom levels [CONST-008] |
 | `defaultLatitude/Longitude` | `-16.3988` / `-71.5369` | Plaza de Armas, Arequipa [CONST-008] |
 | `defaultTimeObfuscationMinutes` | `30` | Default time obfuscation [CONST-009] |
