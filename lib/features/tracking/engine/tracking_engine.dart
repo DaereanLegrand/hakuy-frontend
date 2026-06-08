@@ -93,6 +93,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       _positionSub?.cancel();
       _barometerSub?.cancel();
       _timer?.cancel();
+      _emitTimer?.cancel();
     });
     return const TrackingState();
   }
@@ -131,6 +132,12 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   bool _beastModeEverTriggered = false;
   bool _processingNativePositions = false;
 
+  // [OPT-012] Mutable point buffer — O(1) append per GPS tick, periodic snapshot to state
+  final List<TrackPoint> _pointBuffer = [];
+  Timer? _emitTimer;
+  static const Duration _emitInterval = Duration(seconds: 5);
+  static const int _emitThreshold = 50;
+
   // [TRACK-008] startTracking — initializes GPS stream (bestForNavigation, 5m filter), barometer stream (non-fatal if unavailable), 1s elapsed timer, and sync-logging checkpoint each step.
   Future<void> startTracking() async {
     _log.sync('startTracking() entry');
@@ -158,6 +165,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _beastModeEverTriggered = false;
     _kalmanSeeded = false;
     _speedTimeWindow.clear();
+    _pointBuffer.clear();
     _lat = 0; _lng = 0;
 
     // Mark in-progress locally
@@ -228,6 +236,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         _log.warn('Background service start failed (tracking continues): $e');
       }
 
+      _startEmitTimer();
       _log.sync('startTracking() — all streams started successfully');
     } catch (e) {
       _log.error('Failed to start streams: $e');
@@ -277,10 +286,10 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _log.info('Speed window: ${_speedTimeWindow.length} entries, smooth=$smoothSpeed');
     if (smoothSpeed > _maxSpeedKmh) _maxSpeedKmh = smoothSpeed;
 
-    // Slope from barometer
+    // Slope from barometer — use _pointBuffer instead of prevState.points
     double slope = 0;
-    if (prevState.points.isNotEmpty && _lastAltitude != 0) {
-      final lastPt = prevState.points.last;
+    if (_pointBuffer.isNotEmpty && _lastAltitude != 0) {
+      final lastPt = _pointBuffer.last;
       final dx = Geolocator.distanceBetween(lastPt.latitude, lastPt.longitude, _lat, _lng);
       if (dx > 1) {
         final dh = _currentAltitude - _lastAltitude;
@@ -309,9 +318,10 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       ref.read(themeProvider.notifier).setBeastMode(isBeast);
     }
 
+    // Distance delta — use _pointBuffer for accurate last-point reference
     double newDist = prevState.distanceMeters;
-    if (prevState.points.isNotEmpty) {
-      final last = prevState.points.last;
+    if (_pointBuffer.isNotEmpty) {
+      final last = _pointBuffer.last;
       final delta = Geolocator.distanceBetween(last.latitude, last.longitude, _lat, _lng);
       newDist += delta;
       _log.info('Distance delta=${delta.toStringAsFixed(1)}m total=${newDist.toStringAsFixed(1)}m');
@@ -322,13 +332,20 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       speedKmh: smoothSpeed, slopePct: slope, intensity: intensity, timestamp: timestamp,
     );
 
+    _pointBuffer.add(point);
+
+    // [OPT-012] Live stats update every tick — points unchanged (keep last snapshot)
     state = AsyncData(prevState.copyWith(
-      points: [...prevState.points, point],
       currentSpeedKmh: smoothSpeed, currentSlopePct: slope,
       currentIntensity: intensity, distanceMeters: newDist,
       currentAltitude: _currentAltitude,
       beastModeActive: isBeast,
     ));
+
+    // [OPT-012] Snapshot points to state on threshold
+    if (_pointBuffer.length % _emitThreshold == 0) {
+      _emitState();
+    }
   }
 
   // [TRACK-024] _processNativePositions — polls the native iOS location buffer and delegates each point to _processRawPosition.
@@ -350,10 +367,29 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     });
   }
 
+  // [OPT-012] _emitState — snapshots _pointBuffer into state.points. Called periodically (5s timer), on threshold (50 points), on pause, and on stop.
+  void _emitState() {
+    if (_pointBuffer.isEmpty) return;
+    final current = state.valueOrNull;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(
+      points: List.unmodifiable(_pointBuffer),
+    ));
+  }
+
+  // [OPT-012] _startEmitTimer — starts the periodic timer for batched point snapshots.
+  void _startEmitTimer() {
+    _emitTimer?.cancel();
+    _emitTimer = Timer.periodic(_emitInterval, (_) => _emitState());
+  }
+
   // [TRACK-010] pauseTracking / resumeTracking — toggles status between active and paused. Accumulates elapsed correctly by tracking _accumulatedElapsed and _lastResumeTime.
   void pauseTracking() {
     final current = state.valueOrNull;
     if (current == null) return;
+    _emitTimer?.cancel();
+    _emitTimer = null;
+    _emitState();
     _accumulatedElapsed = current.elapsed;
     state = AsyncData(current.copyWith(status: TrackingStatus.paused));
   }
@@ -361,16 +397,19 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _lastResumeTime = DateTime.now();
     final current = state.valueOrNull;
     if (current == null) return;
+    _startEmitTimer();
     state = AsyncData(current.copyWith(status: TrackingStatus.active));
   }
 
-  // [TRACK-011] stopTracking — cancels all streams, computes RideSummary from in-memory points, disables Beast Mode, clears tracking_in_progress pref.
+  // [TRACK-011] stopTracking — cancels all streams, computes RideSummary from _pointBuffer, disables Beast Mode, clears tracking_in_progress pref.
   Future<void> stopTracking() async {
-    _log.info('Stopping, points count=${state.valueOrNull?.points.length ?? 0}');
+    _log.info('Stopping, points count=${_pointBuffer.length}');
 
     await _positionSub?.cancel();
     await _barometerSub?.cancel();
     _timer?.cancel();
+    _emitTimer?.cancel();
+    _emitTimer = null;
 
     if (Platform.isIOS) {
       await IosLocationService.stop();
@@ -385,14 +424,17 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       }
     }
 
+    // [OPT-012] Final snapshot before computing RideSummary
+    _emitState();
+
     final endedAt = DateTime.now();
     final current = state.valueOrNull;
     if (current == null) return;
 
-    final avgSpeed = current.points.isEmpty ? 0.0
-        : current.points.map((p) => p.speedKmh).reduce((a, b) => a + b) / current.points.length;
+    final avgSpeed = _pointBuffer.isEmpty ? 0.0
+        : _pointBuffer.map((p) => p.speedKmh).reduce((a, b) => a + b) / _pointBuffer.length;
 
-    if (current.points.isNotEmpty) {
+    if (_pointBuffer.isNotEmpty) {
       state = AsyncData(current.copyWith(lastRide: RideSummary(
         distanceMeters: current.distanceMeters,
         durationSeconds: current.elapsed.inSeconds,
@@ -402,11 +444,12 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         beastModeTriggered: _beastModeEverTriggered,
         startedAt: _startedAt!,
         endedAt: endedAt,
-        points: List.from(current.points),
+        points: List.from(_pointBuffer),
       )));
       _log.info('lastRide computed: dist=${current.distanceMeters}m');
     }
 
+    _pointBuffer.clear();
     _speedTimeWindow.clear();
     ref.read(themeProvider.notifier).setBeastMode(false);
 
