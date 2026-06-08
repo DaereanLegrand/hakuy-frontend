@@ -14,7 +14,7 @@ class TrackPoint with _$TrackPoint {
     @JsonKey(name: 'speed_kmh') required double speedKmh,
     @JsonKey(name: 'slope_pct') required double slopePct,
     @Default(0.0) double intensity,
-    required DateTime timestamp,
+    @JsonKey(name: 'recorded_at') required DateTime timestamp,
   }) = _TrackPoint;
 
   factory TrackPoint.fromJson(Map<String, dynamic> json) =>

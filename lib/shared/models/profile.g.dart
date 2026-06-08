@@ -18,7 +18,8 @@ _$ProfileImpl _$$ProfileImplFromJson(Map<String, dynamic> json) =>
       themePreference: json['theme_preference'] as String? ?? 'auto',
       timeObfuscationMinutes:
           (json['time_obfuscation_minutes'] as num?)?.toInt() ?? 30,
-      isPublicByDefault: json['is_public_by_default'] as bool? ?? false,
+      isPublicByDefault:
+          json['is_public_by_default'] as String? ?? 'ask_every_time',
       onboardingComplete: json['onboarding_complete'] as bool? ?? false,
       createdAt: json['created_at'] == null
           ? null

@@ -28,6 +28,7 @@ mixin _$TrackPoint {
   @JsonKey(name: 'slope_pct')
   double get slopePct => throw _privateConstructorUsedError;
   double get intensity => throw _privateConstructorUsedError;
+  @JsonKey(name: 'recorded_at')
   DateTime get timestamp => throw _privateConstructorUsedError;
 
   /// Serializes this TrackPoint to a JSON map.
@@ -53,7 +54,7 @@ abstract class $TrackPointCopyWith<$Res> {
       @JsonKey(name: 'speed_kmh') double speedKmh,
       @JsonKey(name: 'slope_pct') double slopePct,
       double intensity,
-      DateTime timestamp});
+      @JsonKey(name: 'recorded_at') DateTime timestamp});
 }
 
 /// @nodoc
@@ -127,7 +128,7 @@ abstract class _$$TrackPointImplCopyWith<$Res>
       @JsonKey(name: 'speed_kmh') double speedKmh,
       @JsonKey(name: 'slope_pct') double slopePct,
       double intensity,
-      DateTime timestamp});
+      @JsonKey(name: 'recorded_at') DateTime timestamp});
 }
 
 /// @nodoc
@@ -194,7 +195,7 @@ class _$TrackPointImpl implements _TrackPoint {
       @JsonKey(name: 'speed_kmh') required this.speedKmh,
       @JsonKey(name: 'slope_pct') required this.slopePct,
       this.intensity = 0.0,
-      required this.timestamp});
+      @JsonKey(name: 'recorded_at') required this.timestamp});
 
   factory _$TrackPointImpl.fromJson(Map<String, dynamic> json) =>
       _$$TrackPointImplFromJson(json);
@@ -216,6 +217,7 @@ class _$TrackPointImpl implements _TrackPoint {
   @JsonKey()
   final double intensity;
   @override
+  @JsonKey(name: 'recorded_at')
   final DateTime timestamp;
 
   @override
@@ -267,13 +269,14 @@ class _$TrackPointImpl implements _TrackPoint {
 
 abstract class _TrackPoint implements TrackPoint {
   const factory _TrackPoint(
-      {required final double latitude,
-      required final double longitude,
-      final double altitude,
-      @JsonKey(name: 'speed_kmh') required final double speedKmh,
-      @JsonKey(name: 'slope_pct') required final double slopePct,
-      final double intensity,
-      required final DateTime timestamp}) = _$TrackPointImpl;
+          {required final double latitude,
+          required final double longitude,
+          final double altitude,
+          @JsonKey(name: 'speed_kmh') required final double speedKmh,
+          @JsonKey(name: 'slope_pct') required final double slopePct,
+          final double intensity,
+          @JsonKey(name: 'recorded_at') required final DateTime timestamp}) =
+      _$TrackPointImpl;
 
   factory _TrackPoint.fromJson(Map<String, dynamic> json) =
       _$TrackPointImpl.fromJson;
@@ -293,6 +296,7 @@ abstract class _TrackPoint implements TrackPoint {
   @override
   double get intensity;
   @override
+  @JsonKey(name: 'recorded_at')
   DateTime get timestamp;
 
   /// Create a copy of TrackPoint

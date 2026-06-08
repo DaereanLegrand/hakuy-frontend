@@ -14,7 +14,7 @@ _$TrackPointImpl _$$TrackPointImplFromJson(Map<String, dynamic> json) =>
       speedKmh: (json['speed_kmh'] as num).toDouble(),
       slopePct: (json['slope_pct'] as num).toDouble(),
       intensity: (json['intensity'] as num?)?.toDouble() ?? 0.0,
-      timestamp: DateTime.parse(json['timestamp'] as String),
+      timestamp: DateTime.parse(json['recorded_at'] as String),
     );
 
 Map<String, dynamic> _$$TrackPointImplToJson(_$TrackPointImpl instance) =>
@@ -25,5 +25,5 @@ Map<String, dynamic> _$$TrackPointImplToJson(_$TrackPointImpl instance) =>
       'speed_kmh': instance.speedKmh,
       'slope_pct': instance.slopePct,
       'intensity': instance.intensity,
-      'timestamp': instance.timestamp.toIso8601String(),
+      'recorded_at': instance.timestamp.toIso8601String(),
     };

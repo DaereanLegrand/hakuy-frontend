@@ -72,7 +72,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent> {
           .order(SupabaseSchema.colCreatedAt);
       if (mounted) {
         final urls = (photos as List<dynamic>?)
-            ?.map((p) => (p as Map<String, dynamic>)['photo_url'] as String)
+            ?.map((p) => (p as Map<String, dynamic>)[SupabaseSchema.colPhotoUrl] as String)
             .toList() ?? [];
         setState(() { _photoUrls = urls; });
       }

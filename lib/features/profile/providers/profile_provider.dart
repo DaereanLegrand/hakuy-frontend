@@ -108,19 +108,20 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
   Future<void> updateProfile(Map<String, dynamic> updates) async {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
+    final current = state.valueOrNull;
+    if (current == null) return;
     state = AsyncLoading<ProfileScreenData>().copyWithPrevious(state);
     state = await AsyncValue.guard(() async {
       await SupabaseConfig.client
           .from(SupabaseSchema.profiles)
           .update(updates)
           .eq(SupabaseSchema.colId, user.id);
-      final current = state.valueOrNull!;
       final updatedProfile = current.profile.copyWith(
         displayName: updates[SupabaseSchema.colDisplayName] as String?,
         avatarUrl: updates[SupabaseSchema.colAvatarUrl] as String?,
         activityType: updates[SupabaseSchema.colActivityType] as String? ?? current.profile.activityType,
         themePreference: updates[SupabaseSchema.colThemePreference] as String? ?? current.profile.themePreference,
-        isPublicByDefault: updates[SupabaseSchema.colIsPublicByDefault] as bool? ?? current.profile.isPublicByDefault,
+        isPublicByDefault: updates[SupabaseSchema.colIsPublicByDefault] as String? ?? current.profile.isPublicByDefault,
         timeObfuscationMinutes: updates[SupabaseSchema.colTimeObfuscationMinutes] as int? ?? current.profile.timeObfuscationMinutes,
         onboardingComplete: updates[SupabaseSchema.colOnboardingComplete] as bool? ?? current.profile.onboardingComplete,
       );
@@ -180,6 +181,8 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
   Future<void> uploadAvatar(String fileName, Uint8List bytes) async {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
+    final current = state.valueOrNull;
+    if (current == null) return;
     state = AsyncLoading<ProfileScreenData>().copyWithPrevious(state);
     state = await AsyncValue.guard(() async {
       final path = '${user.id}/$fileName';
@@ -192,7 +195,6 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
           .from(SupabaseSchema.profiles)
           .update({SupabaseSchema.colAvatarUrl: publicUrl})
           .eq(SupabaseSchema.colId, user.id);
-      final current = state.valueOrNull!;
       return current.copyWith(
         profile: current.profile.copyWith(avatarUrl: publicUrl),
       );

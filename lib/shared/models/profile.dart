@@ -17,7 +17,7 @@ class Profile with _$Profile {
     @JsonKey(name: 'prisma_shards') @Default(0) int prismaShards,
     @JsonKey(name: 'theme_preference') @Default('auto') String themePreference,
     @JsonKey(name: 'time_obfuscation_minutes') @Default(30) int timeObfuscationMinutes,
-    @JsonKey(name: 'is_public_by_default') @Default(false) bool isPublicByDefault,
+    @JsonKey(name: 'is_public_by_default') @Default('ask_every_time') String isPublicByDefault,
     @JsonKey(name: 'onboarding_complete') @Default(false) bool onboardingComplete,
     @JsonKey(name: 'created_at') DateTime? createdAt,
   }) = _Profile;

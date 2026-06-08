@@ -24,7 +24,9 @@ mixin _$PrivacyZone {
   String get name => throw _privateConstructorUsedError;
   double get latitude => throw _privateConstructorUsedError;
   double get longitude => throw _privateConstructorUsedError;
+  @JsonKey(name: 'radius_m')
   double get radiusM => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_active')
   bool get isActive => throw _privateConstructorUsedError;
 
   /// Serializes this PrivacyZone to a JSON map.
@@ -48,8 +50,8 @@ abstract class $PrivacyZoneCopyWith<$Res> {
       String name,
       double latitude,
       double longitude,
-      double radiusM,
-      bool isActive});
+      @JsonKey(name: 'radius_m') double radiusM,
+      @JsonKey(name: 'is_active') bool isActive});
 }
 
 /// @nodoc
@@ -116,8 +118,8 @@ abstract class _$$PrivacyZoneImplCopyWith<$Res>
       String name,
       double latitude,
       double longitude,
-      double radiusM,
-      bool isActive});
+      @JsonKey(name: 'radius_m') double radiusM,
+      @JsonKey(name: 'is_active') bool isActive});
 }
 
 /// @nodoc
@@ -177,8 +179,8 @@ class _$PrivacyZoneImpl implements _PrivacyZone {
       required this.name,
       required this.latitude,
       required this.longitude,
-      this.radiusM = 100.0,
-      this.isActive = true});
+      @JsonKey(name: 'radius_m') this.radiusM = 100.0,
+      @JsonKey(name: 'is_active') this.isActive = true});
 
   factory _$PrivacyZoneImpl.fromJson(Map<String, dynamic> json) =>
       _$$PrivacyZoneImplFromJson(json);
@@ -192,10 +194,10 @@ class _$PrivacyZoneImpl implements _PrivacyZone {
   @override
   final double longitude;
   @override
-  @JsonKey()
+  @JsonKey(name: 'radius_m')
   final double radiusM;
   @override
-  @JsonKey()
+  @JsonKey(name: 'is_active')
   final bool isActive;
 
   @override
@@ -246,8 +248,8 @@ abstract class _PrivacyZone implements PrivacyZone {
       required final String name,
       required final double latitude,
       required final double longitude,
-      final double radiusM,
-      final bool isActive}) = _$PrivacyZoneImpl;
+      @JsonKey(name: 'radius_m') final double radiusM,
+      @JsonKey(name: 'is_active') final bool isActive}) = _$PrivacyZoneImpl;
 
   factory _PrivacyZone.fromJson(Map<String, dynamic> json) =
       _$PrivacyZoneImpl.fromJson;
@@ -261,8 +263,10 @@ abstract class _PrivacyZone implements PrivacyZone {
   @override
   double get longitude;
   @override
+  @JsonKey(name: 'radius_m')
   double get radiusM;
   @override
+  @JsonKey(name: 'is_active')
   bool get isActive;
 
   /// Create a copy of PrivacyZone

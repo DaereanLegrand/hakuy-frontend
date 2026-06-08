@@ -38,7 +38,7 @@ mixin _$Profile {
   @JsonKey(name: 'time_obfuscation_minutes')
   int get timeObfuscationMinutes => throw _privateConstructorUsedError;
   @JsonKey(name: 'is_public_by_default')
-  bool get isPublicByDefault => throw _privateConstructorUsedError;
+  String get isPublicByDefault => throw _privateConstructorUsedError;
   @JsonKey(name: 'onboarding_complete')
   bool get onboardingComplete => throw _privateConstructorUsedError;
   @JsonKey(name: 'created_at')
@@ -68,7 +68,7 @@ abstract class $ProfileCopyWith<$Res> {
       @JsonKey(name: 'prisma_shards') int prismaShards,
       @JsonKey(name: 'theme_preference') String themePreference,
       @JsonKey(name: 'time_obfuscation_minutes') int timeObfuscationMinutes,
-      @JsonKey(name: 'is_public_by_default') bool isPublicByDefault,
+      @JsonKey(name: 'is_public_by_default') String isPublicByDefault,
       @JsonKey(name: 'onboarding_complete') bool onboardingComplete,
       @JsonKey(name: 'created_at') DateTime? createdAt});
 }
@@ -141,7 +141,7 @@ class _$ProfileCopyWithImpl<$Res, $Val extends Profile>
       isPublicByDefault: null == isPublicByDefault
           ? _value.isPublicByDefault
           : isPublicByDefault // ignore: cast_nullable_to_non_nullable
-              as bool,
+              as String,
       onboardingComplete: null == onboardingComplete
           ? _value.onboardingComplete
           : onboardingComplete // ignore: cast_nullable_to_non_nullable
@@ -171,7 +171,7 @@ abstract class _$$ProfileImplCopyWith<$Res> implements $ProfileCopyWith<$Res> {
       @JsonKey(name: 'prisma_shards') int prismaShards,
       @JsonKey(name: 'theme_preference') String themePreference,
       @JsonKey(name: 'time_obfuscation_minutes') int timeObfuscationMinutes,
-      @JsonKey(name: 'is_public_by_default') bool isPublicByDefault,
+      @JsonKey(name: 'is_public_by_default') String isPublicByDefault,
       @JsonKey(name: 'onboarding_complete') bool onboardingComplete,
       @JsonKey(name: 'created_at') DateTime? createdAt});
 }
@@ -242,7 +242,7 @@ class __$$ProfileImplCopyWithImpl<$Res>
       isPublicByDefault: null == isPublicByDefault
           ? _value.isPublicByDefault
           : isPublicByDefault // ignore: cast_nullable_to_non_nullable
-              as bool,
+              as String,
       onboardingComplete: null == onboardingComplete
           ? _value.onboardingComplete
           : onboardingComplete // ignore: cast_nullable_to_non_nullable
@@ -269,7 +269,8 @@ class _$ProfileImpl implements _Profile {
       @JsonKey(name: 'theme_preference') this.themePreference = 'auto',
       @JsonKey(name: 'time_obfuscation_minutes')
       this.timeObfuscationMinutes = 30,
-      @JsonKey(name: 'is_public_by_default') this.isPublicByDefault = false,
+      @JsonKey(name: 'is_public_by_default')
+      this.isPublicByDefault = 'ask_every_time',
       @JsonKey(name: 'onboarding_complete') this.onboardingComplete = false,
       @JsonKey(name: 'created_at') this.createdAt});
 
@@ -304,7 +305,7 @@ class _$ProfileImpl implements _Profile {
   final int timeObfuscationMinutes;
   @override
   @JsonKey(name: 'is_public_by_default')
-  final bool isPublicByDefault;
+  final String isPublicByDefault;
   @override
   @JsonKey(name: 'onboarding_complete')
   final bool onboardingComplete;
@@ -391,7 +392,7 @@ abstract class _Profile implements Profile {
       @JsonKey(name: 'theme_preference') final String themePreference,
       @JsonKey(name: 'time_obfuscation_minutes')
       final int timeObfuscationMinutes,
-      @JsonKey(name: 'is_public_by_default') final bool isPublicByDefault,
+      @JsonKey(name: 'is_public_by_default') final String isPublicByDefault,
       @JsonKey(name: 'onboarding_complete') final bool onboardingComplete,
       @JsonKey(name: 'created_at') final DateTime? createdAt}) = _$ProfileImpl;
 
@@ -425,7 +426,7 @@ abstract class _Profile implements Profile {
   int get timeObfuscationMinutes;
   @override
   @JsonKey(name: 'is_public_by_default')
-  bool get isPublicByDefault;
+  String get isPublicByDefault;
   @override
   @JsonKey(name: 'onboarding_complete')
   bool get onboardingComplete;

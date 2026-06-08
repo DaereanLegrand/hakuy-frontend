@@ -12,8 +12,8 @@ _$PrivacyZoneImpl _$$PrivacyZoneImplFromJson(Map<String, dynamic> json) =>
       name: json['name'] as String,
       latitude: (json['latitude'] as num).toDouble(),
       longitude: (json['longitude'] as num).toDouble(),
-      radiusM: (json['radiusM'] as num?)?.toDouble() ?? 100.0,
-      isActive: json['isActive'] as bool? ?? true,
+      radiusM: (json['radius_m'] as num?)?.toDouble() ?? 100.0,
+      isActive: json['is_active'] as bool? ?? true,
     );
 
 Map<String, dynamic> _$$PrivacyZoneImplToJson(_$PrivacyZoneImpl instance) =>
@@ -22,6 +22,6 @@ Map<String, dynamic> _$$PrivacyZoneImplToJson(_$PrivacyZoneImpl instance) =>
       'name': instance.name,
       'latitude': instance.latitude,
       'longitude': instance.longitude,
-      'radiusM': instance.radiusM,
-      'isActive': instance.isActive,
+      'radius_m': instance.radiusM,
+      'is_active': instance.isActive,
     };

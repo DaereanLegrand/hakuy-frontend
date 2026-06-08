@@ -145,7 +145,10 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
 
   Future<void> fetchCooldowns() async {
     final cooldowns = await _fetchPrismaCooldowns();
-    state = AsyncData(state.valueOrNull!.copyWith(prismaCooldowns: cooldowns));
+    final current = state.valueOrNull;
+    if (current != null) {
+      state = AsyncData(current.copyWith(prismaCooldowns: cooldowns));
+    }
   }
 
   // [MAPD-012] _fetchPitStops — queries active pit stops from Supabase.
@@ -193,7 +196,10 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
       return d <= AppConstants.prismaViewRadius;
     }).toList();
 
-    state = AsyncData(state.valueOrNull!.copyWith(prismas: visible));
+    final current = state.valueOrNull;
+    if (current != null) {
+      state = AsyncData(current.copyWith(prismas: visible));
+    }
   }
 
   // [MAPD-013C] refreshPublicTrailsIfNeeded — loads public trails once on first GPS fix.
@@ -295,7 +301,11 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
 
     final collectedAt = DateTime.now().toUtc();
 
-    final current = state.valueOrNull!;
+    final current = state.valueOrNull;
+    if (current == null) {
+      _collecting.remove(prismaId);
+      return false;
+    }
     final updatedCooldowns = Map<String, PrismaCooldown>.from(current.prismaCooldowns);
     updatedCooldowns[prismaId] = PrismaCooldown(
       prismaId: prismaId,
@@ -322,9 +332,11 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
       return true;
     } catch (e) {
       _log.error('collectPrisma DB error: $e');
-      final reverted = Map<String, PrismaCooldown>.from(state.valueOrNull!.prismaCooldowns);
+      final reverted = Map<String, PrismaCooldown>.from(state.valueOrNull?.prismaCooldowns ?? {});
       reverted.remove(prismaId);
-      state = AsyncData(state.valueOrNull!.copyWith(prismaCooldowns: reverted));
+      if (state.valueOrNull != null) {
+        state = AsyncData(state.valueOrNull!.copyWith(prismaCooldowns: reverted));
+      }
       return false;
     } finally {
       _collecting.remove(prismaId);

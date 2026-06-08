@@ -31,24 +31,20 @@ class SocialService {
     try {
       final res = await SupabaseConfig.client
           .from(SupabaseSchema.friendships)
-          .select('${SupabaseSchema.colId}, ${SupabaseSchema.colRequesterId}, ${SupabaseSchema.colAddresseeId}, ${SupabaseSchema.colFriendshipStatus}')
+          .select(SupabaseSchema.colFriendshipStatus)
           .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
           .or('${SupabaseSchema.colRequesterId}.eq.$userId,${SupabaseSchema.colAddresseeId}.eq.$userId');
       final rows = res as List<dynamic>? ?? [];
-      _log.info('getFriendshipStatus rows: ${rows.length} for uid=$uid userId=$userId');
       if (rows.isEmpty) return null;
       final bothMatch = rows.where((r) {
         final m = r as Map<String, dynamic>;
         return (m[SupabaseSchema.colRequesterId] == uid && m[SupabaseSchema.colAddresseeId] == userId) ||
             (m[SupabaseSchema.colRequesterId] == userId && m[SupabaseSchema.colAddresseeId] == uid);
       });
-      _log.info('getFriendshipStatus bothMatch: ${bothMatch.length}');
       if (bothMatch.isEmpty) return null;
       final status = bothMatch.first[SupabaseSchema.colFriendshipStatus] as String?;
-      _log.info('getFriendshipStatus status: $status');
       return _parseStatus(status);
     } catch (e) {
-      _log.error('getFriendshipStatus error: $e');
       return null;
     }
   }
@@ -300,9 +296,8 @@ class SocialService {
       final m = res;
       final members = m[SupabaseSchema.groupMembers] as List<dynamic>? ?? [];
       final role = members.isNotEmpty ? (members.first as Map)[SupabaseSchema.colRole] as String? : null;
-      final clean = Map<String, dynamic>.from(m);
-      if (role != null) clean['my_role'] = role;
-      return VGroup.fromJson(clean);
+      if (role != null) m['my_role'] = role;
+      return VGroup.fromJson(m);
     } catch (_) {
       return null;
     }
@@ -323,9 +318,8 @@ class SocialService {
       return rows.map((m) {
         final gm = (m[SupabaseSchema.groupMembers] as List<dynamic>?)?.first;
         final role = gm != null ? (gm as Map)[SupabaseSchema.colRole] as String? : null;
-        final clean = Map<String, dynamic>.from(m);
-        if (role != null) clean['my_role'] = role;
-        return VGroup.fromJson(clean);
+        if (role != null) m['my_role'] = role;
+        return VGroup.fromJson(m);
       }).toList();
     } catch (e) {
       _log.error('getMyGroups error: $e');
@@ -342,12 +336,11 @@ class SocialService {
       final rows = _cleanRows(res as List<dynamic>? ?? []);
       return rows.map((m) {
         final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
-        final clean = Map<String, dynamic>.from(m);
         if (profile != null) {
-          clean['username'] ??= profile[SupabaseSchema.colDisplayName];
-          clean[SupabaseSchema.colAvatarUrl] ??= profile[SupabaseSchema.colAvatarUrl];
+          m['username'] ??= profile[SupabaseSchema.colDisplayName];
+          m[SupabaseSchema.colAvatarUrl] ??= profile[SupabaseSchema.colAvatarUrl];
         }
-        return GroupMember.fromJson(clean);
+        return GroupMember.fromJson(m);
       }).toList();
     } catch (e) {
       _log.error('getGroupMembers error: $e');
@@ -379,9 +372,8 @@ class SocialService {
       _log.info('getGroupInvites raw: $rows');
       return rows.map((m) {
         final group = m[SupabaseSchema.groups] as Map<String, dynamic>?;
-        final clean = Map<String, dynamic>.from(m);
-        clean['group_name'] = group?[SupabaseSchema.colName] as String? ?? '';
-        return GroupInvite.fromJson(clean);
+        m['group_name'] = group?[SupabaseSchema.colName] as String? ?? '';
+        return GroupInvite.fromJson(m);
       }).toList();
     } catch (e) {
       _log.error('getGroupInvites error: $e');
@@ -455,7 +447,7 @@ class SocialService {
       final profile = Profile.fromJson(m);
       if (profile.avatarUrl != null) {
         return profile.copyWith(
-          avatarUrl: SupabaseConfig.normalizeStorageUrl(profile.avatarUrl!),
+          avatarUrl: SupabaseConfig.normalizeStorageUrl(profile.avatarUrl),
         );
       }
       return profile;
