@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
@@ -62,7 +63,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.logExportError(e.toString()))),
+          SnackBar(content: Text(l10n.logExportError(e.toAppError().message))),
         );
       }
     }
@@ -107,7 +108,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.logClearError(e.toString()))),
+          SnackBar(content: Text(l10n.logClearError(e.toAppError().message))),
         );
       }
     }

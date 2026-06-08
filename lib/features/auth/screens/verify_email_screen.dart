@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -266,7 +267,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
           });
           _startCooldownTimer();
         } else {
-          setState(() => _error = e.toString());
+          setState(() => _error = e.toAppError().message);
         }
       }
     } finally {

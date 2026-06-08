@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
@@ -82,7 +83,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       } else if (AuthNotifier.isInvalidCredentialsError(e)) {
         setState(() => _error = l10n.invalidCredentials);
       } else {
-        setState(() => _error = e.toString());
+        setState(() => _error = e.toAppError().message);
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -95,7 +96,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(authProvider.notifier).signInWithGoogle();
       await _routeAfterAuth();
     } catch (e) {
-      setState(() => _error = e.toString());
+      setState(() => _error = e.toAppError().message);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -107,7 +108,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(authProvider.notifier).signInWithApple();
       await _routeAfterAuth();
     } catch (e) {
-      setState(() => _error = e.toString());
+      setState(() => _error = e.toAppError().message);
     } finally {
       if (mounted) setState(() => _loading = false);
     }

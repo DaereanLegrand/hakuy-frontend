@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../errors/app_error.dart';
 
@@ -6,7 +8,21 @@ extension ObjectX on Object {
     if (this is AppError) return this as AppError;
 
     if (this is AuthException) {
-      final msg = (this as AuthException).message.toLowerCase();
+      final authErr = this as AuthException;
+      final code = authErr.code;
+      final msg = authErr.message.toLowerCase();
+
+      if (code == 'over_request_rate_limit' ||
+          code == 'over_email_send_rate_limit' ||
+          code == 'over_sms_send_rate_limit') {
+        return const RateLimitError();
+      }
+      if (code == 'invalid_credentials') {
+        return const ValidationError('credenciales', 'Correo o contraseña inválidos');
+      }
+      if (code == 'otp_expired') {
+        return const ValidationError('código', 'El código ha expirado');
+      }
       if (msg.contains('jwt') || msg.contains('token')) {
         return const UnauthorizedError();
       }
@@ -27,6 +43,10 @@ extension ObjectX on Object {
 
     if (this is FormatException) {
       return const ValidationError('data', 'Formato inválido');
+    }
+
+    if (this is SocketException || this is HttpException) {
+      return const NetworkError();
     }
 
     return ServerError(toString());

@@ -48,6 +48,17 @@ class PermissionError extends AppError {
   String? get code => 'permission';
 }
 
+class RateLimitError extends AppError {
+  const RateLimitError([this.retryAfter]);
+  final Duration? retryAfter;
+  @override
+  String get message => retryAfter != null
+      ? 'Demasiados intentos. Intenta de nuevo en ${retryAfter!.inMinutes} minutos.'
+      : 'Demasiados intentos. Intenta de nuevo más tarde.';
+  @override
+  String? get code => 'rate_limit';
+}
+
 class NotFoundError extends AppError {
   const NotFoundError(this.resource);
   final String resource;

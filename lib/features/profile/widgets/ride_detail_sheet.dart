@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
@@ -10,6 +11,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../../shared/widgets/premium_card.dart';
+import '../../../shared/widgets/juega_error_view.dart';
 import '../../../features/social/widgets/ride_route_preview.dart';
 import '../providers/profile_provider.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
@@ -72,7 +74,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent> {
         setState(() { _photoUrls = urls; });
       }
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); });
+      if (mounted) setState(() { _error = e.toAppError().message; });
     }
     if (mounted) setState(() { _loading = false; });
   }
@@ -102,7 +104,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent> {
                   ),
                 )
               : _error != null
-                  ? _ErrorView(error: _error!, onRetry: _fetch, colors: colors)
+                  ? JuegaErrorView(message: _error!, onRetry: _fetch)
                   : _ride == null
                       ? _NotFoundView(colors: colors)
                       : _RideContent(
@@ -330,26 +332,6 @@ void _showFullScreenImage(BuildContext context, List<String> urls, int initial) 
       ),
     ),
   );
-}
-
-class _ErrorView extends StatelessWidget {
-  final String error;
-  final VoidCallback onRetry;
-  final JuegaColorScheme colors;
-  const _ErrorView({required this.error, required this.onRetry, required this.colors});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Padding(padding: const EdgeInsets.all(40),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.error_outline, size: 40, color: colors.textMuted),
-        const SizedBox(height: AppSpacing.sm + 4),
-        Text(error, style: AppTypography.bodySmall(JuegaColors.warning), textAlign: TextAlign.center),
-        const SizedBox(height: AppSpacing.md),
-        TextButton(onPressed: onRetry, child: Text(l10n.retry, style: AppTypography.labelMedium(colors.textMuted))),
-      ]));
-  }
 }
 
 class _NotFoundView extends StatelessWidget {

@@ -69,7 +69,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       debugPrint('Avatar picker error: $e\n$stack');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.avatarUploadError(e.toString()))),
+          SnackBar(content: Text(l10n.avatarUploadError(e.toAppError().message))),
         );
       }
     }

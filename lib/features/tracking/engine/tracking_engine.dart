@@ -14,6 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/ride_summary.dart';
@@ -184,7 +185,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
           _onPosition,
           onError: (e) {
             _log.error('GPS stream error: $e');
-            state = AsyncError(e, StackTrace.current);
+            state = AsyncError(e.toAppError(), StackTrace.current);
           },
         );
         _log.sync('startTracking() — GPS stream started');
@@ -511,7 +512,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       if (rideId != null) {
         await _cleanupRide(rideId, photoPaths);
       }
-      state = AsyncError(e, StackTrace.current);
+      state = AsyncError(e.toAppError(), StackTrace.current);
     }
   }
 
@@ -570,7 +571,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       if (rideId != null) {
         await _cleanupRide(rideId, photoPaths);
       }
-      state = AsyncError(e, StackTrace.current);
+      state = AsyncError(e.toAppError(), StackTrace.current);
     }
   }
 
