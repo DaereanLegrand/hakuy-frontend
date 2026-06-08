@@ -1,0 +1,21 @@
+// ignore_for_file: invalid_annotation_target
+
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+import 'friendship.dart';
+
+part 'user_search_result.freezed.dart';
+part 'user_search_result.g.dart';
+
+@freezed
+class UserSearchResult with _$UserSearchResult {
+  const factory UserSearchResult({
+    required String id,
+    required String username,
+    @JsonKey(name: 'avatar_url') String? avatarUrl,
+    FriendshipStatus? friendshipStatus,
+  }) = _UserSearchResult;
+
+  factory UserSearchResult.fromJson(Map<String, dynamic> json) =>
+      _$UserSearchResultFromJson(json);
+}

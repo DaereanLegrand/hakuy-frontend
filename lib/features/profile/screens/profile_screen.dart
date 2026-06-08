@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
@@ -34,9 +35,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     super.initState();
     debugPrint('[JUEGA][SCREEN]: ProfileScreen loaded');
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(profileProvider.notifier).fetchProfile();
-      ref.read(profileProvider.notifier).fetchRideStats();
-      ref.read(plannedRouteProvider.notifier).fetchRoutes();
+      ref.invalidate(profileProvider);
+      ref.invalidate(plannedRouteProvider);
     });
   }
 
@@ -155,15 +155,48 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final accent = colors.accent;
 
     final user = ref.watch(currentUserProvider);
-    final profileState = ref.watch(profileProvider);
-    final plannedRoutesState = ref.watch(plannedRouteProvider);
-    final profile = profileState.profile;
-    final stats = profileState.rideStats;
+    final profileAsync = ref.watch(profileProvider);
+    final plannedRoutesAsync = ref.watch(plannedRouteProvider);
+    final plannedRoutes = plannedRoutesAsync.valueOrNull ?? [];
 
-    final displayName = (profile?['display_name'] as String?) ?? user?.email?.split('@').first ?? l10n.profileDefaultName;
-    final avatarUrl = profile?['avatar_url'] as String?;
-    final prismaShards = (profile?['prisma_shards'] as int?) ?? 0;
-    final activityType = (profile?['activity_type'] as String?) ?? 'bike';
+    if (profileAsync.isLoading && profileAsync.valueOrNull == null) {
+      return Scaffold(
+        backgroundColor: bg,
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (profileAsync.hasError && profileAsync.valueOrNull == null) {
+      return Scaffold(
+        backgroundColor: bg,
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(profileAsync.error?.toAppError().message ?? 'Algo salió mal',
+                  style: AppTypography.bodyMedium(colors.error), textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: () => ref.invalidate(profileProvider),
+                  child: Text(l10n.retry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final data = profileAsync.valueOrNull!;
+    final profile = data.profile;
+    final stats = data.rideStats;
+
+    final displayName = profile.displayName ?? user?.email?.split('@').first ?? l10n.profileDefaultName;
+    final avatarUrl = profile.avatarUrl;
+    final prismaShards = profile.prismaShards;
+    final activityType = profile.activityType;
 
     final activityLabel = switch (activityType) {
       'bike' => l10n.activityBike, 'run' => l10n.activityRun, 'both' => l10n.activityMulti, _ => l10n.activityBike,
@@ -238,20 +271,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
 
-          if (profileState.loading)
-            const SliverToBoxAdapter(
-              child: Padding(padding: EdgeInsets.all(AppSpacing.lg), child: Center(child: CircularProgressIndicator())),
-            ),
-
-          if (profileState.error != null)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Text('Error: ${profileState.error}',
-                  style: AppTypography.bodySmall(colors.error), textAlign: TextAlign.center),
-              ),
-            ),
-
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.lg - 4, AppSpacing.sm + 2, AppSpacing.lg - 4, 0),
             sliver: SliverToBoxAdapter(
@@ -323,7 +342,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
 
-          if (plannedRoutesState.routes.isEmpty)
+          if (plannedRoutes.isEmpty)
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4),
               sliver: SliverToBoxAdapter(
@@ -346,9 +365,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg - 4, 0, AppSpacing.lg - 4, 0),
               sliver: SliverList.builder(
-                itemCount: plannedRoutesState.routes.length,
+                itemCount: plannedRoutes.length,
                 itemBuilder: (_, i) {
-                  final r = plannedRoutesState.routes[i];
+                  final r = plannedRoutes[i];
                   return PlannedRouteListTile(
                     route: r,
                     accent: accent,
@@ -373,7 +392,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
 
-          if (profileState.rides.isEmpty)
+          if (data.rides.isEmpty)
             SliverPadding(
               padding: EdgeInsets.fromLTRB(AppSpacing.lg - 4, 0, AppSpacing.lg - 4, MainShell.navBarInset(context)),
               sliver: SliverToBoxAdapter(
@@ -396,12 +415,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(20, 0, 20, MainShell.navBarInset(context)),
               sliver: SliverList.builder(
-                itemCount: profileState.rides.length,
+                itemCount: data.rides.length,
                 itemBuilder: (_, i) {
-                  final r = profileState.rides[i];
+                  final r = data.rides[i];
                   return RideListTile(
                     ride: r, accent: accent, text: text, muted: muted,
-                    onTap: () => showRideDetail(context, ref, r['id'] as String, isOwner: true),
+                    onTap: () => showRideDetail(context, ref, r.id, isOwner: true),
                   );
                 },
               ),

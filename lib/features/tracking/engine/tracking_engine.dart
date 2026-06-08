@@ -8,7 +8,6 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image/image.dart' as img;
-import 'package:juega/generated/l10n/app_localizations.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -17,51 +16,19 @@ import 'package:uuid/uuid.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../shared/models/ride_summary.dart';
+import '../../../shared/models/speed_entry.dart';
+import '../../../shared/models/track_point.dart';
 import '../../../shared/services/ios_location_service.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../social/providers/social_feed_provider.dart';
-import '../models/track_point.dart';
 
 final _log = AppLogger('Tracking');
-
-// [TRACK-002] _SpeedEntry — timestamped speed value used for the 5-second rolling speed window.
-class _SpeedEntry {
-  final DateTime t;
-  final double s;
-  _SpeedEntry(this.t, this.s);
-}
-
-// [TRACK-003] RideSummary — in-memory model for a completed ride (distance, duration, speed, elevation, points). Used as lastRide in TrackingState until saved/published.
-class RideSummary {
-  final String rideId; // set by DB insert, empty until save/publish
-  final double distanceMeters;
-  final int durationSeconds;
-  final double avgSpeedKmh;
-  final double maxSpeedKmh;
-  final double elevationGainM;
-  final bool beastModeTriggered;
-  final DateTime startedAt;
-  final DateTime endedAt;
-  final List<TrackPoint> points;
-
-  const RideSummary({
-    this.rideId = '',
-    required this.distanceMeters,
-    required this.durationSeconds,
-    required this.avgSpeedKmh,
-    required this.maxSpeedKmh,
-    required this.elevationGainM,
-    required this.beastModeTriggered,
-    required this.startedAt,
-    required this.endedAt,
-    required this.points,
-  });
-}
 
 // [TRACK-004] TrackingStatus — idle | active | paused lifecycle states.
 enum TrackingStatus { idle, active, paused }
 
-// [TRACK-005] TrackingState — immutable state model holding all tracking runtime data: points, speed, slope, intensity, distance, altitude, elapsed, beast mode, saving, lastRide.
+// [TRACK-005] TrackingState — immutable state model holding all tracking runtime data: points, speed, slope, intensity, distance, altitude, elapsed, beast mode, lastRide.
 class TrackingState {
   final TrackingStatus status;
   final List<TrackPoint> points;
@@ -72,8 +39,6 @@ class TrackingState {
   final double currentAltitude;
   final Duration elapsed;
   final bool beastModeActive;
-  final String? error;
-  final bool saving;
   final RideSummary? lastRide;
 
   const TrackingState({
@@ -86,8 +51,6 @@ class TrackingState {
     this.currentAltitude = 0,
     this.elapsed         = Duration.zero,
     this.beastModeActive = false,
-    this.error,
-    this.saving = false,
     this.lastRide,
   });
 
@@ -103,8 +66,6 @@ class TrackingState {
     double? currentAltitude,
     Duration? elapsed,
     bool? beastModeActive,
-    String? error,
-    bool? saving,
     RideSummary? lastRide,
     bool clearLastRide = false,
   }) =>
@@ -118,22 +79,21 @@ class TrackingState {
         currentAltitude:  currentAltitude  ?? this.currentAltitude,
         elapsed:          elapsed          ?? this.elapsed,
         beastModeActive:  beastModeActive  ?? this.beastModeActive,
-        error:            error            ?? this.error,
-        saving:           saving           ?? this.saving,
         lastRide:         clearLastRide ? null : (lastRide ?? this.lastRide),
       );
 }
 
-// [TRACK-006] TrackingNotifier — StateNotifier managing GPS+barometer streams, Kalman filtering, speed smoothing, beast mode detection, ride persistence (save/publish/discard), and photo upload.
+// [TRACK-006] TrackingNotifier — AsyncNotifier managing GPS+barometer streams, Kalman filtering, speed smoothing, beast mode detection, ride persistence (save/publish/discard), and photo upload.
 // [TRACK-007] — removed (retired, do not reuse)
-class TrackingNotifier extends StateNotifier<TrackingState> {
-  TrackingNotifier(this._ref) : super(const TrackingState());
-
-  final Ref _ref;
-  AppLocalizations? _l10n;
-
-  void setL10n(AppLocalizations l10n) {
-    _l10n = l10n;
+class TrackingNotifier extends AsyncNotifier<TrackingState> {
+  @override
+  Future<TrackingState> build() async {
+    ref.onDispose(() {
+      _positionSub?.cancel();
+      _barometerSub?.cancel();
+      _timer?.cancel();
+    });
+    return const TrackingState();
   }
 
   StreamSubscription<Position>? _positionSub;
@@ -149,7 +109,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   double _kalmanK = 0;
 
   // Time-windowed speed (last 5 seconds)
-  final List<_SpeedEntry> _speedTimeWindow = [];
+  final List<SpeedEntry> _speedTimeWindow = [];
 
   // Barometer
   double _lastAltitude = 0;
@@ -205,14 +165,9 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     await prefs.setString('tracking_started_at', _startedAt!.toIso8601String());
     _log.sync('startTracking() — prefs written, about to update state');
 
-    state = state.copyWith(
+    state = AsyncData(const TrackingState(
       status: TrackingStatus.active,
-      points: const [],
-      distanceMeters: 0,
-      elapsed: Duration.zero,
-      error: null,
-      saving: false,
-    );
+    ));
 
     try {
       if (Platform.isIOS) {
@@ -229,7 +184,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
           _onPosition,
           onError: (e) {
             _log.error('GPS stream error: $e');
-            state = state.copyWith(error: _l10n!.gpsError(e.toString()));
+            state = AsyncError(e, StackTrace.current);
           },
         );
         _log.sync('startTracking() — GPS stream started');
@@ -254,12 +209,13 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       }
 
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (state.status == TrackingStatus.active && _lastResumeTime != null) {
-          state = state.copyWith(
+        final current = state.valueOrNull;
+        if (current != null && current.status == TrackingStatus.active && _lastResumeTime != null) {
+          state = AsyncData(current.copyWith(
             elapsed: _accumulatedElapsed + DateTime.now().difference(_lastResumeTime!),
-          );
+          ));
         }
-        if (Platform.isIOS && state.status == TrackingStatus.active) {
+        if (Platform.isIOS && current?.status == TrackingStatus.active) {
           _processNativePositions();
         }
       });
@@ -274,10 +230,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       _log.sync('startTracking() — all streams started successfully');
     } catch (e) {
       _log.error('Failed to start streams: $e');
-      state = state.copyWith(
-        status: TrackingStatus.idle,
-        error: _l10n!.trackingStartError(e.toString()),
-      );
+      state = AsyncData(const TrackingState(status: TrackingStatus.idle));
       _log.sync('startTracking() — CAUGHT ERROR, returning to idle');
     }
   }
@@ -295,6 +248,9 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     double latitude, double longitude, double speedMs, double accuracy,
     DateTime timestamp,
   ) {
+    final prevState = state.valueOrNull;
+    if (prevState == null) return;
+
     if (!_kalmanSeeded) {
       _lat = latitude;
       _lng = longitude;
@@ -311,19 +267,19 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
 
     // 5-second rolling speed
     final rawSpeed = speedMs * 3.6;
-    _speedTimeWindow.add(_SpeedEntry(timestamp, rawSpeed));
-    _speedTimeWindow.removeWhere((e) => timestamp.difference(e.t).inSeconds > 5);
+    _speedTimeWindow.add(SpeedEntry(timestamp: timestamp, speed: rawSpeed));
+    _speedTimeWindow.removeWhere((e) => timestamp.difference(e.timestamp).inSeconds > 5);
     final smoothSpeed = _speedTimeWindow.isEmpty
         ? rawSpeed
-        : _speedTimeWindow.map((e) => e.s).reduce((a, b) => a + b) / _speedTimeWindow.length;
+        : _speedTimeWindow.map((e) => e.speed).reduce((a, b) => a + b) / _speedTimeWindow.length;
 
     _log.info('Speed window: ${_speedTimeWindow.length} entries, smooth=$smoothSpeed');
     if (smoothSpeed > _maxSpeedKmh) _maxSpeedKmh = smoothSpeed;
 
     // Slope from barometer
     double slope = 0;
-    if (state.points.isNotEmpty && _lastAltitude != 0) {
-      final lastPt = state.points.last;
+    if (prevState.points.isNotEmpty && _lastAltitude != 0) {
+      final lastPt = prevState.points.last;
       final dx = Geolocator.distanceBetween(lastPt.latitude, lastPt.longitude, _lat, _lng);
       if (dx > 1) {
         final dh = _currentAltitude - _lastAltitude;
@@ -348,13 +304,13 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     if (isBeast && !_beastModeEverTriggered) {
       _beastModeEverTriggered = true;
     }
-    if (isBeast != state.beastModeActive) {
-      _ref.read(themeProvider.notifier).setBeastMode(isBeast);
+    if (isBeast != prevState.beastModeActive) {
+      ref.read(themeProvider.notifier).setBeastMode(isBeast);
     }
 
-    double newDist = state.distanceMeters;
-    if (state.points.isNotEmpty) {
-      final last = state.points.last;
+    double newDist = prevState.distanceMeters;
+    if (prevState.points.isNotEmpty) {
+      final last = prevState.points.last;
       final delta = Geolocator.distanceBetween(last.latitude, last.longitude, _lat, _lng);
       newDist += delta;
       _log.info('Distance delta=${delta.toStringAsFixed(1)}m total=${newDist.toStringAsFixed(1)}m');
@@ -365,13 +321,13 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       speedKmh: smoothSpeed, slopePct: slope, intensity: intensity, timestamp: timestamp,
     );
 
-    state = state.copyWith(
-      points: [...state.points, point],
+    state = AsyncData(prevState.copyWith(
+      points: [...prevState.points, point],
       currentSpeedKmh: smoothSpeed, currentSlopePct: slope,
       currentIntensity: intensity, distanceMeters: newDist,
       currentAltitude: _currentAltitude,
       beastModeActive: isBeast,
-    );
+    ));
   }
 
   // [TRACK-024] _processNativePositions — polls the native iOS location buffer and delegates each point to _processRawPosition.
@@ -379,7 +335,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     if (_processingNativePositions) return;
     _processingNativePositions = true;
     IosLocationService.getPositions().then((positions) {
-      if (state.status != TrackingStatus.active) return;
+      if (state.valueOrNull?.status != TrackingStatus.active) return;
       for (final p in positions) {
         _log.info('Raw GPS (native): lat=${p.lat.toStringAsFixed(6)} lng=${p.lng.toStringAsFixed(6)} '
             'speed=${(p.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${p.accuracy}m');
@@ -395,17 +351,21 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
 
   // [TRACK-010] pauseTracking / resumeTracking — toggles status between active and paused. Accumulates elapsed correctly by tracking _accumulatedElapsed and _lastResumeTime.
   void pauseTracking() {
-    _accumulatedElapsed = state.elapsed;
-    state = state.copyWith(status: TrackingStatus.paused);
+    final current = state.valueOrNull;
+    if (current == null) return;
+    _accumulatedElapsed = current.elapsed;
+    state = AsyncData(current.copyWith(status: TrackingStatus.paused));
   }
   void resumeTracking() {
     _lastResumeTime = DateTime.now();
-    state = state.copyWith(status: TrackingStatus.active);
+    final current = state.valueOrNull;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(status: TrackingStatus.active));
   }
 
   // [TRACK-011] stopTracking — cancels all streams, computes RideSummary from in-memory points, disables Beast Mode, clears tracking_in_progress pref.
   Future<void> stopTracking() async {
-    _log.info('Stopping, points count=${state.points.length}');
+    _log.info('Stopping, points count=${state.valueOrNull?.points.length ?? 0}');
 
     await _positionSub?.cancel();
     await _barometerSub?.cancel();
@@ -424,35 +384,36 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       }
     }
 
-    // Compute ride summary in-memory
     final endedAt = DateTime.now();
-    final avgSpeed = state.points.isEmpty ? 0.0
-        : state.points.map((p) => p.speedKmh).reduce((a, b) => a + b) / state.points.length;
+    final current = state.valueOrNull;
+    if (current == null) return;
 
-    if (state.points.isNotEmpty) {
-      state = state.copyWith(lastRide: RideSummary(
-        distanceMeters: state.distanceMeters,
-        durationSeconds: state.elapsed.inSeconds,
+    final avgSpeed = current.points.isEmpty ? 0.0
+        : current.points.map((p) => p.speedKmh).reduce((a, b) => a + b) / current.points.length;
+
+    if (current.points.isNotEmpty) {
+      state = AsyncData(current.copyWith(lastRide: RideSummary(
+        distanceMeters: current.distanceMeters,
+        durationSeconds: current.elapsed.inSeconds,
         avgSpeedKmh: avgSpeed,
         maxSpeedKmh: _maxSpeedKmh,
         elevationGainM: _elevationGainM,
         beastModeTriggered: _beastModeEverTriggered,
         startedAt: _startedAt!,
         endedAt: endedAt,
-        points: List.from(state.points),
-      ));
-      _log.info('lastRide computed: dist=${state.distanceMeters}m');
+        points: List.from(current.points),
+      )));
+      _log.info('lastRide computed: dist=${current.distanceMeters}m');
     }
 
     _speedTimeWindow.clear();
-    _ref.read(themeProvider.notifier).setBeastMode(false);
+    ref.read(themeProvider.notifier).setBeastMode(false);
 
-    state = state.copyWith(
+    final afterRide = state.valueOrNull;
+    state = AsyncData((afterRide ?? const TrackingState()).copyWith(
       status: TrackingStatus.idle,
-      saving: false,
-      lastRide: state.lastRide,
-      error: state.error,
-    );
+      lastRide: afterRide?.lastRide,
+    ));
 
     // Clear local in-progress flag
     final prefs = await SharedPreferences.getInstance();
@@ -461,7 +422,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     try {
       FlutterBackgroundService().invoke('stop');
     } catch (_) {}
-    _log.info('Stopped, lastRide=${state.lastRide != null ? "present" : "null"}');
+    _log.info('Stopped, lastRide=${state.valueOrNull?.lastRide != null ? "present" : "null"}');
   }
 
   // [TRACK-012] _insertAllSegments — batch inserts trail_segments in groups of 20 with WKT point encoding and expires_at.
@@ -502,13 +463,12 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     String description = '',
     List<({String name, Uint8List bytes})> photos = const [],
   }) async {
-    final ride = state.lastRide;
+    final ride = state.valueOrNull?.lastRide;
     final user = SupabaseConfig.currentUser;
     if (ride == null || user == null) return;
 
     _log.info('makeRidePublic: name="$name" desc="$description" photos=${photos.length}');
 
-    state = state.copyWith(saving: true);
     String? rideId;
     final photoPaths = <String>[];
     try {
@@ -539,19 +499,19 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       await _uploadRidePhotos(rideId, photos, photoPaths);
       await _insertAllSegments(rideId, ride.points);
 
-      await _ref.read(socialFeedProvider.notifier).insertRideFeedEvent(
+      await ref.read(socialFeedProvider.notifier).insertRideFeedEvent(
         rideId: rideId, distanceM: ride.distanceMeters,
         durationS: ride.durationSeconds, isPublic: true,
       );
 
-      state = state.copyWith(saving: false, clearLastRide: true);
+      state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true));
       _log.info('Ride published: $rideId');
     } catch (e) {
       _log.error('makeRidePublic error: $e');
       if (rideId != null) {
         await _cleanupRide(rideId, photoPaths);
       }
-      state = state.copyWith(saving: false, error: _l10n!.ridePublishError(e.toString()));
+      state = AsyncError(e, StackTrace.current);
     }
   }
 
@@ -561,16 +521,18 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     String description = '',
     List<({String name, Uint8List bytes})> photos = const [],
   }) async {
-    final ride = state.lastRide;
+    final ride = state.valueOrNull?.lastRide;
     final user = SupabaseConfig.currentUser;
     if (ride == null || user == null) {
-      state = state.copyWith(clearLastRide: true);
+      final current = state.valueOrNull;
+      if (current != null) {
+        state = AsyncData(current.copyWith(clearLastRide: true));
+      }
       return;
     }
 
     _log.info('saveRidePrivate: name="$name" desc="$description" photos=${photos.length}');
 
-    state = state.copyWith(saving: true);
     String? rideId;
     final photoPaths = <String>[];
     try {
@@ -601,21 +563,24 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       await _uploadRidePhotos(rideId, photos, photoPaths);
       await _insertAllSegments(rideId, ride.points);
 
-      state = state.copyWith(saving: false, clearLastRide: true);
+      state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true));
       _log.info('Ride saved privately: $rideId');
     } catch (e) {
       _log.error('saveRidePrivate error: $e');
       if (rideId != null) {
         await _cleanupRide(rideId, photoPaths);
       }
-      state = state.copyWith(saving: false, error: _l10n!.rideSaveError(e.toString()));
+      state = AsyncError(e, StackTrace.current);
     }
   }
 
   // [TRACK-015] discardRide — clears lastRide from state without persisting anything.
   void discardRide() {
     _log.info('discardRide');
-    state = state.copyWith(clearLastRide: true);
+    final current = state.valueOrNull;
+    if (current != null) {
+      state = AsyncData(current.copyWith(clearLastRide: true));
+    }
   }
 
   // [TRACK-016] _uploadRidePhotos — uploads each photo to ride_photos storage bucket. Converts HEIC and oversized images (>7MB) to JPEG via `image` package, resizes to max 1920px, quality 80.
@@ -730,16 +695,9 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
     return h > 0 ? '$h:$m:$s' : '$m:$s';
   }
 
-  @override
-  void dispose() {
-    _positionSub?.cancel();
-    _barometerSub?.cancel();
-    _timer?.cancel();
-    super.dispose();
-  }
 }
 
-// [TRACK-022] trackingProvider — Riverpod StateNotifierProvider for TrackingNotifier/TrackingState.
-final trackingProvider = StateNotifierProvider<TrackingNotifier, TrackingState>(
-  (ref) => TrackingNotifier(ref),
+// [TRACK-022] trackingProvider — Riverpod AsyncNotifierProvider for TrackingNotifier/TrackingState.
+final trackingProvider = AsyncNotifierProvider<TrackingNotifier, TrackingState>(
+  TrackingNotifier.new,
 );

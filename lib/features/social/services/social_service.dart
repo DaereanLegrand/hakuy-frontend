@@ -1,14 +1,30 @@
 import 'package:uuid/uuid.dart';
 
 import '../../../core/utils/app_logger.dart';
+import '../../../shared/models/friend.dart';
+import '../../../shared/models/friend_request.dart';
+import '../../../shared/models/friendship.dart';
+import '../../../shared/models/group_invite.dart';
+import '../../../shared/models/group_member.dart';
+import '../../../shared/models/profile.dart';
+import '../../../shared/models/user_search_result.dart';
+import '../../../shared/models/vgroup.dart';
 import '../../../shared/services/supabase_config.dart';
-import '../models/social_models.dart';
 
 class SocialService {
   static final _log = AppLogger('SocialService');
   static const _uuid = Uuid();
 
   String get uid => SupabaseConfig.currentUser!.id;
+
+  FriendshipStatus? _parseStatus(String? s) {
+    switch (s) {
+      case 'accepted': return FriendshipStatus.accepted;
+      case 'blocked': return FriendshipStatus.blocked;
+      case 'pending': return FriendshipStatus.pending;
+      default: return null;
+    }
+  }
 
   Future<FriendshipStatus?> getFriendshipStatus(String userId) async {
     try {
@@ -26,13 +42,13 @@ class SocialService {
       });
       if (bothMatch.isEmpty) return null;
       final status = bothMatch.first['status'] as String?;
-      return Friendship.parseStatus(status);
+      return _parseStatus(status);
     } catch (e) {
       return null;
     }
   }
 
-  Future<Map<String, dynamic>?> getFriendshipDetail(String userId) async {
+  Future<Friendship?> getFriendshipDetail(String userId) async {
     try {
       final res = await SupabaseConfig.client
           .from('friendships')
@@ -41,7 +57,7 @@ class SocialService {
           .or('requester_id.eq.$userId,addressee_id.eq.$userId')
           .limit(1)
           .single();
-      return res as Map<String, dynamic>?;
+      return Friendship.fromJson(res);
     } catch (_) {
       return null;
     }
@@ -56,7 +72,7 @@ class SocialService {
           .or('requester_id.eq.$userId,addressee_id.eq.$userId')
           .limit(1)
           .maybeSingle();
-      final row = res as Map<String, dynamic>?;
+      final row = res;
       return row?['id'] as String?;
     } catch (_) {
       return null;
@@ -79,7 +95,7 @@ class SocialService {
         final status = await getFriendshipStatus(otherId);
         if (status == FriendshipStatus.blocked) {
           final detail = await getFriendshipDetail(otherId);
-          if (detail != null && (detail['requester_id'] as String) == uid) continue;
+          if (detail != null && detail.requesterId == uid) continue;
         }
         results.add(UserSearchResult(
           id: otherId,
@@ -137,7 +153,7 @@ class SocialService {
           .or('requester_id.eq.$userId,addressee_id.eq.$userId')
           .eq('status', 'blocked')
           .maybeSingle();
-      final row = res as Map<String, dynamic>?;
+      final row = res;
       if (row != null) {
         await SupabaseConfig.client.from('friendships').delete().eq('id', row['id'] as String);
       }
@@ -159,7 +175,7 @@ class SocialService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getFriends() async {
+  Future<List<Friend>> getFriends() async {
     try {
       final res = await SupabaseConfig.client
           .from('friendships')
@@ -172,10 +188,10 @@ class SocialService {
         final otherId = m['requester_id'] == uid
             ? m['addressee_id'] as String
             : m['requester_id'] as String;
-        return {
-          'friendship_id': m['id'] as String,
-          'user_id': otherId,
-        };
+        return Friend(
+          friendshipId: m['id'] as String,
+          userId: otherId,
+        );
       }).toList();
     } catch (_) {
       return [];
@@ -231,7 +247,7 @@ class SocialService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getBlockedUsers() async {
+  Future<List<UserSearchResult>> getBlockedUsers() async {
     try {
       final res = await SupabaseConfig.client
           .from('friendships')
@@ -239,7 +255,7 @@ class SocialService {
           .eq('requester_id', uid)
           .eq('status', 'blocked');
       final rows = res as List<dynamic>? ?? [];
-      return rows.map((r) => {'blocked_user_id': (r as Map)['addressee_id'] as String}).toList();
+      return rows.map((r) => UserSearchResult(id: (r as Map)['addressee_id'] as String, username: '')).toList();
     } catch (_) {
       return [];
     }
@@ -278,10 +294,12 @@ class SocialService {
           .eq('id', groupId)
           .eq('group_members.user_id', uid)
           .single();
-      final m = res as Map<String, dynamic>;
+      final m = res;
       final members = m['group_members'] as List<dynamic>? ?? [];
       final role = members.isNotEmpty ? (members.first as Map)['role'] as String? : null;
-      return VGroup.fromJson(m, myRole: role);
+      final clean = Map<String, dynamic>.from(m);
+      if (role != null) clean['my_role'] = role;
+      return VGroup.fromJson(clean);
     } catch (_) {
       return null;
     }
@@ -303,7 +321,9 @@ class SocialService {
         final m = r as Map<String, dynamic>;
         final gm = (m['group_members'] as List<dynamic>?)?.first;
         final role = gm != null ? (gm as Map)['role'] as String? : null;
-        return VGroup.fromJson(m, myRole: role);
+        final clean = Map<String, dynamic>.from(m);
+        if (role != null) clean['my_role'] = role;
+        return VGroup.fromJson(clean);
       }).toList();
     } catch (e) {
       _log.error('getMyGroups error: $e');
@@ -317,7 +337,16 @@ class SocialService {
         'get_group_members',
         params: {'p_group_id': groupId},
       ) as List<dynamic>? ?? [];
-      return res.map((r) => GroupMember.fromJson(r as Map<String, dynamic>)).toList();
+      return (res as List<dynamic>? ?? []).map((r) {
+        final m = r as Map<String, dynamic>;
+        final profile = m['profiles'] as Map<String, dynamic>?;
+        final clean = Map<String, dynamic>.from(m);
+        if (profile != null) {
+          clean['username'] ??= profile['display_name'];
+          clean['avatar_url'] ??= profile['avatar_url'];
+        }
+        return GroupMember.fromJson(clean);
+      }).toList();
     } catch (e) {
       _log.error('getGroupMembers error: $e');
       return [];
@@ -346,7 +375,13 @@ class SocialService {
           .eq('status', 'invited');
       final rows = res as List<dynamic>? ?? [];
       _log.info('getGroupInvites raw: $rows');
-      return rows.map((r) => GroupInvite.fromJson(r as Map<String, dynamic>)).toList();
+      return rows.map((r) {
+        final m = r as Map<String, dynamic>;
+        final group = m['groups'] as Map<String, dynamic>?;
+        final clean = Map<String, dynamic>.from(m);
+        clean['group_name'] = group?['name'] as String? ?? '';
+        return GroupInvite.fromJson(clean);
+      }).toList();
     } catch (e) {
       _log.error('getGroupInvites error: $e');
       return [];
@@ -407,7 +442,7 @@ class SocialService {
     );
   }
 
-  Future<Map<String, dynamic>?> getUserProfile(String userId) async {
+  Future<Profile?> getUserProfile(String userId) async {
     try {
       final res = await SupabaseConfig.client
           .from('profiles')
@@ -415,10 +450,14 @@ class SocialService {
           .eq('id', userId)
           .single();
       final m = res as Map<String, dynamic>?;
-      if (m != null && m['avatar_url'] != null) {
-        m['avatar_url'] = SupabaseConfig.normalizeStorageUrl(m['avatar_url'] as String?);
+      if (m == null) return null;
+      final clean = Map<String, dynamic>.from(m);
+      clean['displayName'] = clean.remove('display_name');
+      clean['avatarUrl'] = clean.remove('avatar_url');
+      if (clean['avatarUrl'] != null) {
+        clean['avatarUrl'] = SupabaseConfig.normalizeStorageUrl(clean['avatarUrl'] as String?);
       }
-      return m;
+      return Profile.fromJson(clean);
     } catch (_) {
       return null;
     }

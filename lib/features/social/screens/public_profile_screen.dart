@@ -8,7 +8,8 @@ import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import '../models/social_models.dart';
+import '../../../shared/models/friendship.dart';
+import '../../../shared/models/profile.dart';
 import '../services/social_service.dart';
 import '../providers/friends_groups_provider.dart';
 
@@ -23,7 +24,7 @@ class PublicProfileScreen extends ConsumerStatefulWidget {
 
 class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
   final _service = SocialService();
-  Map<String, dynamic>? _profile;
+  Profile? _profile;
   FriendshipStatus? _status;
   bool _loading = true;
 
@@ -40,7 +41,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
     ]);
     if (mounted) {
       setState(() {
-        _profile = results[0] as Map<String, dynamic>?;
+        _profile = results[0] as Profile?;
         _status = results[1] as FriendshipStatus?;
         _loading = false;
       });
@@ -108,16 +109,16 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                       CircleAvatar(
                         radius: 48,
                         backgroundColor: accent.withValues(alpha: 0.15),
-                        backgroundImage: _profile!['avatar_url'] != null && (_profile!['avatar_url'] as String).isNotEmpty
-                            ? CachedNetworkImageProvider(_profile!['avatar_url'] as String)
+                        backgroundImage: _profile!.avatarUrl != null && _profile!.avatarUrl!.isNotEmpty
+                            ? CachedNetworkImageProvider(_profile!.avatarUrl!)
                             : null,
-                        child: _profile!['avatar_url'] == null
-                            ? Text(((_profile!['display_name'] as String?) ?? '?')[0].toUpperCase(),
+                        child: _profile!.avatarUrl == null
+                            ? Text((_profile!.displayName ?? '?')[0].toUpperCase(),
                                   style: AppTypography.displayLarge(accent))
                             : null,
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      Text(_profile!['display_name'] as String? ?? l10n.user, style: AppTypography.headlineLarge(text)),
+                      Text(_profile!.displayName ?? l10n.user, style: AppTypography.headlineLarge(text)),
                       const SizedBox(height: AppSpacing.lg),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),

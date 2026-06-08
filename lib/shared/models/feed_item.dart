@@ -1,0 +1,66 @@
+// ignore_for_file: invalid_annotation_target
+
+import 'package:flutter/material.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+import '../../core/theme/app_colors.dart';
+
+part 'feed_item.freezed.dart';
+part 'feed_item.g.dart';
+
+@freezed
+class FeedItem with _$FeedItem {
+  const factory FeedItem({
+    required String id,
+    @JsonKey(name: 'user_id') required String userId,
+    @JsonKey(name: 'display_name') String? displayName,
+    @JsonKey(name: 'avatar_url') String? avatarUrl,
+    @Default('ride_complete') String type,
+    @Default({}) Map<String, dynamic> payload,
+    @JsonKey(name: 'is_public') @Default(true) bool isPublic,
+    @JsonKey(name: 'created_at') required DateTime createdAt,
+  }) = _FeedItem;
+  const FeedItem._();
+
+  factory FeedItem.fromJson(Map<String, dynamic> json) =>
+      _$FeedItemFromJson(json);
+
+  String get actionText {
+    switch (type) {
+      case 'prisma_earned':
+        final rarity = payload['rarity'] as String? ?? 'common';
+        return 'encontró un Prisma ${rarity.toUpperCase()}';
+      case 'ride_complete':
+      default:
+        final distanceM = (payload['distance_m'] as num?)?.toDouble() ?? 0;
+        final distanceKm = distanceM / 1000;
+        return 'completó una ruta de ${distanceKm.toStringAsFixed(1)} km';
+    }
+  }
+
+  String get emoji {
+    switch (type) {
+      case 'prisma_earned':
+        return '💎';
+      case 'ride_complete':
+      default:
+        return '🚴';
+    }
+  }
+
+  Color get accentColor {
+    switch (type) {
+      case 'prisma_earned':
+        final rarity = payload['rarity'] as String? ?? 'common';
+        switch (rarity) {
+          case 'rare': return JuegaColors.feedAccentRare;
+          case 'epic': return JuegaColors.feedAccentEpic;
+          case 'legendary': return JuegaColors.prismaLegendary;
+          default: return JuegaColors.feedAccentCommon;
+        }
+      case 'ride_complete':
+      default:
+        return JuegaColors.lightAccent;
+    }
+  }
+}

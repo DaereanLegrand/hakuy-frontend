@@ -1,0 +1,32 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'user_search_result.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+_$UserSearchResultImpl _$$UserSearchResultImplFromJson(
+        Map<String, dynamic> json) =>
+    _$UserSearchResultImpl(
+      id: json['id'] as String,
+      username: json['username'] as String,
+      avatarUrl: json['avatar_url'] as String?,
+      friendshipStatus: $enumDecodeNullable(
+          _$FriendshipStatusEnumMap, json['friendshipStatus']),
+    );
+
+Map<String, dynamic> _$$UserSearchResultImplToJson(
+        _$UserSearchResultImpl instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'username': instance.username,
+      'avatar_url': instance.avatarUrl,
+      'friendshipStatus': _$FriendshipStatusEnumMap[instance.friendshipStatus],
+    };
+
+const _$FriendshipStatusEnumMap = {
+  FriendshipStatus.pending: 'pending',
+  FriendshipStatus.accepted: 'accepted',
+  FriendshipStatus.blocked: 'blocked',
+};

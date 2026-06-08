@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
@@ -14,6 +15,7 @@ import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/action_button.dart';
 import '../../../shared/widgets/main_shell.dart';
 import '../../profile/widgets/ride_detail_sheet.dart';
+import '../../../shared/models/feed_item.dart';
 import '../providers/social_feed_provider.dart';
 import '../providers/friends_groups_provider.dart';
 import '../widgets/ride_route_preview.dart';
@@ -38,7 +40,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
     _tabController = TabController(length: _tabCount, vsync: this, initialIndex: 0);
     _tabController.addListener(_onTabChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(friendsGroupsProvider.notifier).init();
+      ref.invalidate(friendsGroupsProvider);
     });
     debugPrint('[JUEGA][SCREEN]: FeedScreen loaded');
   }
@@ -65,7 +67,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
     final muted  = colors.textMuted;
     final accent = colors.accent;
 
-    final friendsState = ref.watch(friendsGroupsProvider);
+    final friendsState = ref.watch(friendsGroupsProvider).valueOrNull ?? const FriendsGroupsState();
     final pendingCount = friendsState.friendRequests.where((r) => r.isReceived).length + friendsState.groupInvites.length;
 
     return Scaffold(
@@ -167,23 +169,19 @@ class _FeedContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final state = ref.watch(socialFeedProvider);
+    final feedAsync = ref.watch(socialFeedProvider);
+    final items = feedAsync.valueOrNull?.items ?? [];
+    final hasMore = feedAsync.valueOrNull?.hasMore ?? true;
 
-    if (!state.initialized && state.items.isEmpty && !state.loading && state.error == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(socialFeedProvider.notifier).fetchFeed();
-      });
-    }
-
-    if (!state.initialized || (state.loading && state.items.isEmpty)) {
+    if (feedAsync.isLoading && feedAsync.valueOrNull == null) {
       return Center(child: CircularProgressIndicator(color: accent));
     }
 
-    if (state.error != null && state.items.isEmpty) {
-      return Center(child: Text(l10n.feedError(state.error!), style: AppTypography.bodyMedium(muted)));
+    if (feedAsync.hasError && items.isEmpty) {
+      return Center(child: Text(l10n.feedError(feedAsync.error!.toAppError().message), style: AppTypography.bodyMedium(muted)));
     }
 
-    if (state.items.isEmpty) {
+    if (items.isEmpty) {
       return Center(child: Text(l10n.noActivity, style: AppTypography.bodyMedium(muted)));
     }
 
@@ -194,20 +192,20 @@ class _FeedContent extends ConsumerWidget {
           sliver: SliverList(
             delegate: SliverChildBuilderDelegate(
               (context, i) {
-                if (i >= state.items.length) {
-                  if (state.hasMore) {
+                if (i >= items.length) {
+                  if (hasMore) {
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       ref.read(socialFeedProvider.notifier).loadMore();
                     });
                   }
-                  return state.hasMore
+                  return hasMore
                       ? Padding(
                           padding: const EdgeInsets.all(AppSpacing.md),
                           child: Center(child: CircularProgressIndicator(color: accent)),
                         )
                       : const SizedBox.shrink();
                 }
-                final item = state.items[i];
+                final item = items[i];
                 final colors = context.juegaColors;
                 return _FeedCard(
                   item: item,
@@ -218,7 +216,7 @@ class _FeedContent extends ConsumerWidget {
                       : null,
                 ).animate(delay: Duration(milliseconds: (i % 20) * 80)).fadeIn().slideY(begin: 0.1, curve: Curves.easeOutCubic);
               },
-              childCount: state.items.length + 1,
+              childCount: items.length + 1,
             ),
           ),
         ),

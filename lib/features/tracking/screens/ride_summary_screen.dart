@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
 
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
@@ -72,11 +73,11 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
     final err = ref.read(trackingProvider).error;
     if (err != null) {
-      setState(() { _saving = false; _uploadingPhotos = false; _error = err; });
+      setState(() { _saving = false; _uploadingPhotos = false; _error = err.toAppError().message; });
       return;
     }
 
-    ref.read(socialFeedProvider.notifier).fetchFeed(refresh: true);
+    ref.invalidate(socialFeedProvider);
     ref.read(profileProvider.notifier).fetchRideStats();
 
     if (mounted) context.pop();
@@ -92,7 +93,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
     final err = ref.read(trackingProvider).error;
     if (err != null) {
-      setState(() { _saving = false; _uploadingPhotos = false; _error = err; });
+      setState(() { _saving = false; _uploadingPhotos = false; _error = err.toAppError().message; });
       return;
     }
 
@@ -140,8 +141,8 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.juegaColors;
-    final state = ref.watch(trackingProvider);
-    final ride = state.lastRide;
+    final trackingAsync = ref.watch(trackingProvider);
+    final ride = trackingAsync.valueOrNull?.lastRide;
     final l10n  = AppLocalizations.of(context);
 
     if (ride == null) {

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/constants/app_constants.dart';
-import '../../tracking/models/track_point.dart';
+import '../../../shared/models/track_point.dart';
 
 /// Renders the "Tron Trail" — a Thanos pixel-dissolve effect.
 ///

@@ -20,6 +20,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../providers/planned_route_provider.dart';
+import '../../../shared/models/planned_route.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
 
 class PlannedRouteEditorScreen extends ConsumerStatefulWidget {
@@ -59,8 +60,8 @@ class _PlannedRouteEditorScreenState
   }
 
   void _loadExisting() {
-    final state = ref.read(plannedRouteProvider);
-    final route = state.routes.where((r) => r.id == widget.routeId).firstOrNull;
+    final routes = ref.read(plannedRouteProvider).valueOrNull ?? [];
+    final route = routes.where((r) => r.id == widget.routeId).firstOrNull;
     if (route != null && mounted) {
       setState(() {
         _points.addAll(route.points);
@@ -285,7 +286,7 @@ class _PlannedRouteEditorScreenState
 
   @override
   Widget build(BuildContext context) {
-    final themeState = ref.watch(themeProvider);
+    final themeAsync = ref.watch(themeProvider);
     final colors = context.juegaColors;
     final l10n = AppLocalizations.of(context);
     final bg = colors.background;
@@ -394,7 +395,7 @@ class _PlannedRouteEditorScreenState
             ),
             children: [
               VectorTileLayer(
-                key: ValueKey(themeState.effectiveTheme.name),
+                key: ValueKey(themeAsync.valueOrNull?.effectiveTheme.name ?? 'light'),
                 tileProviders: TileProviders({'protomaps': tileProvider}),
                 theme: resolvedTheme,
                 maximumZoom: 19,

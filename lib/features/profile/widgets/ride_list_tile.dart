@@ -7,11 +7,12 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
+import '../../../shared/models/ride_item.dart';
 import '../../../shared/widgets/premium_card.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
 
 class RideListTile extends StatelessWidget {
-  final Map<String, dynamic> ride;
+  final RideItem ride;
   final Color accent;
   final Color text;
   final Color muted;
@@ -29,20 +30,19 @@ class RideListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final distM = (ride['distance_m'] as num?)?.toDouble() ?? 0;
-    final durS = (ride['duration_s'] as num?)?.toInt() ?? 0;
-    final started = ride['started_at'] as String?;
-    final isPub = (ride['is_public'] as bool?) ?? false;
-    final name = ride['name'] as String?;
-    final beast = (ride['beast_mode_triggered'] as bool?) ?? false;
+    final distM = ride.distanceM;
+    final durS = ride.durationS;
+    final started = ride.startedAt;
+    final isPub = ride.isPublic;
+    final name = ride.name;
+    final beast = ride.beastModeTriggered;
 
     final distKm = distM / 1000;
     final durMin = durS ~/ 60;
     final durStr = '$durMin min';
     String dateStr = '';
     if (started != null) {
-      final dt = DateTime.parse(started);
-      dateStr = DateFormat('dd MMM', 'es').format(dt);
+      dateStr = DateFormat('dd MMM', 'es').format(started);
     }
 
     return Padding(

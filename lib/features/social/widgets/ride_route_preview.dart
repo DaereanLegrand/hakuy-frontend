@@ -65,7 +65,7 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
   @override
   Widget build(BuildContext context) {
     final colors = context.juegaColors;
-    final themeState = ref.watch(themeProvider);
+    final themeAsync = ref.watch(themeProvider);
     final ext = Theme.of(context).extension<JuegaThemeExtension>()!;
 
     if (_loading) {
@@ -105,7 +105,7 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
       ),
       children: [
         VectorTileLayer(
-          key: ValueKey(themeState.effectiveTheme.name),
+          key: ValueKey(themeAsync.valueOrNull?.effectiveTheme.name ?? 'light'),
           tileProviders: TileProviders({'protomaps': tileProvider}),
           theme: resolvedTheme,
           maximumZoom: 19,

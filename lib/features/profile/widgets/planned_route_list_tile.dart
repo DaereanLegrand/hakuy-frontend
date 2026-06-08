@@ -8,7 +8,7 @@ import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
 import '../../../shared/widgets/premium_card.dart';
-import '../providers/planned_route_provider.dart';
+import '../../../shared/models/planned_route.dart';
 
 class PlannedRouteListTile extends StatelessWidget {
   final PlannedRoute route;
@@ -63,7 +63,7 @@ class PlannedRouteListTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${route.pointCount} puntos \u2022 $dateStr',
+                      '${route.points.length} puntos \u2022 $dateStr',
                       style: AppTypography.labelSmall(muted),
                     ),
                   ],

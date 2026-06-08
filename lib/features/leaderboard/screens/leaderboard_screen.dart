@@ -4,6 +4,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:juega/generated/l10n/app_localizations.dart';
+import '../../../shared/models/leaderboard_entry.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
@@ -36,21 +38,15 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
   Widget build(BuildContext context) {
     final colors = context.juegaColors;
     final l10n = AppLocalizations.of(context);
-    final state = ref.watch(leaderboardProvider);
+    final leaderboardAsync = ref.watch(leaderboardProvider);
 
     final now = DateTime.now();
     final months = [l10n.monthJanuary, l10n.monthFebruary, l10n.monthMarch, l10n.monthApril, l10n.monthMay, l10n.monthJune,
                     l10n.monthJuly, l10n.monthAugust, l10n.monthSeptember, l10n.monthOctober, l10n.monthNovember, l10n.monthDecember];
     final monthLabel = '${months[now.month - 1]} ${now.year}';
 
-    if (!state.initialized && !state.loading && state.error == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(leaderboardProvider.notifier).fetchMonthlyLeaderboard();
-      });
-    }
-
-    final category = state.selectedCategory;
-    final entries = state.entries;
+    final category = leaderboardAsync.valueOrNull?.selectedCategory ?? LeaderboardCategory.speed;
+    final entries = leaderboardAsync.valueOrNull?.entries ?? [];
     final top3 = entries.take(3).toList();
     final rest = entries.length > 3 ? entries.sublist(3) : <LeaderboardEntry>[];
 
@@ -103,16 +99,16 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
 
             const SizedBox(height: AppSpacing.md),
 
-            if (state.loading)
+            if (leaderboardAsync.isLoading)
               Expanded(
                 child: Center(
                   child: CircularProgressIndicator(color: colors.accent),
                 ),
               )
-            else if (state.error != null)
+            else if (leaderboardAsync.hasError)
               Expanded(
                 child: Center(
-                  child: Text(l10n.leaderboardError(state.error!), style: AppTypography.bodyMedium(colors.textMuted)),
+                  child: Text(l10n.leaderboardError(leaderboardAsync.error!.toAppError().message), style: AppTypography.bodyMedium(colors.textMuted)),
                 ),
               )
             else if (entries.isEmpty)

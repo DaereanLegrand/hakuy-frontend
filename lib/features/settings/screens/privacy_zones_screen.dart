@@ -11,6 +11,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/location_permission_service.dart';
+import '../../../shared/models/privacy_zone.dart';
 import '../providers/privacy_zone_provider.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
 
@@ -29,7 +30,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
     super.initState();
     debugPrint('[JUEGA][SCREEN]: PrivacyZonesScreen loaded');
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(privacyZoneProvider.notifier).fetchZones();
+      ref.invalidate(privacyZoneProvider);
     });
   }
 
@@ -165,7 +166,8 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
-    final state = ref.watch(privacyZoneProvider);
+    final zonesAsync = ref.watch(privacyZoneProvider);
+    final zones = zonesAsync.valueOrNull ?? [];
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -177,11 +179,11 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: state.loading
+      body: zonesAsync.isLoading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
-              onRefresh: () => ref.read(privacyZoneProvider.notifier).fetchZones(),
-              child: state.zones.isEmpty
+              onRefresh: () async => ref.invalidate(privacyZoneProvider),
+              child: zones.isEmpty
                   ? ListView(
                       children: [
                         SizedBox(
@@ -212,10 +214,10 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
-                      itemCount: state.zones.length,
+                      itemCount: zones.length,
                       separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm + 4),
                       itemBuilder: (context, index) {
-                        final zone = state.zones[index];
+                        final zone = zones[index];
                         return _PrivacyZoneCard(
                           zone: zone,
                           colors: colors,
@@ -317,8 +319,8 @@ class _PrivacyZoneCard extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     '${l10n.radiusLabel('${zone.radiusM.toInt()}')} · '
-                    '${zone.location.latitude.toStringAsFixed(4)}, '
-                    '${zone.location.longitude.toStringAsFixed(4)}',
+                    '${zone.latitude.toStringAsFixed(4)}, '
+                    '${zone.longitude.toStringAsFixed(4)}',
                     style: AppTypography.bodySmall(colors.textMuted),
                   ),
                 ],

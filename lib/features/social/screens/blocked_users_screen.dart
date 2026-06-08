@@ -7,6 +7,7 @@ import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/models/profile.dart';
 import '../providers/friends_groups_provider.dart';
 import '../services/social_service.dart';
 
@@ -19,7 +20,7 @@ class BlockedUsersScreen extends ConsumerStatefulWidget {
 
 class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
   final _service = SocialService();
-  List<Map<String, dynamic>> _profiles = [];
+  List<Profile> _profiles = [];
 
   @override
   void initState() {
@@ -29,9 +30,9 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
 
   Future<void> _load() async {
     final blocked = await _service.getBlockedUsers();
-    final profiles = <Map<String, dynamic>>[];
+    final profiles = <Profile>[];
     for (final b in blocked) {
-      final p = await _service.getUserProfile(b['blocked_user_id'] as String);
+      final p = await _service.getUserProfile(b.id);
       if (p != null) profiles.add(p);
     }
     if (mounted) setState(() => _profiles = profiles);
@@ -64,7 +65,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
               itemCount: _profiles.length,
               itemBuilder: (context, i) {
                 final p = _profiles[i];
-                final uid = p['id'] as String;
+                final uid = p.id;
                 return Container(
                   margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 4),
@@ -77,16 +78,16 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                       CircleAvatar(
                         radius: 22,
                         backgroundColor: accent.withValues(alpha: 0.15),
-                        backgroundImage: p['avatar_url'] != null && (p['avatar_url'] as String).isNotEmpty
-                            ? CachedNetworkImageProvider(p['avatar_url'] as String)
+                        backgroundImage: p.avatarUrl != null && p.avatarUrl!.isNotEmpty
+                            ? CachedNetworkImageProvider(p.avatarUrl!)
                             : null,
-                        child: p['avatar_url'] == null
-                            ? Text((p['display_name'] as String? ?? '?')[0].toUpperCase(),
+                        child: p.avatarUrl == null
+                            ? Text((p.displayName ?? '?')[0].toUpperCase(),
                                   style: AppTypography.labelLarge(accent))
                             : null,
                       ),
                       const SizedBox(width: AppSpacing.sm + 4),
-                      Expanded(child: Text(p['display_name'] as String? ?? l10n.user, style: AppTypography.bodyMedium(text))),
+                      Expanded(child: Text(p.displayName ?? l10n.user, style: AppTypography.bodyMedium(text))),
                       GestureDetector(
                         onTap: () async {
                           await ref.read(friendsGroupsProvider.notifier).unblockUser(uid);

@@ -10,8 +10,8 @@ import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/main_shell.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/models/vgroup.dart';
 import '../providers/friends_groups_provider.dart';
-import '../models/social_models.dart';
 import 'create_group_screen.dart';
 import 'group_detail_screen.dart';
 
@@ -24,22 +24,15 @@ class GroupsTab extends ConsumerStatefulWidget {
 
 class _GroupsTabState extends ConsumerState<GroupsTab> {
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(friendsGroupsProvider.notifier).init();
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final state = ref.watch(friendsGroupsProvider);
+    final friendsAsync = ref.watch(friendsGroupsProvider);
+    final state = friendsAsync.valueOrNull ?? const FriendsGroupsState();
     final colors = context.juegaColors;
     final accent = colors.accent;
     final muted  = colors.textMuted;
 
-    if (!state.initialized) {
+    if (friendsAsync.isLoading) {
       return Center(child: CircularProgressIndicator(color: accent));
     }
 
@@ -61,7 +54,7 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
                   MaterialPageRoute(builder: (_) => const CreateGroupScreen()),
                 );
                 if (mounted) {
-                  ref.read(friendsGroupsProvider.notifier).refreshAll();
+                  ref.invalidate(friendsGroupsProvider);
                 }
               },
               child: Container(
@@ -91,7 +84,7 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
                     MaterialPageRoute(builder: (_) => const CreateGroupScreen()),
                   );
                   if (mounted) {
-                    ref.read(friendsGroupsProvider.notifier).refreshAll();
+                    ref.invalidate(friendsGroupsProvider);
                   }
                 },
                 child: Container(

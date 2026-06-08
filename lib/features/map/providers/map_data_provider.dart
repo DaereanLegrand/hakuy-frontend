@@ -5,7 +5,12 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../shared/models/pit_stop.dart';
+import '../../../shared/models/prisma_item.dart';
+import '../../../shared/models/prisma_cooldown.dart';
+import '../../../shared/models/public_trail_segment.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../utils/prisma_generator.dart';
 
@@ -71,117 +76,6 @@ LatLng parseGeography(dynamic raw) {
   return const LatLng(0, 0);
 }
 
-// ── Models ────────────────────────────────────────────────────────────────────
-
-// [MAPD-002] PitStop — a geolocated checkpoint (casual or ranked competition).
-class PitStop {
-  final String id;
-  final LatLng location;
-  final String name;
-  final String type; // 'casual' | 'ranked'
-  final String? challengeDescription;
-  final double radiusM;
-
-  const PitStop({
-    required this.id,
-    required this.location,
-    required this.name,
-    required this.type,
-    this.challengeDescription,
-    required this.radiusM,
-  });
-
-  factory PitStop.fromJson(Map<String, dynamic> json) {
-    return PitStop(
-      id: json['id'] as String,
-      location: parseGeography(json['location']),
-      name: json['name'] as String? ?? 'Pit Stop',
-      type: json['type'] as String? ?? 'casual',
-      challengeDescription: json['challenge_description'] as String?,
-      radiusM: (json['radius_m'] as num?)?.toDouble() ?? AppConstants.pitStopCheckInRadiusMeters,
-    );
-  }
-}
-
-// [MAPD-003] PrismaItem — a collectible prisma on the map.
-class PrismaItem {
-  final String id;
-  final LatLng location;
-  final String rarity; // 'bronce' | 'plata' | 'oro'
-  final String? shape;
-  final int shardValue;
-  final int respawnHours;
-
-  const PrismaItem({
-    required this.id,
-    required this.location,
-    required this.rarity,
-    this.shape,
-    required this.shardValue,
-    required this.respawnHours,
-  });
-
-  factory PrismaItem.fromJson(Map<String, dynamic> json) {
-    return PrismaItem(
-      id: json['id'] as String,
-      location: parseGeography(json['location']),
-      rarity: json['rarity'] as String? ?? 'bronce',
-      shape: json['shape'] as String?,
-      shardValue: (json['shard_value'] as num?)?.toInt() ?? 0,
-      respawnHours: (json['respawn_hours'] as num?)?.toInt() ?? 1,
-    );
-  }
-}
-
-// [MAPD-004] PrismaCooldown — tracks when a prisma was collected and when it becomes available again.
-class PrismaCooldown {
-  final String prismaId;
-  final DateTime collectedAt;
-  final int respawnHours;
-
-  const PrismaCooldown({
-    required this.prismaId,
-    required this.collectedAt,
-    required this.respawnHours,
-  });
-
-  DateTime get availableAt => collectedAt.add(Duration(hours: respawnHours));
-
-  bool get isExpired => DateTime.now().toUtc().isAfter(availableAt);
-
-  Duration get remaining => availableAt.difference(DateTime.now());
-}
-
-// [MAPD-005] PublicTrailSegment — a GPS point from a public ride, used for trail rendering.
-class PublicTrailSegment {
-  final String id;
-  final String rideId;
-  final LatLng point;
-  final double speedKmh;
-  final double slopePct;
-  final double intensity;
-
-  const PublicTrailSegment({
-    required this.id,
-    required this.rideId,
-    required this.point,
-    required this.speedKmh,
-    required this.slopePct,
-    required this.intensity,
-  });
-
-  factory PublicTrailSegment.fromJson(Map<String, dynamic> json) {
-    return PublicTrailSegment(
-      id: json['id'] as String,
-      rideId: json['ride_id'] as String,
-      point: parseGeography(json['point']),
-      speedKmh: (json['speed_kmh'] as num?)?.toDouble() ?? 0,
-      slopePct: (json['slope_pct'] as num?)?.toDouble() ?? 0,
-      intensity: (json['intensity'] as num?)?.toDouble() ?? 0,
-    );
-  }
-}
-
 // ── State ─────────────────────────────────────────────────────────────────────
 
 // [MAPD-006] MapDataState — holds all map-rendered entities and per-user prisma cooldowns.
@@ -189,45 +83,34 @@ class MapDataState {
   final List<PitStop> pitStops;
   final List<PrismaItem> prismas;
   final List<PublicTrailSegment> publicTrails;
-  final Map<String, PrismaCooldown> prismaCooldowns; // prismaId -> cooldown
-  final bool loading;
-  final String? error;
+  final Map<String, PrismaCooldown> prismaCooldowns;
 
   const MapDataState({
     this.pitStops = const [],
     this.prismas = const [],
     this.publicTrails = const [],
     this.prismaCooldowns = const {},
-    this.loading = false,
-    this.error,
   });
 
-  // [MAPD-007] copyWith — immutable state mutation.
   MapDataState copyWith({
     List<PitStop>? pitStops,
     List<PrismaItem>? prismas,
     List<PublicTrailSegment>? publicTrails,
     Map<String, PrismaCooldown>? prismaCooldowns,
-    bool? loading,
-    String? error,
   }) =>
       MapDataState(
         pitStops: pitStops ?? this.pitStops,
         prismas: prismas ?? this.prismas,
         publicTrails: publicTrails ?? this.publicTrails,
         prismaCooldowns: prismaCooldowns ?? this.prismaCooldowns,
-        loading: loading ?? this.loading,
-        error: error,
       );
 
-  // [MAPD-008] isPrismaOnCooldown — true if prisma has an active (non-expired) cooldown.
   bool isPrismaOnCooldown(String prismaId) {
     final cd = prismaCooldowns[prismaId];
     if (cd == null) return false;
     return !cd.isExpired;
   }
 
-  // [MAPD-009] getPrismaCooldown — returns the cooldown entry for a prisma, or null.
   PrismaCooldown? getPrismaCooldown(String prismaId) => prismaCooldowns[prismaId];
 }
 
@@ -235,8 +118,22 @@ class MapDataState {
 
 // [MAPD-010] MapDataNotifier — manages fetching map data (prismas, pit-stops, trails, cooldowns)
 // and orchestrating prisma collection with optimistic UI updates.
-class MapDataNotifier extends StateNotifier<MapDataState> {
-  MapDataNotifier() : super(const MapDataState());
+class MapDataNotifier extends AsyncNotifier<MapDataState> {
+  @override
+  Future<MapDataState> build() async {
+    try {
+      final pitStops = await _fetchPitStops();
+
+      _log.info('Loaded ${pitStops.length} pit stops (prismas deferred to GPS)');
+
+      final cooldowns = await _fetchPrismaCooldowns();
+
+      return MapDataState(pitStops: pitStops, prismaCooldowns: cooldowns);
+    } catch (e) {
+      _log.error('fetchAll error: $e');
+      throw e.toAppError();
+    }
+  }
 
   final Set<String> _collecting = {};
 
@@ -245,29 +142,9 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
   List<PrismaItem> _cachedPrismas = [];
   bool _trailsLoaded = false;
 
-  // [MAPD-011] fetchAll — loads pit stops and user cooldowns eagerly; prismas deferred to GPS stream.
-  Future<void> fetchAll() async {
-    state = state.copyWith(loading: true, error: null);
-    try {
-      final pitStops = await _fetchPitStops();
-
-      _log.info('Loaded ${pitStops.length} pit stops (prismas deferred to GPS)');
-
-      state = state.copyWith(
-        pitStops: pitStops,
-        loading: false,
-      );
-
-      await fetchCooldowns();
-    } catch (e) {
-      _log.error('fetchAll error: $e');
-      state = state.copyWith(loading: false, error: e.toString());
-    }
-  }
-
   Future<void> fetchCooldowns() async {
     final cooldowns = await _fetchPrismaCooldowns();
-    state = state.copyWith(prismaCooldowns: cooldowns);
+    state = AsyncData(state.valueOrNull!.copyWith(prismaCooldowns: cooldowns));
   }
 
   // [MAPD-012] _fetchPitStops — queries active pit stops from Supabase.
@@ -283,7 +160,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
       return rows.map((r) => PitStop.fromJson(r as Map<String, dynamic>)).toList();
     } catch (e) {
       _log.warn('Pit stops error: $e');
-      return state.pitStops;
+      return state.valueOrNull?.pitStops ?? [];
     }
   }
 
@@ -315,7 +192,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
       return d <= AppConstants.prismaViewRadius;
     }).toList();
 
-    state = state.copyWith(prismas: visible);
+    state = AsyncData(state.valueOrNull!.copyWith(prismas: visible));
   }
 
   // [MAPD-013C] refreshPublicTrailsIfNeeded — loads public trails once on first GPS fix.
@@ -324,7 +201,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
     _trailsLoaded = true;
     try {
       final trails = await _fetchPublicTrails();
-      state = state.copyWith(publicTrails: trails);
+      state = AsyncData(state.valueOrNull!.copyWith(publicTrails: trails));
     } catch (e) {
       _log.warn('refreshPublicTrailsIfNeeded error: $e');
     }
@@ -370,7 +247,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
       return map;
     } catch (e) {
       _log.warn('Cooldown fetch error: $e');
-      return state.prismaCooldowns;
+      return state.valueOrNull?.prismaCooldowns ?? {};
     }
   }
 
@@ -387,7 +264,7 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
       return rows.map((r) => PublicTrailSegment.fromJson(r as Map<String, dynamic>)).toList();
     } catch (e) {
       _log.warn('Public trails error: $e');
-      return state.publicTrails;
+      return state.valueOrNull?.publicTrails ?? [];
     }
   }
 
@@ -397,13 +274,12 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
   /// Returns true if the DB persistence succeeded.
   Future<bool> collectPrisma(String prismaId, int shardValue, int respawnHours, {String rarity = 'bronce'}) async {
     if (_collecting.contains(prismaId)) {
-      _log.info('⚠️ collectPrisma skipped: $prismaId already being collected');
+      _log.info('skip collectPrisma: $prismaId already being collected');
       return false;
     }
 
-    // Safety: reject if this prisma is already on cooldown
-    if (state.isPrismaOnCooldown(prismaId)) {
-      _log.info('⚠️ collectPrisma BLOCKED: $prismaId is on cooldown');
+    if (state.valueOrNull?.isPrismaOnCooldown(prismaId) ?? false) {
+      _log.info('block collectPrisma: $prismaId is on cooldown');
       return false;
     }
 
@@ -411,26 +287,23 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
 
     final user = SupabaseConfig.currentUser;
     if (user == null) {
-      _log.info('⚠️ collectPrisma skipped: no authenticated user');
+      _log.info('skip collectPrisma: no authenticated user');
       _collecting.remove(prismaId);
       return false;
     }
 
     final collectedAt = DateTime.now().toUtc();
 
-    // 1. Optimistic UI — register local cooldown FIRST so the marker ghosts immediately
-    _log.info('🔒 Setting cooldown for $prismaId (respawn: ${respawnHours}h, value: +$shardValue)');
-    final updatedCooldowns = Map<String, PrismaCooldown>.from(state.prismaCooldowns);
+    final current = state.valueOrNull!;
+    final updatedCooldowns = Map<String, PrismaCooldown>.from(current.prismaCooldowns);
     updatedCooldowns[prismaId] = PrismaCooldown(
       prismaId: prismaId,
       collectedAt: collectedAt,
       respawnHours: respawnHours,
     );
-    state = state.copyWith(prismaCooldowns: updatedCooldowns);
+    state = AsyncData(current.copyWith(prismaCooldowns: updatedCooldowns));
 
     try {
-      // 2. Upsert collection log — use composite unique constraint for conflict detection
-      _log.info('💾 Upserting collection log for $prismaId');
       await SupabaseConfig.client.from('user_prisma_collections').upsert({
         'user_id': user.id,
         'prisma_id': prismaId,
@@ -439,21 +312,18 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
         'respawn_hours': respawnHours,
       }, onConflict: 'user_id, prisma_id');
 
-      // 3. Increment profile shards atomically via RPC
-      _log.info('💎 Incrementing shards by $shardValue (RPC)');
       await SupabaseConfig.client.rpc('increment_prisma_shards', params: {
         'p_user_id': user.id,
         'p_amount': shardValue,
       });
 
-      _log.info('✅ Collected prisma $prismaId (+$shardValue shards)');
+      _log.info('collected prisma $prismaId (+$shardValue shards)');
       return true;
     } catch (e) {
-      _log.error('collectPrisma DB error — reverting cooldown: $e');
-      // On critical DB failure, revert the optimistic cooldown so the user can retry
-      final reverted = Map<String, PrismaCooldown>.from(state.prismaCooldowns);
+      _log.error('collectPrisma DB error: $e');
+      final reverted = Map<String, PrismaCooldown>.from(state.valueOrNull!.prismaCooldowns);
       reverted.remove(prismaId);
-      state = state.copyWith(prismaCooldowns: reverted);
+      state = AsyncData(state.valueOrNull!.copyWith(prismaCooldowns: reverted));
       return false;
     } finally {
       _collecting.remove(prismaId);
@@ -462,6 +332,6 @@ class MapDataNotifier extends StateNotifier<MapDataState> {
 }
 
 // [MAPD-017] mapDataProvider — Riverpod provider for map data state.
-final mapDataProvider = StateNotifierProvider<MapDataNotifier, MapDataState>(
-  (_) => MapDataNotifier(),
+final mapDataProvider = AsyncNotifierProvider<MapDataNotifier, MapDataState>(
+  MapDataNotifier.new,
 );

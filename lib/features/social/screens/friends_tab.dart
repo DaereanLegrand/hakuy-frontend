@@ -12,6 +12,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/main_shell.dart';
 import '../providers/friends_groups_provider.dart';
 import '../services/social_service.dart';
+import '../../../shared/models/profile.dart';
 import 'search_screen.dart';
 import 'requests_screen.dart';
 import 'public_profile_screen.dart';
@@ -25,17 +26,9 @@ class FriendsTab extends ConsumerStatefulWidget {
 }
 
 class _FriendsTabState extends ConsumerState<FriendsTab> {
-  final Map<String, Map<String, dynamic>?> _profileCache = {};
+  final Map<String, Profile?> _profileCache = {};
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(friendsGroupsProvider.notifier).init();
-    });
-  }
-
-  Future<Map<String, dynamic>?> _getProfile(String userId) async {
+  Future<Profile?> _getProfile(String userId) async {
     if (_profileCache.containsKey(userId)) return _profileCache[userId];
     final profile = await SocialService().getUserProfile(userId);
     _profileCache[userId] = profile;
@@ -45,13 +38,14 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final state = ref.watch(friendsGroupsProvider);
+    final friendsAsync = ref.watch(friendsGroupsProvider);
+    final state = friendsAsync.valueOrNull ?? const FriendsGroupsState();
     final colors = context.juegaColors;
     final accent = colors.accent;
     final muted  = colors.textMuted;
     final pendingCount = state.friendRequests.where((r) => r.isReceived).length + state.groupInvites.length;
 
-    if (!state.initialized) {
+    if (friendsAsync.isLoading) {
       return Center(child: CircularProgressIndicator(color: accent));
     }
 
@@ -135,8 +129,8 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
               delegate: SliverChildBuilderDelegate(
                 (context, i) {
                   final friend = state.friends[i];
-                  final userId = friend['user_id'] as String;
-                  final friendshipId = friend['friendship_id'] as String;
+                  final userId = friend.userId;
+                  final friendshipId = friend.friendshipId;
                   return _FriendListTile(
                     userId: userId,
                     friendshipId: friendshipId,
@@ -226,7 +220,7 @@ class _ActionTile extends StatelessWidget {
 class _FriendListTile extends StatelessWidget {
   final String userId;
   final String friendshipId;
-  final Future<Map<String, dynamic>?> Function(String) getProfile;
+  final Future<Profile?> Function(String) getProfile;
   final VoidCallback onTap;
   final VoidCallback onRemove;
 
@@ -246,12 +240,12 @@ class _FriendListTile extends StatelessWidget {
     final text  = colors.primary;
     final muted = colors.textMuted;
 
-    return FutureBuilder<Map<String, dynamic>?>(
+    return FutureBuilder<Profile?>(
       future: getProfile(userId),
       builder: (context, snapshot) {
         final profile = snapshot.data;
-        final displayName = profile?['display_name'] as String? ?? l10n.user;
-        final avatarUrl = profile?['avatar_url'] as String?;
+        final displayName = profile?.displayName ?? l10n.user;
+        final avatarUrl = profile?.avatarUrl;
 
         return GestureDetector(
           onTap: onTap,

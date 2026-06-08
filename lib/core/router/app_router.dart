@@ -36,7 +36,7 @@ abstract class Routes {
 final routerProvider = Provider<GoRouter>((ref) {
   final listenable = ValueNotifier<bool>(false);
 
-  ref.listen<AuthState>(authProvider, (previous, next) {
+  ref.listen(authProvider, (previous, next) {
     listenable.value = !listenable.value;
   });
 
@@ -45,10 +45,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: listenable,
     debugLogDiagnostics: false,
     redirect: (context, state) {
-      final authState = ref.read(authProvider);
-      final user = authState.user;
+      final authAsync = ref.read(authProvider);
+      final user = authAsync.valueOrNull?.user;
       final isAuth = isUserAuthenticated(user);
-      final isLoading = authState.loading;
+      final isLoading = authAsync.isLoading;
 
       if (isLoading) return null;
 

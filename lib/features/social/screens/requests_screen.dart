@@ -9,8 +9,9 @@ import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/models/friend_request.dart';
+import '../../../shared/models/group_invite.dart';
 import '../providers/friends_groups_provider.dart';
-import '../models/social_models.dart';
 
 class RequestsScreen extends ConsumerStatefulWidget {
   const RequestsScreen({super.key});
@@ -27,7 +28,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
     super.initState();
     _tabCtrl = TabController(length: 3, vsync: this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(friendsGroupsProvider.notifier).refreshAll();
+      ref.invalidate(friendsGroupsProvider);
     });
   }
 
@@ -40,7 +41,8 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final state = ref.watch(friendsGroupsProvider);
+    final friendsAsync = ref.watch(friendsGroupsProvider);
+    final state = friendsAsync.valueOrNull ?? const FriendsGroupsState();
     final colors = context.juegaColors;
     final bg     = colors.background;
     final accent = colors.accent;
@@ -311,7 +313,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
               ),
               const SizedBox(width: AppSpacing.sm + 4),
               Expanded(
-                child: Text(inv.groupName, style: AppTypography.bodyMedium(text)),
+                child: Text(inv.groupName ?? '', style: AppTypography.bodyMedium(text)),
               ),
               GestureDetector(
                 onTap: () => ref.read(friendsGroupsProvider.notifier).declineGroupInvite(inv.membershipId),

@@ -19,7 +19,6 @@ class MainShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.read(friendsGroupsProvider.notifier).init();
     final location = GoRouterState.of(context).matchedLocation;
 
     int selectedIndex(String loc) {
@@ -61,7 +60,7 @@ class _FloatingNavBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.juegaColors;
 
-    final friendsState = ref.watch(friendsGroupsProvider);
+    final friendsState = ref.watch(friendsGroupsProvider).valueOrNull ?? const FriendsGroupsState();
     final pendingCount = friendsState.friendRequests.where((r) => r.isReceived).length + friendsState.groupInvites.length;
 
     final icons = [

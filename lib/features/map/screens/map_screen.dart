@@ -13,6 +13,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:juega/generated/l10n/app_localizations.dart';
+import '../../../shared/models/pit_stop.dart';
+import '../../../shared/models/prisma_item.dart';
+import '../../../shared/models/prisma_cooldown.dart';
+import '../../../shared/models/public_trail_segment.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/extensions/juega_theme_context.dart';
@@ -62,8 +66,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _loadCachedPosition();
     _initLocation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(mapDataProvider.notifier).fetchAll();
-      ref.read(profileProvider.notifier).fetchProfile();
+      ref.invalidate(mapDataProvider);
+      ref.invalidate(profileProvider);
       _checkRecovery();
     });
   }
@@ -303,17 +307,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   // [MAPS-007] _checkProximity — iterates all prismas; triggers collection if within 50m and not on cooldown.
   void _checkProximity(LatLng userPos) {
-    final mapData = ref.read(mapDataProvider);
-    if (mapData.prismas.isNotEmpty) {
-      _log.info('_checkProximity — ${mapData.prismas.length} prismas, ${mapData.prismaCooldowns.length} cooldowns loaded');
-      for (final p in mapData.prismas) {
-        final cd = mapData.prismaCooldowns[p.id];
+    final data = ref.read(mapDataProvider).valueOrNull;
+    if (data == null) return;
+    if (data.prismas.isNotEmpty) {
+      _log.info('_checkProximity — ${data.prismas.length} prismas, ${data.prismaCooldowns.length} cooldowns loaded');
+      for (final p in data.prismas) {
+        final cd = data.prismaCooldowns[p.id];
         final onCd = cd != null ? 'cooldown(expired=${cd.isExpired}, remaining=${cd.remaining.inMinutes}m)' : 'none';
         _log.info('  prisma ${p.id.substring(0,8)} ${p.rarity} respawn=${p.respawnHours}h cooldown=$onCd');
       }
     }
-    for (final prisma in mapData.prismas) {
-      if (mapData.isPrismaOnCooldown(prisma.id)) {
+    for (final prisma in data.prismas) {
+      if (data.isPrismaOnCooldown(prisma.id)) {
         _log.info('  ⏭ skip ${prisma.rarity}: on cooldown');
         continue;
       }
@@ -338,8 +343,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   void _triggerPrismaCollect(String prismaId, int shardValue, int respawnHours, {String rarity = 'bronce'}) {
     if (_collectingPrismaIds.contains(prismaId)) return;
     // Redundant guard: provider cooldown may already be registered
-    final mapData = ref.read(mapDataProvider);
-    if (mapData.isPrismaOnCooldown(prismaId)) {
+    final mapData = ref.read(mapDataProvider).valueOrNull;
+    if (mapData == null || mapData.isPrismaOnCooldown(prismaId)) {
       _log.warn('⚠️ _triggerPrismaCollect BLOCKED: cooldown guard');
       return;
     }
@@ -559,7 +564,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       }
     });
 
-    final themeState    = ref.watch(themeProvider);
+    final themeAsync    = ref.watch(themeProvider);
     final trackingState = ref.watch(trackingProvider);
     final mapDataState  = ref.watch(mapDataProvider);
     final themeData     = Theme.of(context);
@@ -570,12 +575,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final l10n = AppLocalizations.of(context);
 
     // Real user coordinates only — null when no GPS permission or no fix.
-    final LatLng? realUserLatLng = trackingState.points.isNotEmpty
-        ? LatLng(trackingState.points.last.latitude, trackingState.points.last.longitude)
+    final trackingPoints = trackingState.valueOrNull?.points ?? <dynamic>[];
+    final LatLng? realUserLatLng = trackingPoints.isNotEmpty
+        ? LatLng(trackingPoints.last.latitude, trackingPoints.last.longitude)
         : _gpsPosition;
 
-    final profileState = ref.watch(profileProvider);
-    final prismaShards = (profileState.profile?['prisma_shards'] as num?)?.toInt() ?? 0;
+    final profileAsync = ref.watch(profileProvider);
+    final prismaShards = profileAsync.valueOrNull?.profile.prismaShards ?? 0;
 
     if (_followUser && realUserLatLng != null) {
       // Only move map if position changed by meaningful threshold to avoid
@@ -590,7 +596,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           _mapController.move(
             realUserLatLng,
-            trackingState.points.isNotEmpty ? AppConstants.trackingMapZoom : AppConstants.defaultMapZoom,
+            trackingPoints.isNotEmpty ? AppConstants.trackingMapZoom : AppConstants.defaultMapZoom,
           );
         });
       }
@@ -612,10 +618,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final radiusStrokeInner = colors.accent.withValues(alpha: 0.75);
 
     // Build public trail polylines (group by ride_id)
-    final publicTrailPolylines = _buildPublicTrailPolylines(mapDataState.publicTrails, ext);
+    final publicTrailPolylines = _buildPublicTrailPolylines(mapDataState.valueOrNull?.publicTrails ?? [], ext);
 
     // Build pit stop markers
-    final pitStopMarkers = mapDataState.pitStops.map((p) => Marker(
+    final pitStopMarkers = (mapDataState.valueOrNull?.pitStops ?? []).map((p) => Marker(
       point: p.location,
       width: 40,
       height: 48,
@@ -628,8 +634,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     )).toList();
 
     // Build prisma markers (normal + ghosted/cooldown)
-    final prismaMarkers = mapDataState.prismas.map((p) {
-      final isOnCooldown = mapDataState.isPrismaOnCooldown(p.id);
+    final prismaMarkers = (mapDataState.valueOrNull?.prismas ?? []).map((p) {
+      final isOnCooldown = mapDataState.valueOrNull?.isPrismaOnCooldown(p.id) ?? false;
       final isCollecting = _collectingPrismaIds.contains(p.id);
       final dist = realUserLatLng != null
           ? Geolocator.distanceBetween(
@@ -649,7 +655,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           isGhosted: isOnCooldown && !isCollecting,
           isCollecting: isCollecting,
           onTap: () {
-            final cd = mapDataState.getPrismaCooldown(p.id);
+            final cd = mapDataState.valueOrNull?.getPrismaCooldown(p.id);
             _showPrismaSheet(p, cooldown: cd, distanceM: dist);
           },
         ),
@@ -670,7 +676,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ),
             children: [
               VectorTileLayer(
-                key: ValueKey(themeState.effectiveTheme.name),
+                key: ValueKey(themeAsync.valueOrNull?.effectiveTheme.name ?? 'light'),
                 tileProviders: TileProviders({'protomaps': tileProvider}),
                 theme: resolvedTheme,
                 maximumZoom: 19,
@@ -709,9 +715,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   polylines: publicTrailPolylines,
                 ),
               // User's own live trail
-              if (trackingState.points.isNotEmpty)
+              if ((trackingState.valueOrNull?.points ?? []).isNotEmpty)
                 _TrailLayer(
-                  points: trackingState.points,
+                  points: trackingState.valueOrNull?.points ?? [],
                   userLatLng: realUserLatLng!,
                   trailColorLow: ext.trailColorLow,
                   trailColorHigh: ext.trailColorHigh,
@@ -817,7 +823,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   ).animate().scale().fadeIn(),
                 const Spacer(),
                 _StartStopButton(
-                  status: trackingState.status,
+                  status: trackingState.valueOrNull?.status ?? TrackingStatus.idle,
                   isBeast: isBeast,
                   onTap: () => _handleStartTracking(),
                 ),

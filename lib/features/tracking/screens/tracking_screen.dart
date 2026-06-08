@@ -12,6 +12,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../../shared/widgets/premium_card.dart';
 
@@ -30,8 +31,8 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     super.initState();
     debugPrint('[JUEGA][SCREEN]: TrackingScreen loaded');
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final state = ref.read(trackingProvider);
-      if (state.status == TrackingStatus.idle) {
+      final trackingState = ref.read(trackingProvider);
+      if (trackingState.valueOrNull?.status == TrackingStatus.idle) {
         ref.read(trackingProvider.notifier).startTracking();
       }
     });
@@ -41,13 +42,13 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     await ref.read(trackingProvider.notifier).stopTracking();
     if (!mounted) return;
 
-    final state = ref.read(trackingProvider);
+    final trackingState = ref.read(trackingProvider);
 
-    if (state.error != null) {
+    if (trackingState.error != null) {
       return;
     }
 
-    if (state.lastRide != null) {
+    if (trackingState.valueOrNull?.lastRide != null) {
       _log.info('Navigating to ride-summary');
       context.pushReplacement('/ride-summary');
     } else {
@@ -69,7 +70,8 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.juegaColors;
-    final state  = ref.watch(trackingProvider);
+    final trackingAsync = ref.watch(trackingProvider);
+    final state = trackingAsync.valueOrNull;
     final ext    = Theme.of(context).extension<JuegaThemeExtension>()!;
     final isBeast = ext.isBeastMode;
 
@@ -78,7 +80,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     final muted  = colors.textMuted;
     final l10n   = AppLocalizations.of(context);
 
-    ref.read(trackingProvider.notifier).setL10n(l10n);
+
 
     return Scaffold(
       backgroundColor: bg,
@@ -107,13 +109,13 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
                   child: Row(
                     children: [
-                      _StatItemSmall(label: l10n.altitude, value: '${state.currentAltitude.toStringAsFixed(0)}m', accent: accent, muted: muted),
+                      _StatItemSmall(label: l10n.altitude, value: '${(state?.currentAltitude ?? 0).toStringAsFixed(0)}m', accent: accent, muted: muted),
                       const Spacer(),
                       PremiumCard(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                         borderRadius: AppRadius.md,
                         child: Text(
-                          TrackingNotifier.formatDuration(state.elapsed),
+                          TrackingNotifier.formatDuration(state?.elapsed ?? Duration.zero),
                           style: AppTypography.hudMedium(colors.primary),
                         ),
                       ),
@@ -126,11 +128,11 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                 Column(
                   children: [
                     Text(
-                      state.currentSpeedKmh.toStringAsFixed(1),
+                      (state?.currentSpeedKmh ?? 0).toStringAsFixed(1),
                       style: AppTypography.hudLarge(
                         isBeast ? JuegaColors.beastAccent : accent,
                       ),
-                    ).animate(key: ValueKey(state.currentSpeedKmh.toInt()))
+                    ).animate(key: ValueKey((state?.currentSpeedKmh ?? 0).toInt()))
                         .scale(begin: const Offset(0.9, 0.9), duration: AppDurations.buttonPress, curve: Curves.easeOutBack)
                         .shimmer(duration: AppDurations.fast + 850.ms, color: (isBeast ? JuegaColors.beastAccent : accent).withValues(alpha: 0.2)),
                     Text(l10n.speedUnit, style: AppTypography.hudUnit(muted)),
@@ -152,14 +154,14 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                           children: [
                             _StatBox(
                               label: l10n.distance,
-                              value: TrackingNotifier.formatDistance(state.distanceMeters),
+                              value: TrackingNotifier.formatDistance(state?.distanceMeters ?? 0),
                               accent: accent,
                               text: colors.primary,
                             ),
                             Container(width: 1, height: 40, color: muted.withValues(alpha: 0.2)),
                             _StatBox(
                               label: l10n.slope,
-                              value: '${state.currentSlopePct.toStringAsFixed(1)}%',
+                              value: '${(state?.currentSlopePct ?? 0).toStringAsFixed(1)}%',
                               accent: accent,
                               text: colors.primary,
                             ),
@@ -173,7 +175,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                               children: [
                                 Text(l10n.intensity, style: AppTypography.labelSmall(muted)),
                                 const Spacer(),
-                                Text('${(state.currentIntensity * 100).toInt()}%', style: AppTypography.labelSmall(accent)),
+                                Text('${((state?.currentIntensity ?? 0) * 100).toInt()}%', style: AppTypography.labelSmall(accent)),
                               ],
                             ),
                             const SizedBox(height: AppSpacing.sm + 4),
@@ -190,7 +192,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                                 AnimatedContainer(
                                   duration: AppDurations.slow + 100.ms,
                                   height: 8,
-                                  width: MediaQuery.of(context).size.width * 0.7 * state.currentIntensity,
+                                  width: MediaQuery.of(context).size.width * 0.7 * (state?.currentIntensity ?? 0),
                                   decoration: BoxDecoration(
                                     color: accent,
                                     borderRadius: BorderRadius.circular(AppRadius.xs),
@@ -210,7 +212,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
 
                 const SizedBox(height: 48),
 
-                if (state.error != null)
+                if (trackingAsync.error != null)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 40),
                     child: Column(
@@ -225,7 +227,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                                   const Icon(Icons.warning_amber_rounded, color: JuegaColors.warning, size: 20),
                                   const SizedBox(width: AppSpacing.sm + 4),
                                   Expanded(
-                                    child: Text(state.error!, style: AppTypography.bodySmall(JuegaColors.warning)),
+                                    child: Text(trackingAsync.error!.toAppError().message, style: AppTypography.bodySmall(JuegaColors.warning)),
                                   ),
                                 ],
                               ),
@@ -257,41 +259,20 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
 
                 Padding(
                   padding: const EdgeInsets.fromLTRB(40, 0, 40, 40),
-                  child: AnimatedOpacity(
-                    opacity: state.saving ? 0.4 : 1.0,
-                    duration: 400.ms,
-                    child: GestureDetector(
-                      onTap: state.saving ? null : _stop,
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md + 4),
-                        decoration: BoxDecoration(
-                          color: state.saving ? Colors.transparent : JuegaColors.error,
-                          borderRadius: BorderRadius.circular(AppRadius.xl),
-                          border: Border.all(color: JuegaColors.error, width: 2),
-                        ),
-                        child: Center(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              if (state.saving) ...[
-                                SizedBox(
-                                  width: 18, height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: JuegaColors.error,
-                                  ),
-                                ).animate(onPlay: (c) => c.repeat())
-                                  .rotate(duration: AppDurations.fast + 850.ms),
-                                const SizedBox(width: AppSpacing.sm + 4),
-                              ],
-                              Text(
-                                state.saving ? l10n.finishing : l10n.finishRoute,
-                                style: AppTypography.labelLarge(
-                                  state.saving ? JuegaColors.error : JuegaColors.darkPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
+                  child: GestureDetector(
+                    onTap: _stop,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md + 4),
+                      decoration: BoxDecoration(
+                        color: JuegaColors.error,
+                        borderRadius: BorderRadius.circular(AppRadius.xl),
+                        border: Border.all(color: JuegaColors.error, width: 2),
+                      ),
+                      child: Center(
+                        child: Text(
+                          l10n.finishRoute,
+                          style: AppTypography.labelLarge(JuegaColors.darkPrimary),
                         ),
                       ),
                     ),

@@ -39,42 +39,41 @@ class ThemeState {
 
 // ── Notifier ──────────────────────────────────────────────────────────────────
 // [THEME-002]
-class ThemeNotifier extends StateNotifier<ThemeState> {
-  ThemeNotifier()
-      : super(const ThemeState(
-          userPreference: JuegaThemeMode.auto,
-          beastModeActive: false,
-        )) {
-    _loadFromPrefs();
-  }
-
-  Future<void> _loadFromPrefs() async {
+class ThemeNotifier extends AsyncNotifier<ThemeState> {
+  @override
+  Future<ThemeState> build() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_kThemePreferenceKey) ?? 'auto';
     final pref = JuegaThemeMode.values.firstWhere(
       (e) => e.name == raw,
       orElse: () => JuegaThemeMode.auto,
     );
-    state = state.copyWith(userPreference: pref);
+    return ThemeState(userPreference: pref, beastModeActive: false);
   }
 
   Future<void> setPreference(JuegaThemeMode mode) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kThemePreferenceKey, mode.name);
-    state = state.copyWith(userPreference: mode);
+    state = AsyncData(ThemeState(
+      userPreference: mode,
+      beastModeActive: state.valueOrNull?.beastModeActive ?? false,
+    ));
   }
 
   /// Called by tracking engine when intensity threshold is crossed
   void setBeastMode(bool active) {
-    if (state.beastModeActive == active) return;
-    state = state.copyWith(beastModeActive: active);
+    final current = state.valueOrNull;
+    if (current == null || current.beastModeActive == active) return;
+    state = AsyncData(current.copyWith(beastModeActive: active));
   }
 
   /// Cycles through auto → light → dark → auto.
   /// Beast mode is only activated by the tracking engine; it cannot
   /// be selected manually through the toggle.
   void togglePreference() {
-    final next = switch (state.userPreference) {
+    final current = state.valueOrNull;
+    if (current == null) return;
+    final next = switch (current.userPreference) {
       JuegaThemeMode.auto  => JuegaThemeMode.light,
       JuegaThemeMode.light => JuegaThemeMode.dark,
       JuegaThemeMode.dark  => JuegaThemeMode.auto,
@@ -86,14 +85,15 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
 
 // ── Providers ─────────────────────────────────────────────────────────────────
 // [THEME-003]
-final themeProvider = StateNotifierProvider<ThemeNotifier, ThemeState>(
-  (ref) => ThemeNotifier(),
+final themeProvider = AsyncNotifierProvider<ThemeNotifier, ThemeState>(
+  ThemeNotifier.new,
 );
 
 /// Convenience — resolves to the active ThemeData
 // [THEME-004]
 final activeThemeDataProvider = Provider((ref) {
-  final state = ref.watch(themeProvider);
+  final state = ref.watch(themeProvider).valueOrNull;
+  if (state == null) return AppTheme.light;
   return switch (state.effectiveTheme) {
     JuegaThemeMode.light => AppTheme.light,
     JuegaThemeMode.dark  => AppTheme.dark,

@@ -10,7 +10,7 @@ import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_durations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import '../models/social_models.dart';
+import '../../../shared/models/user_search_result.dart';
 import '../services/social_service.dart';
 
 class InviteScreen extends StatefulWidget {

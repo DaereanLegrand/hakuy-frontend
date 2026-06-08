@@ -41,10 +41,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.juegaColors;
-    final themeState = ref.watch(themeProvider);
+    final themeAsync = ref.watch(themeProvider);
     final l10n = AppLocalizations.of(context);
 
-    final themePrefLabel = switch (themeState.userPreference) {
+    final themePrefLabel = switch (themeAsync.valueOrNull?.userPreference ?? JuegaThemeMode.auto) {
       JuegaThemeMode.auto  => l10n.themeAuto,
       JuegaThemeMode.light => l10n.themeLightShort,
       JuegaThemeMode.dark  => l10n.themeDarkShort,
