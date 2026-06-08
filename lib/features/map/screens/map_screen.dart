@@ -12,6 +12,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:juega/generated/l10n/app_localizations.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/extensions/juega_theme_context.dart';
@@ -69,22 +70,23 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   void _showSeedErrorDialog() {
     final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       barrierDismissible: true,
       builder: (ctx) => AlertDialog(
         backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-        title: Text('Error',
+        title: Text(l10n.seedErrorTitle,
           style: AppTypography.headlineSmall(colors.error)),
         content: Text(
-          'No se pudieron cargar los shards. Error interno.',
+          l10n.seedErrorMessage,
           style: AppTypography.bodyMedium(colors.textMuted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Entendido',
+            child: Text(l10n.understood,
               style: AppTypography.labelMedium(colors.accent)),
           ),
         ],
@@ -101,6 +103,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
 
     final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
 
     showDialog(
       context: context,
@@ -108,11 +111,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-        title: Text(wasPaused ? 'Ruta pausada' : 'Ruta en progreso',
+        title: Text(wasPaused ? l10n.recoveryPaused : l10n.recoveryInProgress,
           style: AppTypography.headlineSmall(colors.primary)),
         content: Text(wasPaused
-            ? 'Tienes una ruta pausada. ¿Quieres continuarla?'
-            : 'Tienes una ruta que no se terminó. ¿Quieres continuarla?',
+            ? l10n.recoveryPausedMsg
+            : l10n.recoveryInProgressMsg,
           style: AppTypography.bodyMedium(colors.textMuted)),
         actions: [
           TextButton(
@@ -124,7 +127,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               await prefs.setBool('tracking_in_progress', false);
               await prefs.setBool('tracking_was_paused', false);
             },
-            child: Text('Descartar',
+            child: Text(l10n.discard,
               style: AppTypography.labelMedium(colors.error)),
           ),
           TextButton(
@@ -132,7 +135,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               Navigator.of(ctx).pop();
               if (mounted) context.push(Routes.tracking);
             },
-            child: Text('Continuar',
+            child: Text(l10n.continueAction,
               style: AppTypography.labelMedium(colors.accent)),
           ),
         ],
@@ -194,30 +197,30 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   void _showLocationDeniedDialog() {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: JuegaColors.darkSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Acceso a ubicación requerido',
+        title: Text(l10n.locationRequiredTitle,
             style: AppTypography.headlineSmall(JuegaColors.lightPrimary)),
         content: Text(
-          'Para registrar rutas necesitamos acceso a tu ubicación. '
-          'Ve a Configuración para habilitarlo.',
+          l10n.locationRequiredMsg,
           style: AppTypography.bodyMedium(JuegaColors.lightTextMuted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child:
-                Text('Cancelar', style: TextStyle(color: JuegaColors.lightTextMuted)),
+                Text(l10n.cancel, style: TextStyle(color: JuegaColors.lightTextMuted)),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               Geolocator.openLocationSettings();
             },
-            child: Text('Ir a Configuración',
+            child: Text(l10n.openSettings,
                 style: TextStyle(color: JuegaColors.lightAccent)),
           ),
         ],
@@ -226,31 +229,30 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   void _showBackgroundUpgradeDialog() {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: JuegaColors.darkSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Ubicación en segundo plano',
+        title: Text(l10n.backgroundLocationTitle,
             style: AppTypography.headlineSmall(JuegaColors.lightPrimary)),
         content: Text(
-          'Para registrar rutas cuando la app está en segundo plano, '
-          'necesitamos acceso a ubicación siempre. '
-          'Ve a Configuración para cambiarlo.',
+          l10n.backgroundLocationMsg,
           style: AppTypography.bodyMedium(JuegaColors.lightTextMuted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child:
-                Text('Cancelar', style: TextStyle(color: JuegaColors.lightTextMuted)),
+                Text(l10n.cancel, style: TextStyle(color: JuegaColors.lightTextMuted)),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               Geolocator.openLocationSettings();
             },
-            child: Text('Ir a Configuración',
+            child: Text(l10n.openSettings,
                 style: TextStyle(color: JuegaColors.lightAccent)),
           ),
         ],
@@ -362,11 +364,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   // [MAPS-009] _prismaDisplayName — maps rarity code to Spanish display name.
-  String _prismaDisplayName(String rarity) {
+  String _prismaDisplayName(String rarity, AppLocalizations l10n) {
     switch (rarity) {
-      case 'oro':    return 'Oro';
-      case 'plata':  return 'Plata';
-      case 'bronce': return 'Bronce';
+      case 'oro':    return l10n.prismaGold;
+      case 'plata':  return l10n.prismaSilver;
+      case 'bronce': return l10n.prismaBronze;
       default:       return rarity.toUpperCase();
     }
   }
@@ -378,6 +380,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final muted  = colors.textMuted;
     final surface= colors.surface;
     final isLocked = cooldown != null && !cooldown.isExpired;
+    final l10n = AppLocalizations.of(context);
 
     showModalBottomSheet(
       context: context,
@@ -411,9 +414,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Prisma ${_prismaDisplayName(prisma.rarity)}', style: AppTypography.headlineSmall(text)),
+                        Text('Prisma ${_prismaDisplayName(prisma.rarity, l10n)}', style: AppTypography.headlineSmall(text)),
                         Text(
-                          isLocked ? 'Ya recolectado' : 'Disponible para recolectar',
+                          isLocked ? l10n.prismaCollected : l10n.prismaAvailable,
                           style: AppTypography.bodySmall(muted),
                         ),
                       ],
@@ -422,7 +425,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              Text('Distancia:', style: AppTypography.labelLarge(muted)),
+              Text(l10n.distanceLabel, style: AppTypography.labelLarge(muted)),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 distanceM >= 1000
@@ -432,7 +435,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               ),
               if (isLocked) ...[
                 const SizedBox(height: AppSpacing.md),
-                Text('Disponible en:', style: AppTypography.labelLarge(muted)),
+                Text(l10n.availableIn, style: AppTypography.labelLarge(muted)),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   () {
@@ -473,6 +476,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final muted  = colors.textMuted;
     final accent = colors.accent;
     final surface= colors.surface;
+    final l10n = AppLocalizations.of(context);
 
     showModalBottomSheet(
       context: context,
@@ -519,7 +523,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       children: [
                         Text(pit.name, style: AppTypography.headlineSmall(text)),
                         Text(
-                          pit.type == 'ranked' ? 'Pit Stop Competitivo' : 'Pit Stop Casual',
+                          pit.type == 'ranked' ? l10n.pitStopCompetitive : l10n.pitStopCasual,
                           style: AppTypography.bodySmall(muted),
                         ),
                       ],
@@ -529,12 +533,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               if (pit.challengeDescription != null) ...[
-                Text('Desafío:', style: AppTypography.labelLarge(accent)),
+                Text(l10n.challengeLabel, style: AppTypography.labelLarge(accent)),
                 const SizedBox(height: AppSpacing.xs),
                 Text(pit.challengeDescription!, style: AppTypography.bodyMedium(text)),
                 const SizedBox(height: AppSpacing.md),
               ],
-              Text('Radio: ${pit.radiusM.toInt()}m', style: AppTypography.bodySmall(muted)),
+              Text(l10n.radiusLabel('${pit.radiusM.toInt()}'), style: AppTypography.bodySmall(muted)),
               const SizedBox(height: AppSpacing.sm),
             ],
           ),
@@ -563,6 +567,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final isDark        = themeData.brightness == Brightness.dark;
     final isBeast       = ext.isBeastMode;
     final colors        = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
 
     // Real user coordinates only — null when no GPS permission or no fix.
     final LatLng? realUserLatLng = trackingState.points.isNotEmpty
@@ -748,14 +753,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     child: Row(
                       children: [
                         Text(
-                          'Juega!',
+                          l10n.mapHudTitle,
                           style: AppTypography.headlineLarge(
                             isBeast ? JuegaColors.beastAccent : colors.accent,
                           ),
                         ),
                         if (isBeast) ...[
                           const SizedBox(width: AppSpacing.sm),
-                          const Text('⚡ BEAST', style: TextStyle(color: JuegaColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
+                          Text(l10n.beastBadge, style: TextStyle(color: JuegaColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
                         ],
                       ],
                     ),

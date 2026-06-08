@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -38,6 +39,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(friendsGroupsProvider);
     final colors = context.juegaColors;
     final bg     = colors.background;
@@ -63,7 +65,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                     icon: Icon(Icons.arrow_back, color: accent),
                     onPressed: () => Navigator.pop(context),
                   ),
-                  Text('Solicitudes', style: AppTypography.headlineMedium(text)),
+                  Text(l10n.requestsTitle, style: AppTypography.headlineMedium(text)),
                 ],
               ),
             ),
@@ -93,7 +95,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          const Text('Recibidas', softWrap: false),
+                          Text(l10n.tabReceived, softWrap: false),
                           if (received.isNotEmpty)
                             Positioned(
                               right: -12,
@@ -113,12 +115,12 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                         ],
                       ),
                     ),
-                    const Tab(text: 'Enviadas'),
+                    Tab(text: l10n.tabSent),
                     Tab(
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          const Text('Invitaciones', softWrap: false),
+                          Text(l10n.tabInvitations, softWrap: false),
                           if (invites.isNotEmpty)
                             Positioned(
                               right: -12,
@@ -160,8 +162,9 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
   }
 
   Widget _buildReceivedTab(List<FriendRequest> items, Color accent, Color muted, Color text) {
+    final l10n = AppLocalizations.of(context);
     if (items.isEmpty) {
-      return Center(child: Text('No tienes solicitudes pendientes', style: AppTypography.bodyMedium(muted)));
+      return Center(child: Text(l10n.noPendingRequests, style: AppTypography.bodyMedium(muted)));
     }
     return ListView.builder(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -189,7 +192,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
               ),
               const SizedBox(width: AppSpacing.sm + 4),
               Expanded(
-                child: Text(r.username ?? 'Usuario', style: AppTypography.bodyMedium(text)),
+                child: Text(r.username ?? l10n.user, style: AppTypography.bodyMedium(text)),
               ),
               GestureDetector(
                 onTap: () => ref.read(friendsGroupsProvider.notifier).declineFriendRequest(r.friendshipId),
@@ -222,8 +225,9 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
   }
 
   Widget _buildSentTab(List<FriendRequest> items, Color muted, Color text) {
+    final l10n = AppLocalizations.of(context);
     if (items.isEmpty) {
-      return Center(child: Text('No tienes solicitudes enviadas', style: AppTypography.bodyMedium(muted)));
+      return Center(child: Text(l10n.noSentRequests, style: AppTypography.bodyMedium(muted)));
     }
     return ListView.builder(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -254,8 +258,8 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(r.username ?? 'Usuario', style: AppTypography.bodyMedium(text)),
-                    Text('Pendiente...', style: AppTypography.bodySmall(muted)),
+                    Text(r.username ?? l10n.user, style: AppTypography.bodyMedium(text)),
+                    Text(l10n.pendingDot, style: AppTypography.bodySmall(muted)),
                   ],
                 ),
               ),
@@ -278,8 +282,9 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
   }
 
   Widget _buildInvitesTab(List<GroupInvite> items, Color accent, Color muted, Color text) {
+    final l10n = AppLocalizations.of(context);
     if (items.isEmpty) {
-      return Center(child: Text('No tienes invitaciones', style: AppTypography.bodyMedium(muted)));
+      return Center(child: Text(l10n.noInvitations, style: AppTypography.bodyMedium(muted)));
     }
     return ListView.builder(
       padding: const EdgeInsets.all(AppSpacing.md),

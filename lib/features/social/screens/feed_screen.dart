@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -58,6 +59,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final bg     = colors.background;
     final muted  = colors.textMuted;
@@ -79,8 +81,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Juega!', style: AppTypography.displayMedium(accent)),
-                      Text('Actividad de la comunidad', style: AppTypography.bodySmall(muted)),
+                      Text(l10n.feedTitle, style: AppTypography.displayMedium(accent)),
+                      Text(l10n.feedSubtitle, style: AppTypography.bodySmall(muted)),
                     ],
                   ),
                   const Spacer(),
@@ -109,12 +111,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
                   unselectedLabelStyle: AppTypography.labelMedium(muted),
                   padding: const EdgeInsets.all(AppSpacing.xs),
                   tabs: [
-                    const Tab(text: 'Feed'),
+                    Tab(text: l10n.tabFeed),
                     Tab(
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          const Text('Amigos', softWrap: false),
+                          Text(l10n.tabFriends, softWrap: false),
                           if (pendingCount > 0 && _tabController.index != 1)
                             Positioned(
                               right: -12,
@@ -134,7 +136,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
                         ],
                       ),
                     ),
-                    const Tab(text: 'Equipos'),
+                    Tab(text: l10n.tabGroups),
                   ],
                 ),
               ),
@@ -164,6 +166,7 @@ class _FeedContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(socialFeedProvider);
 
     if (!state.initialized && state.items.isEmpty && !state.loading && state.error == null) {
@@ -177,11 +180,11 @@ class _FeedContent extends ConsumerWidget {
     }
 
     if (state.error != null && state.items.isEmpty) {
-      return Center(child: Text('Error: ${state.error}', style: AppTypography.bodyMedium(muted)));
+      return Center(child: Text(l10n.feedError(state.error!), style: AppTypography.bodyMedium(muted)));
     }
 
     if (state.items.isEmpty) {
-      return Center(child: Text('Aún no hay actividad', style: AppTypography.bodyMedium(muted)));
+      return Center(child: Text(l10n.noActivity, style: AppTypography.bodyMedium(muted)));
     }
 
     return CustomScrollView(
@@ -234,11 +237,12 @@ class _FeedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n    = AppLocalizations.of(context);
     final text    = colors.primary;
     final muted   = colors.textMuted;
     final cardAccent = item.accentColor;
 
-    final timeAgo = _formatTimeAgo(item.createdAt);
+    final timeAgo = _formatTimeAgo(item.createdAt, l10n);
 
     return GestureDetector(
       onTap: onTapRide,
@@ -281,7 +285,7 @@ class _FeedCard extends StatelessWidget {
                               style: AppTypography.bodyMedium(text),
                               children: [
                                 TextSpan(
-                                  text: '${item.displayName ?? 'Anónimo'} ',
+                                  text: '${item.displayName ?? l10n.anonymous} ',
                                   style: AppTypography.labelLarge(accent),
                                 ),
                                 TextSpan(text: item.actionText),
@@ -318,7 +322,7 @@ class _FeedCard extends StatelessWidget {
                     const Spacer(),
                     if (item.type == 'prisma_earned')
                       JuegaActionButton(
-                        label: 'Ver Prisma',
+                        label: l10n.viewPrisma,
                         onTap: () {},
                         color: cardAccent,
                       ),
@@ -333,13 +337,13 @@ class _FeedCard extends StatelessWidget {
   }
 
   // [FEED-009]
-  String _formatTimeAgo(DateTime dt) {
+  String _formatTimeAgo(DateTime dt, AppLocalizations l10n) {
     final now = DateTime.now();
     final diff = now.difference(dt);
-    if (diff.inDays > 0) return 'Hace ${diff.inDays}d';
-    if (diff.inHours > 0) return 'Hace ${diff.inHours}h';
-    if (diff.inMinutes > 0) return 'Hace ${diff.inMinutes}m';
-    return 'Ahora';
+    if (diff.inDays > 0) return l10n.timeAgoDays('${diff.inDays}');
+    if (diff.inHours > 0) return l10n.timeAgoHours('${diff.inHours}');
+    if (diff.inMinutes > 0) return l10n.timeAgoMinutes('${diff.inMinutes}');
+    return l10n.timeAgoNow;
   }
 }
 

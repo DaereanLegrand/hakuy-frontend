@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -75,6 +76,9 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     final bg     = isBeast ? JuegaColors.beastBackground : colors.background;
     final accent = isBeast ? JuegaColors.beastAccent : colors.accent;
     final muted  = colors.textMuted;
+    final l10n   = AppLocalizations.of(context);
+
+    ref.read(trackingProvider.notifier).setL10n(l10n);
 
     return Scaffold(
       backgroundColor: bg,
@@ -103,7 +107,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
                   child: Row(
                     children: [
-                      _StatItemSmall(label: 'ALTITUD', value: '${state.currentAltitude.toStringAsFixed(0)}m', accent: accent, muted: muted),
+                      _StatItemSmall(label: l10n.altitude, value: '${state.currentAltitude.toStringAsFixed(0)}m', accent: accent, muted: muted),
                       const Spacer(),
                       PremiumCard(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
@@ -129,7 +133,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                     ).animate(key: ValueKey(state.currentSpeedKmh.toInt()))
                         .scale(begin: const Offset(0.9, 0.9), duration: AppDurations.buttonPress, curve: Curves.easeOutBack)
                         .shimmer(duration: AppDurations.fast + 850.ms, color: (isBeast ? JuegaColors.beastAccent : accent).withValues(alpha: 0.2)),
-                    Text('KM/H', style: AppTypography.hudUnit(muted)),
+                    Text(l10n.speedUnit, style: AppTypography.hudUnit(muted)),
                   ],
                 ),
 
@@ -147,14 +151,14 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
                             _StatBox(
-                              label: 'DISTANCIA',
+                              label: l10n.distance,
                               value: TrackingNotifier.formatDistance(state.distanceMeters),
                               accent: accent,
                               text: colors.primary,
                             ),
                             Container(width: 1, height: 40, color: muted.withValues(alpha: 0.2)),
                             _StatBox(
-                              label: 'PENDIENTE',
+                              label: l10n.slope,
                               value: '${state.currentSlopePct.toStringAsFixed(1)}%',
                               accent: accent,
                               text: colors.primary,
@@ -167,7 +171,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                           children: [
                             Row(
                               children: [
-                                Text('INTENSIDAD', style: AppTypography.labelSmall(muted)),
+                                Text(l10n.intensity, style: AppTypography.labelSmall(muted)),
                                 const Spacer(),
                                 Text('${(state.currentIntensity * 100).toInt()}%', style: AppTypography.labelSmall(accent)),
                               ],
@@ -237,7 +241,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                                       borderRadius: BorderRadius.circular(AppRadius.md),
                                     ),
                                     child: Center(
-                                      child: Text('REINTENTAR',
+                                      child: Text(l10n.retryLabel,
                                         style: AppTypography.labelMedium(JuegaColors.warning)),
                                     ),
                                   ),
@@ -281,7 +285,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                                 const SizedBox(width: AppSpacing.sm + 4),
                               ],
                               Text(
-                                state.saving ? 'FINALIZANDO...' : 'FINALIZAR RUTA',
+                                state.saving ? l10n.finishing : l10n.finishRoute,
                                 style: AppTypography.labelLarge(
                                   state.saving ? JuegaColors.error : JuegaColors.darkPrimary,
                                 ),

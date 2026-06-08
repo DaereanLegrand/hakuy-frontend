@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -58,6 +59,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final bg     = colors.background;
     final accent = colors.accent;
@@ -69,7 +71,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       appBar: AppBar(
         backgroundColor: bg,
         surfaceTintColor: Colors.transparent,
-        title: Text('Buscar amigos', style: AppTypography.headlineMedium(text)),
+        title: Text(l10n.searchFriends, style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
           onPressed: () => Navigator.pop(context),
@@ -85,7 +87,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               autofocus: true,
               style: AppTypography.bodyMedium(text),
               decoration: InputDecoration(
-                hintText: 'Ingresa el nombre de usuario...',
+                hintText: l10n.searchHint,
                 hintStyle: AppTypography.bodyMedium(muted),
                 filled: true,
                 fillColor: colors.surface.withValues(alpha: 0.5),
@@ -103,7 +105,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           else if (_results.isEmpty && _searchCtrl.text.trim().isNotEmpty)
             Expanded(
               child: Center(
-                child: Text('Ningún usuario encontrado', style: AppTypography.bodyMedium(muted)),
+                child: Text(l10n.noUsersFound, style: AppTypography.bodyMedium(muted)),
               ),
             )
           else
@@ -192,12 +194,13 @@ class _SearchResultTile extends StatelessWidget {
   }
 
   Widget _buildActionButton(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final accent = context.juegaColors.accent;
 
     final status = user.friendshipStatus;
     if (status == null) {
       return _SmallButton(
-        label: 'Agregar',
+        label: l10n.addFriend,
         color: accent,
         onTap: () async {
           await service.sendFriendRequest(user.id);
@@ -207,11 +210,11 @@ class _SearchResultTile extends StatelessWidget {
     }
     switch (status) {
       case FriendshipStatus.pending:
-        return _SmallButton(label: 'Pendiente', color: accent.withValues(alpha: 0.5), onTap: null);
+        return _SmallButton(label: l10n.pendingStatus, color: accent.withValues(alpha: 0.5), onTap: null);
       case FriendshipStatus.accepted:
-        return _SmallButton(label: 'Amigos', color: accent.withValues(alpha: 0.5), onTap: null);
+        return _SmallButton(label: l10n.friendsStatus, color: accent.withValues(alpha: 0.5), onTap: null);
       case FriendshipStatus.blocked:
-        return _SmallButton(label: 'Bloqueados', color: JuegaColors.error, onTap: null);
+        return _SmallButton(label: l10n.blockedStatus, color: JuegaColors.error, onTap: null);
     }
   }
 }

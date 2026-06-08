@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -45,6 +46,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final bg     = colors.background;
     final accent = colors.accent;
@@ -56,7 +58,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       appBar: AppBar(
         backgroundColor: bg,
         surfaceTintColor: Colors.transparent,
-        title: Text('Crear grupo', style: AppTypography.headlineMedium(text)),
+        title: Text(l10n.createGroup, style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
           onPressed: () => Navigator.pop(context),
@@ -73,7 +75,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
               controller: _nameCtrl,
               style: AppTypography.bodyMedium(text),
               decoration: InputDecoration(
-                labelText: 'Nombre del grupo',
+                labelText: l10n.groupName,
                 labelStyle: AppTypography.bodyMedium(muted),
                 filled: true,
                 fillColor: colors.surface.withValues(alpha: 0.5),
@@ -89,7 +91,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
               maxLines: 3,
               style: AppTypography.bodyMedium(text),
               decoration: InputDecoration(
-                labelText: 'Descripción (opcional)',
+                labelText: l10n.descriptionOptional,
                 labelStyle: AppTypography.bodyMedium(muted),
                 filled: true,
                 fillColor: colors.surface.withValues(alpha: 0.5),
@@ -111,7 +113,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                 child: Center(
                   child: _loading
                       ? const SizedBox(width: AppSpacing.lg, height: AppSpacing.lg, child: CircularProgressIndicator(color: JuegaColors.darkPrimary, strokeWidth: 2))
-                      : Text('Crear grupo', style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
+                      : Text(l10n.createGroup, style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
                 ),
               ),
             ),

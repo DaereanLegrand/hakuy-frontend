@@ -12,6 +12,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../providers/privacy_zone_provider.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 final _log = AppLogger('PrivacyZonesScreen');
 
@@ -39,13 +40,14 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
   }
 
   Future<void> _addZone() async {
+    final l10n = AppLocalizations.of(context);
     final prompted = await LocationPermissionService.wasForegroundPrompted;
     final hasPermission = prompted
         ? await Geolocator.checkPermission()
               .then((p) => p == LocationPermission.whileInUse || p == LocationPermission.always)
         : await LocationPermissionService.ensureForegroundPermission();
     if (!hasPermission) {
-      if (mounted) _showSnack('Se necesita acceso a la ubicación');
+      if (mounted) _showSnack(l10n.locationRequired);
       return;
     }
 
@@ -58,13 +60,13 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
       );
     } catch (e) {
       _log.warn('GPS error: $e');
-      if (mounted) _showSnack('No se pudo obtener la ubicación');
+      if (mounted) _showSnack(l10n.locationFetchError);
       return;
     }
 
     if (!mounted) return;
 
-    final nameController = TextEditingController(text: 'Mi zona');
+    final nameController = TextEditingController(text: l10n.defaultZoneName);
     double radiusM = 100;
     final radiusController = TextEditingController(text: '100');
 
@@ -75,7 +77,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
         return AlertDialog(
           backgroundColor: cColors.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-          title: Text('Nueva zona de privacidad',
+          title: Text(l10n.newZoneTitle,
               style: AppTypography.headlineSmall(cColors.primary)),
           content: StatefulBuilder(
             builder: (ctx, setDialogState) => Column(
@@ -83,15 +85,15 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
               children: [
                 TextField(
                   controller: nameController,
-                  decoration: const InputDecoration(labelText: 'Nombre'),
+                  decoration: InputDecoration(labelText: l10n.zoneName),
                   style: TextStyle(color: cColors.primary),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: radiusController,
-                  decoration: const InputDecoration(
-                    labelText: 'Radio (metros)',
-                    suffixText: 'm',
+                  decoration: InputDecoration(
+                    labelText: l10n.radiusMeters,
+                    suffixText: l10n.meterSuffix,
                   ),
                   keyboardType: TextInputType.number,
                   style: TextStyle(color: cColors.primary),
@@ -121,12 +123,12 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text('Cancelar',
+              child: Text(l10n.cancel,
                   style: AppTypography.labelMedium(cColors.textMuted)),
             ),
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text('Guardar',
+              child: Text(l10n.save,
                   style: AppTypography.labelMedium(cColors.accent)),
             ),
           ],
@@ -137,7 +139,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
     if (confirmed != true || !mounted) return;
 
     final name = nameController.text.trim().isEmpty
-        ? 'Mi zona'
+        ? l10n.defaultZoneName
         : nameController.text.trim();
 
     final success = await ref
@@ -145,7 +147,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
         .addZone(name: name, latitude: pos.latitude, longitude: pos.longitude, radiusM: radiusM);
 
     if (mounted) {
-      _showSnack(success ? 'Zona de privacidad creada' : 'Error al crear la zona');
+      _showSnack(success ? l10n.zoneCreated : l10n.zoneCreateError);
     }
   }
 
@@ -161,6 +163,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final state = ref.watch(privacyZoneProvider);
 
@@ -168,7 +171,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
       backgroundColor: colors.background,
       appBar: AppBar(
         backgroundColor: colors.surface,
-        title: Text('Zonas de privacidad', style: AppTypography.headlineSmall(colors.primary)),
+        title: Text(l10n.privacyZonesTitle, style: AppTypography.headlineSmall(colors.primary)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: colors.primary),
           onPressed: () => Navigator.of(context).pop(),
@@ -192,14 +195,12 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
                                 Icon(Icons.shield_outlined, size: 64, color: colors.textMuted),
                                 const SizedBox(height: AppSpacing.md),
                                 Text(
-                                  'Sin zonas de privacidad',
+                                  l10n.noZones,
                                   style: AppTypography.headlineMedium(colors.primary),
                                 ),
                                 const SizedBox(height: AppSpacing.sm),
                                 Text(
-                                  'Agrega zonas alrededor de tu casa, trabajo\n'
-                                  'o cualquier lugar sensible para ocultar\n'
-                                  'tus rutas del mapa público.',
+                                  l10n.noZonesHint,
                                   textAlign: TextAlign.center,
                                   style: AppTypography.bodyMedium(colors.textMuted),
                                 ),
@@ -231,34 +232,34 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
         backgroundColor: colors.accent,
         foregroundColor: JuegaColors.darkPrimary,
         icon: const Icon(Icons.add_location_alt_outlined),
-        label: const Text('Agregar zona'),
+        label: Text(l10n.addZone),
       ),
     );
   }
 
   Future<void> _confirmDelete(PrivacyZone zone) async {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-        title: Text('Eliminar zona',
+        title: Text(l10n.deleteZone,
             style: AppTypography.headlineSmall(colors.primary)),
         content: Text(
-          '¿Eliminar "${zone.name}"?\n'
-          'Los segmentos de ruta en esta zona volverán a ser visibles en el mapa público.',
+          l10n.confirmDeleteZone(zone.name),
           style: AppTypography.bodyMedium(colors.textMuted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancelar',
+            child: Text(l10n.cancel,
                 style: AppTypography.labelMedium(colors.textMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Eliminar',
+            child: Text(l10n.delete,
                 style: AppTypography.labelMedium(JuegaColors.error)),
           ),
         ],
@@ -269,7 +270,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
 
     final success = await ref.read(privacyZoneProvider.notifier).deleteZone(zone.id);
     if (mounted) {
-      _showSnack(success ? 'Zona eliminada' : 'Error al eliminar la zona');
+      _showSnack(success ? l10n.zoneDeleted : l10n.zoneDeleteError);
     }
   }
 }
@@ -287,6 +288,7 @@ class _PrivacyZoneCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
@@ -314,7 +316,7 @@ class _PrivacyZoneCard extends StatelessWidget {
                   Text(zone.name, style: AppTypography.bodyMedium(colors.primary)),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Radio: ${zone.radiusM.toInt()}m · '
+                    '${l10n.radiusLabel('${zone.radiusM.toInt()}')} · '
                     '${zone.location.latitude.toStringAsFixed(4)}, '
                     '${zone.location.longitude.toStringAsFixed(4)}',
                     style: AppTypography.bodySmall(colors.textMuted),

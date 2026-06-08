@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -38,6 +39,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final bg     = colors.background;
     final accent = colors.accent;
@@ -49,14 +51,14 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
       appBar: AppBar(
         backgroundColor: bg,
         surfaceTintColor: Colors.transparent,
-        title: Text('Usuarios bloqueados', style: AppTypography.headlineMedium(text)),
+        title: Text(l10n.blockedUsersTitle, style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
           onPressed: () => Navigator.pop(context),
         ),
       ),
       body: _profiles.isEmpty
-          ? Center(child: Text('No hay usuarios bloqueados', style: AppTypography.bodyMedium(muted)))
+          ? Center(child: Text(l10n.noBlockedUsers, style: AppTypography.bodyMedium(muted)))
           : ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.md),
               itemCount: _profiles.length,
@@ -84,7 +86,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                             : null,
                       ),
                       const SizedBox(width: AppSpacing.sm + 4),
-                      Expanded(child: Text(p['display_name'] as String? ?? 'Usuario', style: AppTypography.bodyMedium(text))),
+                      Expanded(child: Text(p['display_name'] as String? ?? l10n.user, style: AppTypography.bodyMedium(text))),
                       GestureDetector(
                         onTap: () async {
                           await ref.read(friendsGroupsProvider.notifier).unblockUser(uid);
@@ -96,7 +98,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                             color: accent.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(AppRadius.sm + 4),
                           ),
-                          child: Text('Desbloquear', style: AppTypography.labelMedium(accent)),
+                          child: Text(l10n.unblock, style: AppTypography.labelMedium(accent)),
                         ),
                       ),
                     ],

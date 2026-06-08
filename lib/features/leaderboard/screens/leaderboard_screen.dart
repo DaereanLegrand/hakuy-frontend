@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:juega/generated/l10n/app_localizations.dart';
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
@@ -34,11 +35,12 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(leaderboardProvider);
 
     final now = DateTime.now();
-    final months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
-                    'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    final months = [l10n.monthJanuary, l10n.monthFebruary, l10n.monthMarch, l10n.monthApril, l10n.monthMay, l10n.monthJune,
+                    l10n.monthJuly, l10n.monthAugust, l10n.monthSeptember, l10n.monthOctober, l10n.monthNovember, l10n.monthDecember];
     final monthLabel = '${months[now.month - 1]} ${now.year}';
 
     if (!state.initialized && !state.loading && state.error == null) {
@@ -63,7 +65,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Rankings', style: AppTypography.headlineLarge(colors.primary)),
+                  Text(l10n.leaderboardTitle, style: AppTypography.headlineLarge(colors.primary)),
                   Text(monthLabel, style: AppTypography.bodySmall(colors.textMuted)),
                 ],
               ),
@@ -74,10 +76,10 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4),
               child: SegmentedButton<LeaderboardCategory>(
-                segments: const [
-                  ButtonSegment(value: LeaderboardCategory.speed, label: Text('Velocidad')),
-                  ButtonSegment(value: LeaderboardCategory.distance, label: Text('Distancia')),
-                  ButtonSegment(value: LeaderboardCategory.score, label: Text('Puntaje')),
+                segments: [
+                  ButtonSegment(value: LeaderboardCategory.speed, label: Text(l10n.categorySpeed)),
+                  ButtonSegment(value: LeaderboardCategory.distance, label: Text(l10n.categoryDistance)),
+                  ButtonSegment(value: LeaderboardCategory.score, label: Text(l10n.categoryScore)),
                 ],
                 selected: {category},
                 onSelectionChanged: (sel) {
@@ -110,13 +112,13 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
             else if (state.error != null)
               Expanded(
                 child: Center(
-                  child: Text('Error: ${state.error}', style: AppTypography.bodyMedium(colors.textMuted)),
+                  child: Text(l10n.leaderboardError(state.error!), style: AppTypography.bodyMedium(colors.textMuted)),
                 ),
               )
             else if (entries.isEmpty)
               Expanded(
                 child: Center(
-                  child: Text('Aún no hay rankings este mes', style: AppTypography.bodyMedium(colors.textMuted)),
+                  child: Text(l10n.noRankings, style: AppTypography.bodyMedium(colors.textMuted)),
                 ),
               )
             else ...[
@@ -197,6 +199,7 @@ class _PodiumColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
@@ -219,7 +222,7 @@ class _PodiumColumn extends StatelessWidget {
         Text(
           (entry.displayName?.isNotEmpty == true
               ? entry.displayName!.substring(0, entry.displayName!.length.clamp(1, 8))
-              : 'Anónimo'),
+              : l10n.anonymous),
           style: AppTypography.labelSmall(colors.textMuted),
           textAlign: TextAlign.center,
         ),
@@ -249,8 +252,8 @@ class _PodiumColumn extends StatelessWidget {
                 textAlign: TextAlign.center, style: AppTypography.labelSmall(color),
               ),
               Text(
-                category == LeaderboardCategory.speed ? 'km/h'
-                    : category == LeaderboardCategory.distance ? 'km' : 'pts',
+                category == LeaderboardCategory.speed ? l10n.unitSpeed
+                    : category == LeaderboardCategory.distance ? l10n.unitDistance : l10n.unitScore,
                 style: AppTypography.labelSmall(colors.textMuted),
               ),
             ],
@@ -270,6 +273,7 @@ class _LeaderboardRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 4),
@@ -304,11 +308,11 @@ class _LeaderboardRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(entry.displayName ?? 'Anónimo', style: AppTypography.labelLarge(colors.primary)),
+                Text(entry.displayName ?? l10n.anonymous, style: AppTypography.labelLarge(colors.primary)),
                 Text(
                   category == LeaderboardCategory.speed
-                      ? '${(entry.totalDistanceM / 1000).toStringAsFixed(1)} km • ${entry.prismaCount} prismas'
-                      : '${entry.maxSpeedKmh.toStringAsFixed(1)} km/h • ${entry.prismaCount} prismas',
+                      ? '${(entry.totalDistanceM / 1000).toStringAsFixed(1)} ${l10n.unitDistance} • ${entry.prismaCount} prismas'
+                      : '${entry.maxSpeedKmh.toStringAsFixed(1)} ${l10n.unitSpeed} • ${entry.prismaCount} prismas',
                   style: AppTypography.bodySmall(colors.textMuted),
                 ),
               ],
@@ -319,17 +323,17 @@ class _LeaderboardRow extends StatelessWidget {
             children: [
               Text(
                 category == LeaderboardCategory.speed
-                    ? '${entry.maxSpeedKmh.toStringAsFixed(1)} km/h'
+                    ? '${entry.maxSpeedKmh.toStringAsFixed(1)} ${l10n.unitSpeed}'
                     : category == LeaderboardCategory.distance
-                        ? '${(entry.totalDistanceM / 1000).toStringAsFixed(1)} km'
-                        : '${entry.score.toStringAsFixed(1)} pts',
+                        ? '${(entry.totalDistanceM / 1000).toStringAsFixed(1)} ${l10n.unitDistance}'
+                        : '${entry.score.toStringAsFixed(1)} ${l10n.unitScore}',
                 style: AppTypography.labelMedium(colors.accent),
               ),
               Text(
                 category == LeaderboardCategory.speed
                     ? '${entry.shardTotal} shards'
                     : category == LeaderboardCategory.distance
-                        ? '${entry.maxSpeedKmh.toStringAsFixed(1)} km/h'
+                        ? '${entry.maxSpeedKmh.toStringAsFixed(1)} ${l10n.unitSpeed}'
                         : '${entry.prismaCount} prismas',
                 style: AppTypography.bodySmall(colors.textMuted),
               ),

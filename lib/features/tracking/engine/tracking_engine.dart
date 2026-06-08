@@ -8,6 +8,7 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image/image.dart' as img;
+import 'package:juega/generated/l10n/app_localizations.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -129,6 +130,11 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
   TrackingNotifier(this._ref) : super(const TrackingState());
 
   final Ref _ref;
+  AppLocalizations? _l10n;
+
+  void setL10n(AppLocalizations l10n) {
+    _l10n = l10n;
+  }
 
   StreamSubscription<Position>? _positionSub;
   StreamSubscription<BarometerEvent>? _barometerSub;
@@ -223,7 +229,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
           _onPosition,
           onError: (e) {
             _log.error('GPS stream error: $e');
-            state = state.copyWith(error: 'Error del GPS: $e');
+            state = state.copyWith(error: _l10n!.gpsError(e.toString()));
           },
         );
         _log.sync('startTracking() — GPS stream started');
@@ -270,7 +276,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       _log.error('Failed to start streams: $e');
       state = state.copyWith(
         status: TrackingStatus.idle,
-        error: 'No se pudo iniciar el seguimiento: $e',
+        error: _l10n!.trackingStartError(e.toString()),
       );
       _log.sync('startTracking() — CAUGHT ERROR, returning to idle');
     }
@@ -545,7 +551,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       if (rideId != null) {
         await _cleanupRide(rideId, photoPaths);
       }
-      state = state.copyWith(saving: false, error: 'No se pudo publicar la ruta: $e');
+      state = state.copyWith(saving: false, error: _l10n!.ridePublishError(e.toString()));
     }
   }
 
@@ -602,7 +608,7 @@ class TrackingNotifier extends StateNotifier<TrackingState> {
       if (rideId != null) {
         await _cleanupRide(rideId, photoPaths);
       }
-      state = state.copyWith(saving: false, error: 'No se pudo guardar la ruta: $e');
+      state = state.copyWith(saving: false, error: _l10n!.rideSaveError(e.toString()));
     }
   }
 

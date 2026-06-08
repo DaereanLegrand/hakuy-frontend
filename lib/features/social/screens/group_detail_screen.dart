@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -49,6 +50,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
   }
 
   Future<void> _showMemberActions(GroupMember member) async {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final accent = colors.accent;
 
@@ -63,13 +65,13 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
     if (isAdmin) {
       // co-admin cannot kick admin or co-admin
       if (isGroupAdmin || (member.role != GroupRole.group_admin && member.role != GroupRole.co_admin)) {
-        actions.add('Botar');
+        actions.add(l10n.kickMember);
       }
       if (member.role != GroupRole.group_admin) {
-        actions.add(member.role == GroupRole.co_admin ? 'Convertir a miembro' : 'Promover a co-admin');
+        actions.add(member.role == GroupRole.co_admin ? l10n.demoteToMember : l10n.promoteToCoAdmin);
       }
       if (member.role == GroupRole.co_admin) {
-        actions.add('Transferir admin');
+        actions.add(l10n.transferAdmin);
       }
     }
 
@@ -97,13 +99,13 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
     );
 
     if (result != null) {
-      if (result == 'Botar') {
+      if (result == l10n.kickMember) {
         await _service.kickMember(widget.groupId, member.userId);
-      } else if (result == 'Promover a co-admin') {
+      } else if (result == l10n.promoteToCoAdmin) {
         await _service.setMemberRole(widget.groupId, member.userId, 'co_admin');
-      } else if (result == 'Convertir a miembro') {
+      } else if (result == l10n.demoteToMember) {
         await _service.setMemberRole(widget.groupId, member.userId, 'member');
-      } else if (result == 'Transferir admin') {
+      } else if (result == l10n.transferAdmin) {
         await _service.transferAdmin(widget.groupId, member.userId);
       }
       _load();
@@ -112,6 +114,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final bg     = colors.background;
     final accent = colors.accent;
@@ -167,11 +170,11 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                           final confirm = await showDialog<bool>(
                             context: context,
                             builder: (c) => AlertDialog(
-                              title: Text('¿Dejar grupo?', style: AppTypography.headlineMedium(text)),
-                              content: Text('¿Estás seguro quieres dejar el grupo: ${widget.groupName}?'),
+                              title: Text(l10n.confirmLeaveGroup, style: AppTypography.headlineMedium(text)),
+                              content: Text(l10n.confirmLeaveGroupMsg(widget.groupName)),
                               actions: [
-                                TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-                                TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Dejar grupo', style: AppTypography.labelMedium(colors.error))),
+                                TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l10n.cancel)),
+                                TextButton(onPressed: () => Navigator.pop(c, true), child: Text(l10n.leaveGroup, style: AppTypography.labelMedium(colors.error))),
                               ],
                             ),
                           );
@@ -181,7 +184,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                           }
                         },
                         icon: Icon(Icons.exit_to_app, color: colors.error),
-                        label: Text('Dejar', style: AppTypography.labelMedium(colors.error)),
+                        label: Text(l10n.leave, style: AppTypography.labelMedium(colors.error)),
                       ),
                     ],
                   ),
@@ -193,8 +196,8 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                     itemBuilder: (context, i) {
                       final m = _members[i];
                       final roleLabel = switch (m.role) {
-                        GroupRole.group_admin => 'Admin',
-                        GroupRole.co_admin => 'Co-Admin',
+                        GroupRole.group_admin => l10n.roleAdmin,
+                        GroupRole.co_admin => l10n.roleCoAdmin,
                         GroupRole.member => '',
                       };
 
@@ -220,7 +223,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                                     : null,
                               ),
                               const SizedBox(width: AppSpacing.sm + 4),
-                              Expanded(child: Text(m.username ?? 'Usuario', style: AppTypography.bodyMedium(text))),
+                              Expanded(child: Text(m.username ?? l10n.user, style: AppTypography.bodyMedium(text))),
                               if (roleLabel.isNotEmpty)
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs),
@@ -238,7 +241,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                                     color: muted.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                                   ),
-                                  child: Text('Invitado', style: AppTypography.labelSmall(muted)),
+                                  child: Text(l10n.invitedStatus, style: AppTypography.labelSmall(muted)),
                                 ),
                             ],
                           ),

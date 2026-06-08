@@ -16,6 +16,7 @@ import 'debug_log_screen.dart';
 import 'eula_screen.dart';
 import 'privacy_policy_screen.dart';
 import 'privacy_zones_screen.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -41,12 +42,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final colors = context.juegaColors;
     final themeState = ref.watch(themeProvider);
+    final l10n = AppLocalizations.of(context);
 
     final themePrefLabel = switch (themeState.userPreference) {
-      JuegaThemeMode.auto  => 'Automático (día/noche)',
-      JuegaThemeMode.light => 'Siempre Clásico',
-      JuegaThemeMode.dark  => 'Siempre Oscuro',
-      JuegaThemeMode.beast => 'Automático',
+      JuegaThemeMode.auto  => l10n.themeAuto,
+      JuegaThemeMode.light => l10n.themeLightShort,
+      JuegaThemeMode.dark  => l10n.themeDarkShort,
+      JuegaThemeMode.beast => l10n.themeAutoShort,
     };
 
     return Scaffold(
@@ -57,15 +59,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Ajustes', style: AppTypography.headlineLarge(colors.primary))
+              Text(l10n.settingsTitle, style: AppTypography.headlineLarge(colors.primary))
                   .animate().fadeIn(duration: 300.ms),
               const SizedBox(height: 28),
 
-              _SectionHeader(label: 'Visual', colors: colors),
+              _SectionHeader(label: l10n.sectionVisual, colors: colors),
               const SizedBox(height: AppSpacing.sm),
               _SettingsCard(colors: colors, children: [
                 _SettingsRow(
-                  label: 'Tema',
+                  label: l10n.themeSetting,
                   value: themePrefLabel,
                   icon: Icons.palette_outlined,
                   colors: colors,
@@ -75,16 +77,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
               const SizedBox(height: AppSpacing.md + 4),
 
-              _SectionHeader(label: 'Privacidad', colors: colors),
+              _SectionHeader(label: l10n.sectionPrivacy, colors: colors),
               const SizedBox(height: AppSpacing.sm),
               _SettingsCard(colors: colors, children: [
-                _SettingsRow(label: 'Rutas públicas por defecto', value: 'Desactivado',
+                _SettingsRow(label: l10n.publicRoutesDefault, value: l10n.disabled,
                     icon: Icons.lock_outline, colors: colors, onTap: () {}),
                 Divider(color: colors.border, height: 1),
-                _SettingsRow(label: 'Difuminar tiempos', value: '±30 min',
+                _SettingsRow(label: l10n.timeObfuscation, value: l10n.timeObfuscationValue,
                     icon: Icons.schedule_outlined, colors: colors, onTap: () {}),
                 Divider(color: colors.border, height: 1),
-                _SettingsRow(label: 'Zonas de privacidad', value: 'Gestionar',
+                _SettingsRow(label: l10n.privacyZones, value: l10n.manage,
                     icon: Icons.shield_outlined, colors: colors,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const PrivacyZonesScreen())),
@@ -93,13 +95,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
               const SizedBox(height: AppSpacing.md + 4),
 
-              _SectionHeader(label: 'Cuenta', colors: colors),
+              _SectionHeader(label: l10n.sectionAccount, colors: colors),
               const SizedBox(height: AppSpacing.sm),
               _SettingsCard(colors: colors, children: [
-                _SettingsRow(label: 'Equipo', value: 'Sin equipo',
+                _SettingsRow(label: l10n.team, value: l10n.noTeam,
                     icon: Icons.groups_outlined, colors: colors, onTap: () {}),
                 Divider(color: colors.border, height: 1),
-                _SettingsRow(label: 'Cerrar sesión', value: '',
+                _SettingsRow(label: l10n.signOut, value: '',
                     icon: Icons.logout, colors: colors,
                     rowAccent: JuegaColors.error,
                     rowText: JuegaColors.error,
@@ -111,16 +113,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
               const SizedBox(height: AppSpacing.md + 4),
 
-              _SectionHeader(label: 'Legal', colors: colors),
+              _SectionHeader(label: l10n.sectionLegal, colors: colors),
               const SizedBox(height: AppSpacing.sm),
               _SettingsCard(colors: colors, children: [
-                _SettingsRow(label: 'Términos de uso', value: '',
+                _SettingsRow(label: l10n.termsOfUse, value: '',
                     icon: Icons.description_outlined, colors: colors,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const EulaScreen())),
                 ),
                 Divider(color: colors.border, height: 1),
-                _SettingsRow(label: 'Política de privacidad', value: '',
+                _SettingsRow(label: l10n.privacyPolicy, value: '',
                     icon: Icons.privacy_tip_outlined, colors: colors,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen())),
@@ -129,10 +131,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
               const SizedBox(height: AppSpacing.md + 4),
 
-              _SectionHeader(label: 'Depuración', colors: colors),
+              _SectionHeader(label: l10n.sectionDebug, colors: colors),
               const SizedBox(height: AppSpacing.sm),
               _SettingsCard(colors: colors, children: [
-                _SettingsRow(label: 'Registro de depuración', value: 'Ver',
+                _SettingsRow(label: l10n.debugLog, value: l10n.view,
                     icon: Icons.bug_report_outlined, colors: colors,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const DebugLogScreen())),
@@ -142,7 +144,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 40),
 
               Center(
-                child: Text('Juega! v1.0.1 — Arequipa, Perú 🦅',
+                child: Text(l10n.versionFooter,
                     style: AppTypography.bodySmall(colors.textMuted)),
               ).animate(delay: 200.ms).fadeIn(),
 

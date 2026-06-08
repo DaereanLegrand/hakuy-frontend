@@ -9,6 +9,7 @@ import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 class DebugLogScreen extends StatefulWidget {
   const DebugLogScreen({super.key});
@@ -28,6 +29,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
   }
 
   Future<void> _loadLog() async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _loading = true);
     try {
       final dir = await getApplicationDocumentsDirectory();
@@ -35,7 +37,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
       if (await file.exists()) {
         _content = await file.readAsString();
       } else {
-        _content = 'No hay registros todavía.\n';
+        _content = '${l10n.noLogs}\n';
       }
     } catch (e) {
       _content = 'Error al leer el registro: $e';
@@ -44,6 +46,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
   }
 
   Future<void> _exportLog() async {
+    final l10n = AppLocalizations.of(context);
     try {
       final dir = await getApplicationDocumentsDirectory();
       final file = File('${dir.path}/juega_debug.log');
@@ -52,39 +55,40 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
         await Clipboard.setData(ClipboardData(text: content));
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Registro copiado al portapapeles')),
+            SnackBar(content: Text(l10n.logCopied)),
           );
         }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al exportar: $e')),
+          SnackBar(content: Text(l10n.logExportError(e.toString()))),
         );
       }
     }
   }
 
   Future<void> _clearLog() async {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-        title: Text('Limpiar registro',
+        title: Text(l10n.clearLog,
           style: AppTypography.headlineSmall(colors.primary)),
-        content: Text('¿Eliminar todo el historial de depuración?',
+        content: Text(l10n.confirmClearLog,
           style: AppTypography.bodyMedium(colors.textMuted)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancelar',
+            child: Text(l10n.cancel,
               style: AppTypography.labelMedium(colors.textMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Limpiar',
+            child: Text(l10n.clear,
               style: AppTypography.labelMedium(JuegaColors.error)),
           ),
         ],
@@ -99,11 +103,11 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
       if (await file.exists()) {
         await file.delete();
       }
-      setState(() => _content = 'Registro limpiado.\n');
+      setState(() => _content = '${l10n.logCleared}\n');
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al limpiar: $e')),
+          SnackBar(content: Text(l10n.logClearError(e.toString()))),
         );
       }
     }
@@ -111,22 +115,23 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
 
     return Scaffold(
       backgroundColor: colors.background,
       appBar: AppBar(
         backgroundColor: colors.background,
-        title: Text('Registro de depuración', style: AppTypography.headlineSmall(colors.primary)),
+        title: Text(l10n.debugLogTitle, style: AppTypography.headlineSmall(colors.primary)),
         actions: [
           IconButton(
             icon: Icon(Icons.share_outlined, color: colors.accent),
-            tooltip: 'Exportar',
+            tooltip: l10n.exportLog,
             onPressed: _content.isNotEmpty ? _exportLog : null,
           ),
           IconButton(
             icon: Icon(Icons.delete_outline, color: JuegaColors.error),
-            tooltip: 'Limpiar',
+            tooltip: l10n.clear,
             onPressed: _content.isNotEmpty ? _clearLog : null,
           ),
         ],

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -70,6 +71,7 @@ class _InviteScreenState extends State<InviteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final bg     = colors.background;
     final accent = colors.accent;
@@ -81,7 +83,7 @@ class _InviteScreenState extends State<InviteScreen> {
       appBar: AppBar(
         backgroundColor: bg,
         surfaceTintColor: Colors.transparent,
-        title: Text('Invitar miembros', style: AppTypography.headlineMedium(text)),
+        title: Text(l10n.inviteMembers, style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
           onPressed: () => Navigator.pop(context),
@@ -97,7 +99,7 @@ class _InviteScreenState extends State<InviteScreen> {
               autofocus: true,
               style: AppTypography.bodyMedium(text),
               decoration: InputDecoration(
-                hintText: 'Ingresa el nombre de usuario...',
+                hintText: l10n.searchHint,
                 hintStyle: AppTypography.bodyMedium(muted),
                 filled: true,
                 fillColor: colors.surface.withValues(alpha: 0.5),
@@ -125,7 +127,7 @@ class _InviteScreenState extends State<InviteScreen> {
                     child: Center(
                       child: _loading
                           ? const SizedBox(width: AppSpacing.lg, height: AppSpacing.lg, child: CircularProgressIndicator(color: JuegaColors.darkPrimary, strokeWidth: 2))
-                          : Text('Invita (${_selectedIds.length})', style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
+                          : Text(l10n.inviteButton('${_selectedIds.length}'), style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
                     ),
                   ),
                 ),
@@ -134,7 +136,7 @@ class _InviteScreenState extends State<InviteScreen> {
           if (_searching)
             const Expanded(child: Center(child: CircularProgressIndicator()))
           else if (_results.isEmpty && _searchCtrl.text.trim().isNotEmpty)
-            Expanded(child: Center(child: Text('Ningún usuario encontrado', style: AppTypography.bodyMedium(muted))))
+            Expanded(child: Center(child: Text(l10n.noUsersFound, style: AppTypography.bodyMedium(muted))))
           else
             Expanded(
               child: ListView.builder(

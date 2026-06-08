@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -106,24 +107,25 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
   Future<void> _confirmDiscard() async {
     final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-        title: Text('¿Descartar ruta?',
+        title: Text(l10n.confirmDiscardRide,
           style: AppTypography.headlineSmall(colors.primary)),
-        content: Text('La ruta se eliminará permanentemente y no se podrá recuperar.',
+        content: Text(l10n.discardWarning,
           style: AppTypography.bodyMedium(colors.textMuted)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancelar',
+            child: Text(l10n.cancel,
               style: AppTypography.labelMedium(colors.textMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Descartar',
+            child: Text(l10n.discard,
               style: AppTypography.labelMedium(JuegaColors.error)),
           ),
         ],
@@ -140,6 +142,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     final colors = context.juegaColors;
     final state = ref.watch(trackingProvider);
     final ride = state.lastRide;
+    final l10n  = AppLocalizations.of(context);
 
     if (ride == null) {
       return Scaffold(
@@ -149,10 +152,10 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('No hay ruta para mostrar', style: AppTypography.bodyLarge(colors.textMuted)),
+                Text(l10n.noRideToShow, style: AppTypography.bodyLarge(colors.textMuted)),
                 const SizedBox(height: AppSpacing.lg),
                 _ActionButton(
-                  label: 'Volver', icon: Icons.arrow_back,
+                  label: l10n.goBack, icon: Icons.arrow_back,
                   color: colors.accent, filled: true, loading: false,
                   onTap: () => context.pop(),
                 ),
@@ -170,7 +173,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 32),
           child: Column(
             children: [
-              Text('¡RUTA COMPLETADA!',
+              Text(l10n.rideCompleted,
                 style: AppTypography.displayMedium(colors.accent),
                 textAlign: TextAlign.center,
               ).animate().fadeIn().slideY(begin: -0.1),
@@ -183,7 +186,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                   controller: _nameController, maxLength: 100,
                   style: AppTypography.bodyLarge(colors.primary),
                   decoration: InputDecoration(
-                    hintText: 'Nombre de la ruta (opcional)',
+                    hintText: l10n.rideNameOptional,
                     hintStyle: AppTypography.bodyMedium(colors.textMuted),
                     counterStyle: AppTypography.labelSmall(colors.textMuted),
                     border: InputBorder.none,
@@ -201,7 +204,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                   controller: _descController, maxLength: 250, maxLines: 3,
                   style: AppTypography.bodyMedium(colors.primary),
                   decoration: InputDecoration(
-                    hintText: 'Descripción (opcional)',
+                    hintText: l10n.rideDescOptional,
                     hintStyle: AppTypography.bodyMedium(colors.textMuted),
                     counterStyle: AppTypography.labelSmall(colors.textMuted),
                     border: InputBorder.none,
@@ -222,7 +225,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                       children: [
                         Icon(Icons.photo_library_outlined, color: colors.accent, size: AppIconSizes.md),
                         const SizedBox(width: AppSpacing.sm),
-                        Text('Fotos', style: AppTypography.labelMedium(colors.accent)),
+                        Text(l10n.photos, style: AppTypography.labelMedium(colors.accent)),
                         const Spacer(),
                         GestureDetector(
                           onTap: _pickPhotos,
@@ -237,7 +240,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                               children: [
                                 Icon(Icons.add_photo_alternate_outlined, color: colors.accent, size: AppIconSizes.md - 4),
                                 const SizedBox(width: 6),
-                                Text('Añadir', style: AppTypography.labelSmall(colors.accent)),
+                                Text(l10n.add, style: AppTypography.labelSmall(colors.accent)),
                               ],
                             ),
                           ),
@@ -287,7 +290,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2, color: colors.accent),
                           ),
                           const SizedBox(width: AppSpacing.sm),
-                          Text('Subiendo fotos...', style: AppTypography.bodySmall(colors.textMuted)),
+                          Text(l10n.uploadingPhotos, style: AppTypography.bodySmall(colors.textMuted)),
                         ],
                       ),
                     ],
@@ -327,13 +330,13 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                 const SizedBox(height: AppSpacing.lg),
               ],
 
-              _ActionButton(label: 'Publicar', icon: Icons.public,
+              _ActionButton(label: l10n.publish, icon: Icons.public,
                 color: colors.accent, filled: true, loading: _saving, onTap: _saving ? null : _publish),
               const SizedBox(height: AppSpacing.sm + 4),
-              _ActionButton(label: 'Guardar para mí', icon: Icons.lock_outline,
+              _ActionButton(label: l10n.saveForMe, icon: Icons.lock_outline,
                 color: colors.textMuted, filled: false, loading: false, onTap: _saving ? null : _savePrivate),
               const SizedBox(height: AppSpacing.sm + 4),
-              _ActionButton(label: 'Descartar', icon: Icons.delete_outline,
+              _ActionButton(label: l10n.discard, icon: Icons.delete_outline,
                 color: JuegaColors.error, filled: false, loading: false, onTap: _saving ? null : _confirmDiscard),
             ],
           ),

@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -48,6 +49,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final bg     = colors.background;
     final accent = colors.accent;
@@ -84,11 +86,11 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
             itemBuilder: (_) {
               final items = <PopupMenuEntry<String>>[];
               if (_status == FriendshipStatus.blocked) {
-                items.add(PopupMenuItem(value: 'unblock', child: Text('Unblock', style: AppTypography.bodyMedium(text))));
+                items.add(PopupMenuItem(value: 'unblock', child: Text(l10n.unblock, style: AppTypography.bodyMedium(text))));
               } else {
-                items.add(PopupMenuItem(value: 'block', child: Text('Block', style: AppTypography.bodyMedium(JuegaColors.error))));
+                items.add(PopupMenuItem(value: 'block', child: Text(l10n.blocked, style: AppTypography.bodyMedium(JuegaColors.error))));
                 if (_status == FriendshipStatus.accepted) {
-                  items.add(PopupMenuItem(value: 'remove', child: Text('Remove friend', style: AppTypography.bodyMedium(JuegaColors.error))));
+                  items.add(PopupMenuItem(value: 'remove', child: Text(l10n.removeFriend, style: AppTypography.bodyMedium(JuegaColors.error))));
                 }
               }
               return items;
@@ -99,7 +101,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
       body: _loading
           ? Center(child: CircularProgressIndicator(color: accent))
           : _profile == null
-              ? Center(child: Text('Usuario no encontrado', style: AppTypography.bodyMedium(muted)))
+              ? Center(child: Text(l10n.userNotFound, style: AppTypography.bodyMedium(muted)))
               : Column(
                   children: [
                       const SizedBox(height: AppSpacing.lg),
@@ -115,7 +117,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                             : null,
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      Text(_profile!['display_name'] as String? ?? 'Usuario', style: AppTypography.headlineLarge(text)),
+                      Text(_profile!['display_name'] as String? ?? l10n.user, style: AppTypography.headlineLarge(text)),
                       const SizedBox(height: AppSpacing.lg),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -127,6 +129,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
   }
 
   Widget _buildFriendButton(Color accent, JuegaColorScheme colors) {
+    final l10n = AppLocalizations.of(context);
     if (_status == null) {
       return GestureDetector(
         onTap: () async {
@@ -140,7 +143,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
             color: accent,
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
-          child: Center(child: Text('Agregar Amigo', style: AppTypography.labelLarge(JuegaColors.darkPrimary))),
+          child: Center(child: Text(l10n.addFriendLabel, style: AppTypography.labelLarge(JuegaColors.darkPrimary))),
         ),
       );
     }
@@ -153,7 +156,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
             color: accent.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
-          child: Center(child: Text('Pending', style: AppTypography.labelLarge(accent))),
+          child: Center(child: Text(l10n.pendingStatus, style: AppTypography.labelLarge(accent))),
         );
       case FriendshipStatus.accepted:
         return Container(
@@ -163,7 +166,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
             color: JuegaColors.success.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
-          child: Center(child: Text('Friends', style: AppTypography.labelLarge(JuegaColors.success))),
+          child: Center(child: Text(l10n.friendsStatus, style: AppTypography.labelLarge(JuegaColors.success))),
         );
       case FriendshipStatus.blocked:
         return Container(
@@ -173,7 +176,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
             color: JuegaColors.error.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
-          child: Center(child: Text('Blocked', style: AppTypography.labelLarge(JuegaColors.error))),
+          child: Center(child: Text(l10n.blockedStatus, style: AppTypography.labelLarge(JuegaColors.error))),
         );
     }
   }

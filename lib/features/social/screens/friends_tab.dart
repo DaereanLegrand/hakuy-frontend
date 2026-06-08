@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -43,6 +44,7 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(friendsGroupsProvider);
     final colors = context.juegaColors;
     final accent = colors.accent;
@@ -65,7 +67,7 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
                     Expanded(
                       child: _ActionTile(
                         icon: Icons.search,
-                        label: 'Buscar',
+                        label: l10n.search,
                         accent: accent,
                         muted: muted,
                         onTap: () {
@@ -79,7 +81,7 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
                     Expanded(
                       child: _ActionTile(
                         icon: Icons.people,
-                        label: 'Solicitudes',
+                        label: l10n.requests,
                         accent: accent,
                         muted: muted,
                         badge: pendingCount > 0 ? pendingCount : null,
@@ -94,7 +96,7 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
                     Expanded(
                       child: _ActionTile(
                         icon: Icons.block,
-                        label: 'Bloqueados',
+                        label: l10n.blocked,
                         accent: accent,
                         muted: muted,
                         onTap: () {
@@ -119,9 +121,9 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
               children: [
                 Icon(Icons.people_outline, size: AppIconSizes.xxl, color: muted),
                 const SizedBox(height: AppSpacing.sm + 4),
-                Text('Aún no tienes amigos', style: AppTypography.bodyMedium(muted)),
+                Text(l10n.noFriends, style: AppTypography.bodyMedium(muted)),
                 const SizedBox(height: AppSpacing.sm),
-                Text('Buscar por nombre de usuario y enviar solicitud',
+                Text(l10n.noFriendsHint,
                     style: AppTypography.bodySmall(muted)),
               ],
             ),
@@ -238,6 +240,7 @@ class _FriendListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final accent = colors.accent;
     final text  = colors.primary;
@@ -247,7 +250,7 @@ class _FriendListTile extends StatelessWidget {
       future: getProfile(userId),
       builder: (context, snapshot) {
         final profile = snapshot.data;
-        final displayName = profile?['display_name'] as String? ?? 'Usuario';
+        final displayName = profile?['display_name'] as String? ?? l10n.user;
         final avatarUrl = profile?['avatar_url'] as String?;
 
         return GestureDetector(
@@ -282,7 +285,7 @@ class _FriendListTile extends StatelessWidget {
                     if (v == 'remove') onRemove();
                   },
                   itemBuilder: (_) => [
-                    PopupMenuItem(value: 'remove', child: Text('Eliminar amigo', style: AppTypography.bodyMedium(JuegaColors.error))),
+                    PopupMenuItem(value: 'remove', child: Text(l10n.removeFriend, style: AppTypography.bodyMedium(JuegaColors.error))),
                   ],
                 ),
               ],

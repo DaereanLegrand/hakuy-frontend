@@ -20,6 +20,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../providers/planned_route_provider.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 class PlannedRouteEditorScreen extends ConsumerStatefulWidget {
   final String? routeId;
@@ -151,8 +152,9 @@ class _PlannedRouteEditorScreenState
   }
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
     if (_points.length < 2) {
-      _showSnack('Necesitas al menos un punto de inicio y de fin');
+      _showSnack(l10n.routeNeedsStartEnd);
       return;
     }
 
@@ -174,7 +176,7 @@ class _PlannedRouteEditorScreenState
     setState(() => _saving = true);
 
     final name = _nameController.text.trim().isEmpty
-        ? 'Ruta sin nombre'
+        ? l10n.unnamedRoute
         : _nameController.text.trim();
     final desc = _descController.text.trim().isEmpty
         ? null
@@ -199,7 +201,7 @@ class _PlannedRouteEditorScreenState
     setState(() => _saving = false);
 
     if (mounted) {
-      _showSnack(success ? 'Ruta guardada' : 'Error al guardar la ruta');
+      _showSnack(success ? l10n.routeSaved : l10n.routeSaveError);
       if (success) context.pop();
     }
   }
@@ -211,6 +213,7 @@ class _PlannedRouteEditorScreenState
     }
 
     final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
 
     return showDialog<bool>(
       context: context,
@@ -218,7 +221,7 @@ class _PlannedRouteEditorScreenState
         backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         title: Text(
-          _isEditing ? 'Editar ruta' : 'Guardar ruta',
+          _isEditing ? l10n.editRouteTitle : l10n.saveRoute,
           style: AppTypography.headlineSmall(colors.primary),
         ),
         content: Column(
@@ -229,7 +232,7 @@ class _PlannedRouteEditorScreenState
               maxLength: 100,
               style: AppTypography.bodyLarge(colors.primary),
               decoration: InputDecoration(
-                hintText: 'Nombre de la ruta',
+                hintText: l10n.routeName,
                 hintStyle: AppTypography.bodyMedium(colors.textMuted),
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
@@ -244,7 +247,7 @@ class _PlannedRouteEditorScreenState
               maxLength: 250,
               style: AppTypography.bodyMedium(colors.primary),
               decoration: InputDecoration(
-                hintText: 'Descripción (opcional)',
+                hintText: l10n.descriptionOptional,
                 hintStyle: AppTypography.bodyMedium(colors.textMuted),
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
@@ -257,12 +260,12 @@ class _PlannedRouteEditorScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancelar',
+            child: Text(l10n.cancel,
                 style: AppTypography.labelMedium(colors.textMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Guardar',
+            child: Text(l10n.save,
                 style: AppTypography.labelMedium(colors.accent)),
           ),
         ],
@@ -284,6 +287,7 @@ class _PlannedRouteEditorScreenState
   Widget build(BuildContext context) {
     final themeState = ref.watch(themeProvider);
     final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
     final bg = colors.background;
     final text = colors.primary;
     final muted = colors.textMuted;
@@ -419,7 +423,7 @@ class _PlannedRouteEditorScreenState
                     const SizedBox(width: AppSpacing.sm + 4),
                     Expanded(
                       child: Text(
-                        _isEditing ? 'Editar ruta' : 'Nueva ruta',
+                        _isEditing ? l10n.editRoute : l10n.newRoute,
                         style: AppTypography.headlineSmall(text),
                       ),
                     ),
@@ -436,7 +440,7 @@ class _PlannedRouteEditorScreenState
                       GestureDetector(
                         onTap: _save,
                         child: Text(
-                          'Guardar',
+                          l10n.save,
                           style: AppTypography.labelLarge(accent),
                         ),
                       ),
@@ -462,13 +466,13 @@ class _PlannedRouteEditorScreenState
                     Icon(Icons.touch_app, size: 36, color: accent),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'Toca el mapa para agregar puntos',
+                      l10n.tapMapToAddPoints,
                       style: AppTypography.headlineMedium(text),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Primer toque = punto de inicio\nToques siguientes = waypoints\nPresiona "Finalizar" para el punto final',
+                      l10n.routeInstructions,
                       style: AppTypography.bodySmall(muted),
                       textAlign: TextAlign.center,
                     ),
@@ -494,7 +498,7 @@ class _PlannedRouteEditorScreenState
                   children: [
                     _ControlButton(
                       icon: Icons.undo,
-                      label: 'Deshacer',
+                      label: l10n.undo,
                       color: muted,
                       onTap: _undoLastPoint,
                     ),
@@ -506,7 +510,7 @@ class _PlannedRouteEditorScreenState
                     _ControlButton(
                       icon: Icons.flag_outlined,
                       label:
-                          _points.last.label == 'end' ? 'Fin' : 'Finalizar',
+                          _points.last.label == 'end' ? l10n.endPoint : l10n.setEnd,
                       color: _points.last.label == 'end'
                           ? JuegaColors.success
                           : accent,

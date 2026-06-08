@@ -19,6 +19,7 @@ import '../widgets/ride_list_tile.dart';
 import '../widgets/planned_route_list_tile.dart';
 import '../../../shared/widgets/main_shell.dart';
 import '../../../shared/widgets/premium_card.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -46,6 +47,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _pickAvatar() async {
+    final l10n = AppLocalizations.of(context);
     try {
       final result = await FilePicker.pickFiles(
         type: FileType.image, allowMultiple: false, withData: true,
@@ -57,7 +59,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       if (bytes == null || bytes.isEmpty) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No se pudo leer la imagen.')),
+            SnackBar(content: Text(l10n.imageReadError)),
           );
         }
         return;
@@ -67,26 +69,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       debugPrint('Avatar picker error: $e\n$stack');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al cambiar avatar: $e')),
+          SnackBar(content: Text(l10n.avatarUploadError(e.toString()))),
         );
       }
     }
   }
 
   Future<void> _editDisplayName(String current) async {
+    final l10n = AppLocalizations.of(context);
     final controller = TextEditingController(text: current);
     final newName = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Editar nombre'),
+        title: Text(l10n.editName),
         content: TextField(
           controller: controller, autofocus: true,
-          decoration: const InputDecoration(hintText: 'Tu nombre de jugador'),
+          decoration: InputDecoration(hintText: l10n.yourPlayerName),
           textCapitalization: TextCapitalization.words,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Guardar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: Text(l10n.save)),
         ],
       ),
     );
@@ -103,24 +106,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _confirmDeletePlannedRoute(String id, String name) async {
     final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-        title: Text('Eliminar ruta',
+        title: Text(l10n.deleteRoute,
             style: AppTypography.headlineSmall(colors.primary)),
-        content: Text('¿Eliminar "$name"?',
+        content: Text(l10n.confirmDeleteRoute(name),
             style: AppTypography.bodyMedium(colors.textMuted)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancelar',
+            child: Text(l10n.cancel,
                 style: AppTypography.labelMedium(colors.textMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Eliminar',
+            child: Text(l10n.delete,
                 style: AppTypography.labelMedium(colors.error)),
           ),
         ],
@@ -133,7 +137,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(success ? 'Ruta eliminada' : 'Error al eliminar la ruta'),
+          content: Text(success ? l10n.routeDeleted : l10n.routeDeleteError),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         ),
@@ -144,6 +148,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
     final bg     = colors.background;
     final text   = colors.primary;
     final muted  = colors.textMuted;
@@ -155,13 +160,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final profile = profileState.profile;
     final stats = profileState.rideStats;
 
-    final displayName = (profile?['display_name'] as String?) ?? user?.email?.split('@').first ?? 'Jugador';
+    final displayName = (profile?['display_name'] as String?) ?? user?.email?.split('@').first ?? l10n.profileDefaultName;
     final avatarUrl = profile?['avatar_url'] as String?;
     final prismaShards = (profile?['prisma_shards'] as int?) ?? 0;
     final activityType = (profile?['activity_type'] as String?) ?? 'bike';
 
     final activityLabel = switch (activityType) {
-      'bike' => 'Ciclista', 'run' => 'Corredor', 'both' => 'Multideporte', _ => 'Ciclista',
+      'bike' => l10n.activityBike, 'run' => l10n.activityRun, 'both' => l10n.activityMulti, _ => l10n.activityBike,
     };
 
     return Scaffold(
@@ -223,7 +228,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ],
                           ),
                         ).animate().fadeIn(delay: 200.ms),
-                        Text('$activityLabel • Rango V', style: AppTypography.labelMedium(accent))
+                        Text(l10n.profileRank(activityLabel), style: AppTypography.labelMedium(accent))
                             .animate().fadeIn(delay: 300.ms),
                       ],
                     ),
@@ -252,11 +257,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             sliver: SliverToBoxAdapter(
               child: Row(
                 children: [
-                  _StatCard(label: 'km / mes', value: _formatDistance(stats.totalDistanceM), muted: muted, accent: accent),
+                  _StatCard(label: l10n.statsKmPerMonth, value: _formatDistance(stats.totalDistanceM), muted: muted, accent: accent),
                   const SizedBox(width: AppSpacing.sm + 4),
-                  _StatCard(label: 'Shards', value: '$prismaShards 🔮', muted: muted, accent: accent),
+                  _StatCard(label: l10n.statsShards, value: '$prismaShards 🔮', muted: muted, accent: accent),
                   const SizedBox(width: AppSpacing.sm + 4),
-                  _StatCard(label: 'Carreras', value: '${stats.totalRides} 🔥', muted: muted, accent: accent),
+                  _StatCard(label: l10n.statsRides, value: '${stats.totalRides} 🔥', muted: muted, accent: accent),
                 ],
               ).animate(delay: 400.ms).fadeIn().slideY(begin: 0.1),
             ),
@@ -269,8 +274,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             sliver: SliverToBoxAdapter(
               child: Row(
                 children: [
-                  Text('Colección de Prismas', style: AppTypography.headlineMedium(text)),
-                  const Spacer(), Text('0 / 24', style: AppTypography.labelSmall(muted)),
+                  Text(l10n.prismaCollection, style: AppTypography.headlineMedium(text)),
+                  const Spacer(), Text(l10n.prismaProgress, style: AppTypography.labelSmall(muted)),
                 ],
               ).animate(delay: 500.ms).fadeIn(),
             ),
@@ -287,9 +292,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   children: [
                     Icon(Icons.diamond_outlined, size: AppSpacing.avatar, color: muted),
                     const SizedBox(height: AppSpacing.sm),
-                    Text('Aún no tienes prismas', style: AppTypography.bodyMedium(muted)),
+                    Text(l10n.noPrismasYet, style: AppTypography.bodyMedium(muted)),
                     const SizedBox(height: AppSpacing.xs),
-                    Text('Completa carreras para descubrirlos en el mapa.',
+                    Text(l10n.noPrismasHint,
                       style: AppTypography.bodySmall(muted), textAlign: TextAlign.center),
                   ],
                 ),
@@ -305,7 +310,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             sliver: SliverToBoxAdapter(
               child: Row(
                 children: [
-                  Text('Rutas creadas', style: AppTypography.headlineMedium(text)),
+                  Text(l10n.plannedRoutes, style: AppTypography.headlineMedium(text)),
                   const Spacer(),
                   GestureDetector(
                     onTap: () => context.push(Routes.plannedRouteEditor),
@@ -328,9 +333,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     children: [
                       Icon(Icons.route, size: AppSpacing.avatar, color: muted),
                       const SizedBox(height: AppSpacing.sm),
-                      Text('Sin rutas planificadas', style: AppTypography.bodyMedium(muted)),
+                      Text(l10n.noPlannedRoutes, style: AppTypography.bodyMedium(muted)),
                       const SizedBox(height: AppSpacing.xs),
-                      Text('Planifica tus rutas con anticipación\npara tenerlas siempre a mano.',
+                      Text(l10n.noPlannedRoutesHint,
                         style: AppTypography.bodySmall(muted), textAlign: TextAlign.center),
                     ],
                   ),
@@ -361,7 +366,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4),
             sliver: SliverToBoxAdapter(
-              child: Text('Actividad reciente', style: AppTypography.headlineMedium(text))
+              child: Text(l10n.recentActivity, style: AppTypography.headlineMedium(text))
                   .animate(delay: 600.ms).fadeIn(),
             ),
           ),
@@ -378,9 +383,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     children: [
                       Icon(Icons.directions_bike, size: AppSpacing.avatar, color: muted),
                       const SizedBox(height: AppSpacing.sm),
-                      Text('Sin actividad reciente', style: AppTypography.bodyMedium(muted)),
+                      Text(l10n.noRecentActivity, style: AppTypography.bodyMedium(muted)),
                       const SizedBox(height: AppSpacing.xs),
-                      Text('Tus próximas carreras aparecerán aquí.',
+                      Text(l10n.noRecentActivityHint,
                         style: AppTypography.bodySmall(muted), textAlign: TextAlign.center),
                     ],
                   ),

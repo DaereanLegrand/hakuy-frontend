@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -32,6 +33,7 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(friendsGroupsProvider);
     final colors = context.juegaColors;
     final accent = colors.accent;
@@ -48,9 +50,9 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
           children: [
             Icon(Icons.groups_outlined, size: AppIconSizes.xxl, color: muted),
             const SizedBox(height: AppSpacing.sm + 4),
-            Text('Aún no perteneces a un equipo.', style: AppTypography.bodyMedium(muted)),
+            Text(l10n.noGroups, style: AppTypography.bodyMedium(muted)),
             const SizedBox(height: AppSpacing.sm),
-            Text('Crea o únete a un equipo y juega en mancha.',
+            Text(l10n.noGroupsHint,
                 style: AppTypography.bodySmall(muted)),
             const SizedBox(height: AppSpacing.lg - 4),
             GestureDetector(
@@ -68,7 +70,7 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
                   color: accent,
                   borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
-                child: Text('Crear grupo', style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
+                child: Text(l10n.createGroup, style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
               ),
             ),
           ],
@@ -105,7 +107,7 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
                     children: [
                       Icon(Icons.add, color: accent, size: AppIconSizes.md),
                       const SizedBox(width: AppSpacing.sm),
-                      Text('Crear grupo', style: AppTypography.labelLarge(accent)),
+                      Text(l10n.createGroup, style: AppTypography.labelLarge(accent)),
                     ],
                   ),
                 ),
@@ -147,15 +149,16 @@ class _GroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final text  = colors.primary;
     final muted = colors.textMuted;
     final accent = colors.accent;
 
     final roleLabel = switch (group.myRole) {
-      'group_admin' => 'Admin',
-      'co_admin' => 'Co-Admin',
-      _ => 'Member',
+      'group_admin' => l10n.roleAdmin,
+      'co_admin' => l10n.roleCoAdmin,
+      _ => l10n.roleMember,
     };
 
     return GestureDetector(

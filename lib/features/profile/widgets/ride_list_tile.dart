@@ -8,6 +8,7 @@ import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
 import '../../../shared/widgets/premium_card.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
 class RideListTile extends StatelessWidget {
   final Map<String, dynamic> ride;
@@ -27,6 +28,7 @@ class RideListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final distM = (ride['distance_m'] as num?)?.toDouble() ?? 0;
     final durS = (ride['duration_s'] as num?)?.toInt() ?? 0;
     final started = ride['started_at'] as String?;
@@ -69,7 +71,7 @@ class RideListTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name ?? 'Ruta sin nombre',
+                    Text(name ?? l10n.unnamedRide,
                       style: AppTypography.bodyLarge(text),
                       maxLines: 1, overflow: TextOverflow.ellipsis),
                     const SizedBox(height: 2),
