@@ -34,7 +34,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
 
     setState(() => _loading = true);
     try {
-      await ref.read(friendsGroupsProvider.notifier).createGroup(
+      await ref.read(friendsGroupsProvider.notifier).createTeam(
             name,
             _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
           );
@@ -58,7 +58,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       appBar: AppBar(
         backgroundColor: bg,
         surfaceTintColor: Colors.transparent,
-        title: Text(l10n.createGroup, style: AppTypography.headlineMedium(text)),
+        title: Text(l10n.createTeam, style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
           onPressed: () => Navigator.pop(context),
@@ -75,7 +75,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
               controller: _nameCtrl,
               style: AppTypography.bodyMedium(text),
               decoration: InputDecoration(
-                labelText: l10n.groupName,
+                labelText: l10n.teamName,
                 labelStyle: AppTypography.bodyMedium(muted),
                 filled: true,
                 fillColor: colors.surface.withValues(alpha: 0.5),
@@ -113,7 +113,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                 child: Center(
                   child: _loading
                       ? const SizedBox(width: AppSpacing.lg, height: AppSpacing.lg, child: CircularProgressIndicator(color: JuegaColors.darkPrimary, strokeWidth: 2))
-                      : Text(l10n.createGroup, style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
+                      : Text(l10n.createTeam, style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
                 ),
               ),
             ),

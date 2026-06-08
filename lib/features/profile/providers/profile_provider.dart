@@ -115,10 +115,15 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
           .update(updates)
           .eq(SupabaseSchema.colId, user.id);
       final current = state.valueOrNull!;
-      final updatedProfile = Profile.fromJson({
-        ...current.profile.toJson(),
-        ...updates,
-      });
+      final updatedProfile = current.profile.copyWith(
+        displayName: updates[SupabaseSchema.colDisplayName] as String?,
+        avatarUrl: updates[SupabaseSchema.colAvatarUrl] as String?,
+        activityType: updates[SupabaseSchema.colActivityType] as String? ?? current.profile.activityType,
+        themePreference: updates[SupabaseSchema.colThemePreference] as String? ?? current.profile.themePreference,
+        isPublicByDefault: updates[SupabaseSchema.colIsPublicByDefault] as bool? ?? current.profile.isPublicByDefault,
+        timeObfuscationMinutes: updates[SupabaseSchema.colTimeObfuscationMinutes] as int? ?? current.profile.timeObfuscationMinutes,
+        onboardingComplete: updates[SupabaseSchema.colOnboardingComplete] as bool? ?? current.profile.onboardingComplete,
+      );
       return current.copyWith(profile: updatedProfile);
     });
   }

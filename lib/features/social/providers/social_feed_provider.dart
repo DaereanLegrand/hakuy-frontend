@@ -11,9 +11,14 @@ import '../../../shared/services/supabase_config.dart';
 class SocialFeedState {
   final List<FeedItem> items;
   final bool hasMore;
-  const SocialFeedState({this.items = const [], this.hasMore = true});
-  SocialFeedState copyWith({List<FeedItem>? items, bool? hasMore}) =>
-      SocialFeedState(items: items ?? this.items, hasMore: hasMore ?? this.hasMore);
+  final DateTime? lastFetchedAt;
+  const SocialFeedState({this.items = const [], this.hasMore = true, this.lastFetchedAt});
+  SocialFeedState copyWith({List<FeedItem>? items, bool? hasMore, DateTime? lastFetchedAt}) =>
+      SocialFeedState(
+        items: items ?? this.items,
+        hasMore: hasMore ?? this.hasMore,
+        lastFetchedAt: lastFetchedAt ?? this.lastFetchedAt,
+      );
 }
 
 // ── Notifier ──────────────────────────────────────────────────────────────────
@@ -24,7 +29,8 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
 
   @override
   Future<SocialFeedState> build() async {
-    return _fetchPage();
+    final state = await _fetchPage();
+    return state.copyWith(lastFetchedAt: DateTime.now());
   }
 
   Future<SocialFeedState> _fetchPage({List<FeedItem>? existing}) async {
@@ -67,6 +73,54 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
     } catch (e) {
       _log.error('Error: $e');
       throw e.toAppError();
+    }
+  }
+
+  Future<SocialFeedState> refresh() async {
+    final current = state.valueOrNull;
+    if (current == null) return current ?? const SocialFeedState();
+    if (current.lastFetchedAt != null &&
+        DateTime.now().difference(current.lastFetchedAt!).inSeconds < 15) {
+      return current;
+    }
+    try {
+      final newItems = await _fetchNewItems(since: current.lastFetchedAt);
+      if (newItems.isEmpty) return current;
+      final allItems = [...newItems, ...current.items];
+      final result = current.copyWith(items: allItems, lastFetchedAt: DateTime.now());
+      state = AsyncValue.data(result);
+      return result;
+    } catch (e) {
+      return current;
+    }
+  }
+
+  Future<List<FeedItem>> _fetchNewItems({DateTime? since}) async {
+    if (since == null) return [];
+    try {
+      dynamic query = SupabaseConfig.client
+          .from(SupabaseSchema.socialFeed)
+          .select('*, profiles(${SupabaseSchema.colDisplayName}, ${SupabaseSchema.colAvatarUrl})')
+          .eq(SupabaseSchema.colIsPublic, true)
+          .gt(SupabaseSchema.colCreatedAt, since.toIso8601String())
+          .order(SupabaseSchema.colCreatedAt, ascending: false);
+
+      final res = await query;
+      final rows = (res as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+      return rows.map((m) {
+        final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
+        final clean = Map<String, dynamic>.from(m);
+        if (profile != null) {
+          clean[SupabaseSchema.colDisplayName] ??= profile[SupabaseSchema.colDisplayName];
+          clean[SupabaseSchema.colAvatarUrl] = SupabaseConfig.normalizeStorageUrl(
+            profile[SupabaseSchema.colAvatarUrl] as String? ?? m[SupabaseSchema.colAvatarUrl] as String?,
+          );
+        }
+        clean[SupabaseSchema.colDisplayName] ??= 'Anónimo';
+        return FeedItem.fromJson(clean);
+      }).toList();
+    } catch (e) {
+      return [];
     }
   }
 

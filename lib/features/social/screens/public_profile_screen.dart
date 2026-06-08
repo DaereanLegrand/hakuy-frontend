@@ -89,10 +89,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
               if (_status == FriendshipStatus.blocked) {
                 items.add(PopupMenuItem(value: 'unblock', child: Text(l10n.unblock, style: AppTypography.bodyMedium(text))));
               } else {
-                items.add(PopupMenuItem(value: 'block', child: Text(l10n.blocked, style: AppTypography.bodyMedium(JuegaColors.error))));
-                if (_status == FriendshipStatus.accepted) {
-                  items.add(PopupMenuItem(value: 'remove', child: Text(l10n.removeFriend, style: AppTypography.bodyMedium(JuegaColors.error))));
-                }
+                items.add(PopupMenuItem(value: 'block', child: Text(l10n.blockUser, style: AppTypography.bodyMedium(JuegaColors.error))));
               }
               return items;
             },
@@ -160,24 +157,67 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
           child: Center(child: Text(l10n.pendingStatus, style: AppTypography.labelLarge(accent))),
         );
       case FriendshipStatus.accepted:
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          decoration: BoxDecoration(
-            color: JuegaColors.success.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(AppRadius.card),
-          ),
-          child: Center(child: Text(l10n.friendsStatus, style: AppTypography.labelLarge(JuegaColors.success))),
+        return Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              decoration: BoxDecoration(
+                color: JuegaColors.success.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+              ),
+              child: Center(child: Text(l10n.alreadyFriends, style: AppTypography.labelLarge(JuegaColors.success))),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            GestureDetector(
+              onTap: () async {
+                final id = await _service.getFriendshipIdForUser(widget.userId);
+                if (id != null) {
+                  await ref.read(friendsGroupsProvider.notifier).removeFriend(id);
+                  _load();
+                }
+              },
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: JuegaColors.error.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                ),
+                child: Center(child: Text(l10n.removeFriend, style: AppTypography.labelLarge(JuegaColors.error))),
+              ),
+            ),
+          ],
         );
       case FriendshipStatus.blocked:
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          decoration: BoxDecoration(
-            color: JuegaColors.error.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(AppRadius.card),
-          ),
-          child: Center(child: Text(l10n.blockedStatus, style: AppTypography.labelLarge(JuegaColors.error))),
+        return Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              decoration: BoxDecoration(
+                color: JuegaColors.error.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+              ),
+              child: Center(child: Text(l10n.blockedStatus, style: AppTypography.labelLarge(JuegaColors.error))),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            GestureDetector(
+              onTap: () async {
+                await ref.read(friendsGroupsProvider.notifier).unblockUser(widget.userId);
+                _load();
+              },
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                ),
+                child: Center(child: Text(l10n.unblock, style: AppTypography.labelLarge(accent))),
+              ),
+            ),
+          ],
         );
     }
   }

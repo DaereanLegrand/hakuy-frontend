@@ -13,6 +13,7 @@ class FriendsGroupsState {
   final List<GroupInvite> groupInvites;
   final List<VGroup> myGroups;
   final List<UserSearchResult> blockedUsers;
+  final DateTime? lastFetchedAt;
 
   const FriendsGroupsState({
     this.friends = const [],
@@ -20,6 +21,7 @@ class FriendsGroupsState {
     this.groupInvites = const [],
     this.myGroups = const [],
     this.blockedUsers = const [],
+    this.lastFetchedAt,
   });
 
   FriendsGroupsState copyWith({
@@ -28,6 +30,7 @@ class FriendsGroupsState {
     List<GroupInvite>? groupInvites,
     List<VGroup>? myGroups,
     List<UserSearchResult>? blockedUsers,
+    DateTime? lastFetchedAt,
   }) =>
       FriendsGroupsState(
         friends: friends ?? this.friends,
@@ -35,12 +38,16 @@ class FriendsGroupsState {
         groupInvites: groupInvites ?? this.groupInvites,
         myGroups: myGroups ?? this.myGroups,
         blockedUsers: blockedUsers ?? this.blockedUsers,
+        lastFetchedAt: lastFetchedAt ?? this.lastFetchedAt,
       );
 }
 
 // [SOC-PRV-002] FriendsGroupsNotifier
 class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
   final SocialService _service = SocialService();
+  final Set<String> _processingActionIds = {};
+
+  bool isProcessing(String id) => _processingActionIds.contains(id);
 
   @override
   Future<FriendsGroupsState> build() async {
@@ -57,10 +64,38 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
       groupInvites: results[2] as List<GroupInvite>,
       myGroups: results[3] as List<VGroup>,
       blockedUsers: results[4] as List<UserSearchResult>,
+      lastFetchedAt: DateTime.now(),
     );
   }
 
   Future<void> refreshAll() async {
+    ref.invalidateSelf();
+  }
+
+  Future<void> refresh() async {
+    final current = state.valueOrNull;
+    if (current?.lastFetchedAt != null &&
+        DateTime.now().difference(current!.lastFetchedAt!).inSeconds < 15) {
+      return;
+    }
+    ref.invalidateSelf();
+  }
+
+  Future<void> refreshFriends() async {
+    final current = state.valueOrNull;
+    if (current?.lastFetchedAt != null &&
+        DateTime.now().difference(current!.lastFetchedAt!).inSeconds < 15) {
+      return;
+    }
+    ref.invalidateSelf();
+  }
+
+  Future<void> refreshGroups() async {
+    final current = state.valueOrNull;
+    if (current?.lastFetchedAt != null &&
+        DateTime.now().difference(current!.lastFetchedAt!).inSeconds < 15) {
+      return;
+    }
     ref.invalidateSelf();
   }
 
@@ -70,17 +105,23 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
   }
 
   Future<void> acceptFriendRequest(String friendshipId) async {
+    _processingActionIds.add(friendshipId);
     await _service.acceptFriendRequest(friendshipId);
+    _processingActionIds.remove(friendshipId);
     ref.invalidateSelf();
   }
 
   Future<void> declineFriendRequest(String friendshipId) async {
+    _processingActionIds.add(friendshipId);
     await _service.declineFriendRequest(friendshipId);
+    _processingActionIds.remove(friendshipId);
     ref.invalidateSelf();
   }
 
   Future<void> cancelFriendRequest(String friendshipId) async {
+    _processingActionIds.add(friendshipId);
     await _service.declineFriendRequest(friendshipId);
+    _processingActionIds.remove(friendshipId);
     ref.invalidateSelf();
   }
 
@@ -99,24 +140,28 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
     ref.invalidateSelf();
   }
 
-  Future<VGroup> createGroup(String name, String? description) async {
-    final group = await _service.createGroup(name: name, description: description);
+  Future<VGroup> createTeam(String name, String? description) async {
+    final group = await _service.createTeam(name: name, description: description);
     ref.invalidateSelf();
     return group;
   }
 
-  Future<void> leaveGroup(String groupId) async {
-    await _service.leaveGroup(groupId);
+  Future<void> leaveTeam(String groupId) async {
+    await _service.leaveTeam(groupId);
     ref.invalidateSelf();
   }
 
   Future<void> acceptGroupInvite(String membershipId) async {
+    _processingActionIds.add(membershipId);
     await _service.acceptGroupInvite(membershipId);
+    _processingActionIds.remove(membershipId);
     ref.invalidateSelf();
   }
 
   Future<void> declineGroupInvite(String membershipId) async {
+    _processingActionIds.add(membershipId);
     await _service.declineGroupInvite(membershipId);
+    _processingActionIds.remove(membershipId);
     ref.invalidateSelf();
   }
 

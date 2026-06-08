@@ -21,6 +21,8 @@ class BlockedUsersScreen extends ConsumerStatefulWidget {
 class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
   final _service = SocialService();
   List<Profile> _profiles = [];
+  bool _isLoading = true;
+  Set<String> _unblockingIds = {};
 
   @override
   void initState() {
@@ -29,13 +31,17 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
   }
 
   Future<void> _load() async {
+    if (mounted) setState(() => _isLoading = true);
     final blocked = await _service.getBlockedUsers();
     final profiles = <Profile>[];
     for (final b in blocked) {
       final p = await _service.getUserProfile(b.id);
       if (p != null) profiles.add(p);
     }
-    if (mounted) setState(() => _profiles = profiles);
+    if (mounted) setState(() {
+      _profiles = profiles;
+      _isLoading = false;
+    });
   }
 
   @override
@@ -58,9 +64,13 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: _profiles.isEmpty
-          ? Center(child: Text(l10n.noBlockedUsers, style: AppTypography.bodyMedium(muted)))
-          : ListView.builder(
+      body: _isLoading && _profiles.isEmpty
+          ? Center(child: CircularProgressIndicator(color: accent))
+          : _profiles.isEmpty
+              ? Center(child: Text(l10n.noBlockedUsers, style: AppTypography.bodyMedium(muted)))
+          : RefreshIndicator(
+              onRefresh: _load,
+              child: ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.md),
               itemCount: _profiles.length,
               itemBuilder: (context, i) {
@@ -89,17 +99,23 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                       const SizedBox(width: AppSpacing.sm + 4),
                       Expanded(child: Text(p.displayName ?? l10n.user, style: AppTypography.bodyMedium(text))),
                       GestureDetector(
-                        onTap: () async {
-                          await ref.read(friendsGroupsProvider.notifier).unblockUser(uid);
-                          _load();
-                        },
+                        onTap: _unblockingIds.contains(uid)
+                            ? null
+                            : () async {
+                                setState(() => _unblockingIds.add(uid));
+                                await ref.read(friendsGroupsProvider.notifier).unblockUser(uid);
+                                setState(() => _unblockingIds.remove(uid));
+                                _load();
+                              },
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 6, vertical: AppSpacing.sm),
                           decoration: BoxDecoration(
                             color: accent.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(AppRadius.sm + 4),
                           ),
-                          child: Text(l10n.unblock, style: AppTypography.labelMedium(accent)),
+                          child: _unblockingIds.contains(uid)
+                              ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: accent))
+                              : Text(l10n.unblock, style: AppTypography.labelMedium(accent)),
                         ),
                       ),
                     ],
@@ -107,6 +123,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                 );
               },
             ),
+          ),
     );
   }
 }

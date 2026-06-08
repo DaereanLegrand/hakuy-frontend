@@ -182,42 +182,52 @@ class _FeedContent extends ConsumerWidget {
           return Center(child: Text(l10n.noActivity, style: AppTypography.bodyMedium(muted)));
         }
 
-        return CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, i) {
-                    if (i >= items.length) {
-                      if (hasMore) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          ref.read(socialFeedProvider.notifier).loadMore();
-                        });
+        return RefreshIndicator(
+          onRefresh: () async {
+            final notifier = ref.read(socialFeedProvider.notifier);
+            final prevCount = items.length;
+            final result = await notifier.refresh();
+            if (result.items.length == prevCount && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No hay novedades')));
+            }
+          },
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, i) {
+                      if (i >= items.length) {
+                        if (hasMore) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            ref.read(socialFeedProvider.notifier).loadMore();
+                          });
+                        }
+                        return hasMore
+                            ? Padding(
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                                child: Center(child: CircularProgressIndicator(color: accent)),
+                              )
+                            : const SizedBox.shrink();
                       }
-                      return hasMore
-                          ? Padding(
-                              padding: const EdgeInsets.all(AppSpacing.md),
-                              child: Center(child: CircularProgressIndicator(color: accent)),
-                            )
-                          : const SizedBox.shrink();
-                    }
-                    final item = items[i];
-                    final colors = context.juegaColors;
-                    return _FeedCard(
-                      item: item,
-                      colors: colors,
-                      accent: accent,
-                      onTapRide: item.type == 'ride_complete'
-                          ? () => showRideDetail(context, ref, item.payload['ride_id'] as String)
-                          : null,
-                    ).animate(delay: Duration(milliseconds: (i % 20) * 80)).fadeIn().slideY(begin: 0.1, curve: Curves.easeOutCubic);
-                  },
-                  childCount: items.length + 1,
+                      final item = items[i];
+                      final colors = context.juegaColors;
+                      return _FeedCard(
+                        item: item,
+                        colors: colors,
+                        accent: accent,
+                        onTapRide: item.type == 'ride_complete'
+                            ? () => showRideDetail(context, ref, item.payload['ride_id'] as String)
+                            : null,
+                      ).animate(delay: Duration(milliseconds: (i % 20) * 80)).fadeIn().slideY(begin: 0.1, curve: Curves.easeOutCubic);
+                    },
+                    childCount: items.length + 1,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );

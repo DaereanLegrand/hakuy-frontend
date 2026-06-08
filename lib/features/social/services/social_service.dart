@@ -260,7 +260,7 @@ class SocialService {
     }
   }
 
-  Future<VGroup> createGroup({
+  Future<VGroup> createTeam({
     required String name,
     String? description,
     String? coverUrl,
@@ -404,7 +404,7 @@ class SocialService {
     });
   }
 
-  Future<void> leaveGroup(String groupId) async {
+  Future<void> leaveTeam(String groupId) async {
     await SupabaseConfig.client.rpc(
       SupabaseSchema.leaveGroup,
       params: {'p_group_id': groupId},

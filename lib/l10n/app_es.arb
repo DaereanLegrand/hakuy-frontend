@@ -1148,9 +1148,9 @@
     "description": "Hint to create/join group"
   },
 
-  "createGroup": "Crear grupo",
-  "@createGroup": {
-    "description": "Create group button"
+  "createTeam": "Crear equipo",
+  "@createTeam": {
+    "description": "Create team button"
   },
 
   "roleAdmin": "Admin",
@@ -1271,7 +1271,17 @@
     "description": "Unblock user button"
   },
 
-  "addFriendLabel": "Agregar Amigo",
+  "alreadyFriends": "Ya son amigos",
+  "@alreadyFriends": {
+    "description": "Label when users are already friends"
+  },
+
+  "blockUser": "Bloquear",
+  "@blockUser": {
+    "description": "Block user action in menu"
+  },
+
+  "addFriendLabel": "Agregar amigo",
   "@addFriendLabel": {
     "description": "Send friend request on public profile"
   },
@@ -1281,22 +1291,22 @@
     "description": "User not found on public profile"
   },
 
-  "confirmLeaveGroup": "¿Dejar grupo?",
-  "@confirmLeaveGroup": {
-    "description": "Leave group confirmation dialog title"
+  "confirmLeaveTeam": "¿Dejar equipo?",
+  "@confirmLeaveTeam": {
+    "description": "Leave team confirmation dialog title"
   },
 
-  "confirmLeaveGroupMsg": "¿Estás seguro quieres dejar el grupo: {name}?",
-  "@confirmLeaveGroupMsg": {
-    "description": "Leave group confirmation — {name} is group name",
+  "confirmLeaveTeamMsg": "¿Estás seguro quieres dejar el equipo: {name}?",
+  "@confirmLeaveTeamMsg": {
+    "description": "Leave team confirmation — {name} is team name",
     "placeholders": {
       "name": { "type": "String" }
     }
   },
 
-  "leaveGroup": "Dejar grupo",
-  "@leaveGroup": {
-    "description": "Leave group action"
+  "leaveTeam": "Dejar equipo",
+  "@leaveTeam": {
+    "description": "Leave team action"
   },
 
   "leave": "Dejar",
@@ -1329,9 +1339,9 @@
     "description": "Transfer admin role action"
   },
 
-  "groupName": "Nombre del grupo",
-  "@groupName": {
-    "description": "Group name field label"
+  "teamName": "Nombre del equipo",
+  "@teamName": {
+    "description": "Team name field label"
   },
 
   "leaderboardTitle": "Rankings",

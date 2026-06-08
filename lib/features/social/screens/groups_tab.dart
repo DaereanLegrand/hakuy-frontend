@@ -62,7 +62,7 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
                       color: accent,
                       borderRadius: BorderRadius.circular(AppRadius.card),
                     ),
-                    child: Text(l10n.createGroup, style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
+                    child: Text(l10n.createTeam, style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
                   ),
                 ),
               ],
@@ -70,7 +70,9 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
           );
         }
 
-        return CustomScrollView(
+        return RefreshIndicator(
+          onRefresh: () => ref.read(friendsGroupsProvider.notifier).refreshGroups(),
+          child: CustomScrollView(
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -99,7 +101,7 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
                       children: [
                         Icon(Icons.add, color: accent, size: AppIconSizes.md),
                         const SizedBox(width: AppSpacing.sm),
-                        Text(l10n.createGroup, style: AppTypography.labelLarge(accent)),
+                        Text(l10n.createTeam, style: AppTypography.labelLarge(accent)),
                       ],
                     ),
                   ),
@@ -129,7 +131,8 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
             ),
           ),
         ],
-      );
+      ),
+        );
       },
     );
   }

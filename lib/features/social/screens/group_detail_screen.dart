@@ -163,14 +163,14 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                         onPressed: () async {
                           final confirm = await JuegaAlertDialog.show(
                             context,
-                            title: l10n.confirmLeaveGroup,
-                            message: l10n.confirmLeaveGroupMsg(widget.groupName),
-                            confirmText: l10n.leaveGroup,
+                            title: l10n.confirmLeaveTeam,
+                            message: l10n.confirmLeaveTeamMsg(widget.groupName),
+                            confirmText: l10n.leaveTeam,
                             cancelText: l10n.cancel,
                             isDestructive: true,
                           );
                           if (confirm == true) {
-                            ref.read(friendsGroupsProvider.notifier).leaveGroup(widget.groupId);
+                            ref.read(friendsGroupsProvider.notifier).leaveTeam(widget.groupId);
                             if (mounted) Navigator.pop(context);
                           }
                         },
@@ -181,64 +181,67 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                   ),
                 ),
                 Expanded(
-                  child: ListView.builder(
-                    padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
-                    itemCount: _members.length,
-                    itemBuilder: (context, i) {
-                      final m = _members[i];
-                      final roleLabel = switch (m.role) {
-                        GroupRole.group_admin => l10n.roleAdmin,
-                        GroupRole.co_admin => l10n.roleCoAdmin,
-                        GroupRole.member => '',
-                      };
+                  child: RefreshIndicator(
+                    onRefresh: _load,
+                    child: ListView.builder(
+                      padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
+                      itemCount: _members.length,
+                      itemBuilder: (context, i) {
+                        final m = _members[i];
+                        final roleLabel = switch (m.role) {
+                          GroupRole.group_admin => l10n.roleAdmin,
+                          GroupRole.co_admin => l10n.roleCoAdmin,
+                          GroupRole.member => '',
+                        };
 
-                      return GestureDetector(
-                        onTap: () => _showMemberActions(m),
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 4),
-                          decoration: BoxDecoration(
-                            color: colors.surface.withValues(alpha: 0.3),
-                            borderRadius: BorderRadius.circular(AppRadius.card),
-                          ),
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 20,
-                                backgroundColor: accent.withValues(alpha: 0.15),
-                                backgroundImage: m.avatarUrl != null && m.avatarUrl!.isNotEmpty
-                                    ? CachedNetworkImageProvider(m.avatarUrl!)
-                                    : null,
-                                child: m.avatarUrl == null || m.avatarUrl!.isEmpty
-                                    ? Text((m.username ?? '?')[0].toUpperCase(), style: AppTypography.labelLarge(accent))
-                                    : null,
-                              ),
-                              const SizedBox(width: AppSpacing.sm + 4),
-                              Expanded(child: Text(m.username ?? l10n.user, style: AppTypography.bodyMedium(text))),
-                              if (roleLabel.isNotEmpty)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs),
-                                  decoration: BoxDecoration(
-                                    color: accent.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(AppRadius.sm + 2),
-                                  ),
-                                  child: Text(roleLabel, style: AppTypography.labelSmall(accent)),
+                        return GestureDetector(
+                          onTap: () => _showMemberActions(m),
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 4),
+                            decoration: BoxDecoration(
+                              color: colors.surface.withValues(alpha: 0.3),
+                              borderRadius: BorderRadius.circular(AppRadius.card),
+                            ),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 20,
+                                  backgroundColor: accent.withValues(alpha: 0.15),
+                                  backgroundImage: m.avatarUrl != null && m.avatarUrl!.isNotEmpty
+                                      ? CachedNetworkImageProvider(m.avatarUrl!)
+                                      : null,
+                                  child: m.avatarUrl == null || m.avatarUrl!.isEmpty
+                                      ? Text((m.username ?? '?')[0].toUpperCase(), style: AppTypography.labelLarge(accent))
+                                      : null,
                                 ),
-                              if (m.status == 'invited')
-                                Container(
-                                  margin: const EdgeInsets.only(left: AppSpacing.xs + 2),
-                                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs),
-                                  decoration: BoxDecoration(
-                                    color: muted.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+                                const SizedBox(width: AppSpacing.sm + 4),
+                                Expanded(child: Text(m.username ?? l10n.user, style: AppTypography.bodyMedium(text))),
+                                if (roleLabel.isNotEmpty)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs),
+                                    decoration: BoxDecoration(
+                                      color: accent.withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+                                    ),
+                                    child: Text(roleLabel, style: AppTypography.labelSmall(accent)),
                                   ),
-                                  child: Text(l10n.invitedStatus, style: AppTypography.labelSmall(muted)),
-                                ),
-                            ],
+                                if (m.status == 'invited')
+                                  Container(
+                                    margin: const EdgeInsets.only(left: AppSpacing.xs + 2),
+                                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs),
+                                    decoration: BoxDecoration(
+                                      color: muted.withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+                                    ),
+                                    child: Text(l10n.invitedStatus, style: AppTypography.labelSmall(muted)),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],

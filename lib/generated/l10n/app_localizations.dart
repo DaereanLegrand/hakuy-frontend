@@ -1408,11 +1408,11 @@ abstract class AppLocalizations {
   /// **'Crea o únete a un equipo y juega en mancha.'**
   String get noGroupsHint;
 
-  /// Create group button
+  /// Create team button
   ///
   /// In es, this message translates to:
-  /// **'Crear grupo'**
-  String get createGroup;
+  /// **'Crear equipo'**
+  String get createTeam;
 
   /// Group admin role label
   ///
@@ -1552,10 +1552,22 @@ abstract class AppLocalizations {
   /// **'Desbloquear'**
   String get unblock;
 
+  /// Label when users are already friends
+  ///
+  /// In es, this message translates to:
+  /// **'Ya son amigos'**
+  String get alreadyFriends;
+
+  /// Block user action in menu
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear'**
+  String get blockUser;
+
   /// Send friend request on public profile
   ///
   /// In es, this message translates to:
-  /// **'Agregar Amigo'**
+  /// **'Agregar amigo'**
   String get addFriendLabel;
 
   /// User not found on public profile
@@ -1564,23 +1576,23 @@ abstract class AppLocalizations {
   /// **'Usuario no encontrado'**
   String get userNotFound;
 
-  /// Leave group confirmation dialog title
+  /// Leave team confirmation dialog title
   ///
   /// In es, this message translates to:
-  /// **'¿Dejar grupo?'**
-  String get confirmLeaveGroup;
+  /// **'¿Dejar equipo?'**
+  String get confirmLeaveTeam;
 
-  /// Leave group confirmation — {name} is group name
+  /// Leave team confirmation — {name} is team name
   ///
   /// In es, this message translates to:
-  /// **'¿Estás seguro quieres dejar el grupo: {name}?'**
-  String confirmLeaveGroupMsg(String name);
+  /// **'¿Estás seguro quieres dejar el equipo: {name}?'**
+  String confirmLeaveTeamMsg(String name);
 
-  /// Leave group action
+  /// Leave team action
   ///
   /// In es, this message translates to:
-  /// **'Dejar grupo'**
-  String get leaveGroup;
+  /// **'Dejar equipo'**
+  String get leaveTeam;
 
   /// Leave button
   ///
@@ -1618,11 +1630,11 @@ abstract class AppLocalizations {
   /// **'Transferir admin'**
   String get transferAdmin;
 
-  /// Group name field label
+  /// Team name field label
   ///
   /// In es, this message translates to:
-  /// **'Nombre del grupo'**
-  String get groupName;
+  /// **'Nombre del equipo'**
+  String get teamName;
 
   /// Leaderboard screen title
   ///

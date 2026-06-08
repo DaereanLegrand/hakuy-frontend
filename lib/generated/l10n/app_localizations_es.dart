@@ -712,7 +712,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noGroupsHint => 'Crea o únete a un equipo y juega en mancha.';
 
   @override
-  String get createGroup => 'Crear grupo';
+  String get createTeam => 'Crear equipo';
 
   @override
   String get roleAdmin => 'Admin';
@@ -786,21 +786,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get unblock => 'Desbloquear';
 
   @override
-  String get addFriendLabel => 'Agregar Amigo';
+  String get alreadyFriends => 'Ya son amigos';
+
+  @override
+  String get blockUser => 'Bloquear';
+
+  @override
+  String get addFriendLabel => 'Agregar amigo';
 
   @override
   String get userNotFound => 'Usuario no encontrado';
 
   @override
-  String get confirmLeaveGroup => '¿Dejar grupo?';
+  String get confirmLeaveTeam => '¿Dejar equipo?';
 
   @override
-  String confirmLeaveGroupMsg(String name) {
-    return '¿Estás seguro quieres dejar el grupo: $name?';
+  String confirmLeaveTeamMsg(String name) {
+    return '¿Estás seguro quieres dejar el equipo: $name?';
   }
 
   @override
-  String get leaveGroup => 'Dejar grupo';
+  String get leaveTeam => 'Dejar equipo';
 
   @override
   String get leave => 'Dejar';
@@ -821,7 +827,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get transferAdmin => 'Transferir admin';
 
   @override
-  String get groupName => 'Nombre del grupo';
+  String get teamName => 'Nombre del equipo';
 
   @override
   String get leaderboardTitle => 'Rankings';

@@ -148,13 +148,18 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
             ),
             const SizedBox(height: AppSpacing.sm + 4),
             Expanded(
-              child: TabBarView(
-                controller: _tabCtrl,
-                children: [
-                  _buildReceivedTab(received, accent, muted, text),
-                  _buildSentTab(sent, muted, text),
-                  _buildInvitesTab(invites, accent, muted, text),
-                ],
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  ref.invalidate(friendsGroupsProvider);
+                },
+                child: TabBarView(
+                  controller: _tabCtrl,
+                  children: [
+                    _buildReceivedTab(received, accent, muted, text),
+                    _buildSentTab(sent, muted, text),
+                    _buildInvitesTab(invites, accent, muted, text),
+                  ],
+                ),
               ),
             ),
           ],
@@ -197,26 +202,38 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                 child: Text(r.username ?? l10n.user, style: AppTypography.bodyMedium(text)),
               ),
               GestureDetector(
-                onTap: () => ref.read(friendsGroupsProvider.notifier).declineFriendRequest(r.friendshipId),
+                onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
+                    ? null
+                    : () async {
+                        await ref.read(friendsGroupsProvider.notifier).declineFriendRequest(r.friendshipId);
+                      },
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.sm),
                   decoration: BoxDecoration(
                     color: JuegaColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                   ),
-                  child: const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
+                  child: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.error))
+                      : const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               GestureDetector(
-                onTap: () => ref.read(friendsGroupsProvider.notifier).acceptFriendRequest(r.friendshipId),
+                onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
+                    ? null
+                    : () async {
+                        await ref.read(friendsGroupsProvider.notifier).acceptFriendRequest(r.friendshipId);
+                      },
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.sm),
                   decoration: BoxDecoration(
                     color: JuegaColors.success.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                   ),
-                  child: const Icon(Icons.check, color: JuegaColors.success, size: AppIconSizes.md),
+                  child: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.success))
+                      : const Icon(Icons.check, color: JuegaColors.success, size: AppIconSizes.md),
                 ),
               ),
             ],
@@ -266,14 +283,20 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                 ),
               ),
               GestureDetector(
-                onTap: () => ref.read(friendsGroupsProvider.notifier).cancelFriendRequest(r.friendshipId),
+                onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
+                    ? null
+                    : () async {
+                        await ref.read(friendsGroupsProvider.notifier).cancelFriendRequest(r.friendshipId);
+                      },
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.sm),
                   decoration: BoxDecoration(
                     color: JuegaColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                   ),
-                  child: const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
+                  child: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.error))
+                      : const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
                 ),
               ),
             ],
@@ -316,26 +339,38 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                 child: Text(inv.groupName ?? '', style: AppTypography.bodyMedium(text)),
               ),
               GestureDetector(
-                onTap: () => ref.read(friendsGroupsProvider.notifier).declineGroupInvite(inv.membershipId),
+                onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
+                    ? null
+                    : () async {
+                        await ref.read(friendsGroupsProvider.notifier).declineGroupInvite(inv.membershipId);
+                      },
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.sm),
                   decoration: BoxDecoration(
                     color: JuegaColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                   ),
-                  child: const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
+                  child: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.error))
+                      : const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               GestureDetector(
-                onTap: () => ref.read(friendsGroupsProvider.notifier).acceptGroupInvite(inv.membershipId),
+                onTap: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
+                    ? null
+                    : () async {
+                        await ref.read(friendsGroupsProvider.notifier).acceptGroupInvite(inv.membershipId);
+                      },
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.sm),
                   decoration: BoxDecoration(
                     color: JuegaColors.success.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                   ),
-                  child: const Icon(Icons.check, color: JuegaColors.success, size: AppIconSizes.md),
+                  child: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.success))
+                      : const Icon(Icons.check, color: JuegaColors.success, size: AppIconSizes.md),
                 ),
               ),
             ],
