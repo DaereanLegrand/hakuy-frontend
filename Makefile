@@ -3,6 +3,8 @@
 APP_NAME := juega
 APK := build/app/outputs/flutter-apk/app-release.apk
 AAB := build/app/outputs/bundle/release/app-release.aab
+IPA := build/ios/ipa/$(APP_NAME).ipa
+XARCHIVE := build/ios/archive/Runner.xcarchive
 
 NO_PUB ?= true
 TARGET ?=
@@ -26,7 +28,19 @@ build:
 		exit 1; \
 	fi
 	@set -a; . ./supabase/.env.local; set +a; \
-	if [ "$(PROD)" = "true" ]; then \
+	if [ "$(TARGET)" = "ios-adhoc" ]; then \
+		flutter build ipa $(PUB_FLAG) \
+			--export-options-plist ios/ExportOptions-adhoc.plist \
+			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
+			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" && \
+		echo "✅  IPA: $(IPA)"; \
+	elif [ "$(TARGET)" = "ios-release" ]; then \
+		flutter build ipa $(PUB_FLAG) \
+			--export-options-plist ios/ExportOptions-appstore.plist \
+			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
+			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" && \
+		echo "✅  IPA: $(IPA)"; \
+	elif [ "$(PROD)" = "true" ]; then \
 		flutter build appbundle $(PUB_FLAG) \
 			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
 			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" && \
@@ -55,6 +69,14 @@ dev:
 		else \
 			flutter run $(PUB_FLAG) $(DART_DEFINES); \
 		fi; \
+	elif [ "$(TARGET)" = "ios" ]; then \
+		DEVICE=$$(idevice_id -l | head -1); \
+		if [ -z "$$DEVICE" ]; then \
+			echo "❌  No iOS device connected."; \
+			exit 1; \
+		fi; \
+		echo "📱  Running on device: $$DEVICE"; \
+		flutter run $(PUB_FLAG) -d "$$DEVICE" $(DART_DEFINES); \
 	elif [ -n "$(TARGET)" ]; then \
 		flutter run $(PUB_FLAG) -d "$(TARGET)" $(DART_DEFINES); \
 	else \
@@ -64,7 +86,20 @@ dev:
 # ── Install ───────────────────────────────────────────────────────────────────
 
 install:
-	@if [ "$(TARGET)" = "waydroid" ]; then \
+	@if [ "$(TARGET)" = "ios-adhoc" ] || [ "$(TARGET)" = "ios-release" ]; then \
+		if [ ! -f "$(IPA)" ]; then \
+			echo "❌  IPA not found at $(IPA). Run 'make build TARGET=$(TARGET)' first."; \
+			exit 1; \
+		fi; \
+		DEVICE=$$(idevice_id -l | head -1); \
+		if [ -z "$$DEVICE" ]; then \
+			echo "❌  No iOS device connected."; \
+			exit 1; \
+		fi; \
+		echo "📱  Installing to device: $$DEVICE"; \
+		ideviceinstaller -u "$$DEVICE" install "$(IPA)" && \
+		echo "✅  Installed $(IPA) to device"; \
+	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
 		adb connect "$$IP:5555" && adb -s "$$IP:5555" install -r $(APK); \
 	elif [ "$(TARGET)" = "android" ]; then \
