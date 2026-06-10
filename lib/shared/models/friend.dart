@@ -7,6 +7,7 @@ import 'friendship.dart';
 part 'friend.freezed.dart';
 part 'friend.g.dart';
 
+// [SOC-001]
 @freezed
 class Friend with _$Friend {
   const factory Friend({

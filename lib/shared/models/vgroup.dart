@@ -5,6 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'vgroup.freezed.dart';
 part 'vgroup.g.dart';
 
+// [SOC-001]
 @freezed
 class VGroup with _$VGroup {
   const factory VGroup({

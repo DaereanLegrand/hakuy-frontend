@@ -7,6 +7,7 @@ import 'friendship.dart';
 part 'user_search_result.freezed.dart';
 part 'user_search_result.g.dart';
 
+// [SOC-001]
 @freezed
 class UserSearchResult with _$UserSearchResult {
   const factory UserSearchResult({

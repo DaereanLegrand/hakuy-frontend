@@ -5,6 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'group_member.freezed.dart';
 part 'group_member.g.dart';
 
+// [SOC-001]
 enum GroupRole { member, group_admin, co_admin }
 
 @freezed

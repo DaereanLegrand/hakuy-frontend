@@ -15,10 +15,12 @@ User → SplashScreen (2200ms) → SupabaseConfig.currentUser == null → LoginS
                       → false → OnboardingScreen (4-step wizard) → UPDATE profiles → MapScreen
                       → true → check TrackingNotifier.hasActiveRide()
                                → recovery? → set pendingRecoveryRideIdProvider = 'recovery'
-                               → MapScreen (Main Shell)
+                                                               → MapScreen (Main Shell)
 ```
 
-**Note:** The GoRouter redirect guard (`app_router.dart:49`) additionally checks `user.emailConfirmedAt != null`. A session with `User` object alone is insufficient — the email must be confirmed (or OTP-verified) to access auth-only routes.
+**Note:** The recovery check (`hasActiveRide()`) only runs in `SplashScreen._navigate()`. If a user signs in after a crash (rather than cold-starting the app), recovery is NOT triggered. The `isUserAuthenticated()` utility is defined in `lib/core/utils/auth_check.dart` [OPT-002].
+
+**Note:** The GoRouter redirect guard (`lib/core/utils/auth_check.dart` — `isUserAuthenticated()`) additionally checks `user.emailConfirmedAt != null`. A session with `User` object alone is insufficient — the email must be confirmed (or OTP-verified) to access auth-only routes.
 
 ### OTP Verification Flow (Detailed)
 
@@ -73,7 +75,7 @@ If the app is killed mid-ride (native iOS kill, crash, force-close):
 3. If an active ride is found, sets `pendingRecoveryRideIdProvider.state = 'recovery'`
 4. `MapScreen._checkRecovery()` [MAPS-022] detects the pending recovery and shows a dialog offering "Continue" or "Discard"
 5. Discard clears the `tracking_in_progress` pref; Continue navigates to `/tracking`
-6. `TrackingNotifier.stopTracking()` and `discardRide()` clear the pref on normal completion
+6. `TrackingNotifier.stopTracking()` clears the pref. `discardRide()` only clears `lastRide` from in-memory state (pref is already cleared by `stopTracking()`).
 
 ## Tracking Flow
 
@@ -222,7 +224,7 @@ User → ProfileScreen (ConsumerState)
 ## Social Feed Flow
 
 ```
-FeedScreen (ConsumerWidget)
+FeedScreen (ConsumerStatefulWidget)
   → CustomScrollView → RefreshIndicator → SliverList → _FeedCard
     → SocialFeedNotifier.fetchFeed() → Supabase query (social_feed + profiles join)
     → Real data with pagination (20 per page), pull-to-refresh, loadMore cursor
@@ -269,7 +271,7 @@ Tap "Agregar zona" (FAB)
 Tap delete icon on a zone
   → Confirm dialog → privacyZoneProvider.notifier.deleteZone(id)
     → DELETE FROM privacy_zones WHERE id = ? AND user_id = auth.uid()
-    → Remove from local state immediately
+    → ref.invalidateSelf() triggers UI refresh from DB
 ```
 
 ### Fog of War Effect
@@ -281,17 +283,17 @@ When the `public_trails` view is queried for the public map:
 ## Friends & Groups Flow
 
 ```
-MainShell.build() → friendsGroupsProvider.notifier.init() (eager load for nav badge)
+MainShell.build() → ref.watch(friendsGroupsProvider) (triggers eager load via build() for nav badge)
 FeedScreen (ConsumerStatefulWidget)
   → TabBar: Feed | Amigos | Equipos
     → Feed tab: existing social feed (ride_complete cards)
     → FriendsTab:
-        initState → friendsGroupsProvider.notifier.init()
+        → friendsGroupsProvider (auto-loads via build())
           → SocialService.getFriends() → friendships table (status=accepted)
           → SocialService.getFriendRequests() → friendships table (pending)
           → SocialService.getMyGroups() → groups + group_members join (status=active)
     → GroupsTab:
-        initState → friendsGroupsProvider.notifier.init()
+        → friendsGroupsProvider (auto-loads via build())
 
 FriendsTab UI:
   ├─ 3 action tiles: Buscar (search), Solicitudes (badge count), Bloqueados (blocked)
@@ -359,7 +361,7 @@ MapScreen._handleStartTracking() → "Start" button tapped
     → Always → navigate to /tracking
 
 PrivacyZonesScreen._addZone() → FAB
-  → LocationPermissionService.ensureForegroundPermission() → same flow as MapScreen
+  → Checks `LocationPermissionService.wasForegroundPrompted` → if prompted, uses `Geolocator.checkPermission()` directly (no re-prompt); otherwise calls `LocationPermissionService.ensureForegroundPermission()`
 ```
 
 ### GPS Position Caching

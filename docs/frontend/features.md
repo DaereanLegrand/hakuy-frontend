@@ -5,7 +5,7 @@
 **Config:** OTP cooldown durations and rate-limit thresholds are in `lib/core/config/app_config.dart` (`AppConfig`).
 
 ### AuthNotifier (`auth_provider.dart` [AUTH-*])
-- **AuthState** [AUTH-001] — `isAuthenticated`, `loading`, `user`, `error`
+- **AuthState** [AUTH-001] — `user` and `isAuthenticated` getter. `loading` and `error` states come from the `AsyncValue` wrapper provided by `AsyncNotifier`.
 - **AuthNotifier** [AUTH-002] — constructor loads `SupabaseConfig.currentUser`, listens to `onAuthStateChange`
 - **State actions:**
   - `signInWithEmail(email, password)` [AUTH-003] — email/password sign-in
@@ -15,13 +15,17 @@
   - `signInWithGoogle()` [AUTH-005] — native Google OAuth via `google_sign_in`
   - `signInWithApple()` [AUTH-006] — native Apple Sign-In with PKCE redirect (`com.qallariy://login-callback`)
   - `signOut()` [AUTH-007] — clears session and Google sign-in
+  - `routeAfterAuth()` (static) — queries `profiles.onboarding_complete` and returns the correct route (`/onboarding` or `/map`)
+  - `isExpiredOtpError(error)` (static) — checks if an `AuthException` has code `otp_expired`
+  - `isRateLimitError(error)` (static) — checks for rate-limit auth exception codes
+  - `isInvalidCredentialsError(error)` (static) — checks for `invalid_credentials`
 - **Providers:** `authProvider` [AUTH-008], `currentUserProvider` [AUTH-009] selects `User?` from auth state
 
 ### Screens
 - **SplashScreen** — 2200ms branded animation (`_DiamondPainter`), then navigation logic (no user → `/login`, user + onboarding_complete → `/map`, else → `/onboarding`)
 - **LoginScreen** — Email + Password form with validators, social buttons (Google/Apple). On signup: calls `sendOtp(email)` then pushes `OtpVerificationScreen` via `Navigator.push(MaterialPageRoute(...))` with email+password as constructor parameters (not a GoRouter route).
 - **OtpVerificationScreen** (`verify_email_screen.dart`) — 6-digit OTP entry with auto-submit on 6 digits. Pushed via `Navigator.push` from LoginScreen (not a GoRouter route). Uses `AnimationController` for a 120s resend cooldown (starts on screen init, tracks real time since OTP was sent). Calls `verifyOtp(email, token, password)` which verifies the code, sets the password, and creates the session. Cooldown/block messages are dynamic (rendered by build with live countdown, auto-disappear). Error messages via `_error` (red) only for non-cooldown errors — all failed OTP verifications show "El codigo es erróneo." "Reenviar codigo" button: pressed during 120s cooldown → reveals `_hasPressedResend` countdown message (no API call); pressed after cooldown → `resendOtp()` + cooldown reset. Client-side rate-limit: 5 wrong OTPs → 5min block (Timer-based, persistent via SharedPreferences, live countdown). "Volver al inicio de sesion" signs out. On success → navigates to onboarding or map.
-- **OnboardingScreen** — 4-step PageView: activity type, theme preference, privacy default, time obfuscation. On finish → `updateProfile({onboarding_complete: true})` → `/map`
+- **OnboardingScreen** — 4-step PageView: activity type, theme preference, privacy default (`['always_private', 'ask_every_time', 'public']` — 3 distinct values, not boolean), time obfuscation. On finish → `updateProfile({onboarding_complete: true})` → `/map`
 
 ## Profile (`features/profile/`)
 
@@ -65,14 +69,16 @@
 See `docs/architecture/flows.md` for detailed flow diagrams.
 
 ### Data Models
-- **TrackPoint** (`models/track_point.dart` [TRACK-001]) — Immutable GPS point with latitude, longitude, altitude, speedKmh, slopePct, intensity, timestamp. Has `toJson()`/`fromJson()` for Supabase serialization.
+- **TrackPoint** (`lib/shared/models/track_point.dart` [TRACK-001]) — Immutable GPS point with latitude, longitude, altitude, speedKmh, slopePct, intensity, timestamp. Has `toJson()`/`fromJson()` for Supabase serialization.
 
 ### Tracking Engine (`engine/tracking_engine.dart` [TRACK-*])
 - **Internal models:** `_SpeedEntry` [TRACK-002] (timestamped speed for 5s rolling window), `RideSummary` [TRACK-003] (completed ride in-memory model), `TrackingStatus` enum [TRACK-004] (idle/active/paused)
-- **TrackingState** [TRACK-005] — `status` (idle/active/paused), `points`, `currentSpeedKmh`, `currentSlopePct`, `currentIntensity`, `distanceMeters`, `currentAltitude`, `elapsed`, `beastModeActive`, `saving`, `lastRide`
+- **TrackingState** [TRACK-005] — `status` (idle/active/paused), `points`, `currentSpeedKmh`, `currentSlopePct`, `currentIntensity`, `distanceMeters`, `currentAltitude`, `elapsed`, `beastModeActive`, `lastRide`
 - **TrackingNotifier** [TRACK-006] methods:
+  - [TRACK-007] — retired (previously a tracking state property, no longer in use)
   - `startTracking()` [TRACK-008] — Permissions → GPS stream via `Geolocator` (Android) or native `IosLocationService` (iOS) + barometer stream → 1s elapsed timer. On iOS, `IosLocationService.start()` initiates native CLLocationManager; a periodic poller (`_processNativePositions()`) drains buffered positions and feeds them through the same Kalman pipeline.
-  - `_processRawPosition(lat, lng, speed, accuracy, altitude, timestamp)` — Central processing method. Kalman filter (lat/lng), 5-second speed smoothing, slope from barometer, intensity score, Beast Mode detection, Haversine distance accumulation. Both geolocator and native iOS positions feed into this method.
+  - `_onPosition` [TRACK-009] — Callback invoked on each GPS position update; feeds data through the Kalman filter pipeline and updates tracking state (speed, altitude, slope, intensity).
+  - `_processRawPosition(latitude, longitude, speedMs, accuracy, timestamp)` — Central processing method (5 params, no separate altitude arg — altitude is read from `_currentAltitude` instance field updated by barometer). Kalman filter (lat/lng), 5-second speed smoothing, slope from barometer, intensity score, Beast Mode detection, Haversine distance accumulation. Both geolocator and native iOS positions feed into this method.
   - `_processNativePositions()` — Periodically polls `IosLocationService.getPositions()` and delegates each to `_processRawPosition()`. Drains the complete native buffer on tracking stop.
   - `pauseTracking()` / `resumeTracking()` [TRACK-010] — Status toggling with accumulated elapsed tracking
   - `stopTracking()` [TRACK-011] — Cancel streams, compute RideSummary, clear prefs
@@ -121,7 +127,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **Basemap:** Self-hosted vector tiles via `VectorTileLayer` (`vector_map_tiles`) using `NetworkVectorTileProvider` pointed at `https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt`. Uses `ProtomapsThemes.darkV4()` / `lightV4()` for styling. Theme keyed to `ref.watch(themeProvider)` via `ValueKey` so tiles re-render on dark/light toggle. Max zoom 15 (data limit) with `maximumZoom: 19` for on-device scaling. Replaces the previous CartoCDN raster `TileLayer`.
 - **Core methods:**
   - `_initLocation()` [MAPS-003] — requests GPS permission via `LocationPermissionService.ensureForegroundPermission()`
-  - `_handleStartTracking()` — gates navigation to `/tracking` behind background location permission. Checks current permission level, upgrades to "Always" if needed, shows dialogs with "Go to Settings" if denied (`_showLocationDeniedDialog`, `_showBackgroundUpgradeDialog`).
+  - `_handleStartTracking()` [MAPS-004] — gates navigation to `/tracking` behind background location permission. Checks current permission level, upgrades to "Always" if needed, shows dialogs with "Go to Settings" if denied (`_showLocationDeniedDialog`, `_showBackgroundUpgradeDialog`).
   - `_getCurrentPosition()` [MAPS-005] — seeds initial map position
   - `_startPositionStream()` [MAPS-006] — GPS subscription, triggers radius-based prisma refresh + proximity checks
   - `_checkProximity(LatLng)` [MAPS-007] — iterates visible prismas within `prismaCollectRadiusMeters` (50m) [CONST-006C]
@@ -151,8 +157,8 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
   - `fetchFeed()` [FEED-004] — queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated (20 per page). Only returns items with `is_public = true` (RLS).
   - `loadMore()` [FEED-005] — compound cursor pagination (timestamp + id)
   - `insertRideFeedEvent()` [FEED-006] — writes `ride_complete` type with `ride_id`, `distance_m`, `duration_s`
-- **socialFeedProvider** [FEED-008] — `StateNotifierProvider<SocialFeedNotifier, SocialFeedState>`
-- **FeedScreen** — Contains a `TabController` with 3 tabs:
+- **socialFeedProvider** [FEED-008] — `AsyncNotifierProvider<SocialFeedNotifier, SocialFeedState>`
+- **FeedScreen (ConsumerStatefulWidget)** — Contains a `TabController` with 3 tabs:
   - **Feed tab** (`_FeedContent`): `CustomScrollView` with `SliverList` of `_FeedCard` widgets (same feed logic as before)
   - **Amigos tab** (`FriendsTab`): friends list, requests, search, blocked users
   - **Equipos tab** (`GroupsTab`): groups list, creation flow, invites
@@ -161,7 +167,7 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
   - **Badges:** The Amigos tab shows a red badge counting pending received friend requests + group invites. The `MainShell` nav bar also shows a badge on the Feed icon when the user is on a different tab and has pending requests/invites.
   - The `accentColor` getter maps `ride_complete` → `JuegaColors.lightAccent`, `prisma_earned` → rarity-based colors (`feedAccentCommon`, `feedAccentRare`, `feedAccentEpic`, `prismaLegendary`).
 
-### Social Models (`models/social_models.dart` [SOC-001])
+### Social Models (`lib/shared/models/` [SOC-001])
 - `FriendshipStatus` enum: `pending`, `accepted`, `blocked`
 - `GroupRole` enum: `member`, `group_admin`, `co_admin`
 - `Friendship` — id, requesterId, addresseeId, status, createdAt
@@ -172,7 +178,7 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
 - `GroupInvite` — membershipId, groupId, role, groupName
 
 ### Friends & Groups Provider (`providers/friends_groups_provider.dart` [SOC-PRV-*])
-- **FriendsGroupsState** [SOC-PRV-001] — friends list, friendRequests, groupInvites, myGroups, blockedUsers, loading/error/initialized
+- **FriendsGroupsState** [SOC-PRV-001] — friends list, friendRequests, groupInvites, myGroups, blockedUsers, lastFetchedAt. `loading`/`error` states come from `AsyncValue` wrapper.
 - **FriendsGroupsNotifier** [SOC-PRV-002]:
   - `init()` — lazy-loads friends, requests, and groups on first access (does NOT fetch blocked users)
   - `refreshAll()` — full refresh of all data including blocked users
@@ -180,10 +186,11 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
   - `removeFriend(id)`, `blockUser(userId)`, `unblockUser(userId)`
   - `createGroup(name, description?)` — calls `create_group_atomic()` RPC which atomically creates the group + inserts creator as `group_admin`
   - `leaveGroup(groupId)` — calls `leave_group()` SECURITY DEFINER RPC; auto-transfers admin if leaver is admin, auto-deletes group if empty
+  - **Note:** The Dart methods are named `createTeam()` and `leaveTeam()` in code, though they still call the `create_group_atomic()` and `leave_group()` RPCs respectively.
   - `acceptGroupInvite(id)`, `declineGroupInvite(id)`
   - `kickMember(groupId, userId)` — calls `kick_member()` SECURITY DEFINER RPC
   - `transferAdmin(groupId, newAdminId)` — calls `transfer_admin()` SECURITY DEFINER RPC
-- **friendsGroupsProvider** [SOC-PRV-003] — `StateNotifierProvider<FriendsGroupsNotifier, FriendsGroupsState>`
+- **friendsGroupsProvider** [SOC-PRV-003] — `AsyncNotifierProvider<FriendsGroupsNotifier, FriendsGroupsState>`
 
 ### Social Service (`services/social_service.dart`)
 Data-access layer abstracting Supabase queries for friendships, groups, and user search:
@@ -204,6 +211,11 @@ Data-access layer abstracting Supabase queries for friendships, groups, and user
 - `joinGroup(groupId)` — inserts caller as `member` into `group_members` (used for direct join flows)
 - `getUserGroupCount()` — returns count of groups where caller is `group_admin`
 - `getUserProfile(userId)` — reads display_name + avatar_url from profiles
+- `getFriendshipDetail(userId)` — returns full Friendship object for a given user
+- `sendFriendRequest(userId)` — inserts pending friendship row
+- `acceptFriendRequest(friendshipId)` — updates friendship status to `accepted`
+- `declineFriendRequest(friendshipId)` — deletes the friendship row
+- `removeFriend(friendshipId)` — deletes the friendship row (used by FriendsTab, PublicProfileScreen)
 
 ### Social Screens
 - **FriendsTab** (`screens/friends_tab.dart`) — friends list with friend requests badge, search bar, and 3 action tiles (Buscar, Solicitudes with badge count, Bloqueados) navigating to `SearchScreen`, `RequestsScreen`, `BlockedUsersScreen`
@@ -212,7 +224,7 @@ Data-access layer abstracting Supabase queries for friendships, groups, and user
 - **CreateGroupScreen** (`screens/create_group_screen.dart`) — form with name, description fields; premium card wrapper with navigation
 - **InviteScreen** (`screens/invite_screen.dart`) — user search with 300ms debounce, multi-select checkboxes, "Invita (N)" button. Filters out existing members. Calls `invite_member()` SECURITY DEFINER RPC for each selected user
 - **SearchScreen** (`screens/search_screen.dart`) — user search with 300ms debounce, `TextField`, results as `_SearchResultTile` with add friend / pending / friends / blocked state buttons
-- **RequestsScreen** (`screens/requests_screen.dart`) — 3-tab layout: "Recibidas" (received friend requests with accept/decline), "Enviadas" (sent friend requests with cancel), "Invitaciones" (group invites with accept/decline). Each tab has a badge counter. Calls `refreshAll()` on init to ensure up-to-date data
+- **RequestsScreen** (`screens/requests_screen.dart`) — 3-tab layout: "Recibidas" (received friend requests with accept/decline), "Enviadas" (sent friend requests with cancel), "Invitaciones" (group invites with accept/decline). Recibidas and Invitaciones tabs show a badge counter when items exist. Calls `refreshAll()` on init to ensure up-to-date data
 - **BlockedUsersScreen** (`screens/blocked_users_screen.dart`) — list of blocked users with unblock button
 - **PublicProfileScreen** (`screens/public_profile_screen.dart`) — public view of another user's profile (display name, avatar, friend action button)
 
@@ -257,8 +269,8 @@ Thin `StatelessWidget` wrapper around `LegalTextScreen` with title "Política de
 - Uses `LocationPermissionService` (persistent "was prompted" flags) instead of inline permission checks
 
 ### Privacy Zone Provider (`providers/privacy_zone_provider.dart` [PRIV-*])
-- **PrivacyZone** model [PRIV-001] — id, name, location (LatLng), radiusM, isActive
-- **PrivacyZoneState** [PRIV-002] — zones list, loading, error
+- **PrivacyZone** model [PRIV-001] — id, name, latitude, longitude, radiusM, isActive (separate `double` fields, no LatLng type)
+- **PrivacyZoneState** — not a separate class; `AsyncNotifier<List<PrivacyZone>>` uses `AsyncValue` for loading/error/data
 - **PrivacyZoneNotifier** [PRIV-003]:
   - `fetchZones()` [PRIV-004] — loads user's zones from `privacy_zones` table (filtered by `user_id`)
   - `addZone()` [PRIV-005] — inserts a new zone with WKT point format

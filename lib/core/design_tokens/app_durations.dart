@@ -14,6 +14,7 @@ abstract class AppDurations {
   static const Duration snackbar = Duration(seconds: 3);
   static const Duration shimmerDelay = Duration(seconds: 3);
 
+  // [CONST-007]
   static const int prismaCooldownBronceHours = 6;
   static const int prismaCooldownPlataHours = 12;
   static const int prismaCooldownOroHours = 24;

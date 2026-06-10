@@ -19,7 +19,7 @@ Juega! is a gamified fitness tracking app for cyclists and runners in Arequipa, 
 ## 2. Repository Layout
 
 ```
-$(pwd) = /home/daerean/Codes/apps/Juega
+$(pwd) = /Users/daerean/Codes/apps/Juega
 
 lib/                               # Flutter application source
 ├── main.dart                       # Entry point
@@ -37,7 +37,8 @@ lib/                               # Flutter application source
 │   │   ├── app_elevation.dart
 │   │   └── app_icons.dart
 │   ├── extensions/
-│   │   └── juega_theme_context.dart # BuildContext extension (juegaColors, isDark)
+│   │   ├── juega_theme_context.dart # BuildContext extension (juegaColors, isDark)
+│   │   └── error_mapper.dart          # Maps exceptions to AppError
 │   ├── router/
 │   │   └── app_router.dart          # GoRouter routes + auth guards
 │   ├── theme/
@@ -45,8 +46,10 @@ lib/                               # Flutter application source
 │   │   ├── app_theme.dart           # ThemeData builders
 │   │   ├── app_typography.dart      # Text styles
 │   │   └── theme_provider.dart      # Theme state + persistence [THEME-*]
-│   └── utils/
-│       └── app_logger.dart          # Centralized logging
+│   ├── utils/
+│   │   └── app_logger.dart          # Centralized logging
+│   └── errors/
+│       └── app_error.dart            # Centralized error hierarchy [OPT-010]
 ├── features/                        # Vertical feature slices
 │   ├── auth/
 │   │   ├── providers/
@@ -63,9 +66,12 @@ lib/                               # Flutter application source
 │   │   ├── painters/
 │   │   │   └── trail_painter.dart   # Thanos pixel-dissolve trail renderer
 │   │   ├── providers/
-│   │   │   └── map_data_provider.dart # PrismaItem, PrismaCooldown, MapDataNotifier [MAPD-*]
+│   │   │   ├── map_data_provider.dart # MapDataState, MapDataNotifier [MAPD-*]
+│   │   │   └── seed_provider.dart     # Daily prisma seed provider
 │   │   ├── screens/
 │   │   │   └── map_screen.dart      # Map UI, prisma markers, collection flow [MAPS-*]
+│   │   └── utils/
+│   │       └── prisma_generator.dart  # Client-side deterministic prisma generation
 │   ├── minigames/ (removed)
 │   ├── profile/
 │   │   ├── providers/
@@ -89,7 +95,6 @@ lib/                               # Flutter application source
 │   │       ├── legal_text_screen.dart    # Reusable legal doc viewer
 │   │       └── privacy_zones_screen.dart
 │   ├── social/
-│   │   ├── models/social_models.dart               # Friendship, VGroup, GroupMember, etc. [SOC-001]
 │   │   ├── providers/
 │   │   │   ├── social_feed_provider.dart            # [FEED-*]
 │   │   │   └── friends_groups_provider.dart         # [SOC-PRV-*]
@@ -109,19 +114,52 @@ lib/                               # Flutter application source
 │   │       └── ride_route_preview.dart
 │   ├── tracking/
 │   │   ├── engine/tracking_engine.dart   # GPS + barometer, Kalman filter [TRACK-*]
-│   │   ├── models/track_point.dart
+│   │   ├── models/                    # TrackPoint in lib/shared/models/track_point.dart
 │   │   ├── providers/
 │   │   │   └── recovery_provider.dart # Crash recovery [TRACK-024]
 │   │   └── screens/
 │   │       ├── tracking_screen.dart
 │   │       └── ride_summary_screen.dart
 └── shared/
-    ├── models/ (future, not yet created)
+    ├── models/
+    │   │   # Social models
+    │   ├── friend.dart                # Friend model
+    │   ├── friend_request.dart        # FriendRequest model
+    │   ├── friendship.dart            # Friendship model + FriendshipStatus enum
+    │   ├── group_invite.dart          # GroupInvite model
+    │   ├── group_member.dart          # GroupMember model + GroupRole enum
+    │   ├── user_search_result.dart    # UserSearchResult model
+    │   ├── vgroup.dart                # VGroup model
+    │   │   # Tracking models
+    │   ├── ride_item.dart             # RideItem model
+    │   ├── ride_stats.dart            # RideStats model [PROF-001]
+    │   ├── ride_summary.dart          # RideSummary model [TRACK-003]
+    │   ├── speed_entry.dart           # SpeedEntry model [TRACK-002]
+    │   ├── track_point.dart           # TrackPoint model [TRACK-001]
+    │   │   # Prisma / Map models
+    │   ├── pit_stop.dart              # PitStop model [MAPD-002]
+    │   ├── prisma_cooldown.dart       # PrismaCooldown model [MAPD-004]
+    │   ├── prisma_item.dart           # PrismaItem model [MAPD-003]
+    │   ├── public_trail_segment.dart  # PublicTrailSegment [MAPD-005]
+    │   │   # Other models
+    │   ├── feed_item.dart             # FeedItem model [FEED-001]
+    │   ├── leaderboard_entry.dart     # LeaderboardEntry model [LEAD-001]
+    │   ├── planned_route.dart         # PlannedRoute model
+    │   ├── privacy_zone.dart          # PrivacyZone model [PRIV-001]
+    │   └── profile.dart               # Profile model
     ├── services/
     │   ├── supabase_config.dart [SUPA-*]
     │   ├── location_permission_service.dart # Foreground/background permission logic
     │   └── ios_location_service.dart       # Native CLLocationManager bridge (iOS)
-    └── widgets/ (main_shell, premium_card, action_button)
+    └── widgets/
+        ├── main_shell.dart                # ShellRoute wrapper with bottom nav
+        ├── premium_card.dart              # Glassmorphism container
+        ├── action_button.dart             # JuegaActionButton
+        ├── juega_alert_dialog.dart        # Reusable themed dialog [OPT-011]
+        ├── juega_bottom_sheet.dart        # Reusable themed bottom sheet [OPT-011]
+        ├── juega_error_banner.dart        # Reusable error banner [OPT-011]
+        ├── juega_error_view.dart          # Full-screen error view [OPT-011]
+        └── juega_loading_overlay.dart     # Loading overlay [OPT-011]
 
 supabase/                            # Backend
 ├── config.toml                       # Supabase local config
@@ -146,25 +184,19 @@ supabase/                            # Backend
     ├── 20260520000000_leaderboard_rpc.sql
     ├── 20260527000000_planned_routes.sql
     ├── 20260602000000_daily_prisma_seed.sql
-    └── 20260603000000_friends_groups.sql
+    ├── 20260603000000_friends_groups.sql
+    ├── 20260607000000_privacy_default_text.sql  # [OPT-004] BOOLEAN→TEXT
+    ├── 20260607000001_rls_security_lockdown.sql # [OPT-001] RLS lockdown
+    ├── 20260607000002_search_friendship_status.sql # [OPT-013] N+1 fix
+    ├── 20260607000003_add_missing_indexes.sql   # [OPT-014] 14 indexes
+    └── 20260608000000_drop_old_leaderboard_overload.sql
 
 docs/                                # Documentation
 ├── INSTRUCTIONS.md                   # This file — where to start
-├── backend/
-│   ├── README.md                     # Overview, tech stack, setup, config, security
-│   ├── schema.md                     # Tables, views, RLS policies
-│   └── reference.md                  # Auth, storage, realtime, edge, triggers, migrations, seed, future
-├── frontend/
-│   ├── README.md                     # Overview, tech stack, directory structure
-│   ├── entry.md                      # Entry point (main.dart)
-│   ├── core.md                       # Routing, theme, constants, logger
-│   ├── features.md                   # All feature layers
-│   ├── shared.md                     # Shared layer + state management
-│   └── misc.md                       # Assets, build, implementation details
-└── architecture/
-    ├── README.md                     # System overview, layered architecture
-    ├── flows.md                      # All data flows (auth, tracking, map, prisma, etc.)
-    └── reference.md                  # Data flow table, security, error handling
+├── backend/ (README, schema, reference)
+├── frontend/ (README, entry, core, features, shared, misc)
+├── architecture/ (README, flows, reference)
+└── optimize/ (README, TODO, LAST-TODO, INTEGRATION_TEST_PLAN, 01–16)
 ```
 
 ---
@@ -189,11 +221,11 @@ Every structural element in the source code is tagged with a unique annotation:
 | `MAPD` (letter-suffix) | `lib/features/map/providers/map_data_provider.dart` (e.g. `[MAPD-013B]`, `[MAPD-013C]`) |
 | `MAPS` | `lib/features/map/screens/map_screen.dart` (note: `[MAPS-022]` in `recovery_provider.dart` is a cross-reference to `MapScreen._checkRecovery`) |
 | `PROF` | `lib/features/profile/providers/profile_provider.dart` |
-| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `lib/features/tracking/models/track_point.dart`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` is shared across `recovery_provider.dart`, `tracking_screen.dart`, and `tracking_engine.dart`) |
+| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `lib/shared/models/track_point.dart`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` is shared across `recovery_provider.dart`, `tracking_screen.dart`, and `tracking_engine.dart`) |
 | `FEED` | `lib/features/social/providers/social_feed_provider.dart`, `lib/features/social/screens/feed_screen.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
 | `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart` |
-| `SOC` | `lib/features/social/models/social_models.dart` |
+| `SOC` | `lib/shared/models/friend.dart`, `lib/shared/models/friendship.dart`, `lib/shared/models/friend_request.dart`, `lib/shared/models/group_invite.dart`, `lib/shared/models/group_member.dart`, `lib/shared/models/user_search_result.dart`, `lib/shared/models/vgroup.dart` |
 | `SOC-PRV` | `lib/features/social/providers/friends_groups_provider.dart` |
 
 **Example:** `// [MAPD-016]` → `lib/features/map/providers/map_data_provider.dart`, element #16 (`collectPrisma` function).
@@ -334,7 +366,7 @@ DB access: `ssh pc psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres
 | Prisma generation | `docs/frontend/features.md` (Map) | `PrismaGenerator`, `dailySeedProvider`, `[MAPD-013B]`, `[MAPD-014]` |
 | Prisma collection & cooldowns | `docs/architecture/flows.md` (Prisma) | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]`, `[PROF-005]` |
 | Planned routes | `docs/architecture/flows.md` (Planned Routes) | `planned_route_provider.dart`, `planned_route_editor_screen.dart`, `planned_route_list_tile.dart` |
-| Friends & Groups | `docs/architecture/flows.md` (Friends & Groups), `docs/frontend/features.md` (Social) | `friends_groups_provider.dart`, `social_service.dart`, `social_models.dart`, `friends_tab.dart`, `groups_tab.dart`, `group_detail_screen.dart`, `search_screen.dart`, `invite_screen.dart`, `requests_screen.dart`, `blocked_users_screen.dart`, `public_profile_screen.dart`, `create_group_screen.dart` |
+| Friends & Groups | `docs/architecture/flows.md` (Friends & Groups), `docs/frontend/features.md` (Social) | `friends_groups_provider.dart`, `social_service.dart`, `lib/shared/models/` (friend.dart, friendship.dart, friend_request.dart, group_invite.dart, group_member.dart, user_search_result.dart, vgroup.dart), `friends_tab.dart`, `groups_tab.dart`, `group_detail_screen.dart`, `search_screen.dart`, `invite_screen.dart`, `requests_screen.dart`, `blocked_users_screen.dart`, `public_profile_screen.dart`, `create_group_screen.dart` |
 | Social feed tabs | `docs/frontend/features.md` (Social) | `feed_screen.dart` (TabBar: Feed/Amigos/Equipos) |
 | iOS native location | `docs/frontend/shared.md` (iOS Native Location Service) | `ios_location_service.dart`, `AppDelegate.swift` (LocationService) |
 | Location permissions | `docs/architecture/flows.md` (Location Permission) | `location_permission_service.dart`, `[MAPS-003]`, `[PRIV-009]` |

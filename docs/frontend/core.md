@@ -54,7 +54,7 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 ### Typography (`lib/core/theme/app_typography.dart`)
 - **Space Grotesk** — Display, headlines, labels, HUD numerics
 - **Inter** — Body text
-- Eleven style categories: `displayLarge/Medium`, `headlineLarge/Medium/Small`, `labelLarge/Medium/Small`, `bodyLarge/Medium/Small`, `hudLarge` (52px), `hudMedium` (28px), `hudUnit` (14px), `otpInputText` (30px)
+- 15 style categories: `displayLarge/Medium`, `headlineLarge/Medium/Small`, `labelLarge/Medium/Small`, `bodyLarge/Medium/Small`, `hudLarge` (52px), `hudMedium` (28px), `hudUnit` (14px), `otpInputText` (30px)
 
 ### Theme Data (`lib/core/theme/app_theme.dart`)
 - `AppTheme.light`, `AppTheme.dark`, `AppTheme.beast` (`.copyWith` override on dark)
@@ -139,22 +139,21 @@ JuegaColorScheme.dark   // same fields, dark values
 Centralized logging utility used by all Notifiers and Screens.
 
 ### Architecture
-- **Console output:** `print()` for all levels (tree-shaken in release builds)
-- **File output:** `<Documents>/juega_debug.log` via `path_provider`
-- **Dual write strategy:**
-  - INFO/WARN: Enqueued, flushed to disk every 2s via `Timer.periodic` + `IOSink.write()`
-  - ERROR: Written directly via `File.writeAsStringSync()` + queue flush — survives native iOS kills
-  - SYNC: Flushes pending queue, then writes directly — used for `startTracking()` checkpoints
+- **File output:** `<Documents>/juega_debug.log` via `path_provider` (file-only, no console output)
+- **Single write strategy (queue + periodic flush):**
+  - INFO/WARN/ERROR: Enqueued, flushed to disk every 2s via `Timer.periodic` + `RandomAccessFile.writeStringSync()`
+  - SYNC: Enqueues then immediately flushes the queue — used for `startTracking()` checkpoints
 - **Queue cap:** 200 entries max
-- **Crash recovery:** `init()` checks for `juega_crash.marker` from previous session
+- **Crash persistence:** `markCrash()` writes a `.marker` file on crash; `init()` recovers it into `juega_crash.log`
+- **Thread safety:** `Lock` (`synchronized` package) guards flush to prevent interleaved writes
 
 ### API
 | Method | Level | Write Path | Use Case |
 |--------|-------|-----------|----------|
 | `info(msg)` | INFO | Enqueued | Normal operations |
 | `warn(msg)` | WARN | Enqueued | Recoverable errors |
-| `error(msg)` | ERROR | Sync + flush | Critical failures |
-| `sync(msg)` | SYNC | Sync + flush | `startTracking()` checkpoints |
+| `error(msg)` | ERROR | Enqueued | Critical failures |
+| `sync(msg)` | SYNC | Enqueue + immediate flush | `startTracking()` checkpoints |
 | `flushSync()` | — | Drains queue | After critical operations |
 
 ### Usage

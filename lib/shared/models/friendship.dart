@@ -5,6 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'friendship.freezed.dart';
 part 'friendship.g.dart';
 
+// [SOC-001]
 enum FriendshipStatus { pending, accepted, blocked }
 
 @freezed

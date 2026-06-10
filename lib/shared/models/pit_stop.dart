@@ -8,6 +8,7 @@ import '../../core/constants/app_constants.dart';
 part 'pit_stop.freezed.dart';
 
 @freezed
+// [MAPD-002]
 class PitStop with _$PitStop {
   const factory PitStop({
     required String id,

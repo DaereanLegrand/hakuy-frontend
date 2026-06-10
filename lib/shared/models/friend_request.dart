@@ -5,6 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'friend_request.freezed.dart';
 part 'friend_request.g.dart';
 
+// [SOC-001]
 @freezed
 class FriendRequest with _$FriendRequest {
   const factory FriendRequest({

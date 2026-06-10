@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 part 'prisma_item.freezed.dart';
 
 @freezed
+// [MAPD-003]
 class PrismaItem with _$PrismaItem {
   const factory PrismaItem({
     required String id,

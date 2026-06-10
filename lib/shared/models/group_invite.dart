@@ -5,6 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'group_invite.freezed.dart';
 part 'group_invite.g.dart';
 
+// [SOC-001]
 @freezed
 class GroupInvite with _$GroupInvite {
   const factory GroupInvite({

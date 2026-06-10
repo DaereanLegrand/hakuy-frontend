@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/supabase_schema.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
-import '../../../shared/models/privacy_zone.dart';
+import '../../../shared/models/privacy_zone.dart'; // [PRIV-001]
 import '../../../shared/services/supabase_config.dart';
 import '../../map/providers/map_data_provider.dart';
 
 final _log = AppLogger('PrivacyZones');
 
+// [PRIV-002]
+// [PRIV-003]
 class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
   @override
   Future<List<PrivacyZone>> build() async {
@@ -17,6 +19,7 @@ class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
     return _fetchZones(user.id);
   }
 
+  // [PRIV-004]
   Future<List<PrivacyZone>> _fetchZones(String userId) async {
     final res = await SupabaseConfig.client
         .from(SupabaseSchema.privacyZones)
@@ -42,6 +45,7 @@ class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
     return zones;
   }
 
+  // [PRIV-005]
   Future<bool> addZone({
     required String name,
     required double latitude,
@@ -70,6 +74,7 @@ class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
     }
   }
 
+  // [PRIV-006]
   Future<bool> deleteZone(String id) async {
     final user = SupabaseConfig.currentUser;
     if (user == null) return false;
@@ -92,6 +97,7 @@ class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
   }
 }
 
+// [PRIV-007]
 final privacyZoneProvider =
     AsyncNotifierProvider<PrivacyZoneNotifier, List<PrivacyZone>>(
   PrivacyZoneNotifier.new,

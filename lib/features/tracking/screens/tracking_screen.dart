@@ -16,6 +16,7 @@ import '../../../core/extensions/error_mapper.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../../shared/widgets/premium_card.dart';
 
+// [TRACK-023]
 class TrackingScreen extends ConsumerStatefulWidget {
   const TrackingScreen({super.key});
 
@@ -38,6 +39,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     });
   }
 
+  // [TRACK-025]
   Future<void> _stop() async {
     await ref.read(trackingProvider.notifier).stopTracking();
     if (!mounted) return;
@@ -63,6 +65,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     super.dispose();
   }
 
+  // [TRACK-026]
   void _retrySave() {
     ref.read(trackingProvider.notifier).stopTracking();
   }

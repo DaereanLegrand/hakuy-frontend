@@ -93,6 +93,7 @@ class MapDataState {
     this.prismaCooldowns = const {},
   });
 
+  // [MAPD-007]
   MapDataState copyWith({
     List<PitStop>? pitStops,
     List<PrismaItem>? prismas,
@@ -106,12 +107,14 @@ class MapDataState {
         prismaCooldowns: prismaCooldowns ?? this.prismaCooldowns,
       );
 
+  // [MAPD-008]
   bool isPrismaOnCooldown(String prismaId) {
     final cd = prismaCooldowns[prismaId];
     if (cd == null) return false;
     return !cd.isExpired;
   }
 
+  // [MAPD-009]
   PrismaCooldown? getPrismaCooldown(String prismaId) => prismaCooldowns[prismaId];
 }
 

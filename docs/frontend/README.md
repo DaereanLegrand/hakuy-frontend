@@ -118,7 +118,7 @@ lib/
 │   │   ├── providers/privacy_zone_provider.dart   # [PRIV-*]
 │   │   └── screens/ (settings, debug_log, eula, privacy_zones)
 │   ├── social/
-│   │   ├── models/social_models.dart     # [SOC-001]
+│   │   ├── models/                       # Models in lib/shared/models/
 │   │   ├── providers/
 │   │   │   ├── social_feed_provider.dart     # [FEED-*]
 │   │   │   └── friends_groups_provider.dart  # [SOC-PRV-*]
@@ -127,7 +127,7 @@ lib/
 │   │   └── widgets/ride_route_preview.dart
 │   ├── tracking/
 │   │   ├── engine/tracking_engine.dart     # [TRACK-*]
-│   │   ├── models/track_point.dart
+│   │   ├── models/                       # TrackPoint in lib/shared/models/track_point.dart
 │   │   ├── providers/
 │   │   │   └── recovery_provider.dart   # Crash recovery [TRACK-024]
 │   │   └── screens/ (tracking, ride_summary)

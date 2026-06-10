@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/supabase_schema.dart';
-import '../../../shared/models/leaderboard_entry.dart';
+import '../../../shared/models/leaderboard_entry.dart'; // [LEAD-001]
 import '../../../shared/services/supabase_config.dart';
 
 enum LeaderboardCategory { speed, distance, score }
@@ -18,6 +18,7 @@ String leaderboardCategoryLabel(LeaderboardCategory c) {
 }
 
 
+// [LEAD-002]
 class LeaderboardState {
   final List<LeaderboardEntry> entries;
   final LeaderboardCategory selectedCategory;
@@ -37,6 +38,7 @@ class LeaderboardState {
       );
 }
 
+// [LEAD-003]
 class LeaderboardNotifier extends AsyncNotifier<LeaderboardState> {
   @override
   Future<LeaderboardState> build() async {
@@ -44,6 +46,7 @@ class LeaderboardNotifier extends AsyncNotifier<LeaderboardState> {
     return LeaderboardState(entries: entries);
   }
 
+  // [LEAD-004]
   Future<List<LeaderboardEntry>> _fetchEntries() async {
     final now = DateTime.now();
     final yearMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
@@ -86,6 +89,7 @@ class LeaderboardNotifier extends AsyncNotifier<LeaderboardState> {
   }
 }
 
+// [LEAD-005]
 final leaderboardProvider = AsyncNotifierProvider<LeaderboardNotifier, LeaderboardState>(
   LeaderboardNotifier.new,
 );

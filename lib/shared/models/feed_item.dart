@@ -9,6 +9,7 @@ part 'feed_item.freezed.dart';
 part 'feed_item.g.dart';
 
 @freezed
+// [FEED-001]
 class FeedItem with _$FeedItem {
   const factory FeedItem({
     required String id,

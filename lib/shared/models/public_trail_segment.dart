@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 part 'public_trail_segment.freezed.dart';
 
 @freezed
+// [MAPD-005]
 class PublicTrailSegment with _$PublicTrailSegment {
   const factory PublicTrailSegment({
     required String id,

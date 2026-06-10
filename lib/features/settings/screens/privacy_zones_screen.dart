@@ -18,6 +18,7 @@ import 'package:juega/generated/l10n/app_localizations.dart';
 
 final _log = AppLogger('PrivacyZonesScreen');
 
+// [PRIV-008]
 class PrivacyZonesScreen extends ConsumerStatefulWidget {
   const PrivacyZonesScreen({super.key});
 
@@ -250,6 +251,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
   }
 }
 
+// [PRIV-009]
 class _PrivacyZoneCard extends StatelessWidget {
   final PrivacyZone zone;
   final JuegaColorScheme colors;
