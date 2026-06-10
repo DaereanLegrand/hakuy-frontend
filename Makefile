@@ -1,5 +1,7 @@
 .PHONY: build dev install clean supabase-start supabase-stop supabase-status supabase-reset
 
+export PATH := /opt/homebrew/opt/ruby/bin:$(PATH)
+
 APP_NAME := juega
 APK := build/app/outputs/flutter-apk/app-release.apk
 AAB := build/app/outputs/bundle/release/app-release.aab
