@@ -1,0 +1,68 @@
+default_platform(:ios)
+
+platform :ios do
+  desc "Build ad-hoc IPA locally (no upload)"
+  lane :adhoc_local do
+    flutter_build("ad-hoc")
+    rename_ipa("juega-adhoc")
+  end
+
+  desc "Build ad-hoc IPA and upload to TestFlight"
+  lane :adhoc_testflight do
+    flutter_build("ad-hoc")
+    rename_ipa("juega-adhoc")
+    api_key = app_store_connect_api_key(
+      key_id: ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"],
+      issuer_id: ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"],
+      key_filepath: ENV["APP_STORE_CONNECT_API_KEY_KEY_FILEPATH"]
+    )
+    upload_to_testflight(api_key: api_key)
+  end
+
+  desc "Build app-store IPA locally (no upload)"
+  lane :release_local do
+    flutter_build("app-store")
+    rename_ipa("juega-release")
+  end
+
+  desc "Build app-store IPA and upload to App Store Connect"
+  lane :release_appstore do
+    flutter_build("app-store")
+    rename_ipa("juega-release")
+    api_key = app_store_connect_api_key(
+      key_id: ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"],
+      issuer_id: ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"],
+      key_filepath: ENV["APP_STORE_CONNECT_API_KEY_KEY_FILEPATH"]
+    )
+    upload_to_app_store(api_key: api_key)
+  end
+
+  def flutter_build(method)
+    plist_path = File.expand_path("../ios/ExportOptions.plist", Dir.pwd)
+    File.write(plist_path, export_plist(method))
+    sh("flutter build ipa --export-options-plist #{plist_path} " \
+       "--dart-define=LOCAL=true " \
+       "--dart-define=SUPABASE_URL=#{ENV['SUPABASE_URL']} " \
+       "--dart-define=SUPABASE_ANON_KEY=#{ENV['SUPABASE_ANON_KEY']}")
+    sh("rm #{plist_path}")
+  end
+
+  def export_plist(method)
+    <<~XML
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+        <key>method</key>
+        <string>#{method}</string>
+        <key>teamID</key>
+        <string>G4Z4T2RXP8</string>
+      </dict>
+      </plist>
+    XML
+  end
+
+  def rename_ipa(name)
+    sh("mv ../build/ios/ipa/juega.ipa ../build/ios/ipa/#{name}.ipa")
+  end
+end

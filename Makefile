@@ -3,8 +3,8 @@
 APP_NAME := juega
 APK := build/app/outputs/flutter-apk/app-release.apk
 AAB := build/app/outputs/bundle/release/app-release.aab
-IPA := build/ios/ipa/$(APP_NAME).ipa
-XARCHIVE := build/ios/archive/Runner.xcarchive
+IPA_ADHOC := build/ios/ipa/juega-adhoc.ipa
+IPA_RELEASE := build/ios/ipa/juega-release.ipa
 
 NO_PUB ?= true
 TARGET ?=
@@ -29,17 +29,21 @@ build:
 	fi
 	@set -a; . ./supabase/.env.local; set +a; \
 	if [ "$(TARGET)" = "ios-adhoc" ]; then \
-		flutter build ipa $(PUB_FLAG) \
-			--export-options-plist ios/ExportOptions-adhoc.plist \
-			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
-			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" && \
-		echo "✅  IPA: $(IPA)"; \
+		set -a; . ./fastlane/.env; set +a; \
+		./bin/fastlane ios adhoc_local && \
+		echo "✅  IPA: $(IPA_ADHOC)"; \
+	elif [ "$(TARGET)" = "ios-adhoc-tf" ]; then \
+		set -a; . ./fastlane/.env; set +a; \
+		./bin/fastlane ios adhoc_testflight && \
+		echo "✅  IPA: $(IPA_ADHOC)"; \
 	elif [ "$(TARGET)" = "ios-release" ]; then \
-		flutter build ipa $(PUB_FLAG) \
-			--export-options-plist ios/ExportOptions-appstore.plist \
-			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
-			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" && \
-		echo "✅  IPA: $(IPA)"; \
+		set -a; . ./fastlane/.env; set +a; \
+		./bin/fastlane ios release_local && \
+		echo "✅  IPA: $(IPA_RELEASE)"; \
+	elif [ "$(TARGET)" = "ios-release-asc" ]; then \
+		set -a; . ./fastlane/.env; set +a; \
+		./bin/fastlane ios release_appstore && \
+		echo "✅  IPA: $(IPA_RELEASE)"; \
 	elif [ "$(PROD)" = "true" ]; then \
 		flutter build appbundle $(PUB_FLAG) \
 			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
@@ -86,9 +90,14 @@ dev:
 # ── Install ───────────────────────────────────────────────────────────────────
 
 install:
-	@if [ "$(TARGET)" = "ios-adhoc" ] || [ "$(TARGET)" = "ios-release" ]; then \
-		if [ ! -f "$(IPA)" ]; then \
-			echo "❌  IPA not found at $(IPA). Run 'make build TARGET=$(TARGET)' first."; \
+	@	if [ "$(TARGET)" = "ios-adhoc" ] || [ "$(TARGET)" = "ios-adhoc-tf" ]; then \
+		IPAF="$(IPA_ADHOC)"; \
+	elif [ "$(TARGET)" = "ios-release" ] || [ "$(TARGET)" = "ios-release-asc" ]; then \
+		IPAF="$(IPA_RELEASE)"; \
+	fi; \
+	if [ -n "$${IPAF:-}" ]; then \
+		if [ ! -f "$$IPAF" ]; then \
+			echo "❌  IPA not found at $$IPAF. Run 'make build TARGET=$(TARGET)' first."; \
 			exit 1; \
 		fi; \
 		DEVICE=$$(idevice_id -l | head -1); \
@@ -97,8 +106,8 @@ install:
 			exit 1; \
 		fi; \
 		echo "📱  Installing to device: $$DEVICE"; \
-		ideviceinstaller -u "$$DEVICE" install "$(IPA)" && \
-		echo "✅  Installed $(IPA) to device"; \
+		ideviceinstaller -u "$$DEVICE" install "$$IPAF" && \
+		echo "✅  Installed $$IPAF to device"; \
 	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
 		adb connect "$$IP:5555" && adb -s "$$IP:5555" install -r $(APK); \
