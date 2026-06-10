@@ -27,11 +27,21 @@ lib/                               # Flutter application source
 │   ├── config/
 │   │   └── app_config.dart          # App configuration (OTP cooldowns, rate limits)
 │   ├── constants/
-│   │   └── app_constants.dart       # App-wide constants [CONST-*]
+│   │   ├── app_constants.dart       # App-wide constants [CONST-*]
+│   │   ├── supabase_schema.dart     # Supabase table/column/RPC name constants [OPT-016]
+│   │   └── shared_prefs_keys.dart   # SharedPreferences key constants [OPT-016]
+│   ├── design_tokens/               # Design token system (spacing, radius, durations)
+│   │   ├── app_spacing.dart
+│   │   ├── app_radius.dart
+│   │   ├── app_durations.dart
+│   │   ├── app_elevation.dart
+│   │   └── app_icons.dart
+│   ├── extensions/
+│   │   └── juega_theme_context.dart # BuildContext extension (juegaColors, isDark)
 │   ├── router/
 │   │   └── app_router.dart          # GoRouter routes + auth guards
 │   ├── theme/
-│   │   ├── app_colors.dart          # Color palettes [COLOR-*]
+│   │   ├── app_colors.dart          # Color palettes [COLOR-*] + JuegaColorScheme
 │   │   ├── app_theme.dart           # ThemeData builders
 │   │   ├── app_typography.dart      # Text styles
 │   │   └── theme_provider.dart      # Theme state + persistence [THEME-*]
@@ -253,7 +263,37 @@ Three modes: Light (cream/gold), Dark (black/red), Beast (red override when high
 
 ---
 
-## 6. Development Commands
+## 6. 🔴 Supabase Schema Constants — Always Use Them
+
+Every raw table name (`'profiles'`), column name (`'prisma_shards'`), and
+SharedPreferences key (`'cached_lat'`) must use the centralized constants:
+
+```dart
+// ✅ CORRECT — typed, autocompletable, grepable
+.from(SupabaseSchema.profiles)
+.select(SupabaseSchema.colDisplayName)
+SharedPreferences.setDouble(SharedPrefsKeys.cachedLat, ...)
+
+// ❌ WRONG — runtime crash on typo, no autocomplete
+.from('profiles')
+.select('display_name')
+SharedPreferences.setDouble('cached_lat', ...)
+```
+
+Defined in two files under `lib/core/constants/`:
+
+| File | Class | Contains |
+|------|-------|----------|
+| `supabase_schema.dart` | `SupabaseSchema` | All table names, views, RPCs, column names, storage buckets |
+| `shared_prefs_keys.dart` | `SharedPrefsKeys` | All SharedPreferences keys |
+
+If you need to add a new table, column, or preference key, define its
+constant first, then use it everywhere. This is enforced by convention —
+no PR should contain raw schema strings.
+
+---
+
+## 7. Development Commands
 
 ```bash
 make supabase-start     # Start local Supabase

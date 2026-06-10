@@ -2,13 +2,20 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/error_mapper.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/action_button.dart';
 import '../../../shared/widgets/main_shell.dart';
 import '../../profile/widgets/ride_detail_sheet.dart';
+import '../../../shared/models/feed_item.dart';
 import '../providers/social_feed_provider.dart';
 import '../providers/friends_groups_provider.dart';
 import '../widgets/ride_route_preview.dart';
@@ -33,7 +40,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
     _tabController = TabController(length: _tabCount, vsync: this, initialIndex: 0);
     _tabController.addListener(_onTabChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(friendsGroupsProvider.notifier).init();
+      ref.invalidate(friendsGroupsProvider);
     });
     debugPrint('[JUEGA][SCREEN]: FeedScreen loaded');
   }
@@ -54,12 +61,13 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
-    final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final l10n = AppLocalizations.of(context);
+    final colors = context.juegaColors;
+    final bg     = colors.background;
+    final muted  = colors.textMuted;
+    final accent = colors.accent;
 
-    final friendsState = ref.watch(friendsGroupsProvider);
+    final friendsState = ref.watch(friendsGroupsProvider).valueOrNull ?? const FriendsGroupsState();
     final pendingCount = friendsState.friendRequests.where((r) => r.isReceived).length + friendsState.groupInvites.length;
 
     return Scaffold(
@@ -69,48 +77,48 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg - 4, AppSpacing.lg - 4, AppSpacing.lg - 4, 0),
               child: Row(
                 children: [
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Juega!', style: AppTypography.displayMedium(accent)),
-                      Text('Actividad de la comunidad', style: AppTypography.bodySmall(muted)),
+                      Text(l10n.feedTitle, style: AppTypography.displayMedium(accent)),
+                      Text(l10n.feedSubtitle, style: AppTypography.bodySmall(muted)),
                     ],
                   ),
                   const Spacer(),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4),
               child: Container(
                 decoration: BoxDecoration(
-                  color: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(16),
+                  color: colors.surface.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
                 child: TabBar(
                   controller: _tabController,
                   indicator: BoxDecoration(
                     color: accent.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.md + 2),
                   ),
                   indicatorSize: TabBarIndicatorSize.tab,
-                  dividerColor: JuegaColors.transparent,
+                  dividerColor: Colors.transparent,
                   labelColor: accent,
                   unselectedLabelColor: muted,
                   labelStyle: AppTypography.labelLarge(accent),
                   unselectedLabelStyle: AppTypography.labelMedium(muted),
-                  padding: const EdgeInsets.all(4),
+                  padding: const EdgeInsets.all(AppSpacing.xs),
                   tabs: [
-                    const Tab(text: 'Feed'),
+                    Tab(text: l10n.tabFeed),
                     Tab(
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          const Text('Amigos', softWrap: false),
+                          Text(l10n.tabFriends, softWrap: false),
                           if (pendingCount > 0 && _tabController.index != 1)
                             Positioned(
                               right: -12,
@@ -118,8 +126,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: JuegaColors.error,
-                                  borderRadius: BorderRadius.circular(8),
+                                  color: colors.error,
+                                  borderRadius: BorderRadius.circular(AppRadius.sm),
                                 ),
                                 child: Text(
                                   '$pendingCount',
@@ -130,12 +138,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
                         ],
                       ),
                     ),
-                    const Tab(text: 'Equipos'),
+                    Tab(text: l10n.tabGroups),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm + 4),
             Expanded(
               child: TabBarView(
                 controller: _tabController,
@@ -160,102 +168,120 @@ class _FeedContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(socialFeedProvider);
+    final l10n = AppLocalizations.of(context);
+    final feedAsync = ref.watch(socialFeedProvider);
 
-    if (!state.initialized && state.items.isEmpty && !state.loading && state.error == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(socialFeedProvider.notifier).fetchFeed();
-      });
-    }
+    return feedAsync.when(
+      loading: () => Center(child: CircularProgressIndicator(color: accent)),
+      error: (e, _) => Center(child: Text(l10n.feedError(e.toAppError().message), style: AppTypography.bodyMedium(muted))),
+      data: (feed) {
+        final items = feed.items;
+        final hasMore = feed.hasMore;
 
-    if (!state.initialized || (state.loading && state.items.isEmpty)) {
-      return Center(child: CircularProgressIndicator(color: accent));
-    }
-
-    if (state.error != null && state.items.isEmpty) {
-      return Center(child: Text('Error: ${state.error}', style: AppTypography.bodyMedium(muted)));
-    }
-
-    if (state.items.isEmpty) {
-      return Center(child: Text('Aún no hay actividad', style: AppTypography.bodyMedium(muted)));
-    }
-
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, MainShell.navBarInset(context)),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, i) {
-                if (i >= state.items.length) {
-                  if (state.hasMore) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      ref.read(socialFeedProvider.notifier).loadMore();
-                    });
-                  }
-                  return state.hasMore
-                      ? Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Center(child: CircularProgressIndicator(color: accent)),
-                        )
-                      : const SizedBox.shrink();
-                }
-                final item = state.items[i];
-                final isDark = Theme.of(context).brightness == Brightness.dark;
-                return _FeedCard(
-                  item: item,
-                  isDark: isDark,
-                  accent: accent,
-                  onTapRide: item.type == 'ride_complete'
-                      ? () => showRideDetail(context, ref, item.payload['ride_id'] as String)
-                      : null,
-                ).animate(delay: Duration(milliseconds: (i % 20) * 80)).fadeIn().slideY(begin: 0.1, curve: Curves.easeOutCubic);
-              },
-              childCount: state.items.length + 1,
+        if (items.isEmpty) {
+          return RefreshIndicator(
+            onRefresh: () async {
+              await ref.read(socialFeedProvider.notifier).refresh();
+            },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.6,
+                  child: Center(
+                    child: Text(l10n.noActivity, style: AppTypography.bodyMedium(muted)),
+                  ),
+                ),
+              ],
             ),
+          );
+        }
+
+        return RefreshIndicator(
+          onRefresh: () async {
+            await ref.read(socialFeedProvider.notifier).refresh();
+          },
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, i) {
+                      if (i >= items.length) {
+                        if (hasMore) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            ref.read(socialFeedProvider.notifier).loadMore();
+                          });
+                        }
+                        return hasMore
+                            ? Padding(
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                                child: Center(child: CircularProgressIndicator(color: accent)),
+                              )
+                            : const SizedBox.shrink();
+                      }
+                      final item = items[i];
+                      final colors = context.juegaColors;
+                      return _FeedCard(
+                        item: item,
+                        colors: colors,
+                        accent: accent,
+                        onTapRide: item.type == 'ride_complete'
+                            ? () => showRideDetail(context, ref, item.payload['ride_id'] as String)
+                            : null,
+                      ).animate(delay: Duration(milliseconds: (i % 20) * 80)).fadeIn().slideY(begin: 0.1, curve: Curves.easeOutCubic);
+                    },
+                    childCount: items.length + 1,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 }
 
 class _FeedCard extends StatelessWidget {
   final FeedItem item;
-  final bool isDark;
+  final JuegaColorScheme colors;
   final Color accent;
   final VoidCallback? onTapRide;
 
-  const _FeedCard({required this.item, required this.isDark, required this.accent, this.onTapRide});
+  const _FeedCard({required this.item, required this.colors, required this.accent, this.onTapRide});
 
   @override
   Widget build(BuildContext context) {
-    final text    = isDark ? JuegaColors.darkPrimary   : JuegaColors.lightPrimary;
-    final muted   = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
+    final l10n    = AppLocalizations.of(context);
+    final text    = colors.primary;
+    final muted   = colors.textMuted;
     final cardAccent = item.accentColor;
 
-    final timeAgo = _formatTimeAgo(item.createdAt);
+    final timeAgo = _formatTimeAgo(item.createdAt, l10n);
 
     return GestureDetector(
       onTap: onTapRide,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.only(bottom: AppSpacing.md),
         child: PremiumCard(
           padding: EdgeInsets.zero,
-          borderRadius: 24,
+          borderRadius: AppRadius.xxl,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Row(
                   children: [
                     if (item.avatarUrl != null)
                       ClipOval(
                         child: CachedNetworkImage(
                           imageUrl: item.avatarUrl!,
-                          width: 40,
-                          height: 40,
+                          width: AppSpacing.avatar,
+                          height: AppSpacing.avatar,
                           fit: BoxFit.cover,
                           placeholder: (_, __) => CircleAvatar(backgroundColor: cardAccent.withValues(alpha: 0.1), radius: 20),
                           errorWidget: (_, __, ___) => CircleAvatar(backgroundColor: cardAccent.withValues(alpha: 0.1), radius: 20, child: Text(item.emoji)),
@@ -267,7 +293,7 @@ class _FeedCard extends StatelessWidget {
                         backgroundColor: cardAccent.withValues(alpha: 0.1),
                         child: Text(item.emoji, style: const TextStyle(fontSize: 18)),
                       ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.sm + 4),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,7 +303,7 @@ class _FeedCard extends StatelessWidget {
                               style: AppTypography.bodyMedium(text),
                               children: [
                                 TextSpan(
-                                  text: '${item.displayName ?? 'Anónimo'} ',
+                                  text: '${item.displayName ?? l10n.anonymous} ',
                                   style: AppTypography.labelLarge(accent),
                                 ),
                                 TextSpan(text: item.actionText),
@@ -294,27 +320,27 @@ class _FeedCard extends StatelessWidget {
               Container(
                 height: 160,
                 width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 12),
+                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4),
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: (isDark ? JuegaColors.darkSurfaceAlt : JuegaColors.lightSurfaceAlt).withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  color: colors.surface.withValues(alpha: 0.3),
                 ),
                 child: RideRoutePreview(
                   rideId: item.payload['ride_id'] as String? ?? '',
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Row(
                   children: [
                     _IconButton(icon: Icons.favorite_border, label: '0', muted: muted),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: AppSpacing.md),
                     _IconButton(icon: Icons.chat_bubble_outline, label: '0', muted: muted),
                     const Spacer(),
                     if (item.type == 'prisma_earned')
                       JuegaActionButton(
-                        label: 'Ver Prisma',
+                        label: l10n.viewPrisma,
                         onTap: () {},
                         color: cardAccent,
                       ),
@@ -329,13 +355,13 @@ class _FeedCard extends StatelessWidget {
   }
 
   // [FEED-009]
-  String _formatTimeAgo(DateTime dt) {
+  String _formatTimeAgo(DateTime dt, AppLocalizations l10n) {
     final now = DateTime.now();
     final diff = now.difference(dt);
-    if (diff.inDays > 0) return 'Hace ${diff.inDays}d';
-    if (diff.inHours > 0) return 'Hace ${diff.inHours}h';
-    if (diff.inMinutes > 0) return 'Hace ${diff.inMinutes}m';
-    return 'Ahora';
+    if (diff.inDays > 0) return l10n.timeAgoDays('${diff.inDays}');
+    if (diff.inHours > 0) return l10n.timeAgoHours('${diff.inHours}');
+    if (diff.inMinutes > 0) return l10n.timeAgoMinutes('${diff.inMinutes}');
+    return l10n.timeAgoNow;
   }
 }
 
@@ -350,8 +376,8 @@ class _IconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: muted, size: 20),
-        const SizedBox(width: 4),
+        Icon(icon, color: muted, size: AppIconSizes.md),
+        const SizedBox(width: AppSpacing.xs),
         Text(label, style: AppTypography.labelSmall(muted)),
       ],
     );

@@ -1,0 +1,981 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appName => 'Juega!';
+
+  @override
+  String get appTagline => 'Quema tu huella en Arequipa.';
+
+  @override
+  String get serviceNotificationTitle => 'Juega';
+
+  @override
+  String get serviceNotificationContent => 'Registrando tu ruta...';
+
+  @override
+  String get welcomeBack => 'Bienvenido de vuelta.';
+
+  @override
+  String get createAccount => 'Crea tu cuenta.';
+
+  @override
+  String get emailLabel => 'Correo electrónico';
+
+  @override
+  String get emailInvalid => 'Correo inválido';
+
+  @override
+  String get passwordLabel => 'Contraseña';
+
+  @override
+  String get passwordMinLength => 'Mínimo 6 caracteres';
+
+  @override
+  String get confirmPasswordLabel => 'Repite la contraseña';
+
+  @override
+  String get passwordsDoNotMatch => 'Las contraseñas no coinciden';
+
+  @override
+  String get rateLimitError =>
+      'Intentaste registrate recientemente, inténtalo en un par de minutos.';
+
+  @override
+  String get invalidCredentials =>
+      'Las credenciales ingresadas no son válidas.';
+
+  @override
+  String get signIn => 'Iniciar sesión';
+
+  @override
+  String get signUp => 'Registrarse';
+
+  @override
+  String get toggleSignUp => '¿Sin cuenta? Regístrate';
+
+  @override
+  String get toggleSignIn => '¿Ya tienes cuenta? Inicia sesión';
+
+  @override
+  String get orDivider => 'o';
+
+  @override
+  String get continueWithGoogle => 'Continuar con Google';
+
+  @override
+  String get continueWithApple => 'Continuar con Apple';
+
+  @override
+  String get verifyEmailTitle => 'Verifica tu correo';
+
+  @override
+  String get otpSentMessage => 'Enviamos un codigo de 6 digitos a';
+
+  @override
+  String get otpExpiresIn => 'El codigo expira en 1 hora';
+
+  @override
+  String get verify => 'Verificar';
+
+  @override
+  String get resendCode => 'Reenviar codigo';
+
+  @override
+  String get backToLogin => 'Volver al inicio de sesion';
+
+  @override
+  String get otpRequired => 'Ingresa el codigo de 6 digitos';
+
+  @override
+  String get otpIncorrect => 'El codigo es erróneo.';
+
+  @override
+  String get otpResent => 'Nuevo codigo enviado a tu correo';
+
+  @override
+  String otpResendLimit(String cooldown) {
+    return 'Limite de envio alcanzado.\nEspera $cooldown e intenta de nuevo.';
+  }
+
+  @override
+  String otpTooManyAttempts(String time) {
+    return 'Demasiados intentos. Intenta de nuevo en $time.';
+  }
+
+  @override
+  String otpAttemptsRemaining(String count) {
+    return '$count intento restante';
+  }
+
+  @override
+  String get onboardingStep1Title => '¿Cómo te mueves por Arequipa?';
+
+  @override
+  String get onboardingStep1Desc =>
+      'Tu actividad principal nos ayuda a personalizar tu experiencia.';
+
+  @override
+  String get activityCyclist => 'Ciclista';
+
+  @override
+  String get activityRunner => 'Corredor';
+
+  @override
+  String get activityBoth => 'Ambos';
+
+  @override
+  String get onboardingStep2Title => '¿Cuál es tu estilo visual?';
+
+  @override
+  String get onboardingStep2Desc =>
+      'Puedes cambiarlo cuando quieras en ajustes.';
+
+  @override
+  String get themeAuto => 'Automático (día/noche)';
+
+  @override
+  String get themeLight => 'Clásico (claro)';
+
+  @override
+  String get themeDark => 'Oscuro (Dracula)';
+
+  @override
+  String get onboardingStep3Title => '¿Quieres que tus rutas sean públicas?';
+
+  @override
+  String get onboardingStep3Desc =>
+      'Por defecto eres invisible. Solo tú ves tus trails.';
+
+  @override
+  String get privacyAlwaysPrivate => 'Privado siempre';
+
+  @override
+  String get privacyAskEveryTime => 'Preguntarme cada vez';
+
+  @override
+  String get privacyPublicByDefault => 'Público por defecto';
+
+  @override
+  String get onboardingStep4Title => '¿Cuánto difuminar tus tiempos?';
+
+  @override
+  String get onboardingStep4Desc =>
+      'Protege tu privacidad mostrando tiempos aproximados.';
+
+  @override
+  String get obfuscation15min => '±15 minutos';
+
+  @override
+  String get obfuscation30min => '±30 minutos';
+
+  @override
+  String get obfuscation1hour => '±1 hora';
+
+  @override
+  String get next => 'Siguiente';
+
+  @override
+  String get startPlaying => '¡Empezar a Jugar!';
+
+  @override
+  String get settingsTitle => 'Ajustes';
+
+  @override
+  String get sectionVisual => 'Visual';
+
+  @override
+  String get themeSetting => 'Tema';
+
+  @override
+  String get themeAutoShort => 'Automático';
+
+  @override
+  String get themeLightShort => 'Siempre Clásico';
+
+  @override
+  String get themeDarkShort => 'Siempre Oscuro';
+
+  @override
+  String get sectionPrivacy => 'Privacidad';
+
+  @override
+  String get publicRoutesDefault => 'Rutas públicas por defecto';
+
+  @override
+  String get disabled => 'Desactivado';
+
+  @override
+  String get timeObfuscation => 'Difuminar tiempos';
+
+  @override
+  String get timeObfuscationValue => '±30 min';
+
+  @override
+  String get privacyZones => 'Zonas de privacidad';
+
+  @override
+  String get manage => 'Gestionar';
+
+  @override
+  String get sectionAccount => 'Cuenta';
+
+  @override
+  String get team => 'Equipo';
+
+  @override
+  String get noTeam => 'Sin equipo';
+
+  @override
+  String get signOut => 'Cerrar sesión';
+
+  @override
+  String get sectionLegal => 'Legal';
+
+  @override
+  String get termsOfUse => 'Términos de uso';
+
+  @override
+  String get privacyPolicy => 'Política de privacidad';
+
+  @override
+  String get sectionDebug => 'Depuración';
+
+  @override
+  String get debugLog => 'Registro de depuración';
+
+  @override
+  String get view => 'Ver';
+
+  @override
+  String get versionFooter => 'Juega! v1.0.1 — Arequipa, Perú 🦅';
+
+  @override
+  String get profileDefaultName => 'Jugador';
+
+  @override
+  String get activityBike => 'Ciclista';
+
+  @override
+  String get activityRun => 'Corredor';
+
+  @override
+  String get activityMulti => 'Multideporte';
+
+  @override
+  String get statsKmPerMonth => 'km / mes';
+
+  @override
+  String get statsShards => 'Shards';
+
+  @override
+  String get statsRides => 'Carreras';
+
+  @override
+  String get prismaCollection => 'Colección de Prismas';
+
+  @override
+  String get prismaProgress => '0 / 24';
+
+  @override
+  String get noPrismasYet => 'Aún no tienes prismas';
+
+  @override
+  String get noPrismasHint => 'Completa carreras para descubrirlos en el mapa.';
+
+  @override
+  String get plannedRoutes => 'Rutas creadas';
+
+  @override
+  String get noPlannedRoutes => 'Sin rutas planificadas';
+
+  @override
+  String get noPlannedRoutesHint =>
+      'Planifica tus rutas con anticipación\npara tenerlas siempre a mano.';
+
+  @override
+  String get recentActivity => 'Actividad reciente';
+
+  @override
+  String get noRecentActivity => 'Sin actividad reciente';
+
+  @override
+  String get noRecentActivityHint => 'Tus próximas carreras aparecerán aquí.';
+
+  @override
+  String get editName => 'Editar nombre';
+
+  @override
+  String get yourPlayerName => 'Tu nombre de jugador';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
+  String get imageReadError => 'No se pudo leer la imagen.';
+
+  @override
+  String avatarUploadError(String error) {
+    return 'Error al cambiar avatar: $error';
+  }
+
+  @override
+  String get deleteRoute => 'Eliminar ruta';
+
+  @override
+  String confirmDeleteRoute(String name) {
+    return '¿Eliminar \"$name\"?';
+  }
+
+  @override
+  String get routeDeleted => 'Ruta eliminada';
+
+  @override
+  String get routeDeleteError => 'Error al eliminar la ruta';
+
+  @override
+  String profileRank(String activityLabel) {
+    return '$activityLabel • Rango V';
+  }
+
+  @override
+  String get newRoute => 'Nueva ruta';
+
+  @override
+  String get editRoute => 'Editar ruta';
+
+  @override
+  String get routeNeedsStartEnd =>
+      'Necesitas al menos un punto de inicio y de fin';
+
+  @override
+  String get unnamedRoute => 'Ruta sin nombre';
+
+  @override
+  String get routeSaved => 'Ruta guardada';
+
+  @override
+  String get routeSaveError => 'Error al guardar la ruta';
+
+  @override
+  String get saveRoute => 'Guardar ruta';
+
+  @override
+  String get routeName => 'Nombre de la ruta';
+
+  @override
+  String get descriptionOptional => 'Descripción (opcional)';
+
+  @override
+  String get tapMapToAddPoints => 'Toca el mapa para agregar puntos';
+
+  @override
+  String get routeInstructions =>
+      'Primer toque = punto de inicio\nToques siguientes = waypoints\nPresiona \"Finalizar\" para el punto final';
+
+  @override
+  String get undo => 'Deshacer';
+
+  @override
+  String get setEnd => 'Finalizar';
+
+  @override
+  String get endPoint => 'Fin';
+
+  @override
+  String get editRouteTitle => 'Editar ruta';
+
+  @override
+  String get unnamedRide => 'Ruta sin nombre';
+
+  @override
+  String get statDistance => 'Distancia';
+
+  @override
+  String get statDuration => 'Duración';
+
+  @override
+  String get statAvgSpeed => 'Vel. media';
+
+  @override
+  String get statMaxSpeed => 'Vel. máxima';
+
+  @override
+  String get statElevation => 'Elevación';
+
+  @override
+  String get statBeastMode => 'Modo bestia';
+
+  @override
+  String get yes => 'Sí';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get edit => 'Editar';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get confirmDeleteRide => '¿Eliminar ruta?';
+
+  @override
+  String get deletePermanentWarning => 'Se eliminará permanentemente.';
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get rideNotFound => 'Ruta no encontrada';
+
+  @override
+  String get editRideTitle => 'Editar ruta';
+
+  @override
+  String get rideName => 'Nombre';
+
+  @override
+  String get rideDescription => 'Descripción';
+
+  @override
+  String get altitude => 'ALTITUD';
+
+  @override
+  String get speedUnit => 'KM/H';
+
+  @override
+  String get distance => 'DISTANCIA';
+
+  @override
+  String get slope => 'PENDIENTE';
+
+  @override
+  String get intensity => 'INTENSIDAD';
+
+  @override
+  String get finishing => 'FINALIZANDO...';
+
+  @override
+  String get finishRoute => 'FINALIZAR RUTA';
+
+  @override
+  String get retryLabel => 'REINTENTAR';
+
+  @override
+  String get noRideToShow => 'No hay ruta para mostrar';
+
+  @override
+  String get goBack => 'Volver';
+
+  @override
+  String get rideCompleted => '¡RUTA COMPLETADA!';
+
+  @override
+  String get rideNameOptional => 'Nombre de la ruta (opcional)';
+
+  @override
+  String get rideDescOptional => 'Descripción (opcional)';
+
+  @override
+  String get photos => 'Fotos';
+
+  @override
+  String get add => 'Añadir';
+
+  @override
+  String get uploadingPhotos => 'Subiendo fotos...';
+
+  @override
+  String get publish => 'Publicar';
+
+  @override
+  String get saveForMe => 'Guardar para mí';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get confirmDiscardRide => '¿Descartar ruta?';
+
+  @override
+  String get discardWarning =>
+      'La ruta se eliminará permanentemente y no se podrá recuperar.';
+
+  @override
+  String gpsError(String error) {
+    return 'Error del GPS: $error';
+  }
+
+  @override
+  String trackingStartError(String error) {
+    return 'No se pudo iniciar el seguimiento: $error';
+  }
+
+  @override
+  String ridePublishError(String error) {
+    return 'No se pudo publicar la ruta: $error';
+  }
+
+  @override
+  String rideSaveError(String error) {
+    return 'No se pudo guardar la ruta: $error';
+  }
+
+  @override
+  String get privacyZonesTitle => 'Zonas de privacidad';
+
+  @override
+  String get locationRequired => 'Se necesita acceso a la ubicación';
+
+  @override
+  String get locationFetchError => 'No se pudo obtener la ubicación';
+
+  @override
+  String get defaultZoneName => 'Mi zona';
+
+  @override
+  String get newZoneTitle => 'Nueva zona de privacidad';
+
+  @override
+  String get zoneName => 'Nombre';
+
+  @override
+  String get radiusMeters => 'Radio (metros)';
+
+  @override
+  String get meterSuffix => 'm';
+
+  @override
+  String get zoneCreated => 'Zona de privacidad creada';
+
+  @override
+  String get zoneCreateError => 'Error al crear la zona';
+
+  @override
+  String get noZones => 'Sin zonas de privacidad';
+
+  @override
+  String get noZonesHint =>
+      'Agrega zonas alrededor de tu casa, trabajo\no cualquier lugar sensible para ocultar\ntus rutas del mapa público.';
+
+  @override
+  String get addZone => 'Agregar zona';
+
+  @override
+  String get deleteZone => 'Eliminar zona';
+
+  @override
+  String confirmDeleteZone(String name) {
+    return '¿Eliminar \"$name\"?\nLos segmentos de ruta en esta zona volverán a ser visibles en el mapa público.';
+  }
+
+  @override
+  String get zoneDeleted => 'Zona eliminada';
+
+  @override
+  String get zoneDeleteError => 'Error al eliminar la zona';
+
+  @override
+  String get noLogs => 'No hay registros todavía.';
+
+  @override
+  String get logCopied => 'Registro copiado al portapapeles';
+
+  @override
+  String logExportError(String error) {
+    return 'Error al exportar: $error';
+  }
+
+  @override
+  String get clearLog => 'Limpiar registro';
+
+  @override
+  String get confirmClearLog => '¿Eliminar todo el historial de depuración?';
+
+  @override
+  String get logCleared => 'Registro limpiado.';
+
+  @override
+  String logClearError(String error) {
+    return 'Error al limpiar: $error';
+  }
+
+  @override
+  String get debugLogTitle => 'Registro de depuración';
+
+  @override
+  String get exportLog => 'Exportar';
+
+  @override
+  String get clear => 'Limpiar';
+
+  @override
+  String get eulaTitle => 'Términos de Uso';
+
+  @override
+  String get eulaLoadError => 'No se pudo cargar los términos de uso.';
+
+  @override
+  String get privacyPolicyTitle => 'Política de Privacidad';
+
+  @override
+  String get privacyPolicyLoadError =>
+      'No se pudo cargar la política de privacidad.';
+
+  @override
+  String get feedTitle => 'Juega!';
+
+  @override
+  String get feedSubtitle => 'Actividad de la comunidad';
+
+  @override
+  String get tabFeed => 'Feed';
+
+  @override
+  String get tabFriends => 'Amigos';
+
+  @override
+  String get tabGroups => 'Equipos';
+
+  @override
+  String get noActivity => 'Aún no hay actividad';
+
+  @override
+  String feedError(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String get anonymous => 'Anónimo';
+
+  @override
+  String timeAgoDays(String d) {
+    return 'Hace $d d';
+  }
+
+  @override
+  String timeAgoHours(String h) {
+    return 'Hace $h h';
+  }
+
+  @override
+  String timeAgoMinutes(String m) {
+    return 'Hace $m m';
+  }
+
+  @override
+  String get timeAgoNow => 'Ahora';
+
+  @override
+  String get viewPrisma => 'Ver Prisma';
+
+  @override
+  String get search => 'Buscar';
+
+  @override
+  String get requests => 'Solicitudes';
+
+  @override
+  String get blocked => 'Bloqueados';
+
+  @override
+  String get noFriends => 'Aún no tienes amigos';
+
+  @override
+  String get noFriendsHint => 'Buscar por nombre de usuario y enviar solicitud';
+
+  @override
+  String get user => 'Usuario';
+
+  @override
+  String get removeFriend => 'Eliminar amigo';
+
+  @override
+  String get noGroups => 'Aún no perteneces a un equipo.';
+
+  @override
+  String get noGroupsHint => 'Crea o únete a un equipo y juega en mancha.';
+
+  @override
+  String get createTeam => 'Crear equipo';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get roleCoAdmin => 'Co-Admin';
+
+  @override
+  String get roleMember => 'Member';
+
+  @override
+  String get searchFriends => 'Buscar amigos';
+
+  @override
+  String get searchHint => 'Ingresa el nombre de usuario...';
+
+  @override
+  String get noUsersFound => 'Ningún usuario encontrado';
+
+  @override
+  String get addFriend => 'Agregar';
+
+  @override
+  String get pendingStatus => 'Pendiente';
+
+  @override
+  String get friendsStatus => 'Amigos';
+
+  @override
+  String get blockedStatus => 'Bloqueados';
+
+  @override
+  String get inviteMembers => 'Invitar miembros';
+
+  @override
+  String inviteButton(String count) {
+    return 'Invita ($count)';
+  }
+
+  @override
+  String get requestsTitle => 'Solicitudes';
+
+  @override
+  String get tabReceived => 'Recibidas';
+
+  @override
+  String get tabSent => 'Enviadas';
+
+  @override
+  String get tabInvitations => 'Invitaciones';
+
+  @override
+  String get noPendingRequests => 'No tienes solicitudes pendientes';
+
+  @override
+  String get noSentRequests => 'No tienes solicitudes enviadas';
+
+  @override
+  String get noInvitations => 'No tienes invitaciones';
+
+  @override
+  String get pendingDot => 'Pendiente...';
+
+  @override
+  String get blockedUsersTitle => 'Usuarios bloqueados';
+
+  @override
+  String get noBlockedUsers => 'No hay usuarios bloqueados';
+
+  @override
+  String get unblock => 'Desbloquear';
+
+  @override
+  String get alreadyFriends => 'Ya son amigos';
+
+  @override
+  String get blockUser => 'Bloquear';
+
+  @override
+  String get addFriendLabel => 'Agregar amigo';
+
+  @override
+  String get userNotFound => 'Usuario no encontrado';
+
+  @override
+  String get confirmLeaveTeam => '¿Dejar equipo?';
+
+  @override
+  String confirmLeaveTeamMsg(String name) {
+    return '¿Estás seguro quieres dejar el equipo: $name?';
+  }
+
+  @override
+  String get leaveTeam => 'Dejar equipo';
+
+  @override
+  String get leave => 'Dejar';
+
+  @override
+  String get invitedStatus => 'Invitado';
+
+  @override
+  String get kickMember => 'Botar';
+
+  @override
+  String get demoteToMember => 'Convertir a miembro';
+
+  @override
+  String get promoteToCoAdmin => 'Promover a co-admin';
+
+  @override
+  String get transferAdmin => 'Transferir admin';
+
+  @override
+  String get teamName => 'Nombre del equipo';
+
+  @override
+  String get leaderboardTitle => 'Rankings';
+
+  @override
+  String get categorySpeed => 'Velocidad';
+
+  @override
+  String get categoryDistance => 'Distancia';
+
+  @override
+  String get categoryScore => 'Puntaje';
+
+  @override
+  String get noRankings => 'Aún no hay rankings este mes';
+
+  @override
+  String leaderboardError(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String get unitSpeed => 'km/h';
+
+  @override
+  String get unitDistance => 'km';
+
+  @override
+  String get unitScore => 'pts';
+
+  @override
+  String get monthJanuary => 'Enero';
+
+  @override
+  String get monthFebruary => 'Febrero';
+
+  @override
+  String get monthMarch => 'Marzo';
+
+  @override
+  String get monthApril => 'Abril';
+
+  @override
+  String get monthMay => 'Mayo';
+
+  @override
+  String get monthJune => 'Junio';
+
+  @override
+  String get monthJuly => 'Julio';
+
+  @override
+  String get monthAugust => 'Agosto';
+
+  @override
+  String get monthSeptember => 'Septiembre';
+
+  @override
+  String get monthOctober => 'Octubre';
+
+  @override
+  String get monthNovember => 'Noviembre';
+
+  @override
+  String get monthDecember => 'Diciembre';
+
+  @override
+  String get seedErrorTitle => 'Error';
+
+  @override
+  String get seedErrorMessage =>
+      'No se pudieron cargar los shards. Error interno.';
+
+  @override
+  String get understood => 'Entendido';
+
+  @override
+  String get recoveryPaused => 'Ruta pausada';
+
+  @override
+  String get recoveryInProgress => 'Ruta en progreso';
+
+  @override
+  String get recoveryPausedMsg =>
+      'Tienes una ruta pausada. ¿Quieres continuarla?';
+
+  @override
+  String get recoveryInProgressMsg =>
+      'Tienes una ruta que no se terminó. ¿Quieres continuarla?';
+
+  @override
+  String get continueAction => 'Continuar';
+
+  @override
+  String get locationRequiredTitle => 'Acceso a ubicación requerido';
+
+  @override
+  String get locationRequiredMsg =>
+      'Para registrar rutas necesitamos acceso a tu ubicación. Ve a Configuración para habilitarlo.';
+
+  @override
+  String get openSettings => 'Ir a Configuración';
+
+  @override
+  String get backgroundLocationTitle => 'Ubicación en segundo plano';
+
+  @override
+  String get backgroundLocationMsg =>
+      'Para registrar rutas cuando la app está en segundo plano, necesitamos acceso a ubicación siempre. Ve a Configuración para cambiarlo.';
+
+  @override
+  String get beastBadge => '⚡ BEAST';
+
+  @override
+  String get prismaGold => 'Oro';
+
+  @override
+  String get prismaSilver => 'Plata';
+
+  @override
+  String get prismaBronze => 'Bronce';
+
+  @override
+  String get prismaCollected => 'Ya recolectado';
+
+  @override
+  String get prismaAvailable => 'Disponible para recolectar';
+
+  @override
+  String get distanceLabel => 'Distancia:';
+
+  @override
+  String get availableIn => 'Disponible en:';
+
+  @override
+  String get pitStopCompetitive => 'Pit Stop Competitivo';
+
+  @override
+  String get pitStopCasual => 'Pit Stop Casual';
+
+  @override
+  String get challengeLabel => 'Desafío:';
+
+  @override
+  String radiusLabel(String radius) {
+    return 'Radio: $radius m';
+  }
+
+  @override
+  String get mapHudTitle => 'Juega!';
+}

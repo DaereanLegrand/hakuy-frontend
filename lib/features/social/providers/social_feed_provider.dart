@@ -1,190 +1,135 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/constants/supabase_schema.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../shared/models/feed_item.dart';
 import '../../../shared/services/supabase_config.dart';
-
-// ── Model ─────────────────────────────────────────────────────────────────────
-// [FEED-001]
-class FeedItem {
-  final String id;
-  final String userId;
-  final String? displayName;
-  final String? avatarUrl;
-  final String type; // 'ride_complete' | 'prisma_earned'
-  final Map<String, dynamic> payload;
-  final bool isPublic;
-  final DateTime createdAt;
-
-  const FeedItem({
-    required this.id,
-    required this.userId,
-    this.displayName,
-    this.avatarUrl,
-    required this.type,
-    required this.payload,
-    required this.isPublic,
-    required this.createdAt,
-  });
-
-  factory FeedItem.fromJson(Map<String, dynamic> json) {
-    final profile = json['profiles'] as Map<String, dynamic>?;
-    return FeedItem(
-      id: json['id'] as String,
-      userId: json['user_id'] as String,
-      displayName: profile?['display_name'] as String? ?? json['display_name'] as String? ?? 'Anónimo',
-      avatarUrl: SupabaseConfig.normalizeStorageUrl(profile?['avatar_url'] as String? ?? json['avatar_url'] as String?),
-      type: json['type'] as String? ?? 'ride_complete',
-      payload: (json['payload'] as Map<String, dynamic>?) ?? {},
-      isPublic: json['is_public'] as bool? ?? true,
-      createdAt: DateTime.parse(json['created_at'] as String),
-    );
-  }
-
-  String get actionText {
-    switch (type) {
-      case 'prisma_earned':
-        final rarity = payload['rarity'] as String? ?? 'common';
-        return 'encontró un Prisma ${rarity.toUpperCase()}';
-      case 'ride_complete':
-      default:
-        final distanceM = (payload['distance_m'] as num?)?.toDouble() ?? 0;
-        final distanceKm = distanceM / 1000;
-        return 'completó una ruta de ${distanceKm.toStringAsFixed(1)} km';
-    }
-  }
-
-  String get emoji {
-    switch (type) {
-      case 'prisma_earned':
-        return '💎';
-      case 'ride_complete':
-      default:
-        return '🚴';
-    }
-  }
-
-  Color get accentColor {
-    switch (type) {
-      case 'prisma_earned':
-        final rarity = payload['rarity'] as String? ?? 'common';
-        switch (rarity) {
-          case 'rare': return JuegaColors.feedAccentRare;
-          case 'epic': return JuegaColors.feedAccentEpic;
-          case 'legendary': return JuegaColors.prismaLegendary;
-          default: return JuegaColors.feedAccentCommon;
-        }
-      case 'ride_complete':
-      default:
-        return JuegaColors.lightAccent;
-    }
-  }
-}
 
 // ── State ─────────────────────────────────────────────────────────────────────
 // [FEED-002]
 class SocialFeedState {
   final List<FeedItem> items;
-  final bool loading;
-  final String? error;
   final bool hasMore;
-  final bool initialized;
-
-  const SocialFeedState({
-    this.items = const [],
-    this.loading = false,
-    this.error,
-    this.hasMore = true,
-    this.initialized = false,
-  });
-
-  SocialFeedState copyWith({
-    List<FeedItem>? items,
-    bool? loading,
-    String? error,
-    bool? hasMore,
-    bool? initialized,
-  }) =>
+  final DateTime? lastFetchedAt;
+  const SocialFeedState({this.items = const [], this.hasMore = true, this.lastFetchedAt});
+  SocialFeedState copyWith({List<FeedItem>? items, bool? hasMore, DateTime? lastFetchedAt}) =>
       SocialFeedState(
         items: items ?? this.items,
-        loading: loading ?? this.loading,
-        error: error,
         hasMore: hasMore ?? this.hasMore,
-        initialized: initialized ?? this.initialized,
+        lastFetchedAt: lastFetchedAt ?? this.lastFetchedAt,
       );
 }
 
 // ── Notifier ──────────────────────────────────────────────────────────────────
 // [FEED-003]
-class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
+class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
   final _log = AppLogger('SocialFeed');
-
-  SocialFeedNotifier() : super(const SocialFeedState());
-
   static const int _pageSize = 20;
 
-  // [FEED-004]
-  Future<void> fetchFeed({bool refresh = false}) async {
-    if (state.loading) return;
+  @override
+  Future<SocialFeedState> build() async {
+    final state = await _fetchPage();
+    return state.copyWith(lastFetchedAt: DateTime.now());
+  }
 
-    state = state.copyWith(loading: true, error: null);
+  Future<SocialFeedState> _fetchPage({List<FeedItem>? existing}) async {
     try {
-      final res = await SupabaseConfig.client
-          .from('social_feed')
-          .select('*, profiles(display_name, avatar_url)')
-          .eq('is_public', true)
-          .order('created_at', ascending: false)
+      dynamic query = SupabaseConfig.client
+          .from(SupabaseSchema.socialFeed)
+          .select('*, profiles(${SupabaseSchema.colDisplayName}, ${SupabaseSchema.colAvatarUrl})')
+          .eq(SupabaseSchema.colIsPublic, true);
+
+      // If loading more, use compound cursor
+      if (existing != null && existing.isNotEmpty) {
+        final lastItem = existing.last;
+        query = query.or(
+          '${SupabaseSchema.colCreatedAt}.lt.${lastItem.createdAt.toIso8601String()},'
+          'and(${SupabaseSchema.colCreatedAt}.eq.${lastItem.createdAt.toIso8601String()},${SupabaseSchema.colId}.lt.${lastItem.id})',
+        );
+      }
+
+      query = query
+          .order(SupabaseSchema.colCreatedAt, ascending: false)
           .limit(_pageSize);
 
-      final rows = res as List<dynamic>? ?? [];
-      final items = rows
-          .map((r) => FeedItem.fromJson(r as Map<String, dynamic>))
-          .toList();
+      final res = await query;
+      final rows = (res as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+      final newItems = rows.map((m) {
+        final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
+        final clean = Map<String, dynamic>.from(m);
+        if (profile != null) {
+          clean[SupabaseSchema.colDisplayName] ??= profile[SupabaseSchema.colDisplayName];
+          clean[SupabaseSchema.colAvatarUrl] = SupabaseConfig.normalizeStorageUrl(
+            profile[SupabaseSchema.colAvatarUrl] as String? ?? m[SupabaseSchema.colAvatarUrl] as String?,
+          );
+        }
+        clean[SupabaseSchema.colDisplayName] ??= 'Anónimo';
+        return FeedItem.fromJson(clean);
+      }).toList();
+      final allItems = existing != null ? [...existing, ...newItems] : newItems;
 
-      state = state.copyWith(
-        items: items,
-        loading: false,
-        initialized: true,
-        hasMore: items.length >= _pageSize,
-      );
+      return SocialFeedState(items: allItems, hasMore: newItems.length >= _pageSize);
     } catch (e) {
       _log.error('Error: $e');
-      state = state.copyWith(loading: false, error: e.toString());
+      throw e.toAppError();
+    }
+  }
+
+  Future<SocialFeedState> refresh() async {
+    final current = state.valueOrNull;
+    if (current == null) return current ?? const SocialFeedState();
+    if (current.lastFetchedAt != null &&
+        DateTime.now().difference(current.lastFetchedAt!).inSeconds < 15) {
+      return current;
+    }
+    try {
+      final newItems = await _fetchNewItems(since: current.lastFetchedAt);
+      if (newItems.isEmpty) return current;
+      final allItems = [...newItems, ...current.items];
+      final result = current.copyWith(items: allItems, lastFetchedAt: DateTime.now());
+      state = AsyncValue.data(result);
+      return result;
+    } catch (e) {
+      return current;
+    }
+  }
+
+  Future<List<FeedItem>> _fetchNewItems({DateTime? since}) async {
+    if (since == null) return [];
+    try {
+      dynamic query = SupabaseConfig.client
+          .from(SupabaseSchema.socialFeed)
+          .select('*, profiles(${SupabaseSchema.colDisplayName}, ${SupabaseSchema.colAvatarUrl})')
+          .eq(SupabaseSchema.colIsPublic, true)
+          .gt(SupabaseSchema.colCreatedAt, since.toIso8601String())
+          .order(SupabaseSchema.colCreatedAt, ascending: false);
+
+      final res = await query;
+      final rows = (res as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+      return rows.map((m) {
+        final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
+        final clean = Map<String, dynamic>.from(m);
+        if (profile != null) {
+          clean[SupabaseSchema.colDisplayName] ??= profile[SupabaseSchema.colDisplayName];
+          clean[SupabaseSchema.colAvatarUrl] = SupabaseConfig.normalizeStorageUrl(
+            profile[SupabaseSchema.colAvatarUrl] as String? ?? m[SupabaseSchema.colAvatarUrl] as String?,
+          );
+        }
+        clean[SupabaseSchema.colDisplayName] ??= 'Anónimo';
+        return FeedItem.fromJson(clean);
+      }).toList();
+    } catch (e) {
+      return [];
     }
   }
 
   // [FEED-005]
   Future<void> loadMore() async {
-    if (state.loading || !state.hasMore) return;
-
-    state = state.copyWith(loading: true);
-    try {
-      final lastItem = state.items.last;
-      // Use compound cursor (timestamp + id) to avoid losing same-timestamp items
-      final res = await SupabaseConfig.client
-          .from('social_feed')
-          .select('*, profiles(display_name, avatar_url)')
-          .eq('is_public', true)
-          .or('created_at.lt.${lastItem.createdAt.toIso8601String()},and(created_at.eq.${lastItem.createdAt.toIso8601String()},id.lt.${lastItem.id})')
-          .order('created_at', ascending: false)
-          .order('id', ascending: false)
-          .limit(_pageSize);
-
-      final rows = res as List<dynamic>? ?? [];
-      final newItems = rows
-          .map((r) => FeedItem.fromJson(r as Map<String, dynamic>))
-          .toList();
-
-      state = state.copyWith(
-        items: [...state.items, ...newItems],
-        loading: false,
-        hasMore: newItems.length >= _pageSize,
-      );
-    } catch (e) {
-      _log.error('Load more error: $e');
-      state = state.copyWith(loading: false, error: e.toString());
-    }
+    final current = state.valueOrNull;
+    if (current == null || !current.hasMore) return;
+    state = AsyncLoading<SocialFeedState>().copyWithPrevious(state);
+    state = await AsyncValue.guard(() => _fetchPage(existing: current.items));
   }
 
   // [FEED-006] Inserts a ride_complete entry into the social feed.
@@ -197,21 +142,21 @@ class SocialFeedNotifier extends StateNotifier<SocialFeedState> {
     final user = SupabaseConfig.currentUser;
     if (user == null) return;
 
-    await SupabaseConfig.client.from('social_feed').insert({
-      'user_id': user.id,
-      'type': 'ride_complete',
-      'payload': {
+    await SupabaseConfig.client.from(SupabaseSchema.socialFeed).insert({
+      SupabaseSchema.colUserId: user.id,
+      SupabaseSchema.colFeedType: 'ride_complete',
+      SupabaseSchema.colPayload: {
         'ride_id': rideId,
         'distance_m': distanceM,
         'duration_s': durationS,
       },
-      'is_public': isPublic,
+      SupabaseSchema.colIsPublic: isPublic,
     });
   }
 }
 
 // [FEED-007] — removed (retired, do not reuse)
 // [FEED-008]
-final socialFeedProvider = StateNotifierProvider<SocialFeedNotifier, SocialFeedState>(
-  (ref) => SocialFeedNotifier(),
+final socialFeedProvider = AsyncNotifierProvider<SocialFeedNotifier, SocialFeedState>(
+  SocialFeedNotifier.new,
 );

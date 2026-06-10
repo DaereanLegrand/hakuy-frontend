@@ -4,8 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/error_mapper.dart';
+import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
+import '../../../shared/widgets/juega_alert_dialog.dart';
 
 class DebugLogScreen extends StatefulWidget {
   const DebugLogScreen({super.key});
@@ -21,17 +26,11 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
   @override
   void initState() {
     super.initState();
-    debugPrint('[JUEGA][SCREEN]: DebugLogScreen loaded');
     _loadLog();
   }
 
-  @override
-  void dispose() {
-    debugPrint('[JUEGA][SCREEN]: DebugLogScreen destroyed');
-    super.dispose();
-  }
-
   Future<void> _loadLog() async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _loading = true);
     try {
       final dir = await getApplicationDocumentsDirectory();
@@ -39,7 +38,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
       if (await file.exists()) {
         _content = await file.readAsString();
       } else {
-        _content = 'No hay registros todavía.\n';
+        _content = '${l10n.noLogs}\n';
       }
     } catch (e) {
       _content = 'Error al leer el registro: $e';
@@ -48,6 +47,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
   }
 
   Future<void> _exportLog() async {
+    final l10n = AppLocalizations.of(context);
     try {
       final dir = await getApplicationDocumentsDirectory();
       final file = File('${dir.path}/juega_debug.log');
@@ -56,42 +56,28 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
         await Clipboard.setData(ClipboardData(text: content));
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Registro copiado al portapapeles')),
+            SnackBar(content: Text(l10n.logCopied)),
           );
         }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al exportar: $e')),
+          SnackBar(content: Text(l10n.logExportError(e.toAppError().message))),
         );
       }
     }
   }
 
   Future<void> _clearLog() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: JuegaColors.darkSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Limpiar registro',
-          style: AppTypography.headlineSmall(JuegaColors.darkPrimary)),
-        content: Text('¿Eliminar todo el historial de depuración?',
-          style: AppTypography.bodyMedium(JuegaColors.darkTextMuted)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancelar',
-              style: AppTypography.labelMedium(JuegaColors.darkTextMuted)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Limpiar',
-              style: AppTypography.labelMedium(JuegaColors.error)),
-          ),
-        ],
-      ),
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await JuegaAlertDialog.show(
+      context,
+      title: l10n.clearLog,
+      message: l10n.confirmClearLog,
+      cancelText: l10n.cancel,
+      confirmText: l10n.clear,
+      isDestructive: true,
     );
 
     if (confirmed != true) return;
@@ -102,11 +88,11 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
       if (await file.exists()) {
         await file.delete();
       }
-      setState(() => _content = 'Registro limpiado.\n');
+      setState(() => _content = '${l10n.logCleared}\n');
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al limpiar: $e')),
+          SnackBar(content: Text(l10n.logClearError(e.toAppError().message))),
         );
       }
     }
@@ -114,25 +100,23 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
-    final text   = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final l10n = AppLocalizations.of(context);
+    final colors = context.juegaColors;
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        backgroundColor: bg,
-        title: Text('Registro de depuración', style: AppTypography.headlineSmall(text)),
+        backgroundColor: colors.background,
+        title: Text(l10n.debugLogTitle, style: AppTypography.headlineSmall(colors.primary)),
         actions: [
           IconButton(
-            icon: Icon(Icons.share_outlined, color: accent),
-            tooltip: 'Exportar',
+            icon: Icon(Icons.share_outlined, color: colors.accent),
+            tooltip: l10n.exportLog,
             onPressed: _content.isNotEmpty ? _exportLog : null,
           ),
           IconButton(
             icon: Icon(Icons.delete_outline, color: JuegaColors.error),
-            tooltip: 'Limpiar',
+            tooltip: l10n.clear,
             onPressed: _content.isNotEmpty ? _clearLog : null,
           ),
         ],
@@ -140,19 +124,19 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: SelectableText(
                 _content,
                 style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 11,
-                  color: text,
+                  color: colors.primary,
                   height: 1.5,
                 ),
               ),
             ),
       floatingActionButton: FloatingActionButton.small(
-        backgroundColor: accent,
+        backgroundColor: colors.accent,
         onPressed: _loadLog,
         child: const Icon(Icons.refresh, color: JuegaColors.darkPrimary),
       ),

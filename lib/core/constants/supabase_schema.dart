@@ -1,0 +1,160 @@
+// [OPT-016] Centralized Supabase schema constants
+// Do NOT use raw strings for table/column/RPC names in queries.
+// Import this file and use the constants for IDE autocomplete + compile-time safety.
+
+abstract class SupabaseSchema {
+  // ── Tables ──────────────────────────────────────────────────────────────────
+
+  static const String profiles = 'profiles';
+  static const String rides = 'rides';
+  static const String trailSegments = 'trail_segments';
+  static const String privacyZones = 'privacy_zones';
+  static const String businesses = 'businesses';
+  static const String pitStops = 'pit_stops';
+  static const String dailyPrismaSeeds = 'daily_prisma_seeds';
+  static const String userPrismaCollections = 'user_prisma_collections';
+  static const String socialFeed = 'social_feed';
+  static const String ridePhotos = 'ride_photos';
+  static const String plannedRoutes = 'planned_routes';
+  static const String friendships = 'friendships';
+  static const String groups = 'groups';
+  static const String groupMembers = 'group_members';
+  static const String monthlyLeaderboard = 'monthly_leaderboard';
+
+  // ── Views ───────────────────────────────────────────────────────────────────
+
+  static const String publicTrails = 'public_trails';
+  static const String userSearchView = 'user_search_view';
+
+  // ── RPC Functions ───────────────────────────────────────────────────────────
+
+  static const String getMonthlyLeaderboard = 'get_monthly_leaderboard';
+  static const String updateDailyPrismaSeed = 'update_daily_prisma_seed';
+  static const String incrementPrismaShards = 'increment_prisma_shards';
+  static const String createGroupAtomic = 'create_group_atomic';
+  static const String getGroupMembers = 'get_group_members';
+  static const String inviteMember = 'invite_member';
+  static const String kickMember = 'kick_member';
+  static const String transferAdmin = 'transfer_admin';
+  static const String setMemberRole = 'set_member_role';
+  static const String leaveGroup = 'leave_group';
+  static const String promoteNextAdmin = 'promote_next_admin';
+
+  // ── Columns (profiles) ──────────────────────────────────────────────────────
+
+  static const String colId = 'id';
+  static const String colUserId = 'user_id';
+  static const String colDisplayName = 'display_name';
+  static const String colAvatarUrl = 'avatar_url';
+  static const String colActivityType = 'activity_type';
+  static const String colNationId = 'nation_id';
+  static const String colTeamId = 'team_id';
+  static const String colPrismaShards = 'prisma_shards';
+  static const String colThemePreference = 'theme_preference';
+  static const String colTimeObfuscationMinutes = 'time_obfuscation_minutes';
+  static const String colIsPublicByDefault = 'is_public_by_default';
+  static const String colOnboardingComplete = 'onboarding_complete';
+  static const String colCreatedAt = 'created_at';
+  static const String colUpdatedAt = 'updated_at';
+
+  // ── Columns (rides) ─────────────────────────────────────────────────────────
+
+  static const String colRoute = 'route';
+  static const String colStartedAt = 'started_at';
+  static const String colEndedAt = 'ended_at';
+  static const String colDistanceM = 'distance_m';
+  static const String colDurationS = 'duration_s';
+  static const String colIsPublic = 'is_public';
+  static const String colIsCompetition = 'is_competition';
+  static const String colAvgSpeedKmh = 'avg_speed_kmh';
+  static const String colMaxSpeedKmh = 'max_speed_kmh';
+  static const String colElevationGainM = 'elevation_gain_m';
+  static const String colBeastModeTriggered = 'beast_mode_triggered';
+  static const String colName = 'name';
+  static const String colDescription = 'description';
+  static const String colExpiresAt = 'expires_at';
+  static const String colRideId = 'ride_id';
+
+  // ── Columns (trail_segments) ────────────────────────────────────────────────
+
+  static const String colSegmentIndex = 'segment_index';
+  static const String colPoint = 'point';
+  static const String colSpeedKmh = 'speed_kmh';
+  static const String colSlopePct = 'slope_pct';
+  static const String colIntensity = 'intensity';
+  static const String colRecordedAt = 'recorded_at';
+
+  // ── Columns (privacy_zones) ────────────────────────────────────────────────
+
+  static const String colLocation = 'location';
+  static const String colRadiusM = 'radius_m';
+  static const String colIsActive = 'is_active';
+
+  // ── Columns (businesses) ────────────────────────────────────────────────────
+
+  static const String colContactEmail = 'contact_email';
+  static const String colContactPhone = 'contact_phone';
+  static const String colSubscriptionPlan = 'subscription_plan';
+  static const String colCulqiSubscriptionId = 'culqi_subscription_id';
+  static const String colSubscriptionActive = 'subscription_active';
+  static const String colSubscriptionExpiresAt = 'subscription_expires_at';
+  static const String colDashboardPasswordHash = 'dashboard_password_hash';
+
+  // ── Columns (pit_stops) ────────────────────────────────────────────────────
+
+  static const String colBusinessId = 'business_id';
+  static const String colType = 'type';
+  static const String colIsAdminPlaced = 'is_admin_placed';
+  static const String colChallengeDescription = 'challenge_description';
+
+  // ── Columns (social_feed) ──────────────────────────────────────────────────
+
+  static const String colFeedType = 'type';
+  static const String colPayload = 'payload';
+
+  // ── Columns (ride_photos) ──────────────────────────────────────────────────
+
+  static const String colPhotoUrl = 'photo_url';
+
+  // ── Columns (friendships) ───────────────────────────────────────────────────
+
+  static const String colRequesterId = 'requester_id';
+  static const String colAddresseeId = 'addressee_id';
+  static const String colFriendshipStatus = 'status';
+
+  // ── Columns (groups) ────────────────────────────────────────────────────────
+
+  static const String colGroupId = 'group_id';
+  static const String colCoverUrl = 'cover_url';
+  static const String colCreatedByUserId = 'created_by_user_id';
+
+  // ── Columns (group_members) ─────────────────────────────────────────────────
+
+  static const String colRole = 'role';
+  static const String colMemberStatus = 'status';
+  static const String colJoinedAt = 'joined_at';
+
+  // ── Columns (daily_prisma_seeds) ───────────────────────────────────────────
+
+  static const String colSeed = 'seed';
+
+  // ── Columns (user_prisma_collections) ───────────────────────────────────────
+
+  static const String colPrismaId = 'prisma_id';
+  static const String colCollectedAt = 'collected_at';
+  static const String colShardValue = 'shard_value';
+  static const String colRespawnHours = 'respawn_hours';
+
+  // ── Columns (monthly_leaderboard) ──────────────────────────────────────────
+
+  static const String colYearMonth = 'year_month';
+  static const String colPrismaCount = 'prisma_count';
+  static const String colShardTotal = 'shard_total';
+  static const String colRank = 'rank';
+  static const String colComputedAt = 'computed_at';
+
+  // ── Storage Buckets ─────────────────────────────────────────────────────────
+
+  static const String bucketAvatars = 'avatars';
+  static const String bucketRidePhotos = 'ride_photos';
+}

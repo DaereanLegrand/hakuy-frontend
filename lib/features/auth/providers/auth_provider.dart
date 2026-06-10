@@ -3,37 +3,38 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/router/app_router.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../../../core/constants/supabase_schema.dart';
 
 // ── Auth State ────────────────────────────────────────────────────────────────
 // [AUTH-001]
 class AuthState {
   final User? user;
-  final bool loading;
-  final String? error;
-
-  const AuthState({this.user, this.loading = false, this.error});
-
+  const AuthState({this.user});
   bool get isAuthenticated => user != null;
-
-  AuthState copyWith({User? user, bool? loading, String? error}) => AuthState(
-        user: user ?? this.user,
-        loading: loading ?? this.loading,
-        error: error,
-      );
+  AuthState copyWith({User? user}) => AuthState(user: user ?? this.user);
 }
 
 // ── Auth Notifier ─────────────────────────────────────────────────────────────
 // [AUTH-002]
-class AuthNotifier extends StateNotifier<AuthState> {
+class AuthNotifier extends AsyncNotifier<AuthState> {
   bool _suppressAuthEvents = false;
+  bool _listenerSetup = false;
 
-  AuthNotifier() : super(AuthState(user: SupabaseConfig.currentUser)) {
-    // Listen to auth changes from Supabase
-    SupabaseConfig.client.auth.onAuthStateChange.listen((data) {
-      if (_suppressAuthEvents) return;
-      state = state.copyWith(user: data.session?.user);
-    });
+  @override
+  Future<AuthState> build() async {
+    final user = SupabaseConfig.currentUser;
+
+    if (!_listenerSetup) {
+      _listenerSetup = true;
+      SupabaseConfig.client.auth.onAuthStateChange.listen((data) {
+        if (_suppressAuthEvents) return;
+        state = AsyncData(AuthState(user: data.session?.user));
+      });
+    }
+
+    return AuthState(user: user);
   }
 
   final _googleSignIn = GoogleSignIn(scopes: ['email']);
@@ -41,15 +42,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
   // ── Email Auth ────────────────────────────────────────────
   // [AUTH-003]
   Future<void> signInWithEmail(String email, String password) async {
-    state = state.copyWith(loading: true);
+    state = const AsyncLoading<AuthState>();
     try {
       final res = await SupabaseConfig.client.auth.signInWithPassword(
         email: email,
         password: password,
       );
-      state = state.copyWith(user: res.user, loading: false);
+      state = AsyncData(AuthState(user: res.user));
     } on AuthException catch (e) {
-      state = state.copyWith(loading: false, error: e.message);
+      state = AsyncError(e.toAppError(), StackTrace.current);
       rethrow;
     }
   }
@@ -59,24 +60,24 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// Does NOT create a session — the user is not authenticated until verifyOtp succeeds.
   Future<void> sendOtp(String email) async {
     _suppressAuthEvents = true;
-    state = state.copyWith(loading: true);
+    state = const AsyncLoading<AuthState>();
     try {
       await SupabaseConfig.client.auth.signInWithOtp(
         email: email,
         shouldCreateUser: true,
       );
       _suppressAuthEvents = false;
-      state = state.copyWith(loading: false);
+      state = AsyncData(AuthState(user: SupabaseConfig.currentUser));
     } on AuthException catch (e) {
       _suppressAuthEvents = false;
-      state = state.copyWith(loading: false, error: e.message);
+      state = AsyncError(e.toAppError(), StackTrace.current);
       rethrow;
     }
   }
 
   // [AUTH-004b] Verifies the OTP, creates a session, and sets the password.
   Future<void> verifyOtp(String email, String token, String password) async {
-    state = state.copyWith(loading: true);
+    state = const AsyncLoading<AuthState>();
     try {
       await SupabaseConfig.client.auth.verifyOTP(
         email: email,
@@ -88,11 +89,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       _suppressAuthEvents = false;
       final user = SupabaseConfig.client.auth.currentUser;
-      state = AuthState(user: user, loading: false);
+      state = AsyncData(AuthState(user: user));
     } catch (e) {
       _suppressAuthEvents = false;
       await SupabaseConfig.client.auth.signOut();
-      state = state.copyWith(loading: false, error: e.toString());
+      state = AsyncError(e.toAppError(), StackTrace.current);
       rethrow;
     }
   }
@@ -108,11 +109,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
   // ── Google Auth ───────────────────────────────────────────
   // [AUTH-005]
   Future<void> signInWithGoogle() async {
-    state = state.copyWith(loading: true);
+    state = const AsyncLoading<AuthState>();
     try {
       final googleUser = await _googleSignIn.signIn();
       if (googleUser == null) {
-        state = state.copyWith(loading: false);
+        state = AsyncData(AuthState(user: SupabaseConfig.currentUser));
         return;
       }
       final googleAuth = await googleUser.authentication;
@@ -121,9 +122,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
         idToken: googleAuth.idToken!,
         accessToken: googleAuth.accessToken,
       );
-      state = state.copyWith(user: res.user, loading: false);
+      state = AsyncData(AuthState(user: res.user));
     } on AuthException catch (e) {
-      state = state.copyWith(loading: false, error: e.message);
+      state = AsyncError(e.toAppError(), StackTrace.current);
       rethrow;
     }
   }
@@ -131,16 +132,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
   // ── Apple Auth ────────────────────────────────────────────
   // [AUTH-006]
   Future<void> signInWithApple() async {
-    state = state.copyWith(loading: true);
+    state = const AsyncLoading<AuthState>();
     try {
       // Apple Sign In triggers Supabase PKCE OAuth flow
       await SupabaseConfig.client.auth.signInWithOAuth(
         OAuthProvider.apple,
         redirectTo: 'com.qallariy://login-callback',
       );
-      state = state.copyWith(loading: false);
+      state = AsyncData(AuthState(user: SupabaseConfig.currentUser));
     } on AuthException catch (e) {
-      state = state.copyWith(loading: false, error: e.message);
+      state = AsyncError(e.toAppError(), StackTrace.current);
       rethrow;
     }
   }
@@ -151,7 +152,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     _suppressAuthEvents = false;
     await SupabaseConfig.client.auth.signOut();
     await _googleSignIn.signOut();
-    state = const AuthState();
+    state = const AsyncData(AuthState());
   }
 
   // ── Helpers ───────────────────────────────────────────────
@@ -162,11 +163,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     if (user == null) return null;
     try {
       final profile = await SupabaseConfig.client
-          .from('profiles')
-          .select('onboarding_complete')
-          .eq('id', user.id)
+          .from(SupabaseSchema.profiles)
+          .select(SupabaseSchema.colOnboardingComplete)
+          .eq(SupabaseSchema.colId, user.id)
           .single();
-      return (profile['onboarding_complete'] as bool?) == true
+      return (profile[SupabaseSchema.colOnboardingComplete] as bool?) == true
           ? Routes.map
           : Routes.onboarding;
     } catch (_) {
@@ -202,11 +203,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
 // ── Providers ─────────────────────────────────────────────────────────────────
 // [AUTH-008]
-final authProvider = StateNotifierProvider<AuthNotifier, AuthState>(
-  (ref) => AuthNotifier(),
+final authProvider = AsyncNotifierProvider<AuthNotifier, AuthState>(
+  AuthNotifier.new,
 );
 
 // [AUTH-009]
 final currentUserProvider = Provider<User?>(
-  (ref) => ref.watch(authProvider).user,
+  (ref) => ref.watch(authProvider).valueOrNull?.user,
 );

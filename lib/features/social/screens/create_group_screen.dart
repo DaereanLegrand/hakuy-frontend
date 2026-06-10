@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../providers/friends_groups_provider.dart';
@@ -30,7 +34,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
 
     setState(() => _loading = true);
     try {
-      await ref.read(friendsGroupsProvider.notifier).createGroup(
+      await ref.read(friendsGroupsProvider.notifier).createTeam(
             name,
             _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
           );
@@ -42,73 +46,74 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
-    final text   = isDark ? JuegaColors.darkPrimary     : JuegaColors.lightPrimary;
+    final l10n = AppLocalizations.of(context);
+    final colors = context.juegaColors;
+    final bg     = colors.background;
+    final accent = colors.accent;
+    final muted  = colors.textMuted;
+    final text   = colors.primary;
 
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
-        surfaceTintColor: JuegaColors.transparent,
-        title: Text('Crear grupo', style: AppTypography.headlineMedium(text)),
+        surfaceTintColor: Colors.transparent,
+        title: Text(l10n.createTeam, style: AppTypography.headlineMedium(text)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: accent),
           onPressed: () => Navigator.pop(context),
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(AppSpacing.lg - 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Icon(Icons.groups, size: 64, color: accent),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
             TextField(
               controller: _nameCtrl,
               style: AppTypography.bodyMedium(text),
               decoration: InputDecoration(
-                labelText: 'Nombre del grupo',
+                labelText: l10n.teamName,
                 labelStyle: AppTypography.bodyMedium(muted),
                 filled: true,
-                fillColor: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.5),
+                fillColor: colors.surface.withValues(alpha: 0.5),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                   borderSide: BorderSide.none,
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             TextField(
               controller: _descCtrl,
               maxLines: 3,
               style: AppTypography.bodyMedium(text),
               decoration: InputDecoration(
-                labelText: 'Descripción (opcional)',
+                labelText: l10n.descriptionOptional,
                 labelStyle: AppTypography.bodyMedium(muted),
                 filled: true,
-                fillColor: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.5),
+                fillColor: colors.surface.withValues(alpha: 0.5),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                   borderSide: BorderSide.none,
                 ),
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpacing.xl),
             GestureDetector(
               onTap: _loading ? null : _create,
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 decoration: BoxDecoration(
                   color: accent,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
                 child: Center(
                   child: _loading
-                      ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: JuegaColors.darkPrimary, strokeWidth: 2))
-                      : Text('Crear grupo', style: AppTypography.labelLarge(isDark ? JuegaColors.darkPrimary : JuegaColors.darkPrimary)),
+                      ? const SizedBox(width: AppSpacing.lg, height: AppSpacing.lg, child: CircularProgressIndicator(color: JuegaColors.darkPrimary, strokeWidth: 2))
+                      : Text(l10n.createTeam, style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
                 ),
               ),
             ),

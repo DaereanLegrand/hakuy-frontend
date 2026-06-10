@@ -3,12 +3,18 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/error_mapper.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
+import '../../../generated/l10n/app_localizations.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../providers/auth_provider.dart';
 import 'verify_email_screen.dart';
+import '../../../core/constants/supabase_schema.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -27,11 +33,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   String? _error;
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   void dispose() {
     _emailCtrl.dispose();
     _passCtrl.dispose();
@@ -44,11 +45,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (user == null) return;
     try {
       final profile = await SupabaseConfig.client
-          .from('profiles')
-          .select('onboarding_complete')
-          .eq('id', user.id)
+          .from(SupabaseSchema.profiles)
+          .select(SupabaseSchema.colOnboardingComplete)
+          .eq(SupabaseSchema.colId, user.id)
           .single();
-      final done = (profile['onboarding_complete'] as bool?) ?? false;
+      final done = (profile[SupabaseSchema.colOnboardingComplete] as bool?) ?? false;
       if (mounted) context.go(done ? Routes.map : Routes.onboarding);
     } catch (_) {
       if (mounted) context.go(Routes.onboarding);
@@ -77,14 +78,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
       }
     } catch (e) {
+      final l10n = AppLocalizations.of(context);
       if (AuthNotifier.isRateLimitError(e)) {
-        setState(() => _error =
-            'Intentaste registrate recientemente, inténtalo en un par de minutos.');
+        setState(() => _error = l10n.rateLimitError);
       } else if (AuthNotifier.isInvalidCredentialsError(e)) {
-        setState(() => _error =
-            'Las credenciales ingresadas no son válidas.');
+        setState(() => _error = l10n.invalidCredentials);
       } else {
-        setState(() => _error = e.toString());
+        setState(() => _error = e.toAppError().message);
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -97,7 +97,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(authProvider.notifier).signInWithGoogle();
       await _routeAfterAuth();
     } catch (e) {
-      setState(() => _error = e.toString());
+      setState(() => _error = e.toAppError().message);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -109,7 +109,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(authProvider.notifier).signInWithApple();
       await _routeAfterAuth();
     } catch (e) {
-      setState(() => _error = e.toString());
+      setState(() => _error = e.toAppError().message);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -117,33 +117,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme  = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
-    final text   = isDark ? JuegaColors.darkPrimary    : JuegaColors.lightPrimary;
-    final muted  = isDark ? JuegaColors.darkTextMuted  : JuegaColors.lightTextMuted;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 48),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── Header ────────────────────────────────────
-              Text('Juega!', style: AppTypography.displayLarge(accent))
+              Text(l10n.appName, style: AppTypography.displayLarge(colors.accent))
                   .animate().fadeIn(duration: 500.ms).slideY(begin: -0.2),
               const SizedBox(height: 6),
               Text(
-                _isLogin ? 'Bienvenido de vuelta.' : 'Crea tu cuenta.',
-                style: AppTypography.bodyLarge(muted),
+                _isLogin ? l10n.welcomeBack : l10n.createAccount,
+                style: AppTypography.bodyLarge(colors.textMuted),
               ).animate(delay: 100.ms).fadeIn(),
 
               const SizedBox(height: 48),
 
-              // ── Form ──────────────────────────────────────
               Form(
                 key: _formKey,
                 child: Column(
@@ -151,38 +145,38 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     TextFormField(
                       controller: _emailCtrl,
                       keyboardType: TextInputType.emailAddress,
-                      style: AppTypography.bodyMedium(text),
-                      decoration: const InputDecoration(labelText: 'Correo electrónico'),
+                      style: AppTypography.bodyMedium(colors.primary),
+                      decoration: InputDecoration(labelText: l10n.emailLabel),
                       validator: (v) =>
-                          v == null || !v.contains('@') ? 'Correo inválido' : null,
+                          v == null || !v.contains('@') ? l10n.emailInvalid : null,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.md),
                     TextFormField(
                       controller: _passCtrl,
                       obscureText: true,
-                      style: AppTypography.bodyMedium(text),
-                      decoration: const InputDecoration(labelText: 'Contraseña'),
+                      style: AppTypography.bodyMedium(colors.primary),
+                      decoration: InputDecoration(labelText: l10n.passwordLabel),
                       validator: (v) =>
-                          v == null || v.length < 6 ? 'Mínimo 6 caracteres' : null,
+                          v == null || v.length < 6 ? l10n.passwordMinLength : null,
                     ),
                     if (!_isLogin) ...[
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.md),
                       TextFormField(
                         controller: _passConfirmationCtrl,
                         obscureText: true,
-                        style: AppTypography.bodyMedium(text),
-                        decoration: const InputDecoration(labelText: 'Repite la contraseña'),
+                        style: AppTypography.bodyMedium(colors.primary),
+                        decoration: InputDecoration(labelText: l10n.confirmPasswordLabel),
                         validator: (v) =>
-                            v == _passCtrl.text ? null : 'Las contraseñas no coinciden',
+                            v == _passCtrl.text ? null : l10n.passwordsDoNotMatch,
                       ),
                     ],
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     if (_error != null)
                       Padding(
-                        padding: const EdgeInsets.only(top: 8),
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
                         child: Text(_error!, style: AppTypography.bodySmall(JuegaColors.error)),
                       ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AppSpacing.lg),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -190,57 +184,52 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: _loading
                             ? const SizedBox(height: 20, width: 20,
                                 child: CircularProgressIndicator(strokeWidth: 2))
-                            : Text(_isLogin ? 'Iniciar sesión' : 'Registrarse'),
+                            : Text(_isLogin ? l10n.signIn : l10n.signUp),
                       ),
                     ),
                   ],
                 ),
               ).animate(delay: 200.ms).fadeIn(duration: 400.ms).slideY(begin: 0.1),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.md + 4),
 
-              // ── Toggle ────────────────────────────────────
               Center(
                 child: TextButton(
                   onPressed: () => setState(() => _isLogin = !_isLogin),
                   child: Text(
                     _isLogin
-                        ? '¿Sin cuenta? Regístrate'
-                        : '¿Ya tienes cuenta? Inicia sesión',
-                    style: AppTypography.labelMedium(accent),
+                        ? l10n.toggleSignUp
+                        : l10n.toggleSignIn,
+                    style: AppTypography.labelMedium(colors.accent),
                   ),
                 ),
               ),
 
               const SizedBox(height: 32),
 
-              // ── Divider ───────────────────────────────────
               Row(children: [
-                Expanded(child: Divider(color: isDark ? JuegaColors.darkBorder : JuegaColors.lightBorder)),
+                Expanded(child: Divider(color: colors.border)),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text('o', style: AppTypography.bodySmall(muted)),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  child: Text(l10n.orDivider, style: AppTypography.bodySmall(colors.textMuted)),
                 ),
-                Expanded(child: Divider(color: isDark ? JuegaColors.darkBorder : JuegaColors.lightBorder)),
+                Expanded(child: Divider(color: colors.border)),
               ]).animate(delay: 350.ms).fadeIn(),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.lg),
 
-              // ── Social Auth ───────────────────────────────
               Column(
                 children: [
                   _SocialButton(
-                    label: 'Continuar con Google',
+                    label: l10n.continueWithGoogle,
                     icon: Icons.g_mobiledata,
                     onTap: _signInGoogle,
-                    isDark: isDark,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.sm + 4),
                   _SocialButton(
-                    label: 'Continuar con Apple',
+                    label: l10n.continueWithApple,
                     icon: Icons.apple,
                     onTap: _signInApple,
-                    isDark: isDark,
                   ),
                 ],
               ).animate(delay: 400.ms).fadeIn(duration: 400.ms),
@@ -256,32 +245,28 @@ class _SocialButton extends StatelessWidget {
   final String label;
   final IconData icon;
   final VoidCallback onTap;
-  final bool isDark;
 
   const _SocialButton({
     required this.label,
     required this.icon,
     required this.onTap,
-    required this.isDark,
   });
 
   @override
   Widget build(BuildContext context) {
-    final bg       = isDark ? JuegaColors.darkSurface    : JuegaColors.lightSurface;
-    final border   = isDark ? JuegaColors.darkBorder     : JuegaColors.lightBorder;
-    final text     = isDark ? JuegaColors.darkPrimary    : JuegaColors.lightPrimary;
+    final colors = context.juegaColors;
 
     return OutlinedButton.icon(
       onPressed: onTap,
-      icon: Icon(icon, size: 20, color: text),
+      icon: Icon(icon, size: 20, color: colors.primary),
       label: Text(label),
       style: OutlinedButton.styleFrom(
-        backgroundColor: bg,
-        foregroundColor: text,
-        side: BorderSide(color: border),
+        backgroundColor: colors.surface,
+        foregroundColor: colors.primary,
+        side: BorderSide(color: colors.border),
         minimumSize: const Size(double.infinity, 52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: AppTypography.labelMedium(text),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+        textStyle: AppTypography.labelMedium(colors.primary),
       ),
     );
   }

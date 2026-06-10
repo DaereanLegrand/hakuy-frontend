@@ -3,39 +3,46 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_durations.dart';
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
+import '../../../generated/l10n/app_localizations.dart';
 import '../../profile/providers/profile_provider.dart';
+import '../../../core/constants/supabase_schema.dart';
 
 // ── Onboarding Steps ──────────────────────────────────────────────────────────
-const _steps = [
+List<_OnboardingStep> _buildSteps(AppLocalizations l10n) => [
   _OnboardingStep(
     emoji: '🚴',
-    title: '¿Cómo te mueves por Arequipa?',
-    description: 'Tu actividad principal nos ayuda a personalizar tu experiencia.',
-    options: ['Ciclista', 'Corredor', 'Ambos'],
-    field: 'activity_type',
+    title: l10n.onboardingStep1Title,
+    description: l10n.onboardingStep1Desc,
+    options: [l10n.activityCyclist, l10n.activityRunner, l10n.activityBoth],
+    field: SupabaseSchema.colActivityType,
   ),
   _OnboardingStep(
     emoji: '🎨',
-    title: '¿Cuál es tu estilo visual?',
-    description: 'Puedes cambiarlo cuando quieras en ajustes.',
-    options: ['Automático (día/noche)', 'Clásico (claro)', 'Oscuro (Dracula)'],
-    field: 'theme_preference',
+    title: l10n.onboardingStep2Title,
+    description: l10n.onboardingStep2Desc,
+    options: [l10n.themeAuto, l10n.themeLight, l10n.themeDark],
+    field: SupabaseSchema.colThemePreference,
   ),
   _OnboardingStep(
     emoji: '🔒',
-    title: '¿Quieres que tus rutas sean públicas?',
-    description: 'Por defecto eres invisible. Solo tú ves tus trails.',
-    options: ['Privado siempre', 'Preguntarme cada vez', 'Público por defecto'],
+    title: l10n.onboardingStep3Title,
+    description: l10n.onboardingStep3Desc,
+    options: [l10n.privacyAlwaysPrivate, l10n.privacyAskEveryTime, l10n.privacyPublicByDefault],
     field: 'privacy_default',
   ),
   _OnboardingStep(
     emoji: '⏱️',
-    title: '¿Cuánto difuminar tus tiempos?',
-    description: 'Protege tu privacidad mostrando tiempos aproximados.',
-    options: ['±15 minutos', '±30 minutos', '±1 hora'],
+    title: l10n.onboardingStep4Title,
+    description: l10n.onboardingStep4Desc,
+    options: [l10n.obfuscation15min, l10n.obfuscation30min, l10n.obfuscation1hour],
     field: 'time_obfuscation',
   ),
 ];
@@ -68,10 +75,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _currentPage = 0;
   final Map<String, int> _answers = {};
 
-  @override
-  void initState() {
-    super.initState();
-  }
+  List<_OnboardingStep> get _steps => _buildSteps(AppLocalizations.of(context));
 
   @override
   void dispose() {
@@ -86,7 +90,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void _next() {
     if (_currentPage < _steps.length - 1) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 400),
+        duration: AppDurations.normal + 100.ms,
         curve: Curves.easeInOut,
       );
     } else {
@@ -97,15 +101,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _finish() async {
     const activityMap = ['bike', 'run', 'both'];
     const themeMap = ['auto', 'light', 'dark'];
-    const privacyMap = [false, false, true];
+    const privacyMap = ['always_private', 'ask_every_time', 'public'];
     const obfuscationMap = [15, 30, 60];
 
     final updates = <String, dynamic>{
-      'activity_type': activityMap[_answers['activity_type'] ?? 0],
-      'theme_preference': themeMap[_answers['theme_preference'] ?? 0],
-      'is_public_by_default': privacyMap[_answers['privacy_default'] ?? 0],
-      'time_obfuscation_minutes': obfuscationMap[_answers['time_obfuscation'] ?? 1],
-      'onboarding_complete': true,
+      SupabaseSchema.colActivityType: activityMap[_answers['activity_type'] ?? 0],
+      SupabaseSchema.colThemePreference: themeMap[_answers['theme_preference'] ?? 0],
+      SupabaseSchema.colIsPublicByDefault: privacyMap[_answers['privacy_default'] ?? 0],
+      SupabaseSchema.colTimeObfuscationMinutes: obfuscationMap[_answers['time_obfuscation'] ?? 1],
+      SupabaseSchema.colOnboardingComplete: true,
     };
 
     await ref.read(profileProvider.notifier).updateProfile(updates);
@@ -114,10 +118,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme  = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final colors = context.juegaColors;
+    final bg     = colors.background;
+    final accent = colors.accent;
 
     return Scaffold(
       backgroundColor: bg,
@@ -126,13 +129,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           children: [
             // ── Progress ──────────────────────────────────
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg + 4, vertical: AppSpacing.lg - 4),
               child: Row(
                 children: List.generate(_steps.length, (i) {
                   final active = i <= _currentPage;
                   return Expanded(
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
+                      duration: AppDurations.normal,
                       height: 3,
                       margin: const EdgeInsets.symmetric(horizontal: 2),
                       decoration: BoxDecoration(
@@ -158,7 +161,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     step: step,
                     selectedIndex: _answers[step.field],
                     onSelect: (idx) => _select(step.field, idx),
-                    isDark: isDark,
+                    colors: colors,
                     accent: accent,
                   );
                 },
@@ -167,7 +170,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
             // ── CTA Button ────────────────────────────────
             Padding(
-              padding: const EdgeInsets.fromLTRB(28, 0, 28, 32),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg + 4, 0, AppSpacing.lg + 4, AppSpacing.xl),
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -176,8 +179,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       : null,
                   child: Text(
                     _currentPage < _steps.length - 1
-                        ? 'Siguiente'
-                        : '¡Empezar a Jugar!',
+                        ? AppLocalizations.of(context).next
+                        : AppLocalizations.of(context).startPlaying,
                   ),
                 ),
               ),
@@ -193,54 +196,54 @@ class _OnboardingPage extends StatelessWidget {
   final _OnboardingStep step;
   final int? selectedIndex;
   final void Function(int) onSelect;
-  final bool isDark;
+  final JuegaColorScheme colors;
   final Color accent;
 
   const _OnboardingPage({
     required this.step,
     required this.selectedIndex,
     required this.onSelect,
-    required this.isDark,
+    required this.colors,
     required this.accent,
   });
 
   @override
   Widget build(BuildContext context) {
-    final text  = isDark ? JuegaColors.darkPrimary   : JuegaColors.lightPrimary;
-    final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-    final surface = isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface;
-    final border  = isDark ? JuegaColors.darkBorder  : JuegaColors.lightBorder;
+    final text  = colors.primary;
+    final muted = colors.textMuted;
+    final surface = colors.surface;
+    final border  = colors.border;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 28),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg + 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpacing.xl),
           Text(step.emoji, style: const TextStyle(fontSize: 52))
-              .animate().scale(begin: const Offset(0.5, 0.5), duration: 500.ms, curve: Curves.easeOut),
-          const SizedBox(height: 24),
+              .animate().scale(begin: const Offset(0.5, 0.5), duration: AppDurations.slow, curve: Curves.easeOut),
+          const SizedBox(height: AppSpacing.lg),
           Text(step.title, style: AppTypography.headlineLarge(text))
               .animate(delay: 100.ms).fadeIn().slideX(begin: -0.05),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(step.description, style: AppTypography.bodyMedium(muted))
               .animate(delay: 150.ms).fadeIn(),
-          const SizedBox(height: 40),
+          const SizedBox(height: AppSpacing.xl + 8),
 
           // ── Options ──────────────────────────────────────
           ...List.generate(step.options.length, (i) {
             final selected = selectedIndex == i;
             return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm + 4),
               child: GestureDetector(
                 onTap: () => onSelect(i),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
+                  duration: AppDurations.fast + 50.ms,
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4, vertical: AppSpacing.lg - 6),
                   decoration: BoxDecoration(
                     color: selected ? accent.withValues(alpha: 0.12) : surface,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.md + 2),
                     border: Border.all(
                       color: selected ? accent : border,
                       width: selected ? 2 : 1,
@@ -258,8 +261,8 @@ class _OnboardingPage extends StatelessWidget {
                       ),
                       AnimatedOpacity(
                         opacity: selected ? 1 : 0,
-                        duration: const Duration(milliseconds: 200),
-                        child: Icon(Icons.check_circle, color: accent, size: 20),
+                        duration: AppDurations.fast + 50.ms,
+                        child: Icon(Icons.check_circle, color: accent, size: AppIconSizes.md),
                       ),
                     ],
                   ),

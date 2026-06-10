@@ -77,3 +77,47 @@ class JuegaColors {
   static const Color feedAccentRare     = Color(0xFF1976D2);
   static const Color feedAccentEpic     = Color(0xFF7B1FA2);
 }
+
+class JuegaColorScheme {
+  final Color background;
+  final Color surface;
+  final Color primary;
+  final Color accent;
+  final Color border;
+  final Color textMuted;
+  final Color error;
+  final Color success;
+
+  const JuegaColorScheme({
+    required this.background,
+    required this.surface,
+    required this.primary,
+    required this.accent,
+    required this.border,
+    required this.textMuted,
+    required this.error,
+    required this.success,
+  });
+
+  static const JuegaColorScheme light = JuegaColorScheme(
+    background: JuegaColors.lightBackground,
+    surface: JuegaColors.lightSurface,
+    primary: JuegaColors.lightPrimary,
+    accent: JuegaColors.lightAccent,
+    border: JuegaColors.lightBorder,
+    textMuted: JuegaColors.lightTextMuted,
+    error: JuegaColors.error,
+    success: JuegaColors.success,
+  );
+
+  static const JuegaColorScheme dark = JuegaColorScheme(
+    background: JuegaColors.darkBackground,
+    surface: JuegaColors.darkSurface,
+    primary: JuegaColors.darkPrimary,
+    accent: JuegaColors.darkAccent,
+    border: JuegaColors.darkBorder,
+    textMuted: JuegaColors.darkTextMuted,
+    error: JuegaColors.error,
+    success: JuegaColors.success,
+  );
+}

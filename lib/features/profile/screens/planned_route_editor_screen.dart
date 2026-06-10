@@ -11,11 +11,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../shared/services/location_permission_service.dart';
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
+import '../../../shared/widgets/juega_alert_dialog.dart';
 import '../providers/planned_route_provider.dart';
+import '../../../shared/models/planned_route.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:juega/core/constants/shared_prefs_keys.dart';
 
 class PlannedRouteEditorScreen extends ConsumerStatefulWidget {
   final String? routeId;
@@ -54,8 +62,8 @@ class _PlannedRouteEditorScreenState
   }
 
   void _loadExisting() {
-    final state = ref.read(plannedRouteProvider);
-    final route = state.routes.where((r) => r.id == widget.routeId).firstOrNull;
+    final routes = ref.read(plannedRouteProvider).maybeWhen(data: (d) => d, orElse: () => <PlannedRoute>[]);
+    final route = routes.where((r) => r.id == widget.routeId).firstOrNull;
     if (route != null && mounted) {
       setState(() {
         _points.addAll(route.points);
@@ -75,8 +83,8 @@ class _PlannedRouteEditorScreenState
 
   Future<void> _loadCachedPosition() async {
     final prefs = await SharedPreferences.getInstance();
-    final lat = prefs.getDouble('cached_lat');
-    final lng = prefs.getDouble('cached_lng');
+    final lat = prefs.getDouble(SharedPrefsKeys.cachedLat);
+    final lng = prefs.getDouble(SharedPrefsKeys.cachedLng);
     if (lat != null && lng != null && mounted) {
       final cached = LatLng(lat, lng);
       setState(() => _userPosition = cached);
@@ -104,8 +112,8 @@ class _PlannedRouteEditorScreenState
 
   Future<void> _saveCachedPosition(LatLng pos) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble('cached_lat', pos.latitude);
-    await prefs.setDouble('cached_lng', pos.longitude);
+    await prefs.setDouble(SharedPrefsKeys.cachedLat, pos.latitude);
+    await prefs.setDouble(SharedPrefsKeys.cachedLng, pos.longitude);
   }
 
   @override
@@ -147,8 +155,9 @@ class _PlannedRouteEditorScreenState
   }
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
     if (_points.length < 2) {
-      _showSnack('Necesitas al menos un punto de inicio y de fin');
+      _showSnack(l10n.routeNeedsStartEnd);
       return;
     }
 
@@ -170,7 +179,7 @@ class _PlannedRouteEditorScreenState
     setState(() => _saving = true);
 
     final name = _nameController.text.trim().isEmpty
-        ? 'Ruta sin nombre'
+        ? l10n.unnamedRoute
         : _nameController.text.trim();
     final desc = _descController.text.trim().isEmpty
         ? null
@@ -195,7 +204,7 @@ class _PlannedRouteEditorScreenState
     setState(() => _saving = false);
 
     if (mounted) {
-      _showSnack(success ? 'Ruta guardada' : 'Error al guardar la ruta');
+      _showSnack(success ? l10n.routeSaved : l10n.routeSaveError);
       if (success) context.pop();
     }
   }
@@ -206,68 +215,47 @@ class _PlannedRouteEditorScreenState
       _descController.text = _existingDesc ?? '';
     }
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final surface = isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface;
-    final primary =
-        isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
+    final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
 
-    return showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          _isEditing ? 'Editar ruta' : 'Guardar ruta',
-          style: AppTypography.headlineSmall(primary),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _nameController,
-              maxLength: 100,
-              style: AppTypography.bodyLarge(primary),
-              decoration: InputDecoration(
-                hintText: 'Nombre de la ruta',
-                hintStyle: AppTypography.bodyMedium(muted),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10)),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              ),
+    return JuegaAlertDialog.show(
+      context,
+      title: _isEditing ? l10n.editRouteTitle : l10n.saveRoute,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _nameController,
+            maxLength: 100,
+            style: AppTypography.bodyLarge(colors.primary),
+            decoration: InputDecoration(
+              hintText: l10n.routeName,
+              hintStyle: AppTypography.bodyMedium(colors.textMuted),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _descController,
-              maxLines: 3,
-              maxLength: 250,
-              style: AppTypography.bodyMedium(primary),
-              decoration: InputDecoration(
-                hintText: 'Descripción (opcional)',
-                hintStyle: AppTypography.bodyMedium(muted),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10)),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancelar',
-                style: AppTypography.labelMedium(muted)),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Guardar',
-                style: AppTypography.labelMedium(accent)),
+          const SizedBox(height: AppSpacing.sm + 4),
+          TextField(
+            controller: _descController,
+            maxLines: 3,
+            maxLength: 250,
+            style: AppTypography.bodyMedium(colors.primary),
+            decoration: InputDecoration(
+              hintText: l10n.descriptionOptional,
+              hintStyle: AppTypography.bodyMedium(colors.textMuted),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4),
+            ),
           ),
         ],
       ),
+      confirmText: l10n.save,
+      cancelText: l10n.cancel,
     );
   }
 
@@ -276,20 +264,21 @@ class _PlannedRouteEditorScreenState
       SnackBar(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final themeState = ref.watch(themeProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
-    final text = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
-    final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-    final accent =
-        isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final themeAsync = ref.watch(themeProvider);
+    final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
+    final bg = colors.background;
+    final text = colors.primary;
+    final muted = colors.textMuted;
+    final accent = colors.accent;
+    final isDark = context.isDark;
 
     final mapTheme = isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
     final resolvedTheme = mapTheme.copyWith(id: isDark ? 'dark_v4' : 'light_v4');
@@ -391,7 +380,7 @@ class _PlannedRouteEditorScreenState
             ),
             children: [
               VectorTileLayer(
-                key: ValueKey(themeState.effectiveTheme.name),
+                key: ValueKey(themeAsync.maybeWhen(data: (t) => t.effectiveTheme.name, orElse: () => 'light')),
                 tileProviders: TileProviders({'protomaps': tileProvider}),
                 theme: resolvedTheme,
                 maximumZoom: 19,
@@ -406,28 +395,28 @@ class _PlannedRouteEditorScreenState
           SafeArea(
             child: Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm),
               child: PremiumCard(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                borderRadius: 16,
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                borderRadius: AppRadius.card,
                 child: Row(
                   children: [
                     GestureDetector(
                       onTap: () => context.pop(),
-                      child: Icon(Icons.close, color: text, size: 22),
+                      child: Icon(Icons.close, color: text, size: AppSpacing.lg - 2),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.sm + 4),
                     Expanded(
                       child: Text(
-                        _isEditing ? 'Editar ruta' : 'Nueva ruta',
+                        _isEditing ? l10n.editRoute : l10n.newRoute,
                         style: AppTypography.headlineSmall(text),
                       ),
                     ),
                     if (_saving)
                       SizedBox(
-                        width: 20,
-                        height: 20,
+                        width: AppSpacing.lg - 4,
+                        height: AppSpacing.lg - 4,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: accent,
@@ -437,7 +426,7 @@ class _PlannedRouteEditorScreenState
                       GestureDetector(
                         onTap: _save,
                         child: Text(
-                          'Guardar',
+                          l10n.save,
                           style: AppTypography.labelLarge(accent),
                         ),
                       ),
@@ -454,22 +443,22 @@ class _PlannedRouteEditorScreenState
               left: 24,
               right: 24,
               child: PremiumCard(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(AppSpacing.lg - 4),
                 blur: 4,
                 opacity: 0.9,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.touch_app, size: 36, color: accent),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'Toca el mapa para agregar puntos',
+                      l10n.tapMapToAddPoints,
                       style: AppTypography.headlineMedium(text),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Primer toque = punto de inicio\nToques siguientes = waypoints\nPresiona "Finalizar" para el punto final',
+                      l10n.routeInstructions,
                       style: AppTypography.bodySmall(muted),
                       textAlign: TextAlign.center,
                     ),
@@ -486,8 +475,8 @@ class _PlannedRouteEditorScreenState
               right: 16,
               child: PremiumCard(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                borderRadius: 20,
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 4),
+                borderRadius: AppRadius.xl,
                 blur: 12,
                 opacity: 0.85,
                 child: Row(
@@ -495,7 +484,7 @@ class _PlannedRouteEditorScreenState
                   children: [
                     _ControlButton(
                       icon: Icons.undo,
-                      label: 'Deshacer',
+                      label: l10n.undo,
                       color: muted,
                       onTap: _undoLastPoint,
                     ),
@@ -507,7 +496,7 @@ class _PlannedRouteEditorScreenState
                     _ControlButton(
                       icon: Icons.flag_outlined,
                       label:
-                          _points.last.label == 'end' ? 'Fin' : 'Finalizar',
+                          _points.last.label == 'end' ? l10n.endPoint : l10n.setEnd,
                       color: _points.last.label == 'end'
                           ? JuegaColors.success
                           : accent,
@@ -551,12 +540,12 @@ class _ControlButton extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(width: 6),
+            Icon(icon, color: color, size: AppIconSizes.md),
+            const SizedBox(width: AppSpacing.xs + 2),
             Text(label, style: AppTypography.labelMedium(color)),
           ],
         ),

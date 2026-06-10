@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/theme_provider.dart';
 import 'core/utils/app_logger.dart';
+import 'generated/l10n/app_localizations.dart';
 import 'shared/services/supabase_config.dart';
 
 @pragma('vm:entry-point')
@@ -106,6 +108,16 @@ class JuegaApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: themeData,
       routerConfig: router,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('es'),
+      ],
+      locale: const Locale('es'),
       builder: (context, child) {
         // Enforce text scale factor for consistent UI across devices
         return MediaQuery(

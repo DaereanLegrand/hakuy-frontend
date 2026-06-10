@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:juega/generated/l10n/app_localizations.dart';
+import '../../../shared/models/leaderboard_entry.dart';
+import '../../../core/extensions/error_mapper.dart';
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/main_shell.dart';
@@ -30,57 +36,46 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(leaderboardProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground  : JuegaColors.lightBackground;
-    final text   = isDark ? JuegaColors.darkPrimary     : JuegaColors.lightPrimary;
-    final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final colors = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
+    final leaderboardAsync = ref.watch(leaderboardProvider);
 
-    // Month label
     final now = DateTime.now();
-    final months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
-                    'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    final months = [l10n.monthJanuary, l10n.monthFebruary, l10n.monthMarch, l10n.monthApril, l10n.monthMay, l10n.monthJune,
+                    l10n.monthJuly, l10n.monthAugust, l10n.monthSeptember, l10n.monthOctober, l10n.monthNovember, l10n.monthDecember];
     final monthLabel = '${months[now.month - 1]} ${now.year}';
 
-    // Fetch on first build
-    if (!state.initialized && !state.loading && state.error == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(leaderboardProvider.notifier).fetchMonthlyLeaderboard();
-      });
-    }
-
-    final category = state.selectedCategory;
-    final entries = state.entries;
-    final top3 = entries.take(3).toList();
-    final rest = entries.length > 3 ? entries.sublist(3) : <LeaderboardEntry>[];
+    final category = leaderboardAsync.maybeWhen(
+      data: (d) => d.selectedCategory,
+      orElse: () => LeaderboardCategory.speed,
+    );
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg - 4, AppSpacing.lg - 4, AppSpacing.lg - 4, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Rankings', style: AppTypography.headlineLarge(text)),
-                  Text(monthLabel, style: AppTypography.bodySmall(muted)),
+                  Text(l10n.leaderboardTitle, style: AppTypography.headlineLarge(colors.primary)),
+                  Text(monthLabel, style: AppTypography.bodySmall(colors.textMuted)),
                 ],
               ),
             ).animate().fadeIn(),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4),
               child: SegmentedButton<LeaderboardCategory>(
-                segments: const [
-                  ButtonSegment(value: LeaderboardCategory.speed, label: Text('Velocidad')),
-                  ButtonSegment(value: LeaderboardCategory.distance, label: Text('Distancia')),
-                  ButtonSegment(value: LeaderboardCategory.score, label: Text('Puntaje')),
+                segments: [
+                  ButtonSegment(value: LeaderboardCategory.speed, label: Text(l10n.categorySpeed)),
+                  ButtonSegment(value: LeaderboardCategory.distance, label: Text(l10n.categoryDistance)),
+                  ButtonSegment(value: LeaderboardCategory.score, label: Text(l10n.categoryScore)),
                 ],
                 selected: {category},
                 onSelectionChanged: (sel) {
@@ -88,62 +83,63 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                 },
                 style: ButtonStyle(
                   visualDensity: VisualDensity.compact,
-                  textStyle: WidgetStatePropertyAll(AppTypography.labelSmall(accent)),
+                  textStyle: WidgetStatePropertyAll(AppTypography.labelSmall(colors.accent)),
                   foregroundColor: WidgetStateProperty.resolveWith((states) {
-                    if (states.contains(WidgetState.selected)) return accent;
-                    return muted;
+                    if (states.contains(WidgetState.selected)) return colors.accent;
+                    return colors.textMuted;
                   }),
                   backgroundColor: WidgetStateProperty.resolveWith((states) {
-                    if (states.contains(WidgetState.selected)) return accent.withValues(alpha: 0.15);
-                    return JuegaColors.transparent;
+                    if (states.contains(WidgetState.selected)) return colors.accent.withValues(alpha: 0.15);
+                    return Colors.transparent;
                   }),
-                  side: WidgetStatePropertyAll(BorderSide(color: accent.withValues(alpha: 0.3))),
+                  side: WidgetStatePropertyAll(BorderSide(color: colors.accent.withValues(alpha: 0.3))),
                 ),
               ),
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
-            if (state.loading)
-              Expanded(
-                child: Center(
-                  child: CircularProgressIndicator(color: accent),
-                ),
-              )
-            else if (state.error != null)
-              Expanded(
-                child: Center(
-                  child: Text('Error: ${state.error}', style: AppTypography.bodyMedium(muted)),
-                ),
-              )
-            else if (entries.isEmpty)
-              Expanded(
-                child: Center(
-                  child: Text('Aún no hay rankings este mes', style: AppTypography.bodyMedium(muted)),
-                ),
-              )
-            else ...[
-              // ── Podium ──────────────────────────────────────
-              if (top3.isNotEmpty)
-                _Podium(entries: top3, isDark: isDark, accent: accent, category: category)
-                    .animate(delay: 100.ms).fadeIn().slideY(begin: 0.1),
-
-              const SizedBox(height: 16),
-
-              // ── Rest of leaderboard ─────────────────────────
-              Expanded(
-                child: ListView.builder(
-                  padding: EdgeInsets.fromLTRB(16, 0, 16, MainShell.navBarInset(context)),
-                  itemCount: rest.length,
-                  itemBuilder: (context, i) {
-                    final e = rest[i];
-                    return _LeaderboardRow(entry: e, isDark: isDark, accent: accent, category: category)
-                        .animate(delay: Duration(milliseconds: 200 + i * 50))
-                        .fadeIn().slideX(begin: 0.05);
-                  },
-                ),
+            leaderboardAsync.when(
+              loading: () => Expanded(
+                child: Center(child: CircularProgressIndicator(color: colors.accent)),
               ),
-            ],
+              error: (e, _) => Expanded(
+                child: Center(child: Text(l10n.leaderboardError(e.toAppError().message), style: AppTypography.bodyMedium(colors.textMuted))),
+              ),
+              data: (data) {
+                final entries = data.entries;
+                final category = data.selectedCategory;
+                if (entries.isEmpty) {
+                  return Expanded(
+                    child: Center(child: Text(l10n.noRankings, style: AppTypography.bodyMedium(colors.textMuted))),
+                  );
+                }
+                final top3 = entries.take(3).toList();
+                final rest = entries.length > 3 ? entries.sublist(3) : <LeaderboardEntry>[];
+                return Expanded(
+                  child: Column(
+                    children: [
+                      if (top3.isNotEmpty)
+                        _Podium(entries: top3, colors: colors, category: category)
+                            .animate(delay: 100.ms).fadeIn().slideY(begin: 0.1),
+                      const SizedBox(height: AppSpacing.md),
+                      Expanded(
+                        child: ListView.builder(
+                          padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
+                          itemCount: rest.length,
+                          itemBuilder: (context, i) {
+                            final e = rest[i];
+                            return _LeaderboardRow(entry: e, colors: colors, category: category)
+                                .animate(delay: Duration(milliseconds: 200 + i * 50))
+                                .fadeIn().slideX(begin: 0.05);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),
@@ -153,35 +149,28 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
 
 class _Podium extends StatelessWidget {
   final List<LeaderboardEntry> entries;
-  final bool isDark;
-  final Color accent;
+  final JuegaColorScheme colors;
   final LeaderboardCategory category;
 
-  const _Podium({required this.entries, required this.isDark, required this.accent, required this.category});
+  const _Podium({required this.entries, required this.colors, required this.category});
 
   @override
   Widget build(BuildContext context) {
-    final text = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
-
-    // Build podium columns based on number of entries
     final List<_PodiumColumn> podiumColumns;
     if (entries.length == 1) {
-      // Single entry: centered, gold
       podiumColumns = [
-        _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, isDark: isDark, textColor: text, category: category),
+        _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, colors: colors, category: category),
       ];
     } else if (entries.length == 2) {
-      // Two entries: 2nd on left (silver), 1st in center (gold)
       podiumColumns = [
-        _PodiumColumn(entry: entries[1], height: 90.0, color: JuegaColors.prismaPlata, isDark: isDark, textColor: text, category: category),
-        _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, isDark: isDark, textColor: text, category: category),
+        _PodiumColumn(entry: entries[1], height: 90.0, color: JuegaColors.prismaPlata, colors: colors, category: category),
+        _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, colors: colors, category: category),
       ];
     } else {
-      // Three or more: show 2nd, 1st, 3rd
       podiumColumns = [
-        _PodiumColumn(entry: entries[1], height: 90.0, color: JuegaColors.prismaPlata, isDark: isDark, textColor: text, category: category),
-        _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, isDark: isDark, textColor: text, category: category),
-        _PodiumColumn(entry: entries[2], height: 70.0, color: JuegaColors.prismaBronce, isDark: isDark, textColor: text, category: category),
+        _PodiumColumn(entry: entries[1], height: 90.0, color: JuegaColors.prismaPlata, colors: colors, category: category),
+        _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, colors: colors, category: category),
+        _PodiumColumn(entry: entries[2], height: 70.0, color: JuegaColors.prismaBronce, colors: colors, category: category),
       ];
     }
 
@@ -199,34 +188,25 @@ class _PodiumColumn extends StatelessWidget {
   final LeaderboardEntry entry;
   final double height;
   final Color color;
-  final bool isDark;
-  final Color textColor;
+  final JuegaColorScheme colors;
   final LeaderboardCategory category;
 
   const _PodiumColumn({
-    required this.entry,
-    required this.height,
-    required this.color,
-    required this.isDark,
-    required this.textColor,
-    required this.category,
+    required this.entry, required this.height, required this.color,
+    required this.colors, required this.category,
   });
 
   @override
   Widget build(BuildContext context) {
-    final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-
+    final l10n = AppLocalizations.of(context);
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        // Avatar
         if (entry.avatarUrl != null)
           ClipOval(
             child: CachedNetworkImage(
               imageUrl: entry.avatarUrl!,
-              width: 40,
-              height: 40,
-              fit: BoxFit.cover,
+              width: 40, height: 40, fit: BoxFit.cover,
               placeholder: (_, __) => CircleAvatar(backgroundColor: color.withValues(alpha: 0.2), radius: 20),
               errorWidget: (_, __, ___) => CircleAvatar(backgroundColor: color.withValues(alpha: 0.2), radius: 20, child: Text('🏆')),
             ),
@@ -237,51 +217,47 @@ class _PodiumColumn extends StatelessWidget {
             backgroundColor: color.withValues(alpha: 0.2),
             child: Text('🏆', style: TextStyle(fontSize: 18)),
           ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           (entry.displayName?.isNotEmpty == true
               ? entry.displayName!.substring(0, entry.displayName!.length.clamp(1, 8))
-              : 'Anónimo'),
-          style: AppTypography.labelSmall(muted),
+              : l10n.anonymous),
+          style: AppTypography.labelSmall(colors.textMuted),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text('#${entry.rank}', style: AppTypography.labelLarge(color)),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Container(
           height: height,
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.15),
             border: Border(top: BorderSide(color: color, width: 2)),
             borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(8),
-              topRight: Radius.circular(8),
+              topLeft: Radius.circular(AppRadius.sm),
+              topRight: Radius.circular(AppRadius.sm),
             ),
           ),
           alignment: Alignment.center,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  category == LeaderboardCategory.speed
-                      ? entry.maxSpeedKmh.toStringAsFixed(1)
-                      : category == LeaderboardCategory.distance
-                          ? (entry.totalDistanceM / 1000).toStringAsFixed(1)
-                          : entry.score.toStringAsFixed(1),
-                  textAlign: TextAlign.center,
-                  style: AppTypography.labelSmall(color),
-                ),
-                Text(
-                  category == LeaderboardCategory.speed
-                      ? 'km/h'
-                      : category == LeaderboardCategory.distance
-                          ? 'km'
-                          : 'pts',
-                  style: AppTypography.labelSmall(muted),
-                ),
-              ],
-            ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                category == LeaderboardCategory.speed
+                    ? entry.maxSpeedKmh.toStringAsFixed(1)
+                    : category == LeaderboardCategory.distance
+                        ? (entry.totalDistanceM / 1000).toStringAsFixed(1)
+                        : entry.score.toStringAsFixed(1),
+                textAlign: TextAlign.center, style: AppTypography.labelSmall(color),
+              ),
+              Text(
+                category == LeaderboardCategory.speed ? l10n.unitSpeed
+                    : category == LeaderboardCategory.distance ? l10n.unitDistance : l10n.unitScore,
+                style: AppTypography.labelSmall(colors.textMuted),
+              ),
+            ],
           ),
+        ),
       ],
     );
   }
@@ -289,63 +265,54 @@ class _PodiumColumn extends StatelessWidget {
 
 class _LeaderboardRow extends StatelessWidget {
   final LeaderboardEntry entry;
-  final bool isDark;
-  final Color accent;
+  final JuegaColorScheme colors;
   final LeaderboardCategory category;
 
-  const _LeaderboardRow({required this.entry, required this.isDark, required this.accent, required this.category});
+  const _LeaderboardRow({required this.entry, required this.colors, required this.category});
 
   @override
   Widget build(BuildContext context) {
-    final surface = isDark ? JuegaColors.darkSurface   : JuegaColors.lightSurface;
-    final border  = isDark ? JuegaColors.darkBorder    : JuegaColors.lightBorder;
-    final text    = isDark ? JuegaColors.darkPrimary   : JuegaColors.lightPrimary;
-    final muted   = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-
+    final l10n = AppLocalizations.of(context);
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 4),
       decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: border),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: colors.border),
       ),
       child: Row(
         children: [
           SizedBox(
             width: 32,
-            child: Text('#${entry.rank}', style: AppTypography.labelLarge(muted)),
+            child: Text('#${entry.rank}', style: AppTypography.labelLarge(colors.textMuted)),
           ),
-          const SizedBox(width: 12),
-          // Avatar
+          const SizedBox(width: AppSpacing.sm + 4),
           if (entry.avatarUrl != null)
             ClipOval(
               child: CachedNetworkImage(
-                imageUrl: entry.avatarUrl!,
-                width: 32,
-                height: 32,
-                fit: BoxFit.cover,
-                placeholder: (_, __) => CircleAvatar(backgroundColor: accent.withValues(alpha: 0.1), radius: 16),
-                errorWidget: (_, __, ___) => CircleAvatar(backgroundColor: accent.withValues(alpha: 0.1), radius: 16),
+                imageUrl: entry.avatarUrl!, width: 32, height: 32, fit: BoxFit.cover,
+                placeholder: (_, __) => CircleAvatar(backgroundColor: colors.accent.withValues(alpha: 0.1), radius: 16),
+                errorWidget: (_, __, ___) => CircleAvatar(backgroundColor: colors.accent.withValues(alpha: 0.1), radius: 16),
               ),
             )
           else
             CircleAvatar(
               radius: 16,
-              backgroundColor: accent.withValues(alpha: 0.1),
+              backgroundColor: colors.accent.withValues(alpha: 0.1),
               child: Text('🚴', style: TextStyle(fontSize: 14)),
             ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.sm + 4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(entry.displayName ?? 'Anónimo', style: AppTypography.labelLarge(text)),
+                Text(entry.displayName ?? l10n.anonymous, style: AppTypography.labelLarge(colors.primary)),
                 Text(
                   category == LeaderboardCategory.speed
-                      ? '${(entry.totalDistanceM / 1000).toStringAsFixed(1)} km • ${entry.prismaCount} prismas'
-                      : '${entry.maxSpeedKmh.toStringAsFixed(1)} km/h • ${entry.prismaCount} prismas',
-                  style: AppTypography.bodySmall(muted),
+                      ? '${(entry.totalDistanceM / 1000).toStringAsFixed(1)} ${l10n.unitDistance} • ${entry.prismaCount} prismas'
+                      : '${entry.maxSpeedKmh.toStringAsFixed(1)} ${l10n.unitSpeed} • ${entry.prismaCount} prismas',
+                  style: AppTypography.bodySmall(colors.textMuted),
                 ),
               ],
             ),
@@ -355,19 +322,19 @@ class _LeaderboardRow extends StatelessWidget {
             children: [
               Text(
                 category == LeaderboardCategory.speed
-                    ? '${entry.maxSpeedKmh.toStringAsFixed(1)} km/h'
+                    ? '${entry.maxSpeedKmh.toStringAsFixed(1)} ${l10n.unitSpeed}'
                     : category == LeaderboardCategory.distance
-                        ? '${(entry.totalDistanceM / 1000).toStringAsFixed(1)} km'
-                        : '${entry.score.toStringAsFixed(1)} pts',
-                style: AppTypography.labelMedium(accent),
+                        ? '${(entry.totalDistanceM / 1000).toStringAsFixed(1)} ${l10n.unitDistance}'
+                        : '${entry.score.toStringAsFixed(1)} ${l10n.unitScore}',
+                style: AppTypography.labelMedium(colors.accent),
               ),
               Text(
                 category == LeaderboardCategory.speed
                     ? '${entry.shardTotal} shards'
                     : category == LeaderboardCategory.distance
-                        ? '${entry.maxSpeedKmh.toStringAsFixed(1)} km/h'
+                        ? '${entry.maxSpeedKmh.toStringAsFixed(1)} ${l10n.unitSpeed}'
                         : '${entry.prismaCount} prismas',
-                style: AppTypography.bodySmall(muted),
+                style: AppTypography.bodySmall(colors.textMuted),
               ),
             ],
           ),

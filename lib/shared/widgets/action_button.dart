@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/extensions/juega_theme_context.dart';
+import '../../core/design_tokens/app_spacing.dart';
+import '../../core/design_tokens/app_radius.dart';
+import '../../core/design_tokens/app_durations.dart';
+import '../../core/design_tokens/app_icons.dart';
 
 class JuegaActionButton extends StatelessWidget {
   final String label;
@@ -23,10 +28,10 @@ class JuegaActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = color ?? (isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent);
+    final colors = context.juegaColors;
+    final accent = color ?? colors.accent;
     final textStyle = AppTypography.labelLarge(
-      isPrimary ? (isDark ? JuegaColors.darkPrimary : JuegaColors.lightBackground) : accent,
+      isPrimary ? colors.background : accent,
     );
 
     return MouseRegion(
@@ -34,11 +39,14 @@ class JuegaActionButton extends StatelessWidget {
       child: GestureDetector(
         onTap: isLoading ? null : onTap,
         child: AnimatedContainer(
-          duration: 200.ms,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          duration: AppDurations.buttonPress,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.buttonPadding,
+            vertical: AppSpacing.buttonPadding,
+          ),
           decoration: BoxDecoration(
             color: isPrimary ? accent : JuegaColors.transparent,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.button),
             border: isPrimary ? null : Border.all(color: accent, width: 1.5),
             boxShadow: isPrimary
                 ? [
@@ -67,8 +75,8 @@ class JuegaActionButton extends StatelessWidget {
                 )
               else ...[
                 if (icon != null) ...[
-                  Icon(icon, color: textStyle.color, size: 20),
-                  const SizedBox(width: 8),
+                  Icon(icon, color: textStyle.color, size: AppIconSizes.md),
+                  const SizedBox(width: AppSpacing.sm),
                 ],
                 Text(label, style: textStyle),
               ],
@@ -78,9 +86,9 @@ class JuegaActionButton extends StatelessWidget {
       ),
     ).animate(onPlay: (controller) => controller.repeat(reverse: true))
      .shimmer(
-       duration: 2.seconds,
-        color: JuegaColors.lightBackground.withValues(alpha: 0.1),
-       delay: 3.seconds,
+       duration: AppDurations.shimmer,
+       color: JuegaColors.lightBackground.withValues(alpha: 0.1),
+       delay: AppDurations.shimmerDelay,
      );
   }
 }

@@ -1,12 +1,18 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/main_shell.dart';
 import '../providers/friends_groups_provider.dart';
 import '../services/social_service.dart';
+import '../../../shared/models/profile.dart';
 import 'search_screen.dart';
 import 'requests_screen.dart';
 import 'public_profile_screen.dart';
@@ -20,17 +26,9 @@ class FriendsTab extends ConsumerStatefulWidget {
 }
 
 class _FriendsTabState extends ConsumerState<FriendsTab> {
-  final Map<String, Map<String, dynamic>?> _profileCache = {};
+  final Map<String, Profile?> _profileCache = {};
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(friendsGroupsProvider.notifier).init();
-    });
-  }
-
-  Future<Map<String, dynamic>?> _getProfile(String userId) async {
+  Future<Profile?> _getProfile(String userId) async {
     if (_profileCache.containsKey(userId)) return _profileCache[userId];
     final profile = await SocialService().getUserProfile(userId);
     _profileCache[userId] = profile;
@@ -39,119 +37,129 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(friendsGroupsProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
-    final pendingCount = state.friendRequests.where((r) => r.isReceived).length + state.groupInvites.length;
+    final l10n = AppLocalizations.of(context);
+    final friendsAsync = ref.watch(friendsGroupsProvider);
+    final colors = context.juegaColors;
+    final accent = colors.accent;
+    final muted  = colors.textMuted;
 
-    if (!state.initialized) {
-      return Center(child: CircularProgressIndicator(color: accent));
-    }
+    return friendsAsync.when(
+      loading: () => Center(child: CircularProgressIndicator(color: accent)),
+      error: (e, _) => Center(child: Text('Error', style: AppTypography.bodyMedium(muted))),
+      data: (state) {
+        final pendingCount = state.friendRequests.where((r) => r.isReceived).length + state.groupInvites.length;
 
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverToBoxAdapter(
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _ActionTile(
-                        icon: Icons.search,
-                        label: 'Buscar',
-                        accent: accent,
-                        muted: muted,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const SearchScreen()),
-                          );
-                        },
+        return RefreshIndicator(
+          onRefresh: () => ref.read(friendsGroupsProvider.notifier).refreshFriends(),
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _ActionTile(
+                              icon: Icons.search,
+                              label: l10n.search,
+                              accent: accent,
+                              muted: muted,
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => const SearchScreen()),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm + 4),
+                          Expanded(
+                            child: _ActionTile(
+                              icon: Icons.people,
+                              label: l10n.requests,
+                              accent: accent,
+                              muted: muted,
+                              badge: pendingCount > 0 ? pendingCount : null,
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => const RequestsScreen()),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm + 4),
+                          Expanded(
+                            child: _ActionTile(
+                              icon: Icons.block,
+                              label: l10n.blocked,
+                              accent: accent,
+                              muted: muted,
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => const BlockedUsersScreen()),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _ActionTile(
-                        icon: Icons.people,
-                        label: 'Solicitudes',
-                        accent: accent,
-                        muted: muted,
-                        badge: pendingCount > 0 ? pendingCount : null,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const RequestsScreen()),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _ActionTile(
-                        icon: Icons.block,
-                        label: 'Bloqueados',
-                        accent: accent,
-                        muted: muted,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const BlockedUsersScreen()),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 16),
-              ],
-            ),
-          ),
-        ),
-        if (state.friends.isEmpty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.people_outline, size: 48, color: muted),
-                const SizedBox(height: 12),
-                Text('Aún no tienes amigos', style: AppTypography.bodyMedium(muted)),
-                const SizedBox(height: 8),
-                Text('Buscar por nombre de usuario y enviar solicitud',
-                    style: AppTypography.bodySmall(muted)),
-              ],
-            ),
-          )
-        else
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, MainShell.navBarInset(context)),
-            sliver: SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, i) {
-                  final friend = state.friends[i];
-                  final userId = friend['user_id'] as String;
-                  final friendshipId = friend['friendship_id'] as String;
-                  return _FriendListTile(
-                    userId: userId,
-                    friendshipId: friendshipId,
-                    getProfile: _getProfile,
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => PublicProfileScreen(userId: userId),
-                        ),
-                      );
-                    },
-                    onRemove: () async {
-                      await ref.read(friendsGroupsProvider.notifier).removeFriend(friendshipId);
-                    },
-                  );
-                },
-                childCount: state.friends.length,
               ),
-            ),
+              if (state.friends.isEmpty)
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.6,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.people_outline, size: AppIconSizes.xxl, color: muted),
+                        const SizedBox(height: AppSpacing.sm + 4),
+                        Text(l10n.noFriends, style: AppTypography.bodyMedium(muted)),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(l10n.noFriendsHint,
+                            style: AppTypography.bodySmall(muted)),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, i) {
+                        final friend = state.friends[i];
+                        final userId = friend.userId;
+                        final friendshipId = friend.friendshipId;
+                        return _FriendListTile(
+                          userId: userId,
+                          friendshipId: friendshipId,
+                          getProfile: _getProfile,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => PublicProfileScreen(userId: userId),
+                              ),
+                            );
+                          },
+                          onRemove: () async {
+                            await ref.read(friendsGroupsProvider.notifier).removeFriend(friendshipId);
+                          },
+                        );
+                      },
+                      childCount: state.friends.length,
+                    ),
+                  ),
+                ),
+            ],
           ),
-      ],
+        );
+      },
     );
   }
 }
@@ -178,10 +186,10 @@ class _ActionTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm + 6),
         decoration: BoxDecoration(
           color: accent.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.card),
         ),
         child: Stack(
           alignment: Alignment.center,
@@ -189,8 +197,8 @@ class _ActionTile extends StatelessWidget {
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, color: accent, size: 22),
-                const SizedBox(height: 6),
+                Icon(icon, color: accent, size: AppSpacing.lg - 2),
+                const SizedBox(height: AppSpacing.xs + 2),
                 Text(label, style: AppTypography.labelMedium(accent)),
               ],
             ),
@@ -220,7 +228,7 @@ class _ActionTile extends StatelessWidget {
 class _FriendListTile extends StatelessWidget {
   final String userId;
   final String friendshipId;
-  final Future<Map<String, dynamic>?> Function(String) getProfile;
+  final Future<Profile?> Function(String) getProfile;
   final VoidCallback onTap;
   final VoidCallback onRemove;
 
@@ -234,26 +242,27 @@ class _FriendListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final text  = isDark ? JuegaColors.darkPrimary  : JuegaColors.lightPrimary;
-    final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
+    final l10n = AppLocalizations.of(context);
+    final colors = context.juegaColors;
+    final accent = colors.accent;
+    final text  = colors.primary;
+    final muted = colors.textMuted;
 
-    return FutureBuilder<Map<String, dynamic>?>(
+    return FutureBuilder<Profile?>(
       future: getProfile(userId),
       builder: (context, snapshot) {
         final profile = snapshot.data;
-        final displayName = profile?['display_name'] as String? ?? 'Usuario';
-        final avatarUrl = profile?['avatar_url'] as String?;
+        final displayName = profile?.displayName ?? l10n.user;
+        final avatarUrl = profile?.avatarUrl;
 
         return GestureDetector(
           onTap: onTap,
           child: Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(12),
+            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.all(AppSpacing.sm + 4),
             decoration: BoxDecoration(
-              color: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(16),
+              color: colors.surface.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(AppRadius.card),
             ),
             child: Row(
               children: [
@@ -268,7 +277,7 @@ class _FriendListTile extends StatelessWidget {
                             style: AppTypography.labelLarge(accent))
                       : null,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.sm + 4),
                 Expanded(
                   child: Text(displayName, style: AppTypography.bodyMedium(text)),
                 ),
@@ -278,7 +287,7 @@ class _FriendListTile extends StatelessWidget {
                     if (v == 'remove') onRemove();
                   },
                   itemBuilder: (_) => [
-                    PopupMenuItem(value: 'remove', child: Text('Eliminar amigo', style: AppTypography.bodyMedium(JuegaColors.error))),
+                    PopupMenuItem(value: 'remove', child: Text(l10n.removeFriend, style: AppTypography.bodyMedium(JuegaColors.error))),
                   ],
                 ),
               ],

@@ -12,10 +12,21 @@ import 'package:latlong2/latlong.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:juega/generated/l10n/app_localizations.dart';
+import '../../../shared/models/pit_stop.dart';
+import '../../../shared/models/prisma_item.dart';
+import '../../../shared/models/prisma_cooldown.dart';
+import '../../../shared/models/public_trail_segment.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/shared_prefs_keys.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_durations.dart';
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_theme_extension.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/app_logger.dart';
@@ -27,6 +38,8 @@ import '../providers/map_data_provider.dart';
 import '../providers/seed_provider.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/widgets/premium_card.dart';
+import '../../../shared/widgets/juega_alert_dialog.dart';
+import '../../../shared/widgets/juega_bottom_sheet.dart';
 
 final _log = AppLogger('MapScreen');
 
@@ -56,33 +69,19 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _loadCachedPosition();
     _initLocation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(mapDataProvider.notifier).fetchAll();
-      ref.read(profileProvider.notifier).fetchProfile();
+      ref.invalidate(mapDataProvider);
+      ref.invalidate(profileProvider);
       _checkRecovery();
     });
   }
 
   void _showSeedErrorDialog() {
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: JuegaColors.darkSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Error',
-          style: AppTypography.headlineSmall(JuegaColors.error)),
-        content: Text(
-          'No se pudieron cargar los shards. Error interno.',
-          style: AppTypography.bodyMedium(JuegaColors.darkTextMuted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Entendido',
-              style: AppTypography.labelMedium(JuegaColors.lightAccent)),
-          ),
-        ],
-      ),
+    final l10n = AppLocalizations.of(context);
+    JuegaAlertDialog.show(
+      context,
+      title: l10n.seedErrorTitle,
+      message: l10n.seedErrorMessage,
+      confirmText: l10n.understood,
     );
   }
 
@@ -91,28 +90,33 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final recoveryId = ref.read(pendingRecoveryRideIdProvider);
     if (recoveryId == null) return;
 
+    final bool wasPaused = recoveryId == 'recovery_paused';
     ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
+
+    final l10n = AppLocalizations.of(context);
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: JuegaColors.darkSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Ruta en progreso',
-          style: AppTypography.headlineSmall(JuegaColors.darkPrimary)),
-        content: Text('Tienes una ruta que no se terminó. ¿Quieres continuarla?',
-          style: AppTypography.bodyMedium(JuegaColors.darkTextMuted)),
+        backgroundColor: context.juegaColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
+        title: Text(wasPaused ? l10n.recoveryPaused : l10n.recoveryInProgress,
+          style: AppTypography.headlineSmall(context.juegaColors.primary)),
+        content: Text(wasPaused
+            ? l10n.recoveryPausedMsg
+            : l10n.recoveryInProgressMsg,
+          style: AppTypography.bodyMedium(context.juegaColors.textMuted)),
         actions: [
           TextButton(
             onPressed: () async {
               Navigator.of(ctx).pop();
               ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
-              // Clear the SharedPreferences flag so the dialog won't reappear
               final prefs = await SharedPreferences.getInstance();
-              await prefs.setBool('tracking_in_progress', false);
+              await prefs.setBool(SharedPrefsKeys.trackingInProgress, false);
+              await prefs.setBool(SharedPrefsKeys.trackingWasPaused, false);
             },
-            child: Text('Descartar',
+            child: Text(l10n.discard,
               style: AppTypography.labelMedium(JuegaColors.error)),
           ),
           TextButton(
@@ -120,8 +124,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               Navigator.of(ctx).pop();
               if (mounted) context.push(Routes.tracking);
             },
-            child: Text('Continuar',
-              style: AppTypography.labelMedium(JuegaColors.lightAccent)),
+            child: Text(l10n.continueAction,
+              style: AppTypography.labelMedium(context.juegaColors.accent)),
           ),
         ],
       ),
@@ -138,8 +142,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   Future<void> _loadCachedPosition() async {
     final prefs = await SharedPreferences.getInstance();
-    final lat = prefs.getDouble('cached_lat');
-    final lng = prefs.getDouble('cached_lng');
+    final lat = prefs.getDouble(SharedPrefsKeys.cachedLat);
+    final lng = prefs.getDouble(SharedPrefsKeys.cachedLng);
     if (lat != null && lng != null && mounted) {
       final cached = LatLng(lat, lng);
       setState(() => _gpsPosition = cached);
@@ -151,8 +155,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   Future<void> _saveCachedPosition(LatLng pos) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble('cached_lat', pos.latitude);
-    await prefs.setDouble('cached_lng', pos.longitude);
+    await prefs.setDouble(SharedPrefsKeys.cachedLat, pos.latitude);
+    await prefs.setDouble(SharedPrefsKeys.cachedLng, pos.longitude);
   }
 
   // [MAPS-004] _handleStartTracking — gates navigation to tracking behind background permission check.
@@ -182,67 +186,26 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   void _showLocationDeniedDialog() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: JuegaColors.darkSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Acceso a ubicación requerido',
-            style: AppTypography.headlineSmall(JuegaColors.lightPrimary)),
-        content: Text(
-          'Para registrar rutas necesitamos acceso a tu ubicación. '
-          'Ve a Configuración para habilitarlo.',
-          style: AppTypography.bodyMedium(JuegaColors.lightTextMuted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child:
-                Text('Cancelar', style: TextStyle(color: JuegaColors.lightTextMuted)),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Geolocator.openLocationSettings();
-            },
-            child: Text('Ir a Configuración',
-                style: TextStyle(color: JuegaColors.lightAccent)),
-          ),
-        ],
-      ),
+    final l10n = AppLocalizations.of(context);
+    JuegaAlertDialog.show(
+      context,
+      title: l10n.locationRequiredTitle,
+      message: l10n.locationRequiredMsg,
+      cancelText: l10n.cancel,
+      confirmText: l10n.openSettings,
+      onConfirmAction: () => Geolocator.openLocationSettings(),
     );
   }
 
   void _showBackgroundUpgradeDialog() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: JuegaColors.darkSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Ubicación en segundo plano',
-            style: AppTypography.headlineSmall(JuegaColors.lightPrimary)),
-        content: Text(
-          'Para registrar rutas cuando la app está en segundo plano, '
-          'necesitamos acceso a ubicación siempre. '
-          'Ve a Configuración para cambiarlo.',
-          style: AppTypography.bodyMedium(JuegaColors.lightTextMuted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child:
-                Text('Cancelar', style: TextStyle(color: JuegaColors.lightTextMuted)),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Geolocator.openLocationSettings();
-            },
-            child: Text('Ir a Configuración',
-                style: TextStyle(color: JuegaColors.lightAccent)),
-          ),
-        ],
-      ),
+    final l10n = AppLocalizations.of(context);
+    JuegaAlertDialog.show(
+      context,
+      title: l10n.backgroundLocationTitle,
+      message: l10n.backgroundLocationMsg,
+      cancelText: l10n.cancel,
+      confirmText: l10n.openSettings,
+      onConfirmAction: () => Geolocator.openLocationSettings(),
     );
   }
 
@@ -273,7 +236,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           final latLng = LatLng(pos.latitude, pos.longitude);
           setState(() => _gpsPosition = latLng);
           _saveCachedPosition(latLng);
-          final seed = ref.read(dailySeedProvider).valueOrNull;
+          final seed = ref.read(dailySeedProvider).whenOrNull(data: (s) => s);
           if (seed != null) {
             ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(latLng, seed);
           }
@@ -289,17 +252,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   // [MAPS-007] _checkProximity — iterates all prismas; triggers collection if within 50m and not on cooldown.
   void _checkProximity(LatLng userPos) {
-    final mapData = ref.read(mapDataProvider);
-    if (mapData.prismas.isNotEmpty) {
-      _log.info('_checkProximity — ${mapData.prismas.length} prismas, ${mapData.prismaCooldowns.length} cooldowns loaded');
-      for (final p in mapData.prismas) {
-        final cd = mapData.prismaCooldowns[p.id];
+    final data = ref.read(mapDataProvider).valueOrNull;
+    if (data == null) return;
+    if (data.prismas.isNotEmpty) {
+      _log.info('_checkProximity — ${data.prismas.length} prismas, ${data.prismaCooldowns.length} cooldowns loaded');
+      for (final p in data.prismas) {
+        final cd = data.prismaCooldowns[p.id];
         final onCd = cd != null ? 'cooldown(expired=${cd.isExpired}, remaining=${cd.remaining.inMinutes}m)' : 'none';
         _log.info('  prisma ${p.id.substring(0,8)} ${p.rarity} respawn=${p.respawnHours}h cooldown=$onCd');
       }
     }
-    for (final prisma in mapData.prismas) {
-      if (mapData.isPrismaOnCooldown(prisma.id)) {
+    for (final prisma in data.prismas) {
+      if (data.isPrismaOnCooldown(prisma.id)) {
         _log.info('  ⏭ skip ${prisma.rarity}: on cooldown');
         continue;
       }
@@ -324,8 +288,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   void _triggerPrismaCollect(String prismaId, int shardValue, int respawnHours, {String rarity = 'bronce'}) {
     if (_collectingPrismaIds.contains(prismaId)) return;
     // Redundant guard: provider cooldown may already be registered
-    final mapData = ref.read(mapDataProvider);
-    if (mapData.isPrismaOnCooldown(prismaId)) {
+    final mapData = ref.read(mapDataProvider).valueOrNull;
+    if (mapData == null || mapData.isPrismaOnCooldown(prismaId)) {
       _log.warn('⚠️ _triggerPrismaCollect BLOCKED: cooldown guard');
       return;
     }
@@ -350,90 +314,73 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   // [MAPS-009] _prismaDisplayName — maps rarity code to Spanish display name.
-  String _prismaDisplayName(String rarity) {
+  String _prismaDisplayName(String rarity, AppLocalizations l10n) {
     switch (rarity) {
-      case 'oro':    return 'Oro';
-      case 'plata':  return 'Plata';
-      case 'bronce': return 'Bronce';
+      case 'oro':    return l10n.prismaGold;
+      case 'plata':  return l10n.prismaSilver;
+      case 'bronce': return l10n.prismaBronze;
       default:       return rarity.toUpperCase();
     }
   }
 
   // [MAPS-010] _showPrismaSheet — shows a bottom sheet with prisma details, distance, and cooldown status.
   void _showPrismaSheet(PrismaItem prisma, {PrismaCooldown? cooldown, required double distanceM}) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final text   = isDark ? JuegaColors.darkPrimary   : JuegaColors.lightPrimary;
-    final muted  = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-    final surface= isDark ? JuegaColors.darkSurface   : JuegaColors.lightSurface;
+    final colors = context.juegaColors;
+    final text   = colors.primary;
+    final muted  = colors.textMuted;
     final isLocked = cooldown != null && !cooldown.isExpired;
+    final l10n = AppLocalizations.of(context);
 
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: muted.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
+    JuegaBottomSheet.show(
+      context,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                _PrismaMarker(rarity: prisma.rarity, isGhosted: isLocked),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Prisma ${_prismaDisplayName(prisma.rarity, l10n)}', style: AppTypography.headlineSmall(text)),
+                      Text(
+                        isLocked ? l10n.prismaCollected : l10n.prismaAvailable,
+                        style: AppTypography.bodySmall(muted),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  _PrismaMarker(rarity: prisma.rarity, isGhosted: isLocked),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Prisma ${_prismaDisplayName(prisma.rarity)}', style: AppTypography.headlineSmall(text)),
-                        Text(
-                          isLocked ? 'Ya recolectado' : 'Disponible para recolectar',
-                          style: AppTypography.bodySmall(muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Text('Distancia:', style: AppTypography.labelLarge(muted)),
-              const SizedBox(height: 4),
-              Text(
-                distanceM >= 1000
-                    ? '${(distanceM / 1000).toStringAsFixed(2)} km'
-                    : '${distanceM.toStringAsFixed(0)} m',
-                style: AppTypography.headlineLarge(text),
-              ),
-              if (isLocked) ...[
-                const SizedBox(height: 16),
-                Text('Disponible en:', style: AppTypography.labelLarge(muted)),
-                const SizedBox(height: 4),
-                Text(
-                  () {
-                    final hrs = cooldown.remaining.inHours;
-                    final mins = cooldown.remaining.inMinutes.remainder(60);
-                    return hrs > 0 ? '${hrs}h ${mins}m' : '${mins}m';
-                  }(),
-                  style: AppTypography.headlineLarge(text),
                 ),
               ],
-              const SizedBox(height: 8),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(l10n.distanceLabel, style: AppTypography.labelLarge(muted)),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              distanceM >= 1000
+                  ? '${(distanceM / 1000).toStringAsFixed(2)} km'
+                  : '${distanceM.toStringAsFixed(0)} m',
+              style: AppTypography.headlineLarge(text),
+            ),
+            if (isLocked) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(l10n.availableIn, style: AppTypography.labelLarge(muted)),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                () {
+                  final hrs = cooldown.remaining.inHours;
+                  final mins = cooldown.remaining.inMinutes.remainder(60);
+                  return hrs > 0 ? '${hrs}h ${mins}m' : '${mins}m';
+                }(),
+                style: AppTypography.headlineLarge(text),
+              ),
             ],
-          ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
         ),
       ),
     );
@@ -456,76 +403,59 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   // [MAPS-012] _showPitStopSheet — shows pit-stop details in a bottom sheet.
   void _showPitStopSheet(PitStop pit) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final text   = isDark ? JuegaColors.darkPrimary   : JuegaColors.lightPrimary;
-    final muted  = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final surface= isDark ? JuegaColors.darkSurface   : JuegaColors.lightSurface;
+    final colors = context.juegaColors;
+    final text   = colors.primary;
+    final muted  = colors.textMuted;
+    final accent = colors.accent;
+    final l10n = AppLocalizations.of(context);
 
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
+    JuegaBottomSheet.show(
+      context,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
-                    color: muted.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
+                    color: accent.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    pit.type == 'ranked' ? Icons.emoji_events : Icons.local_cafe,
+                    color: accent,
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      pit.type == 'ranked' ? Icons.emoji_events : Icons.local_cafe,
-                      color: accent,
-                    ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(pit.name, style: AppTypography.headlineSmall(text)),
+                      Text(
+                        pit.type == 'ranked' ? l10n.pitStopCompetitive : l10n.pitStopCasual,
+                        style: AppTypography.bodySmall(muted),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(pit.name, style: AppTypography.headlineSmall(text)),
-                        Text(
-                          pit.type == 'ranked' ? 'Pit Stop Competitivo' : 'Pit Stop Casual',
-                          style: AppTypography.bodySmall(muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              if (pit.challengeDescription != null) ...[
-                Text('Desafío:', style: AppTypography.labelLarge(accent)),
-                const SizedBox(height: 4),
-                Text(pit.challengeDescription!, style: AppTypography.bodyMedium(text)),
-                const SizedBox(height: 16),
+                ),
               ],
-              Text('Radio: ${pit.radiusM.toInt()}m', style: AppTypography.bodySmall(muted)),
-              const SizedBox(height: 8),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (pit.challengeDescription != null) ...[
+              Text(l10n.challengeLabel, style: AppTypography.labelLarge(accent)),
+              const SizedBox(height: AppSpacing.xs),
+              Text(pit.challengeDescription!, style: AppTypography.bodyMedium(text)),
+              const SizedBox(height: AppSpacing.md),
             ],
-          ),
+            Text(l10n.radiusLabel('${pit.radiusM.toInt()}'), style: AppTypography.bodySmall(muted)),
+            const SizedBox(height: AppSpacing.sm),
+          ],
         ),
       ),
     );
@@ -543,21 +473,24 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       }
     });
 
-    final themeState    = ref.watch(themeProvider);
+    final themeAsync    = ref.watch(themeProvider);
     final trackingState = ref.watch(trackingProvider);
     final mapDataState  = ref.watch(mapDataProvider);
     final themeData     = Theme.of(context);
     final ext           = themeData.extension<JuegaThemeExtension>()!;
     final isDark        = themeData.brightness == Brightness.dark;
     final isBeast       = ext.isBeastMode;
+    final colors        = context.juegaColors;
+    final l10n = AppLocalizations.of(context);
 
     // Real user coordinates only — null when no GPS permission or no fix.
-    final LatLng? realUserLatLng = trackingState.points.isNotEmpty
-        ? LatLng(trackingState.points.last.latitude, trackingState.points.last.longitude)
+    final trackingPoints = trackingState.whenOrNull(data: (s) => s.points) ?? <dynamic>[];
+    final LatLng? realUserLatLng = trackingPoints.isNotEmpty
+        ? LatLng(trackingPoints.last.latitude, trackingPoints.last.longitude)
         : _gpsPosition;
 
-    final profileState = ref.watch(profileProvider);
-    final prismaShards = (profileState.profile?['prisma_shards'] as num?)?.toInt() ?? 0;
+    final profileAsync = ref.watch(profileProvider);
+    final prismaShards = profileAsync.whenOrNull(data: (d) => d.profile.prismaShards) ?? 0;
 
     if (_followUser && realUserLatLng != null) {
       // Only move map if position changed by meaningful threshold to avoid
@@ -572,7 +505,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           _mapController.move(
             realUserLatLng,
-            trackingState.points.isNotEmpty ? AppConstants.trackingMapZoom : AppConstants.defaultMapZoom,
+            trackingPoints.isNotEmpty ? AppConstants.trackingMapZoom : AppConstants.defaultMapZoom,
           );
         });
       }
@@ -588,24 +521,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final mapCenter = realUserLatLng ?? const LatLng(AppConstants.defaultLatitude, AppConstants.defaultLongitude);
 
     // Concentric radius circle colors — white/golden light, black/red dark
-    final radiusFillOuter = isDark
-        ? JuegaColors.darkSurface.withValues(alpha: 0.22)
-        : JuegaColors.lightSurface.withValues(alpha: 0.20);
-    final radiusStrokeOuter = isDark
-        ? JuegaColors.darkAccent.withValues(alpha: 0.55)
-        : JuegaColors.lightAccent.withValues(alpha: 0.55);
-    final radiusFillInner = isDark
-        ? JuegaColors.darkSurface.withValues(alpha: 0.28)
-        : JuegaColors.lightSurface.withValues(alpha: 0.26);
-    final radiusStrokeInner = isDark
-        ? JuegaColors.darkAccent.withValues(alpha: 0.75)
-        : JuegaColors.lightAccent.withValues(alpha: 0.75);
+    final radiusFillOuter = colors.surface.withValues(alpha: 0.22);
+    final radiusStrokeOuter = colors.accent.withValues(alpha: 0.55);
+    final radiusFillInner = colors.surface.withValues(alpha: 0.28);
+    final radiusStrokeInner = colors.accent.withValues(alpha: 0.75);
 
     // Build public trail polylines (group by ride_id)
-    final publicTrailPolylines = _buildPublicTrailPolylines(mapDataState.publicTrails, ext);
+    final publicTrailPolylines = _buildPublicTrailPolylines(mapDataState.whenOrNull(data: (d) => d.publicTrails) ?? [], ext);
 
     // Build pit stop markers
-    final pitStopMarkers = mapDataState.pitStops.map((p) => Marker(
+    final pitStopMarkers = (mapDataState.whenOrNull(data: (d) => d.pitStops) ?? []).map((p) => Marker(
       point: p.location,
       width: 40,
       height: 48,
@@ -618,8 +543,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     )).toList();
 
     // Build prisma markers (normal + ghosted/cooldown)
-    final prismaMarkers = mapDataState.prismas.map((p) {
-      final isOnCooldown = mapDataState.isPrismaOnCooldown(p.id);
+    final prismaMarkers = (mapDataState.whenOrNull(data: (d) => d.prismas) ?? []).map((p) {
+      final isOnCooldown = mapDataState.whenOrNull(data: (d) => d.isPrismaOnCooldown(p.id)) ?? false;
       final isCollecting = _collectingPrismaIds.contains(p.id);
       final dist = realUserLatLng != null
           ? Geolocator.distanceBetween(
@@ -639,7 +564,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           isGhosted: isOnCooldown && !isCollecting,
           isCollecting: isCollecting,
           onTap: () {
-            final cd = mapDataState.getPrismaCooldown(p.id);
+            final cd = mapDataState.whenOrNull(data: (d) => d.getPrismaCooldown(p.id));
             _showPrismaSheet(p, cooldown: cd, distanceM: dist);
           },
         ),
@@ -660,7 +585,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ),
             children: [
               VectorTileLayer(
-                key: ValueKey(themeState.effectiveTheme.name),
+                key: ValueKey(themeAsync.whenOrNull(data: (t) => t.effectiveTheme.name) ?? 'light'),
                 tileProviders: TileProviders({'protomaps': tileProvider}),
                 theme: resolvedTheme,
                 maximumZoom: 19,
@@ -699,9 +624,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   polylines: publicTrailPolylines,
                 ),
               // User's own live trail
-              if (trackingState.points.isNotEmpty)
+              if ((trackingState.whenOrNull(data: (s) => s.points) ?? []).isNotEmpty)
                 _TrailLayer(
-                  points: trackingState.points,
+                  points: trackingState.whenOrNull(data: (s) => s.points) ?? [],
                   userLatLng: realUserLatLng!,
                   trailColorLow: ext.trailColorLow,
                   trailColorHigh: ext.trailColorHigh,
@@ -722,7 +647,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       width: 32,
                       height: 32,
                       child: _UserDot(
-                        color: isBeast ? JuegaColors.beastAccent : (isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent),
+                        color: isBeast ? JuegaColors.beastAccent : colors.accent,
                         isBeast: isBeast,
                       ),
                     ),
@@ -734,23 +659,23 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           // ── Premium Top HUD ───────────────────────────────
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
               child: Row(
                 children: [
                   PremiumCard(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    borderRadius: 16,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                    borderRadius: AppRadius.card,
                     child: Row(
                       children: [
                         Text(
-                          'Juega!',
+                          l10n.mapHudTitle,
                           style: AppTypography.headlineLarge(
-                            isBeast ? JuegaColors.beastAccent : (isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent),
+                            isBeast ? JuegaColors.beastAccent : colors.accent,
                           ),
                         ),
                         if (isBeast) ...[
-                          const SizedBox(width: 8),
-                          const Text('⚡ BEAST', style: TextStyle(color: JuegaColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(l10n.beastBadge, style: TextStyle(color: JuegaColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
                         ],
                       ],
                     ),
@@ -759,12 +684,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   // Shard counter — bounces on change
                   _ShardCounter(
                     count: prismaShards,
-                    isDark: isDark,
+                    colors: colors,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   _MapControlPill(
                     isDark: isDark,
                     isBeast: isBeast,
+                    colors: colors,
                     onToggleTheme: () => ref.read(themeProvider.notifier).togglePreference(),
                   ),
                 ],
@@ -791,9 +717,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
           // ── Bottom Floating Controls ──────────────────────
           Positioned(
-            bottom: MediaQuery.of(context).padding.bottom + 20,
-            left: 20,
-            right: 20,
+            bottom: MediaQuery.of(context).padding.bottom + AppSpacing.lg - 4,
+            left: AppSpacing.lg - 4,
+            right: AppSpacing.lg - 4,
             child: Row(
               children: [
                 if (!_followUser && realUserLatLng != null)
@@ -806,7 +732,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   ).animate().scale().fadeIn(),
                 const Spacer(),
                 _StartStopButton(
-                  status: trackingState.status,
+                  status: trackingState.whenOrNull(data: (s) => s.status) ?? TrackingStatus.idle,
                   isBeast: isBeast,
                   onTap: () => _handleStartTracking(),
                 ),
@@ -854,8 +780,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 // [MAPS-014] _ShardCounter — premium card showing prisma_shards with spring-bounce animation on increase.
 class _ShardCounter extends StatefulWidget {
   final int count;
-  final bool isDark;
-  const _ShardCounter({required this.count, required this.isDark});
+  final JuegaColorScheme colors;
+  const _ShardCounter({required this.count, required this.colors});
 
   @override
   State<_ShardCounter> createState() => _ShardCounterState();
@@ -868,7 +794,7 @@ class _ShardCounterState extends State<_ShardCounter> with SingleTickerProviderS
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
+    _controller = AnimationController(vsync: this, duration: AppDurations.slow + 100.ms);
     _scale = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.50), weight: 22),
       TweenSequenceItem(tween: Tween(begin: 1.50, end: 0.82), weight: 18),
@@ -894,21 +820,19 @@ class _ShardCounterState extends State<_ShardCounter> with SingleTickerProviderS
   @override
   Widget build(BuildContext context) {
     final isBouncing = _controller.isAnimating;
-    final iconColor = widget.isDark
-        ? (isBouncing ? JuegaColors.prismaLegendary : JuegaColors.darkAccentBright)
-        : (isBouncing ? JuegaColors.prismaLegendary : JuegaColors.lightAccent);
-    final textColor = widget.isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
+    final iconColor = isBouncing ? JuegaColors.prismaLegendary : widget.colors.accent;
+    final textColor = widget.colors.primary;
 
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) => Transform.scale(scale: _scale.value, child: child),
       child: PremiumCard(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        borderRadius: 16,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm),
+        borderRadius: AppRadius.card,
         child: Row(
           children: [
-            Icon(Icons.diamond, size: 16, color: iconColor),
-            const SizedBox(width: 6),
+            Icon(Icons.diamond, size: AppIconSizes.sm, color: iconColor),
+            const SizedBox(width: AppSpacing.xs + 2),
             Text('${widget.count}', style: AppTypography.labelLarge(textColor)),
           ],
         ),
@@ -921,27 +845,29 @@ class _ShardCounterState extends State<_ShardCounter> with SingleTickerProviderS
 class _MapControlPill extends StatelessWidget {
   final bool isDark;
   final bool isBeast;
+  final JuegaColorScheme colors;
   final VoidCallback onToggleTheme;
 
-  const _MapControlPill({required this.isDark, required this.isBeast, required this.onToggleTheme});
+  const _MapControlPill({required this.isDark, required this.isBeast, required this.colors, required this.onToggleTheme});
 
   @override
   Widget build(BuildContext context) {
+    final primary = colors.primary;
     return PremiumCard(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-      borderRadius: 20,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
+      borderRadius: AppRadius.xl,
       child: Row(
         children: [
           IconButton(
-            icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined, size: 20),
+            icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined, size: AppIconSizes.md),
             onPressed: onToggleTheme,
-            color: isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary,
+            color: primary,
           ),
-          Container(width: 1, height: 20, color: (isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary).withValues(alpha: 0.1)),
+          Container(width: 1, height: AppIconSizes.md, color: primary.withValues(alpha: 0.1)),
           IconButton(
-            icon: const Icon(Icons.layers_outlined, size: 20),
+            icon: const Icon(Icons.layers_outlined, size: AppIconSizes.md),
             onPressed: () {},
-            color: isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary,
+            color: primary,
           ),
         ],
       ),
@@ -957,13 +883,13 @@ class _FloatingMapButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = context.juegaColors;
     return GestureDetector(
       onTap: onTap,
       child: PremiumCard(
-        padding: const EdgeInsets.all(12),
-        borderRadius: 16,
-        child: Icon(icon, color: isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary, size: 24),
+        padding: const EdgeInsets.all(AppSpacing.sm + 4),
+        borderRadius: AppRadius.card,
+        child: Icon(icon, color: colors.primary, size: AppIconSizes.lg),
       ),
     );
   }
@@ -1056,7 +982,7 @@ class _PitStopMarker extends StatelessWidget {
             child: Icon(
               isRanked ? Icons.emoji_events : Icons.local_cafe,
               color: JuegaColors.darkPrimary,
-              size: 18,
+              size: AppIconSizes.sm + 2,
             ),
           ),
           Container(

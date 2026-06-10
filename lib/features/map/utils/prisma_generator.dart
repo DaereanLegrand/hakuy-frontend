@@ -4,8 +4,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../shared/models/prisma_item.dart';
 import '../../../shared/utils/projection.dart';
-import '../providers/map_data_provider.dart';
 
 class PrismaGenerator {
   PrismaGenerator._();

@@ -1,12 +1,17 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/main_shell.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/models/vgroup.dart';
 import '../providers/friends_groups_provider.dart';
-import '../models/social_models.dart';
 import 'create_group_screen.dart';
 import 'group_detail_screen.dart';
 
@@ -19,118 +24,127 @@ class GroupsTab extends ConsumerStatefulWidget {
 
 class _GroupsTabState extends ConsumerState<GroupsTab> {
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(friendsGroupsProvider.notifier).init();
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final state = ref.watch(friendsGroupsProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final muted  = isDark ? JuegaColors.darkTextMuted   : JuegaColors.lightTextMuted;
+    final l10n = AppLocalizations.of(context);
+    final friendsAsync = ref.watch(friendsGroupsProvider);
+    final colors = context.juegaColors;
+    final accent = colors.accent;
+    final muted  = colors.textMuted;
 
-    if (!state.initialized) {
-      return Center(child: CircularProgressIndicator(color: accent));
-    }
-
-    if (state.myGroups.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.groups_outlined, size: 48, color: muted),
-            const SizedBox(height: 12),
-            Text('Aún no perteneces a un equipo.', style: AppTypography.bodyMedium(muted)),
-            const SizedBox(height: 8),
-            Text('Crea o únete a un equipo y juega en mancha.',
-                style: AppTypography.bodySmall(muted)),
-            const SizedBox(height: 20),
-            GestureDetector(
-              onTap: () async {
-                await Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const CreateGroupScreen()),
-                );
-                if (mounted) {
-                  ref.read(friendsGroupsProvider.notifier).refreshAll();
-                }
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                decoration: BoxDecoration(
-                  color: accent,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text('Crear grupo', style: AppTypography.labelLarge(isDark ? JuegaColors.darkPrimary : JuegaColors.darkPrimary)),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: GestureDetector(
-                onTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const CreateGroupScreen()),
-                  );
-                  if (mounted) {
-                    ref.read(friendsGroupsProvider.notifier).refreshAll();
-                  }
-                },
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: accent.withValues(alpha: 0.3)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.add, color: accent, size: 20),
-                      const SizedBox(width: 8),
-                      Text('Crear grupo', style: AppTypography.labelLarge(accent)),
-                    ],
+    return friendsAsync.when(
+      loading: () => Center(child: CircularProgressIndicator(color: accent)),
+      error: (e, _) => Center(child: Text('Error', style: AppTypography.bodyMedium(muted))),
+      data: (state) {
+        if (state.myGroups.isEmpty) {
+          return RefreshIndicator(
+            onRefresh: () => ref.read(friendsGroupsProvider.notifier).refreshGroups(),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.5,
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.groups_outlined, size: AppIconSizes.xxl, color: muted),
+                        const SizedBox(height: AppSpacing.sm + 4),
+                        Text(l10n.noGroups, style: AppTypography.bodyMedium(muted)),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(l10n.noGroupsHint,
+                            style: AppTypography.bodySmall(muted)),
+                        const SizedBox(height: AppSpacing.lg - 4),
+                        GestureDetector(
+                          onTap: () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => const CreateGroupScreen()),
+                            );
+                            if (mounted) {
+                              ref.invalidate(friendsGroupsProvider);
+                            }
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm + 6),
+                            decoration: BoxDecoration(
+                              color: accent,
+                              borderRadius: BorderRadius.circular(AppRadius.card),
+                            ),
+                            child: Text(l10n.createTeam, style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ),
-        ),
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, MainShell.navBarInset(context)),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, i) {
-                final group = state.myGroups[i];
-                return _GroupCard(
-                  group: group,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => GroupDetailScreen(groupId: group.id, groupName: group.name),
-                      ),
+          );
+        }
+
+        return RefreshIndicator(
+          onRefresh: () => ref.read(friendsGroupsProvider.notifier).refreshGroups(),
+          child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            sliver: SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: GestureDetector(
+                  onTap: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const CreateGroupScreen()),
                     );
+                    if (mounted) {
+                      ref.invalidate(friendsGroupsProvider);
+                    }
                   },
-                );
-              },
-              childCount: state.myGroups.length,
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm + 6),
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
+                      border: Border.all(color: accent.withValues(alpha: 0.3)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.add, color: accent, size: AppIconSizes.md),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(l10n.createTeam, style: AppTypography.labelLarge(accent)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
-      ],
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, MainShell.navBarInset(context)),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, i) {
+                  final group = state.myGroups[i];
+                  return _GroupCard(
+                    group: group,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => GroupDetailScreen(groupId: group.id, groupName: group.name),
+                        ),
+                      );
+                    },
+                  );
+                },
+                childCount: state.myGroups.length,
+              ),
+            ),
+          ),
+        ],
+      ),
+        );
+      },
     );
   }
 }
@@ -143,27 +157,28 @@ class _GroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final text  = isDark ? JuegaColors.darkPrimary  : JuegaColors.lightPrimary;
-    final muted = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
+    final l10n = AppLocalizations.of(context);
+    final colors = context.juegaColors;
+    final text  = colors.primary;
+    final muted = colors.textMuted;
+    final accent = colors.accent;
 
     final roleLabel = switch (group.myRole) {
-      'group_admin' => 'Admin',
-      'co_admin' => 'Co-Admin',
-      _ => 'Member',
+      'group_admin' => l10n.roleAdmin,
+      'co_admin' => l10n.roleCoAdmin,
+      _ => l10n.roleMember,
     };
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.only(bottom: AppSpacing.sm + 4),
+        padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: (isDark ? JuegaColors.darkSurface : JuegaColors.lightSurface).withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(20),
+          color: colors.surface.withValues(alpha: 0.3),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(
-            color: (isDark ? JuegaColors.darkBorder : JuegaColors.lightBorder).withValues(alpha: 0.2),
+            color: colors.border.withValues(alpha: 0.2),
           ),
         ),
         child: Row(
@@ -172,7 +187,7 @@ class _GroupCard extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadius.card),
                 color: accent.withValues(alpha: 0.1),
                 image: group.coverUrl != null && group.coverUrl!.isNotEmpty
                     ? DecorationImage(image: CachedNetworkImageProvider(group.coverUrl!), fit: BoxFit.cover)
@@ -182,7 +197,7 @@ class _GroupCard extends StatelessWidget {
                   ? Icon(Icons.groups, color: accent, size: 28)
                   : null,
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: AppSpacing.sm + 6),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,10 +211,10 @@ class _GroupCard extends StatelessWidget {
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs + 2),
               decoration: BoxDecoration(
                 color: accent.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.sm + 4),
               ),
               child: Text(roleLabel, style: AppTypography.labelSmall(accent)),
             ),

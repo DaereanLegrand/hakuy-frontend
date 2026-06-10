@@ -4,8 +4,11 @@ import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../shared/widgets/premium_card.dart';
-import '../providers/planned_route_provider.dart';
+import '../../../shared/models/planned_route.dart';
 
 class PlannedRouteListTile extends StatelessWidget {
   final PlannedRoute route;
@@ -30,12 +33,12 @@ class PlannedRouteListTile extends StatelessWidget {
     final dateStr = DateFormat('dd MMM', 'es').format(route.createdAt);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: GestureDetector(
         onTap: onTap,
         child: PremiumCard(
-          padding: const EdgeInsets.all(16),
-          borderRadius: 16,
+          padding: const EdgeInsets.all(AppSpacing.md),
+          borderRadius: AppRadius.card,
           child: Row(
             children: [
               Container(
@@ -43,9 +46,9 @@ class PlannedRouteListTile extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: Icon(Icons.route, color: accent, size: 22),
+                child: Icon(Icons.route, color: accent, size: AppIconSizes.lg),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -60,7 +63,7 @@ class PlannedRouteListTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${route.pointCount} puntos \u2022 $dateStr',
+                      '${route.points.length} puntos \u2022 $dateStr',
                       style: AppTypography.labelSmall(muted),
                     ),
                   ],
@@ -70,8 +73,8 @@ class PlannedRouteListTile extends StatelessWidget {
                 onTap: onDelete,
                 child: Icon(Icons.delete_outline, size: 18, color: JuegaColors.error),
               ),
-              const SizedBox(width: 8),
-              Icon(Icons.chevron_right, size: 20, color: muted),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(Icons.chevron_right, size: AppIconSizes.md, color: muted),
             ],
           ),
         ),

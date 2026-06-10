@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/auth/screens/splash_screen.dart';
+import '../utils/auth_check.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
 import '../../features/map/screens/map_screen.dart';
@@ -35,7 +36,7 @@ abstract class Routes {
 final routerProvider = Provider<GoRouter>((ref) {
   final listenable = ValueNotifier<bool>(false);
 
-  ref.listen<AuthState>(authProvider, (previous, next) {
+  ref.listen(authProvider, (previous, next) {
     listenable.value = !listenable.value;
   });
 
@@ -44,19 +45,20 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: listenable,
     debugLogDiagnostics: false,
     redirect: (context, state) {
-      final authState = ref.read(authProvider);
-      final user = authState.user;
-      final isAuth = user != null && user.emailConfirmedAt != null;
-      final isLoading = authState.loading;
-
-      if (isLoading) return null;
-
+      final authAsync = ref.read(authProvider);
       final loc = state.matchedLocation;
-      final isPublicRoute =
-          loc == Routes.splash || loc == Routes.login;
 
-      if (!isAuth && !isPublicRoute) return Routes.login;
-      return null;
+      final redirect = authAsync.when(
+        data: (auth) {
+          final isAuth = isUserAuthenticated(auth.user);
+          final isPublicRoute = loc == Routes.splash || loc == Routes.login;
+          if (!isAuth && !isPublicRoute) return Routes.login;
+          return null;
+        },
+        loading: () => null,
+        error: (_, __) => Routes.login,
+      );
+      return redirect;
     },
     routes: [
       GoRoute(

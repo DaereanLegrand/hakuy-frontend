@@ -1,0 +1,1951 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_es.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('es')];
+
+  /// Application name
+  ///
+  /// In es, this message translates to:
+  /// **'Juega!'**
+  String get appName;
+
+  /// App tagline shown on splash screen
+  ///
+  /// In es, this message translates to:
+  /// **'Quema tu huella en Arequipa.'**
+  String get appTagline;
+
+  /// Foreground service notification title
+  ///
+  /// In es, this message translates to:
+  /// **'Juega'**
+  String get serviceNotificationTitle;
+
+  /// Foreground service notification content while tracking
+  ///
+  /// In es, this message translates to:
+  /// **'Registrando tu ruta...'**
+  String get serviceNotificationContent;
+
+  /// Login screen greeting in login mode
+  ///
+  /// In es, this message translates to:
+  /// **'Bienvenido de vuelta.'**
+  String get welcomeBack;
+
+  /// Login screen subtitle in signup mode
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu cuenta.'**
+  String get createAccount;
+
+  /// Email field label
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get emailLabel;
+
+  /// Email validation error
+  ///
+  /// In es, this message translates to:
+  /// **'Correo inválido'**
+  String get emailInvalid;
+
+  /// Password field label
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get passwordLabel;
+
+  /// Password minimum length validation error
+  ///
+  /// In es, this message translates to:
+  /// **'Mínimo 6 caracteres'**
+  String get passwordMinLength;
+
+  /// Password confirmation field label
+  ///
+  /// In es, this message translates to:
+  /// **'Repite la contraseña'**
+  String get confirmPasswordLabel;
+
+  /// Password mismatch validation error
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas no coinciden'**
+  String get passwordsDoNotMatch;
+
+  /// Rate limit error on signup
+  ///
+  /// In es, this message translates to:
+  /// **'Intentaste registrate recientemente, inténtalo en un par de minutos.'**
+  String get rateLimitError;
+
+  /// Invalid credentials error on login
+  ///
+  /// In es, this message translates to:
+  /// **'Las credenciales ingresadas no son válidas.'**
+  String get invalidCredentials;
+
+  /// Submit button in login mode
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
+  String get signIn;
+
+  /// Submit button in signup mode
+  ///
+  /// In es, this message translates to:
+  /// **'Registrarse'**
+  String get signUp;
+
+  /// Toggle text to switch to signup mode
+  ///
+  /// In es, this message translates to:
+  /// **'¿Sin cuenta? Regístrate'**
+  String get toggleSignUp;
+
+  /// Toggle text to switch to login mode
+  ///
+  /// In es, this message translates to:
+  /// **'¿Ya tienes cuenta? Inicia sesión'**
+  String get toggleSignIn;
+
+  /// Divider text between email form and social buttons
+  ///
+  /// In es, this message translates to:
+  /// **'o'**
+  String get orDivider;
+
+  /// Google sign-in button
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Google'**
+  String get continueWithGoogle;
+
+  /// Apple sign-in button
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Apple'**
+  String get continueWithApple;
+
+  /// OTP verification screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Verifica tu correo'**
+  String get verifyEmailTitle;
+
+  /// OTP sent message — email appended after this
+  ///
+  /// In es, this message translates to:
+  /// **'Enviamos un codigo de 6 digitos a'**
+  String get otpSentMessage;
+
+  /// OTP expiration note
+  ///
+  /// In es, this message translates to:
+  /// **'El codigo expira en 1 hora'**
+  String get otpExpiresIn;
+
+  /// Verify OTP button
+  ///
+  /// In es, this message translates to:
+  /// **'Verificar'**
+  String get verify;
+
+  /// Resend OTP button
+  ///
+  /// In es, this message translates to:
+  /// **'Reenviar codigo'**
+  String get resendCode;
+
+  /// Back to login button on OTP screen
+  ///
+  /// In es, this message translates to:
+  /// **'Volver al inicio de sesion'**
+  String get backToLogin;
+
+  /// Validation error when OTP is not 6 digits
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el codigo de 6 digitos'**
+  String get otpRequired;
+
+  /// Error shown when OTP is wrong
+  ///
+  /// In es, this message translates to:
+  /// **'El codigo es erróneo.'**
+  String get otpIncorrect;
+
+  /// Snackbar after successful resend
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo codigo enviado a tu correo'**
+  String get otpResent;
+
+  /// Warning when resend cooldown is active
+  ///
+  /// In es, this message translates to:
+  /// **'Limite de envio alcanzado.\nEspera {cooldown} e intenta de nuevo.'**
+  String otpResendLimit(String cooldown);
+
+  /// Warning when blocked due to too many wrong attempts
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Intenta de nuevo en {time}.'**
+  String otpTooManyAttempts(String time);
+
+  /// Remaining OTP attempts — {count} is the number, singular assumed
+  ///
+  /// In es, this message translates to:
+  /// **'{count} intento restante'**
+  String otpAttemptsRemaining(String count);
+
+  /// Onboarding step 1 title — activity type
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo te mueves por Arequipa?'**
+  String get onboardingStep1Title;
+
+  /// Onboarding step 1 description
+  ///
+  /// In es, this message translates to:
+  /// **'Tu actividad principal nos ayuda a personalizar tu experiencia.'**
+  String get onboardingStep1Desc;
+
+  /// Activity type option — cyclist
+  ///
+  /// In es, this message translates to:
+  /// **'Ciclista'**
+  String get activityCyclist;
+
+  /// Activity type option — runner
+  ///
+  /// In es, this message translates to:
+  /// **'Corredor'**
+  String get activityRunner;
+
+  /// Activity type option — both
+  ///
+  /// In es, this message translates to:
+  /// **'Ambos'**
+  String get activityBoth;
+
+  /// Onboarding step 2 title — theme preference
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuál es tu estilo visual?'**
+  String get onboardingStep2Title;
+
+  /// Onboarding step 2 description
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes cambiarlo cuando quieras en ajustes.'**
+  String get onboardingStep2Desc;
+
+  /// Theme option — auto
+  ///
+  /// In es, this message translates to:
+  /// **'Automático (día/noche)'**
+  String get themeAuto;
+
+  /// Theme option — light mode
+  ///
+  /// In es, this message translates to:
+  /// **'Clásico (claro)'**
+  String get themeLight;
+
+  /// Theme option — dark mode
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro (Dracula)'**
+  String get themeDark;
+
+  /// Onboarding step 3 title — privacy default
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quieres que tus rutas sean públicas?'**
+  String get onboardingStep3Title;
+
+  /// Onboarding step 3 description
+  ///
+  /// In es, this message translates to:
+  /// **'Por defecto eres invisible. Solo tú ves tus trails.'**
+  String get onboardingStep3Desc;
+
+  /// Privacy option — always private
+  ///
+  /// In es, this message translates to:
+  /// **'Privado siempre'**
+  String get privacyAlwaysPrivate;
+
+  /// Privacy option — ask every time
+  ///
+  /// In es, this message translates to:
+  /// **'Preguntarme cada vez'**
+  String get privacyAskEveryTime;
+
+  /// Privacy option — public by default
+  ///
+  /// In es, this message translates to:
+  /// **'Público por defecto'**
+  String get privacyPublicByDefault;
+
+  /// Onboarding step 4 title — time obfuscation
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuánto difuminar tus tiempos?'**
+  String get onboardingStep4Title;
+
+  /// Onboarding step 4 description
+  ///
+  /// In es, this message translates to:
+  /// **'Protege tu privacidad mostrando tiempos aproximados.'**
+  String get onboardingStep4Desc;
+
+  /// Time obfuscation option — 15 minutes
+  ///
+  /// In es, this message translates to:
+  /// **'±15 minutos'**
+  String get obfuscation15min;
+
+  /// Time obfuscation option — 30 minutes
+  ///
+  /// In es, this message translates to:
+  /// **'±30 minutos'**
+  String get obfuscation30min;
+
+  /// Time obfuscation option — 1 hour
+  ///
+  /// In es, this message translates to:
+  /// **'±1 hora'**
+  String get obfuscation1hour;
+
+  /// Next button on onboarding
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get next;
+
+  /// Finish button on last onboarding step
+  ///
+  /// In es, this message translates to:
+  /// **'¡Empezar a Jugar!'**
+  String get startPlaying;
+
+  /// Settings screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get settingsTitle;
+
+  /// Settings section — visual
+  ///
+  /// In es, this message translates to:
+  /// **'Visual'**
+  String get sectionVisual;
+
+  /// Theme setting label
+  ///
+  /// In es, this message translates to:
+  /// **'Tema'**
+  String get themeSetting;
+
+  /// Theme value — auto (for settings screen)
+  ///
+  /// In es, this message translates to:
+  /// **'Automático'**
+  String get themeAutoShort;
+
+  /// Theme preference label for light mode (settings)
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre Clásico'**
+  String get themeLightShort;
+
+  /// Theme preference label for dark mode (settings)
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre Oscuro'**
+  String get themeDarkShort;
+
+  /// Settings section — privacy
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad'**
+  String get sectionPrivacy;
+
+  /// Public routes default setting label
+  ///
+  /// In es, this message translates to:
+  /// **'Rutas públicas por defecto'**
+  String get publicRoutesDefault;
+
+  /// Disabled state value
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivado'**
+  String get disabled;
+
+  /// Time obfuscation setting label
+  ///
+  /// In es, this message translates to:
+  /// **'Difuminar tiempos'**
+  String get timeObfuscation;
+
+  /// Time obfuscation display value
+  ///
+  /// In es, this message translates to:
+  /// **'±30 min'**
+  String get timeObfuscationValue;
+
+  /// Privacy zones setting label
+  ///
+  /// In es, this message translates to:
+  /// **'Zonas de privacidad'**
+  String get privacyZones;
+
+  /// Manage button label
+  ///
+  /// In es, this message translates to:
+  /// **'Gestionar'**
+  String get manage;
+
+  /// Settings section — account
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta'**
+  String get sectionAccount;
+
+  /// Team setting label
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo'**
+  String get team;
+
+  /// No team value
+  ///
+  /// In es, this message translates to:
+  /// **'Sin equipo'**
+  String get noTeam;
+
+  /// Sign out button
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get signOut;
+
+  /// Settings section — legal
+  ///
+  /// In es, this message translates to:
+  /// **'Legal'**
+  String get sectionLegal;
+
+  /// Terms of use link
+  ///
+  /// In es, this message translates to:
+  /// **'Términos de uso'**
+  String get termsOfUse;
+
+  /// Privacy policy link
+  ///
+  /// In es, this message translates to:
+  /// **'Política de privacidad'**
+  String get privacyPolicy;
+
+  /// Settings section — debug
+  ///
+  /// In es, this message translates to:
+  /// **'Depuración'**
+  String get sectionDebug;
+
+  /// Debug log setting label
+  ///
+  /// In es, this message translates to:
+  /// **'Registro de depuración'**
+  String get debugLog;
+
+  /// View action label
+  ///
+  /// In es, this message translates to:
+  /// **'Ver'**
+  String get view;
+
+  /// Version and location footer
+  ///
+  /// In es, this message translates to:
+  /// **'Juega! v1.0.1 — Arequipa, Perú 🦅'**
+  String get versionFooter;
+
+  /// Default display name fallback
+  ///
+  /// In es, this message translates to:
+  /// **'Jugador'**
+  String get profileDefaultName;
+
+  /// Activity type label — bike
+  ///
+  /// In es, this message translates to:
+  /// **'Ciclista'**
+  String get activityBike;
+
+  /// Activity type label — run
+  ///
+  /// In es, this message translates to:
+  /// **'Corredor'**
+  String get activityRun;
+
+  /// Activity type label — both sports
+  ///
+  /// In es, this message translates to:
+  /// **'Multideporte'**
+  String get activityMulti;
+
+  /// Stat card label — monthly distance
+  ///
+  /// In es, this message translates to:
+  /// **'km / mes'**
+  String get statsKmPerMonth;
+
+  /// Stat card label — prisma shards
+  ///
+  /// In es, this message translates to:
+  /// **'Shards'**
+  String get statsShards;
+
+  /// Stat card label — total rides
+  ///
+  /// In es, this message translates to:
+  /// **'Carreras'**
+  String get statsRides;
+
+  /// Section title for prisma gallery
+  ///
+  /// In es, this message translates to:
+  /// **'Colección de Prismas'**
+  String get prismaCollection;
+
+  /// Prisma collection progress text
+  ///
+  /// In es, this message translates to:
+  /// **'0 / 24'**
+  String get prismaProgress;
+
+  /// Empty state — no prismas collected
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes prismas'**
+  String get noPrismasYet;
+
+  /// Empty state hint — how to get prismas
+  ///
+  /// In es, this message translates to:
+  /// **'Completa carreras para descubrirlos en el mapa.'**
+  String get noPrismasHint;
+
+  /// Section title for planned routes
+  ///
+  /// In es, this message translates to:
+  /// **'Rutas creadas'**
+  String get plannedRoutes;
+
+  /// Empty state — no planned routes
+  ///
+  /// In es, this message translates to:
+  /// **'Sin rutas planificadas'**
+  String get noPlannedRoutes;
+
+  /// Empty state hint — how to create routes
+  ///
+  /// In es, this message translates to:
+  /// **'Planifica tus rutas con anticipación\npara tenerlas siempre a mano.'**
+  String get noPlannedRoutesHint;
+
+  /// Section title for recent rides
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad reciente'**
+  String get recentActivity;
+
+  /// Empty state — no recent rides
+  ///
+  /// In es, this message translates to:
+  /// **'Sin actividad reciente'**
+  String get noRecentActivity;
+
+  /// Empty state hint for recent activity
+  ///
+  /// In es, this message translates to:
+  /// **'Tus próximas carreras aparecerán aquí.'**
+  String get noRecentActivityHint;
+
+  /// Edit display name dialog title
+  ///
+  /// In es, this message translates to:
+  /// **'Editar nombre'**
+  String get editName;
+
+  /// Hint text for display name input
+  ///
+  /// In es, this message translates to:
+  /// **'Tu nombre de jugador'**
+  String get yourPlayerName;
+
+  /// Cancel button text
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancel;
+
+  /// Save button text
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get save;
+
+  /// Error when avatar image can't be read
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer la imagen.'**
+  String get imageReadError;
+
+  /// Error when avatar upload fails
+  ///
+  /// In es, this message translates to:
+  /// **'Error al cambiar avatar: {error}'**
+  String avatarUploadError(String error);
+
+  /// Delete planned route dialog title
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar ruta'**
+  String get deleteRoute;
+
+  /// Delete confirmation — {name} is route name
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar \"{name}\"?'**
+  String confirmDeleteRoute(String name);
+
+  /// Success snackbar after deleting route
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta eliminada'**
+  String get routeDeleted;
+
+  /// Error when route deletion fails
+  ///
+  /// In es, this message translates to:
+  /// **'Error al eliminar la ruta'**
+  String get routeDeleteError;
+
+  /// Profile subtitle with activity and rank
+  ///
+  /// In es, this message translates to:
+  /// **'{activityLabel} • Rango V'**
+  String profileRank(String activityLabel);
+
+  /// Screen title — creating new route
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva ruta'**
+  String get newRoute;
+
+  /// Screen title — editing route
+  ///
+  /// In es, this message translates to:
+  /// **'Editar ruta'**
+  String get editRoute;
+
+  /// Validation error when saving route with insufficient points
+  ///
+  /// In es, this message translates to:
+  /// **'Necesitas al menos un punto de inicio y de fin'**
+  String get routeNeedsStartEnd;
+
+  /// Default route name when empty
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta sin nombre'**
+  String get unnamedRoute;
+
+  /// Success snackbar after saving route
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta guardada'**
+  String get routeSaved;
+
+  /// Error when saving route fails
+  ///
+  /// In es, this message translates to:
+  /// **'Error al guardar la ruta'**
+  String get routeSaveError;
+
+  /// Save dialog title when creating route
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar ruta'**
+  String get saveRoute;
+
+  /// Hint for route name field
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la ruta'**
+  String get routeName;
+
+  /// Hint for description field
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción (opcional)'**
+  String get descriptionOptional;
+
+  /// Instruction title when no points placed
+  ///
+  /// In es, this message translates to:
+  /// **'Toca el mapa para agregar puntos'**
+  String get tapMapToAddPoints;
+
+  /// Instructions for route editor
+  ///
+  /// In es, this message translates to:
+  /// **'Primer toque = punto de inicio\nToques siguientes = waypoints\nPresiona \"Finalizar\" para el punto final'**
+  String get routeInstructions;
+
+  /// Undo button
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer'**
+  String get undo;
+
+  /// Set end point button (when not end)
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizar'**
+  String get setEnd;
+
+  /// End point marker label
+  ///
+  /// In es, this message translates to:
+  /// **'Fin'**
+  String get endPoint;
+
+  /// Save dialog title when editing existing route
+  ///
+  /// In es, this message translates to:
+  /// **'Editar ruta'**
+  String get editRouteTitle;
+
+  /// Default ride name when missing in detail sheet
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta sin nombre'**
+  String get unnamedRide;
+
+  /// Stat label — distance
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia'**
+  String get statDistance;
+
+  /// Stat label — duration
+  ///
+  /// In es, this message translates to:
+  /// **'Duración'**
+  String get statDuration;
+
+  /// Stat label — average speed
+  ///
+  /// In es, this message translates to:
+  /// **'Vel. media'**
+  String get statAvgSpeed;
+
+  /// Stat label — maximum speed
+  ///
+  /// In es, this message translates to:
+  /// **'Vel. máxima'**
+  String get statMaxSpeed;
+
+  /// Stat label — elevation gain
+  ///
+  /// In es, this message translates to:
+  /// **'Elevación'**
+  String get statElevation;
+
+  /// Stat label — beast mode
+  ///
+  /// In es, this message translates to:
+  /// **'Modo bestia'**
+  String get statBeastMode;
+
+  /// Yes (beast mode triggered)
+  ///
+  /// In es, this message translates to:
+  /// **'Sí'**
+  String get yes;
+
+  /// No (beast mode not triggered)
+  ///
+  /// In es, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// Edit button
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get edit;
+
+  /// Delete button
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get delete;
+
+  /// Delete ride confirmation dialog title
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar ruta?'**
+  String get confirmDeleteRide;
+
+  /// Delete permanent warning text
+  ///
+  /// In es, this message translates to:
+  /// **'Se eliminará permanentemente.'**
+  String get deletePermanentWarning;
+
+  /// Close button
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get close;
+
+  /// Retry button
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get retry;
+
+  /// Not found message when ride data is null
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta no encontrada'**
+  String get rideNotFound;
+
+  /// Dialog title for editing ride name/description
+  ///
+  /// In es, this message translates to:
+  /// **'Editar ruta'**
+  String get editRideTitle;
+
+  /// Hint for ride name in edit dialog
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get rideName;
+
+  /// Hint for ride description in edit dialog
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get rideDescription;
+
+  /// Altitude stat label in tracking HUD
+  ///
+  /// In es, this message translates to:
+  /// **'ALTITUD'**
+  String get altitude;
+
+  /// Speed unit label
+  ///
+  /// In es, this message translates to:
+  /// **'KM/H'**
+  String get speedUnit;
+
+  /// Distance stat label in tracking HUD
+  ///
+  /// In es, this message translates to:
+  /// **'DISTANCIA'**
+  String get distance;
+
+  /// Slope stat label in tracking HUD
+  ///
+  /// In es, this message translates to:
+  /// **'PENDIENTE'**
+  String get slope;
+
+  /// Intensity stat label in tracking HUD
+  ///
+  /// In es, this message translates to:
+  /// **'INTENSIDAD'**
+  String get intensity;
+
+  /// Stop button text while ride is saving
+  ///
+  /// In es, this message translates to:
+  /// **'FINALIZANDO...'**
+  String get finishing;
+
+  /// Finish ride button text
+  ///
+  /// In es, this message translates to:
+  /// **'FINALIZAR RUTA'**
+  String get finishRoute;
+
+  /// Retry button in caps
+  ///
+  /// In es, this message translates to:
+  /// **'REINTENTAR'**
+  String get retryLabel;
+
+  /// Empty state when no ride data
+  ///
+  /// In es, this message translates to:
+  /// **'No hay ruta para mostrar'**
+  String get noRideToShow;
+
+  /// Go back button
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get goBack;
+
+  /// Ride summary screen title
+  ///
+  /// In es, this message translates to:
+  /// **'¡RUTA COMPLETADA!'**
+  String get rideCompleted;
+
+  /// Hint for ride name field
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la ruta (opcional)'**
+  String get rideNameOptional;
+
+  /// Hint for ride description field
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción (opcional)'**
+  String get rideDescOptional;
+
+  /// Photos section title
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos'**
+  String get photos;
+
+  /// Add photos button
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir'**
+  String get add;
+
+  /// Uploading indicator text
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo fotos...'**
+  String get uploadingPhotos;
+
+  /// Publish ride button (public)
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar'**
+  String get publish;
+
+  /// Save ride privately button
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar para mí'**
+  String get saveForMe;
+
+  /// Discard ride button
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get discard;
+
+  /// Discard confirmation dialog title
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar ruta?'**
+  String get confirmDiscardRide;
+
+  /// Discard permanent warning
+  ///
+  /// In es, this message translates to:
+  /// **'La ruta se eliminará permanentemente y no se podrá recuperar.'**
+  String get discardWarning;
+
+  /// GPS stream error
+  ///
+  /// In es, this message translates to:
+  /// **'Error del GPS: {error}'**
+  String gpsError(String error);
+
+  /// Error when tracking fails to start
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo iniciar el seguimiento: {error}'**
+  String trackingStartError(String error);
+
+  /// Error when publishing ride fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo publicar la ruta: {error}'**
+  String ridePublishError(String error);
+
+  /// Error when saving private ride fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la ruta: {error}'**
+  String rideSaveError(String error);
+
+  /// Privacy zones screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Zonas de privacidad'**
+  String get privacyZonesTitle;
+
+  /// Snackbar when location permission denied
+  ///
+  /// In es, this message translates to:
+  /// **'Se necesita acceso a la ubicación'**
+  String get locationRequired;
+
+  /// Snackbar when GPS fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo obtener la ubicación'**
+  String get locationFetchError;
+
+  /// Default name for new privacy zone
+  ///
+  /// In es, this message translates to:
+  /// **'Mi zona'**
+  String get defaultZoneName;
+
+  /// Dialog title for creating zone
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva zona de privacidad'**
+  String get newZoneTitle;
+
+  /// Zone name field label
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get zoneName;
+
+  /// Zone radius field label
+  ///
+  /// In es, this message translates to:
+  /// **'Radio (metros)'**
+  String get radiusMeters;
+
+  /// Meter abbreviation
+  ///
+  /// In es, this message translates to:
+  /// **'m'**
+  String get meterSuffix;
+
+  /// Success snackbar after creating zone
+  ///
+  /// In es, this message translates to:
+  /// **'Zona de privacidad creada'**
+  String get zoneCreated;
+
+  /// Error when zone creation fails
+  ///
+  /// In es, this message translates to:
+  /// **'Error al crear la zona'**
+  String get zoneCreateError;
+
+  /// Empty state title for privacy zones
+  ///
+  /// In es, this message translates to:
+  /// **'Sin zonas de privacidad'**
+  String get noZones;
+
+  /// Empty state description for privacy zones
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega zonas alrededor de tu casa, trabajo\no cualquier lugar sensible para ocultar\ntus rutas del mapa público.'**
+  String get noZonesHint;
+
+  /// Floating action button
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar zona'**
+  String get addZone;
+
+  /// Delete zone confirmation dialog title
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar zona'**
+  String get deleteZone;
+
+  /// Delete zone confirmation — {name} is zone name
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar \"{name}\"?\nLos segmentos de ruta en esta zona volverán a ser visibles en el mapa público.'**
+  String confirmDeleteZone(String name);
+
+  /// Success snackbar after deleting zone
+  ///
+  /// In es, this message translates to:
+  /// **'Zona eliminada'**
+  String get zoneDeleted;
+
+  /// Error when zone deletion fails
+  ///
+  /// In es, this message translates to:
+  /// **'Error al eliminar la zona'**
+  String get zoneDeleteError;
+
+  /// Empty state for debug log
+  ///
+  /// In es, this message translates to:
+  /// **'No hay registros todavía.'**
+  String get noLogs;
+
+  /// Snackbar after copying log
+  ///
+  /// In es, this message translates to:
+  /// **'Registro copiado al portapapeles'**
+  String get logCopied;
+
+  /// Export error
+  ///
+  /// In es, this message translates to:
+  /// **'Error al exportar: {error}'**
+  String logExportError(String error);
+
+  /// Clear log dialog title
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar registro'**
+  String get clearLog;
+
+  /// Clear log confirmation text
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar todo el historial de depuración?'**
+  String get confirmClearLog;
+
+  /// Text shown after log cleared
+  ///
+  /// In es, this message translates to:
+  /// **'Registro limpiado.'**
+  String get logCleared;
+
+  /// Error when clearing log fails
+  ///
+  /// In es, this message translates to:
+  /// **'Error al limpiar: {error}'**
+  String logClearError(String error);
+
+  /// Debug log screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Registro de depuración'**
+  String get debugLogTitle;
+
+  /// Export button tooltip
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar'**
+  String get exportLog;
+
+  /// Clear button tooltip
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar'**
+  String get clear;
+
+  /// EULA screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Términos de Uso'**
+  String get eulaTitle;
+
+  /// Error when EULA fails to load
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar los términos de uso.'**
+  String get eulaLoadError;
+
+  /// Privacy policy screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Política de Privacidad'**
+  String get privacyPolicyTitle;
+
+  /// Error when privacy policy fails to load
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar la política de privacidad.'**
+  String get privacyPolicyLoadError;
+
+  /// Feed screen header title
+  ///
+  /// In es, this message translates to:
+  /// **'Juega!'**
+  String get feedTitle;
+
+  /// Feed screen subtitle
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad de la comunidad'**
+  String get feedSubtitle;
+
+  /// Feed tab label
+  ///
+  /// In es, this message translates to:
+  /// **'Feed'**
+  String get tabFeed;
+
+  /// Friends tab label
+  ///
+  /// In es, this message translates to:
+  /// **'Amigos'**
+  String get tabFriends;
+
+  /// Groups tab label
+  ///
+  /// In es, this message translates to:
+  /// **'Equipos'**
+  String get tabGroups;
+
+  /// Empty state for feed
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay actividad'**
+  String get noActivity;
+
+  /// Feed error state
+  ///
+  /// In es, this message translates to:
+  /// **'Error: {error}'**
+  String feedError(String error);
+
+  /// Fallback display name
+  ///
+  /// In es, this message translates to:
+  /// **'Anónimo'**
+  String get anonymous;
+
+  /// Time ago format — days
+  ///
+  /// In es, this message translates to:
+  /// **'Hace {d} d'**
+  String timeAgoDays(String d);
+
+  /// Time ago format — hours
+  ///
+  /// In es, this message translates to:
+  /// **'Hace {h} h'**
+  String timeAgoHours(String h);
+
+  /// Time ago format — minutes
+  ///
+  /// In es, this message translates to:
+  /// **'Hace {m} m'**
+  String timeAgoMinutes(String m);
+
+  /// Time ago format — just now
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora'**
+  String get timeAgoNow;
+
+  /// Button on prisma earned feed item
+  ///
+  /// In es, this message translates to:
+  /// **'Ver Prisma'**
+  String get viewPrisma;
+
+  /// Action tile — search users
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar'**
+  String get search;
+
+  /// Action tile — friend requests
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitudes'**
+  String get requests;
+
+  /// Action tile — blocked users
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueados'**
+  String get blocked;
+
+  /// Empty state for friends list
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes amigos'**
+  String get noFriends;
+
+  /// Hint to find friends
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre de usuario y enviar solicitud'**
+  String get noFriendsHint;
+
+  /// Default user display name fallback
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario'**
+  String get user;
+
+  /// Remove friend action
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar amigo'**
+  String get removeFriend;
+
+  /// Empty state for groups
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no perteneces a un equipo.'**
+  String get noGroups;
+
+  /// Hint to create/join group
+  ///
+  /// In es, this message translates to:
+  /// **'Crea o únete a un equipo y juega en mancha.'**
+  String get noGroupsHint;
+
+  /// Create team button
+  ///
+  /// In es, this message translates to:
+  /// **'Crear equipo'**
+  String get createTeam;
+
+  /// Group admin role label
+  ///
+  /// In es, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
+
+  /// Co-admin role label
+  ///
+  /// In es, this message translates to:
+  /// **'Co-Admin'**
+  String get roleCoAdmin;
+
+  /// Member role label (English in current codebase)
+  ///
+  /// In es, this message translates to:
+  /// **'Member'**
+  String get roleMember;
+
+  /// Search screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar amigos'**
+  String get searchFriends;
+
+  /// Search field hint
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el nombre de usuario...'**
+  String get searchHint;
+
+  /// Empty search results
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún usuario encontrado'**
+  String get noUsersFound;
+
+  /// Send friend request button
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar'**
+  String get addFriend;
+
+  /// Pending friend request status
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente'**
+  String get pendingStatus;
+
+  /// Accepted friend status
+  ///
+  /// In es, this message translates to:
+  /// **'Amigos'**
+  String get friendsStatus;
+
+  /// Blocked user status
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueados'**
+  String get blockedStatus;
+
+  /// Invite screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Invitar miembros'**
+  String get inviteMembers;
+
+  /// Invite button with selected count
+  ///
+  /// In es, this message translates to:
+  /// **'Invita ({count})'**
+  String inviteButton(String count);
+
+  /// Requests screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitudes'**
+  String get requestsTitle;
+
+  /// Received friend requests tab
+  ///
+  /// In es, this message translates to:
+  /// **'Recibidas'**
+  String get tabReceived;
+
+  /// Sent friend requests tab
+  ///
+  /// In es, this message translates to:
+  /// **'Enviadas'**
+  String get tabSent;
+
+  /// Group invitations tab
+  ///
+  /// In es, this message translates to:
+  /// **'Invitaciones'**
+  String get tabInvitations;
+
+  /// Empty state for received requests
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes solicitudes pendientes'**
+  String get noPendingRequests;
+
+  /// Empty state for sent requests
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes solicitudes enviadas'**
+  String get noSentRequests;
+
+  /// Empty state for group invites
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes invitaciones'**
+  String get noInvitations;
+
+  /// Pending status label with ellipsis
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente...'**
+  String get pendingDot;
+
+  /// Blocked users screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Usuarios bloqueados'**
+  String get blockedUsersTitle;
+
+  /// Empty state for blocked users
+  ///
+  /// In es, this message translates to:
+  /// **'No hay usuarios bloqueados'**
+  String get noBlockedUsers;
+
+  /// Unblock user button
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear'**
+  String get unblock;
+
+  /// Label when users are already friends
+  ///
+  /// In es, this message translates to:
+  /// **'Ya son amigos'**
+  String get alreadyFriends;
+
+  /// Block user action in menu
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear'**
+  String get blockUser;
+
+  /// Send friend request on public profile
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar amigo'**
+  String get addFriendLabel;
+
+  /// User not found on public profile
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario no encontrado'**
+  String get userNotFound;
+
+  /// Leave team confirmation dialog title
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dejar equipo?'**
+  String get confirmLeaveTeam;
+
+  /// Leave team confirmation — {name} is team name
+  ///
+  /// In es, this message translates to:
+  /// **'¿Estás seguro quieres dejar el equipo: {name}?'**
+  String confirmLeaveTeamMsg(String name);
+
+  /// Leave team action
+  ///
+  /// In es, this message translates to:
+  /// **'Dejar equipo'**
+  String get leaveTeam;
+
+  /// Leave button
+  ///
+  /// In es, this message translates to:
+  /// **'Dejar'**
+  String get leave;
+
+  /// Status for invited group members
+  ///
+  /// In es, this message translates to:
+  /// **'Invitado'**
+  String get invitedStatus;
+
+  /// Kick member action
+  ///
+  /// In es, this message translates to:
+  /// **'Botar'**
+  String get kickMember;
+
+  /// Demote co-admin to member
+  ///
+  /// In es, this message translates to:
+  /// **'Convertir a miembro'**
+  String get demoteToMember;
+
+  /// Promote member to co-admin
+  ///
+  /// In es, this message translates to:
+  /// **'Promover a co-admin'**
+  String get promoteToCoAdmin;
+
+  /// Transfer admin role action
+  ///
+  /// In es, this message translates to:
+  /// **'Transferir admin'**
+  String get transferAdmin;
+
+  /// Team name field label
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del equipo'**
+  String get teamName;
+
+  /// Leaderboard screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Rankings'**
+  String get leaderboardTitle;
+
+  /// Leaderboard speed category
+  ///
+  /// In es, this message translates to:
+  /// **'Velocidad'**
+  String get categorySpeed;
+
+  /// Leaderboard distance category
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia'**
+  String get categoryDistance;
+
+  /// Leaderboard score category
+  ///
+  /// In es, this message translates to:
+  /// **'Puntaje'**
+  String get categoryScore;
+
+  /// Empty leaderboard state
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay rankings este mes'**
+  String get noRankings;
+
+  /// Leaderboard error state
+  ///
+  /// In es, this message translates to:
+  /// **'Error: {error}'**
+  String leaderboardError(String error);
+
+  /// Speed unit in leaderboard
+  ///
+  /// In es, this message translates to:
+  /// **'km/h'**
+  String get unitSpeed;
+
+  /// Distance unit in leaderboard
+  ///
+  /// In es, this message translates to:
+  /// **'km'**
+  String get unitDistance;
+
+  /// Score unit in leaderboard
+  ///
+  /// In es, this message translates to:
+  /// **'pts'**
+  String get unitScore;
+
+  /// Month name
+  ///
+  /// In es, this message translates to:
+  /// **'Enero'**
+  String get monthJanuary;
+
+  /// Month name
+  ///
+  /// In es, this message translates to:
+  /// **'Febrero'**
+  String get monthFebruary;
+
+  /// Month name
+  ///
+  /// In es, this message translates to:
+  /// **'Marzo'**
+  String get monthMarch;
+
+  /// Month name
+  ///
+  /// In es, this message translates to:
+  /// **'Abril'**
+  String get monthApril;
+
+  /// Month name
+  ///
+  /// In es, this message translates to:
+  /// **'Mayo'**
+  String get monthMay;
+
+  /// Month name
+  ///
+  /// In es, this message translates to:
+  /// **'Junio'**
+  String get monthJune;
+
+  /// Month name
+  ///
+  /// In es, this message translates to:
+  /// **'Julio'**
+  String get monthJuly;
+
+  /// Month name
+  ///
+  /// In es, this message translates to:
+  /// **'Agosto'**
+  String get monthAugust;
+
+  /// Month name
+  ///
+  /// In es, this message translates to:
+  /// **'Septiembre'**
+  String get monthSeptember;
+
+  /// Month name
+  ///
+  /// In es, this message translates to:
+  /// **'Octubre'**
+  String get monthOctober;
+
+  /// Month name
+  ///
+  /// In es, this message translates to:
+  /// **'Noviembre'**
+  String get monthNovember;
+
+  /// Month name
+  ///
+  /// In es, this message translates to:
+  /// **'Diciembre'**
+  String get monthDecember;
+
+  /// Dialog title for seed loading error
+  ///
+  /// In es, this message translates to:
+  /// **'Error'**
+  String get seedErrorTitle;
+
+  /// Dialog content for seed error
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los shards. Error interno.'**
+  String get seedErrorMessage;
+
+  /// Acknowledge button
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get understood;
+
+  /// Recovery dialog title — paused ride
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta pausada'**
+  String get recoveryPaused;
+
+  /// Recovery dialog title — in-progress ride
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta en progreso'**
+  String get recoveryInProgress;
+
+  /// Recovery dialog content — paused
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes una ruta pausada. ¿Quieres continuarla?'**
+  String get recoveryPausedMsg;
+
+  /// Recovery dialog content — not finished
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes una ruta que no se terminó. ¿Quieres continuarla?'**
+  String get recoveryInProgressMsg;
+
+  /// Continue button
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get continueAction;
+
+  /// Dialog title — location denied
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso a ubicación requerido'**
+  String get locationRequiredTitle;
+
+  /// Dialog content — location denied
+  ///
+  /// In es, this message translates to:
+  /// **'Para registrar rutas necesitamos acceso a tu ubicación. Ve a Configuración para habilitarlo.'**
+  String get locationRequiredMsg;
+
+  /// Open settings button
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a Configuración'**
+  String get openSettings;
+
+  /// Dialog title — background location
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación en segundo plano'**
+  String get backgroundLocationTitle;
+
+  /// Dialog content — background location
+  ///
+  /// In es, this message translates to:
+  /// **'Para registrar rutas cuando la app está en segundo plano, necesitamos acceso a ubicación siempre. Ve a Configuración para cambiarlo.'**
+  String get backgroundLocationMsg;
+
+  /// Beast mode badge indicator
+  ///
+  /// In es, this message translates to:
+  /// **'⚡ BEAST'**
+  String get beastBadge;
+
+  /// Prisma rarity — gold
+  ///
+  /// In es, this message translates to:
+  /// **'Oro'**
+  String get prismaGold;
+
+  /// Prisma rarity — silver
+  ///
+  /// In es, this message translates to:
+  /// **'Plata'**
+  String get prismaSilver;
+
+  /// Prisma rarity — bronze
+  ///
+  /// In es, this message translates to:
+  /// **'Bronce'**
+  String get prismaBronze;
+
+  /// Prisma status — on cooldown/collected
+  ///
+  /// In es, this message translates to:
+  /// **'Ya recolectado'**
+  String get prismaCollected;
+
+  /// Prisma status — available
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible para recolectar'**
+  String get prismaAvailable;
+
+  /// Distance label in prisma sheet
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia:'**
+  String get distanceLabel;
+
+  /// Cooldown remaining label
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible en:'**
+  String get availableIn;
+
+  /// Ranked pit stop label
+  ///
+  /// In es, this message translates to:
+  /// **'Pit Stop Competitivo'**
+  String get pitStopCompetitive;
+
+  /// Casual pit stop label
+  ///
+  /// In es, this message translates to:
+  /// **'Pit Stop Casual'**
+  String get pitStopCasual;
+
+  /// Challenge description label in pit stop sheet
+  ///
+  /// In es, this message translates to:
+  /// **'Desafío:'**
+  String get challengeLabel;
+
+  /// Pit stop radius — {radius} is dynamic integer
+  ///
+  /// In es, this message translates to:
+  /// **'Radio: {radius} m'**
+  String radiusLabel(String radius);
+
+  /// Map screen HUD header
+  ///
+  /// In es, this message translates to:
+  /// **'Juega!'**
+  String get mapHudTitle;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['es'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'es':
+      return AppLocalizationsEs();
+  }
+
+  throw FlutterError(
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
+}

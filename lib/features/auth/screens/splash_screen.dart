@@ -3,13 +3,16 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_durations.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/auth_check.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../tracking/providers/recovery_provider.dart';
+import '../../../core/constants/supabase_schema.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -31,11 +34,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _navigate() async {
-    await Future.delayed(const Duration(milliseconds: 2200));
+    await Future.delayed(AppDurations.splash);
     if (!mounted) return;
 
     final user = SupabaseConfig.currentUser;
-    if (user == null || user.emailConfirmedAt == null) {
+    if (!isUserAuthenticated(user)) {
       if (user != null) {
         await SupabaseConfig.client.auth.signOut();
       }
@@ -44,16 +47,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       return;
     }
 
+    if (user == null) {
+      if (!mounted) return;
+      context.go(Routes.login);
+      return;
+    }
+
     try {
       final profile = await SupabaseConfig.client
-          .from('profiles')
-          .select('onboarding_complete')
-          .eq('id', user.id)
+          .from(SupabaseSchema.profiles)
+          .select(SupabaseSchema.colOnboardingComplete)
+          .eq(SupabaseSchema.colId, user.id)
           .single();
       if (!mounted) return;
-      final done = (profile['onboarding_complete'] as bool?) ?? false;
+      final done = (profile[SupabaseSchema.colOnboardingComplete] as bool?) ?? false;
 
-      // Check for active ride via local SharedPreferences flag
       if (done) {
         final hasActive = await TrackingNotifier.hasActiveRide();
         if (hasActive && mounted) {
@@ -71,40 +79,34 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final text   = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
+    final colors = context.juegaColors;
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: colors.background,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Logo mark — animated geometric diamond
-            _LogoMark(color: accent)
+            _LogoMark(color: colors.accent)
                 .animate()
-                .scale(begin: const Offset(0.4, 0.4), duration: 800.ms, curve: Curves.easeOutBack)
-                .fadeIn(duration: 600.ms),
+                .scale(begin: const Offset(0.4, 0.4), duration: AppDurations.slow + 300.ms, curve: Curves.easeOutBack)
+                .fadeIn(duration: AppDurations.slow + 100.ms),
 
             const SizedBox(height: 28),
 
             Text(
               AppConstants.appName,
-              style: AppTypography.displayLarge(text),
+              style: AppTypography.displayLarge(colors.primary),
             )
                 .animate(delay: 400.ms)
-                .slideY(begin: 0.3, duration: 600.ms, curve: Curves.easeOut)
+                .slideY(begin: 0.3, duration: AppDurations.slow + 100.ms, curve: Curves.easeOut)
                 .fadeIn(duration: 500.ms),
 
             const SizedBox(height: 8),
 
             Text(
               AppConstants.appTagline,
-              style: AppTypography.bodyMedium(
-                isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted,
-              ),
+              style: AppTypography.bodyMedium(colors.textMuted),
             )
                 .animate(delay: 700.ms)
                 .fadeIn(duration: 500.ms),
@@ -148,7 +150,6 @@ class _DiamondPainter extends CustomPainter {
     final cx = size.width / 2;
     final cy = size.height / 2;
 
-    // Outer diamond
     final outer = Path()
       ..moveTo(cx, 0)
       ..lineTo(size.width, cy)
@@ -156,7 +157,6 @@ class _DiamondPainter extends CustomPainter {
       ..lineTo(0, cy)
       ..close();
 
-    // Inner diamond (rotated 45°)
     final inner = Path()
       ..moveTo(cx, cy * 0.45)
       ..lineTo(cx * 1.55, cy)
@@ -168,7 +168,6 @@ class _DiamondPainter extends CustomPainter {
     canvas.drawPath(outer, paint);
     canvas.drawPath(inner, paint..color = color.withValues(alpha: 0.6));
 
-    // Center dot
     canvas.drawCircle(
       Offset(cx, cy),
       3,

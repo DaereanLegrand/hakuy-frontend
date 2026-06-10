@@ -3,220 +3,206 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/errors/app_error.dart';
+import '../../../core/extensions/error_mapper.dart';
+import '../../../shared/models/profile.dart';
+import '../../../shared/models/ride_item.dart';
+import '../../../shared/models/ride_stats.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../auth/providers/auth_provider.dart';
+import 'package:juega/core/constants/supabase_schema.dart';
 
-// [PROF-001] RideStats — aggregated ride statistics for a user.
-class RideStats {
-  final int totalRides;
-  final double totalDistanceM;
-
-  const RideStats({this.totalRides = 0, this.totalDistanceM = 0});
-}
-
-// [PROF-002] ProfileState — holds the user's profile data, ride stats, ride list, and loading/error state.
-class ProfileState {
-  final Map<String, dynamic>? profile;
+// [PROF-002]
+class ProfileScreenData {
+  final Profile profile;
   final RideStats rideStats;
-  final List<Map<String, dynamic>> rides;
-  final bool loading;
-  final String? error;
+  final List<RideItem> rides;
 
-  const ProfileState({
-    this.profile,
+  const ProfileScreenData({
+    required this.profile,
     this.rideStats = const RideStats(),
     this.rides = const [],
-    this.loading = false,
-    this.error,
   });
 
-  ProfileState copyWith({
-    Map<String, dynamic>? profile,
+  ProfileScreenData copyWith({
+    Profile? profile,
     RideStats? rideStats,
-    List<Map<String, dynamic>>? rides,
-    bool? loading,
-    String? error,
+    List<RideItem>? rides,
   }) =>
-      ProfileState(
+      ProfileScreenData(
         profile: profile ?? this.profile,
         rideStats: rideStats ?? this.rideStats,
         rides: rides ?? this.rides,
-        loading: loading ?? this.loading,
-        error: error,
       );
 }
 
-// [PROF-003] ProfileNotifier — manages profile CRUD, ride stats, and avatar upload.
-class ProfileNotifier extends StateNotifier<ProfileState> {
-  ProfileNotifier(this._ref) : super(const ProfileState());
-
-  final Ref _ref;
-
-  // [PROF-004] fetchProfile — loads the current user's profile from Supabase.
-  Future<void> fetchProfile() async {
-    final user = _ref.read(currentUserProvider);
-    if (user == null) return;
-
-    state = state.copyWith(loading: true);
-    try {
-      final res = await SupabaseConfig.client
-          .from('profiles')
-          .select()
-          .eq('id', user.id)
-          .single();
-      final profile = res as Map<String, dynamic>?;
-      if (profile != null && profile['avatar_url'] != null) {
-        profile['avatar_url'] = SupabaseConfig.normalizeStorageUrl(profile['avatar_url'] as String?);
-      }
-      state = state.copyWith(profile: profile, loading: false);
-    } catch (e) {
-      state = state.copyWith(loading: false, error: e.toString());
-    }
-  }
-
-  // [PROF-005] incrementLocalShards — optimistically adds shards to the local profile state.
-  /// Called after prisma collection to update the counter without a full DB re-fetch.
-  void incrementLocalShards(int amount) {
-    final current = (state.profile?['prisma_shards'] as num?)?.toInt() ?? 0;
-    state = state.copyWith(
-      profile: {...?state.profile, 'prisma_shards': current + amount},
+// [PROF-003]
+class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
+  @override
+  Future<ProfileScreenData> build() async {
+    final user = ref.watch(currentUserProvider);
+    if (user == null) throw const UnauthorizedError();
+    final results = await Future.wait([
+      _fetchProfile(user.id),
+      _fetchRideStats(user.id),
+    ]);
+    return ProfileScreenData(
+      profile: results[0] as Profile,
+      rideStats: results[1] as RideStats,
     );
   }
 
-  // [PROF-006] updateProfile — persists profile updates to Supabase and merges locally.
+  Future<Profile> _fetchProfile(String userId) async {
+    final res = await SupabaseConfig.client
+        .from(SupabaseSchema.profiles)
+        .select()
+        .eq(SupabaseSchema.colId, userId)
+        .single();
+    final profile = Profile.fromJson(res);
+    if (profile.avatarUrl != null) {
+      return profile.copyWith(
+        avatarUrl: SupabaseConfig.normalizeStorageUrl(profile.avatarUrl!),
+      );
+    }
+    return profile;
+  }
+
+  Future<RideStats> _fetchRideStats(String userId) async {
+    final res = await SupabaseConfig.client
+        .from(SupabaseSchema.rides)
+        .select('${SupabaseSchema.colId}, ${SupabaseSchema.colName}, ${SupabaseSchema.colDistanceM}, ${SupabaseSchema.colDurationS}, ${SupabaseSchema.colAvgSpeedKmh}, ${SupabaseSchema.colMaxSpeedKmh}, ${SupabaseSchema.colElevationGainM}, ${SupabaseSchema.colStartedAt}, ${SupabaseSchema.colIsPublic}, ${SupabaseSchema.colBeastModeTriggered}, ${SupabaseSchema.colDescription}')
+        .eq(SupabaseSchema.colUserId, userId)
+        .order(SupabaseSchema.colStartedAt, ascending: false)
+        .limit(20);
+
+    final countRes = await SupabaseConfig.client
+        .from(SupabaseSchema.rides)
+        .select(SupabaseSchema.colId)
+        .eq(SupabaseSchema.colUserId, userId);
+
+    final rows = res as List<dynamic>? ?? [];
+    final typed = rows.map((r) => RideItem.fromJson(r as Map<String, dynamic>)).toList();
+    final totalRides = (countRes as List<dynamic>?)?.length ?? typed.length;
+    final totalDistanceM = typed.fold<double>(
+      0.0,
+      (sum, r) => sum + r.distanceM,
+    );
+
+    return RideStats(totalRides: totalRides, totalDistanceM: totalDistanceM);
+  }
+
+  // [PROF-005]
+  void incrementLocalShards(int amount) {
+    final current = state.valueOrNull;
+    if (current == null) return;
+    state = AsyncData(
+      current.copyWith(
+        profile: current.profile.copyWith(
+          prismaShards: current.profile.prismaShards + amount,
+        ),
+      ),
+    );
+  }
+
+  // [PROF-006]
   Future<void> updateProfile(Map<String, dynamic> updates) async {
-    final user = _ref.read(currentUserProvider);
+    final user = ref.read(currentUserProvider);
     if (user == null) return;
-
-    state = state.copyWith(loading: true);
-    try {
+    final current = state.valueOrNull;
+    if (current == null) return;
+    state = AsyncLoading<ProfileScreenData>().copyWithPrevious(state);
+    state = await AsyncValue.guard(() async {
       await SupabaseConfig.client
-          .from('profiles')
+          .from(SupabaseSchema.profiles)
           .update(updates)
-          .eq('id', user.id);
-      state = state.copyWith(
-        profile: {...?state.profile, ...updates},
-        loading: false,
+          .eq(SupabaseSchema.colId, user.id);
+      final updatedProfile = current.profile.copyWith(
+        displayName: updates[SupabaseSchema.colDisplayName] as String?,
+        avatarUrl: updates[SupabaseSchema.colAvatarUrl] as String?,
+        activityType: updates[SupabaseSchema.colActivityType] as String? ?? current.profile.activityType,
+        themePreference: updates[SupabaseSchema.colThemePreference] as String? ?? current.profile.themePreference,
+        isPublicByDefault: updates[SupabaseSchema.colIsPublicByDefault] as String? ?? current.profile.isPublicByDefault,
+        timeObfuscationMinutes: updates[SupabaseSchema.colTimeObfuscationMinutes] as int? ?? current.profile.timeObfuscationMinutes,
+        onboardingComplete: updates[SupabaseSchema.colOnboardingComplete] as bool? ?? current.profile.onboardingComplete,
       );
-    } catch (e) {
-      state = state.copyWith(loading: false, error: e.toString());
-    }
+      return current.copyWith(profile: updatedProfile);
+    });
   }
 
-  // [PROF-007] fetchRideStats — aggregates ride statistics and fetches user ride list.
+  // [PROF-007]
   Future<void> fetchRideStats() async {
-    final user = _ref.read(currentUserProvider);
+    final user = ref.read(currentUserProvider);
     if (user == null) return;
-
+    final current = state.valueOrNull;
+    if (current == null) return;
     try {
-      // Fetch recent rides for display (limited to 20)
-      final res = await SupabaseConfig.client
-          .from('rides')
-          .select('id, name, distance_m, duration_s, avg_speed_kmh, max_speed_kmh, '
-              'elevation_gain_m, started_at, is_public, beast_mode_triggered, description')
-          .eq('user_id', user.id)
-          .order('started_at', ascending: false)
-          .limit(20);
-
-      // Fetch actual total ride count (no limit on the count query)
-      final countRes = await SupabaseConfig.client
-          .from('rides')
-          .select('id')
-          .eq('user_id', user.id);
-
-      final rows = res as List<dynamic>? ?? [];
-      final typed = rows.map((r) => r as Map<String, dynamic>).toList();
-      final totalRides = (countRes as List<dynamic>?)?.length ?? typed.length;
-      final totalDistanceM = typed.fold<double>(
-        0.0,
-        (sum, r) => sum + ((r['distance_m'] as num?)?.toDouble() ?? 0.0),
-      );
-
-      state = state.copyWith(
-        rideStats: RideStats(totalRides: totalRides, totalDistanceM: totalDistanceM),
-        rides: typed,
-      );
-    } catch (_) {
-      // Silently fail — ride stats are non-critical
-    }
+      final rideStats = await _fetchRideStats(user.id);
+      state = AsyncData(current.copyWith(rideStats: rideStats));
+    } catch (_) {}
   }
 
-  // [PROF-008] deleteRide — deletes a ride, its feed entry, and refreshes the list.
+  // [PROF-008]
   Future<void> deleteRide(String rideId) async {
-    final user = _ref.read(currentUserProvider);
+    final user = ref.read(currentUserProvider);
     if (user == null) return;
-
     try {
       await SupabaseConfig.client
-          .from('social_feed')
+          .from(SupabaseSchema.socialFeed)
           .delete()
           .filter('payload->>ride_id', 'eq', rideId);
-
       await SupabaseConfig.client
-          .from('rides')
+          .from(SupabaseSchema.rides)
           .delete()
-          .eq('id', rideId)
-          .eq('user_id', user.id);
+          .eq(SupabaseSchema.colId, rideId)
+          .eq(SupabaseSchema.colUserId, user.id);
       await fetchRideStats();
     } catch (e) {
-      state = state.copyWith(error: e.toString());
+      state = AsyncError(e.toAppError(), StackTrace.current);
     }
   }
 
-  // [PROF-009] updateRideMetadata — updates name and description for a ride.
+  // [PROF-009]
   Future<void> updateRideMetadata(String rideId, String name, String description) async {
-    final user = _ref.read(currentUserProvider);
+    final user = ref.read(currentUserProvider);
     if (user == null) return;
-
     try {
       await SupabaseConfig.client
-          .from('rides')
-          .update({'name': name, 'description': description})
-          .eq('id', rideId)
-          .eq('user_id', user.id);
+          .from(SupabaseSchema.rides)
+          .update({SupabaseSchema.colName: name, SupabaseSchema.colDescription: description})
+          .eq(SupabaseSchema.colId, rideId)
+          .eq(SupabaseSchema.colUserId, user.id);
       await fetchRideStats();
     } catch (e) {
-      state = state.copyWith(error: e.toString());
+      state = AsyncError(e.toAppError(), StackTrace.current);
     }
   }
 
-  // [PROF-010] uploadAvatar — uploads a profile picture to Supabase Storage.
+  // [PROF-010]
   Future<void> uploadAvatar(String fileName, Uint8List bytes) async {
-    final user = _ref.read(currentUserProvider);
+    final user = ref.read(currentUserProvider);
     if (user == null) return;
-
-    state = state.copyWith(loading: true);
-    try {
+    final current = state.valueOrNull;
+    if (current == null) return;
+    state = AsyncLoading<ProfileScreenData>().copyWithPrevious(state);
+    state = await AsyncValue.guard(() async {
       final path = '${user.id}/$fileName';
       await SupabaseConfig.client.storage
-          .from('avatars')
-          .uploadBinary(
-            path,
-            bytes,
-            fileOptions: const FileOptions(upsert: true),
-          );
-
-      final rawUrl = SupabaseConfig.client.storage
-          .from('avatars')
-          .getPublicUrl(path);
+          .from(SupabaseSchema.bucketAvatars)
+          .uploadBinary(path, bytes, fileOptions: const FileOptions(upsert: true));
+      final rawUrl = SupabaseConfig.client.storage.from(SupabaseSchema.bucketAvatars).getPublicUrl(path);
       final publicUrl = SupabaseConfig.normalizeStorageUrl(rawUrl);
-
       await SupabaseConfig.client
-          .from('profiles')
-          .update({'avatar_url': publicUrl})
-          .eq('id', user.id);
-
-      state = state.copyWith(
-        profile: {...?state.profile, 'avatar_url': publicUrl},
-        loading: false,
+          .from(SupabaseSchema.profiles)
+          .update({SupabaseSchema.colAvatarUrl: publicUrl})
+          .eq(SupabaseSchema.colId, user.id);
+      return current.copyWith(
+        profile: current.profile.copyWith(avatarUrl: publicUrl),
       );
-    } catch (e) {
-      state = state.copyWith(loading: false, error: e.toString());
-    }
+    });
   }
 }
 
-// [PROF-011] profileProvider — Riverpod provider for profile state.
-final profileProvider = StateNotifierProvider<ProfileNotifier, ProfileState>(
-  (ref) => ProfileNotifier(ref),
+// [PROF-011]
+final profileProvider = AsyncNotifierProvider<ProfileNotifier, ProfileScreenData>(
+  ProfileNotifier.new,
 );

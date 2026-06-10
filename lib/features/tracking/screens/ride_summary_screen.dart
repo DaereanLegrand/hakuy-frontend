@@ -4,16 +4,24 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
+import '../../../core/extensions/error_mapper.dart';
+import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_durations.dart';
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/premium_card.dart';
+import '../../../shared/widgets/juega_alert_dialog.dart';
+import '../../../shared/widgets/juega_error_banner.dart';
 import '../../profile/widgets/ride_detail_sheet.dart';
 import '../engine/tracking_engine.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../../social/providers/social_feed_provider.dart';
 
-// [TRACK-027] RideSummaryScreen — post-ride summary with name/description fields, photo picker, stats grid, error banner, and three actions: publish, save private, or discard.
 class RideSummaryScreen extends ConsumerStatefulWidget {
   const RideSummaryScreen({super.key});
 
@@ -28,11 +36,6 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   String? _error;
   List<({String name, Uint8List bytes})> _photos = [];
   bool _uploadingPhotos = false;
-
-  @override
-  void initState() {
-    super.initState();
-  }
 
   @override
   void dispose() {
@@ -72,11 +75,11 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
     final err = ref.read(trackingProvider).error;
     if (err != null) {
-      setState(() { _saving = false; _uploadingPhotos = false; _error = err; });
+      setState(() { _saving = false; _uploadingPhotos = false; _error = err.toAppError().message; });
       return;
     }
 
-    ref.read(socialFeedProvider.notifier).fetchFeed(refresh: true);
+    ref.invalidate(socialFeedProvider);
     ref.read(profileProvider.notifier).fetchRideStats();
 
     if (mounted) context.pop();
@@ -92,7 +95,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
     final err = ref.read(trackingProvider).error;
     if (err != null) {
-      setState(() { _saving = false; _uploadingPhotos = false; _error = err; });
+      setState(() { _saving = false; _uploadingPhotos = false; _error = err.toAppError().message; });
       return;
     }
 
@@ -106,28 +109,14 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   }
 
   Future<void> _confirmDiscard() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: JuegaColors.darkSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('¿Descartar ruta?',
-          style: AppTypography.headlineSmall(JuegaColors.darkPrimary)),
-        content: Text('La ruta se eliminará permanentemente y no se podrá recuperar.',
-          style: AppTypography.bodyMedium(JuegaColors.darkTextMuted)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancelar',
-              style: AppTypography.labelMedium(JuegaColors.darkTextMuted)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Descartar',
-              style: AppTypography.labelMedium(JuegaColors.error)),
-          ),
-        ],
-      ),
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await JuegaAlertDialog.show(
+      context,
+      title: l10n.confirmDiscardRide,
+      message: l10n.discardWarning,
+      cancelText: l10n.cancel,
+      confirmText: l10n.discard,
+      isDestructive: true,
     );
 
     if (confirmed == true) {
@@ -137,31 +126,24 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(trackingProvider);
-    final ride = state.lastRide;
-
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg     = isDark ? JuegaColors.darkBackground : JuegaColors.lightBackground;
-    final accent = isDark ? JuegaColors.darkAccentBright : JuegaColors.lightAccent;
-    final text   = isDark ? JuegaColors.darkPrimary : JuegaColors.lightPrimary;
-    final muted  = isDark ? JuegaColors.darkTextMuted : JuegaColors.lightTextMuted;
+    final colors = context.juegaColors;
+    final trackingAsync = ref.watch(trackingProvider);
+    final ride = trackingAsync.whenOrNull(data: (s) => s.lastRide);
+    final l10n  = AppLocalizations.of(context);
 
     if (ride == null) {
       return Scaffold(
-        backgroundColor: bg,
+        backgroundColor: colors.background,
         body: SafeArea(
           child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('No hay ruta para mostrar', style: AppTypography.bodyLarge(muted)),
-                const SizedBox(height: 24),
+                Text(l10n.noRideToShow, style: AppTypography.bodyLarge(colors.textMuted)),
+                const SizedBox(height: AppSpacing.lg),
                 _ActionButton(
-                  label: 'Volver',
-                  icon: Icons.arrow_back,
-                  color: accent,
-                  filled: true,
-                  loading: false,
+                  label: l10n.goBack, icon: Icons.arrow_back,
+                  color: colors.accent, filled: true, loading: false,
                   onTap: () => context.pop(),
                 ),
               ],
@@ -172,86 +154,80 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     }
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 32),
           child: Column(
             children: [
-              Text('¡RUTA COMPLETADA!',
-                style: AppTypography.displayMedium(accent),
+              Text(l10n.rideCompleted,
+                style: AppTypography.displayMedium(colors.accent),
                 textAlign: TextAlign.center,
               ).animate().fadeIn().slideY(begin: -0.1),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.lg),
 
-              // ── Name Field ────────────────────────────────
               PremiumCard(
-                padding: const EdgeInsets.all(4),
-                borderRadius: 20,
+                padding: const EdgeInsets.all(AppSpacing.xs),
+                borderRadius: AppRadius.xl,
                 child: TextField(
-                  controller: _nameController,
-                  maxLength: 100,
-                  style: AppTypography.bodyLarge(text),
+                  controller: _nameController, maxLength: 100,
+                  style: AppTypography.bodyLarge(colors.primary),
                   decoration: InputDecoration(
-                    hintText: 'Nombre de la ruta (opcional)',
-                    hintStyle: AppTypography.bodyMedium(muted),
-                    counterStyle: AppTypography.labelSmall(muted),
+                    hintText: l10n.rideNameOptional,
+                    hintStyle: AppTypography.bodyMedium(colors.textMuted),
+                    counterStyle: AppTypography.labelSmall(colors.textMuted),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 14),
                   ),
                 ),
               ).animate(delay: 100.ms).fadeIn().slideY(begin: 0.1),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.sm + 4),
 
-              // ── Description Field ─────────────────────────
               PremiumCard(
-                padding: const EdgeInsets.all(4),
-                borderRadius: 20,
+                padding: const EdgeInsets.all(AppSpacing.xs),
+                borderRadius: AppRadius.xl,
                 child: TextField(
-                  controller: _descController,
-                  maxLength: 250,
-                  maxLines: 3,
-                  style: AppTypography.bodyMedium(text),
+                  controller: _descController, maxLength: 250, maxLines: 3,
+                  style: AppTypography.bodyMedium(colors.primary),
                   decoration: InputDecoration(
-                    hintText: 'Descripción (opcional)',
-                    hintStyle: AppTypography.bodyMedium(muted),
-                    counterStyle: AppTypography.labelSmall(muted),
+                    hintText: l10n.rideDescOptional,
+                    hintStyle: AppTypography.bodyMedium(colors.textMuted),
+                    counterStyle: AppTypography.labelSmall(colors.textMuted),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 4),
                   ),
                 ),
               ).animate(delay: 200.ms).fadeIn().slideY(begin: 0.1),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.sm + 4),
 
-              // ── Photos Section ────────────────────────────
               PremiumCard(
-                padding: const EdgeInsets.all(16),
-                borderRadius: 20,
+                padding: const EdgeInsets.all(AppSpacing.md),
+                borderRadius: AppRadius.xl,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.photo_library_outlined, color: accent, size: 20),
-                        const SizedBox(width: 8),
-                        Text('Fotos', style: AppTypography.labelMedium(accent)),
+                        Icon(Icons.photo_library_outlined, color: colors.accent, size: AppIconSizes.md),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(l10n.photos, style: AppTypography.labelMedium(colors.accent)),
                         const Spacer(),
                         GestureDetector(
                           onTap: _pickPhotos,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: AppSpacing.sm),
                             decoration: BoxDecoration(
-                              border: Border.all(color: accent.withValues(alpha: 0.4)),
+                              border: Border.all(color: colors.accent.withValues(alpha: 0.4)),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.add_photo_alternate_outlined, color: accent, size: 16),
+                                Icon(Icons.add_photo_alternate_outlined, color: colors.accent, size: AppIconSizes.md - 4),
                                 const SizedBox(width: 6),
-                                Text('Añadir', style: AppTypography.labelSmall(accent)),
+                                Text(l10n.add, style: AppTypography.labelSmall(colors.accent)),
                               ],
                             ),
                           ),
@@ -259,23 +235,19 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                       ],
                     ),
                     if (_photos.isNotEmpty) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.sm + 4),
                       SizedBox(
                         height: 80,
                         child: ListView.builder(
                           scrollDirection: Axis.horizontal,
                           itemCount: _photos.length,
                           itemBuilder: (_, i) => Padding(
-                            padding: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.only(right: AppSpacing.sm),
                             child: Stack(
                               children: [
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(10),
-                                  child: Image.memory(
-                                    _photos[i].bytes,
-                                    width: 80, height: 80,
-                                    fit: BoxFit.cover,
-                                  ),
+                                  child: Image.memory(_photos[i].bytes, width: 80, height: 80, fit: BoxFit.cover),
                                 ),
                                 Positioned(
                                   top: 2, right: 2,
@@ -284,8 +256,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                                     child: Container(
                                       width: 22, height: 22,
                                       decoration: BoxDecoration(
-                                        color: JuegaColors.error,
-                                        shape: BoxShape.circle,
+                                        color: JuegaColors.error, shape: BoxShape.circle,
                                       ),
                                       child: const Icon(Icons.close, size: 14, color: JuegaColors.darkPrimary),
                                     ),
@@ -298,15 +269,15 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                       ),
                     ],
                     if (_uploadingPhotos) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       Row(
                         children: [
                           SizedBox(
                             width: 14, height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: accent),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: colors.accent),
                           ),
-                          const SizedBox(width: 8),
-                          Text('Subiendo fotos...', style: AppTypography.bodySmall(muted)),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(l10n.uploadingPhotos, style: AppTypography.bodySmall(colors.textMuted)),
                         ],
                       ),
                     ],
@@ -314,70 +285,36 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                 ),
               ).animate(delay: 250.ms).fadeIn().slideY(begin: 0.1),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.lg),
 
-              // ── Stats Grid ───────────────────────────────
               PremiumCard(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 borderRadius: 32,
                 child: RideStatsDisplay(
                   distanceMeters: ride.distanceMeters,
                   durationSeconds: ride.durationSeconds,
-                  avgSpeedKmh: ride.avgSpeedKmh,
-                  maxSpeedKmh: ride.maxSpeedKmh,
+                  avgSpeedKmh: ride.avgSpeedKmh, maxSpeedKmh: ride.maxSpeedKmh,
                   elevationGainM: ride.elevationGainM,
                   beastModeTriggered: ride.beastModeTriggered,
-                  accent: accent, text: text, muted: muted,
+                  accent: colors.accent, text: colors.primary, muted: colors.textMuted,
                 ),
               ).animate(delay: 300.ms).fadeIn().slideY(begin: 0.2),
 
               const SizedBox(height: 32),
 
-              // ── Error Banner ─────────────────────────────
               if (_error != null) ...[
-                PremiumCard(
-                  padding: const EdgeInsets.all(16),
-                  borderRadius: 16,
-                  child: Row(
-                    children: [
-                      Icon(Icons.warning_amber_rounded, color: JuegaColors.warning),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(_error!, style: AppTypography.bodySmall(JuegaColors.warning)),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
+                JuegaErrorBanner(message: _error!),
+                const SizedBox(height: AppSpacing.lg),
               ],
 
-              // ── Action Buttons ───────────────────────────
-              _ActionButton(
-                label: 'Publicar',
-                icon: Icons.public,
-                color: accent,
-                filled: true,
-                loading: _saving,
-                onTap: _saving ? null : _publish,
-              ),
-              const SizedBox(height: 12),
-              _ActionButton(
-                label: 'Guardar para mí',
-                icon: Icons.lock_outline,
-                color: muted,
-                filled: false,
-                loading: false,
-                onTap: _saving ? null : _savePrivate,
-              ),
-              const SizedBox(height: 12),
-              _ActionButton(
-                label: 'Descartar',
-                icon: Icons.delete_outline,
-                color: JuegaColors.error,
-                filled: false,
-                loading: false,
-                onTap: _saving ? null : _confirmDiscard,
-              ),
+              _ActionButton(label: l10n.publish, icon: Icons.public,
+                color: colors.accent, filled: true, loading: _saving, onTap: _saving ? null : _publish),
+              const SizedBox(height: AppSpacing.sm + 4),
+              _ActionButton(label: l10n.saveForMe, icon: Icons.lock_outline,
+                color: colors.textMuted, filled: false, loading: false, onTap: _saving ? null : _savePrivate),
+              const SizedBox(height: AppSpacing.sm + 4),
+              _ActionButton(label: l10n.discard, icon: Icons.delete_outline,
+                color: JuegaColors.error, filled: false, loading: false, onTap: _saving ? null : _confirmDiscard),
             ],
           ),
         ),
@@ -395,12 +332,8 @@ class _ActionButton extends StatelessWidget {
   final VoidCallback? onTap;
 
   const _ActionButton({
-    required this.label,
-    required this.icon,
-    required this.color,
-    required this.filled,
-    required this.loading,
-    this.onTap,
+    required this.label, required this.icon, required this.color,
+    required this.filled, required this.loading, this.onTap,
   });
 
   @override
@@ -411,8 +344,8 @@ class _ActionButton extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
-          color: filled ? color : JuegaColors.transparent,
-          borderRadius: BorderRadius.circular(16),
+          color: filled ? color : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(color: color, width: filled ? 0 : 1.5),
         ),
         child: Center(
@@ -422,20 +355,16 @@ class _ActionButton extends StatelessWidget {
               if (loading) ...[
                 SizedBox(
                   width: 18, height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-              color: filled ? JuegaColors.darkPrimary : color,
-            ),
-          ).animate(onPlay: (c) => c.repeat()).rotate(duration: 1.seconds),
-          const SizedBox(width: 12),
-        ] else ...[
-          Icon(icon, color: filled ? JuegaColors.darkPrimary : color, size: 20),
+                  child: CircularProgressIndicator(strokeWidth: 2,
+                    color: filled ? JuegaColors.darkPrimary : color,
+                  ),
+                ).animate(onPlay: (c) => c.repeat()).rotate(duration: AppDurations.shimmer),
+                const SizedBox(width: AppSpacing.sm + 4),
+              ] else ...[
+                Icon(icon, color: filled ? JuegaColors.darkPrimary : color, size: AppIconSizes.md),
                 const SizedBox(width: 10),
               ],
-              Text(
-                label,
-                style: AppTypography.labelLarge(filled ? JuegaColors.darkPrimary : color),
-              ),
+              Text(label, style: AppTypography.labelLarge(filled ? JuegaColors.darkPrimary : color)),
             ],
           ),
         ),

@@ -77,3 +77,26 @@ android {
 flutter {
     source = "../.."
 }
+
+// ── Workaround: strip dev-only integration_test from GeneratedPluginRegistrant ──
+// Flutter's `flutter pub get` generates GeneratedPluginRegistrant.java listing all
+// plugins including dev dependencies. The integration_test plugin's native code
+// is excluded from release builds by the Flutter Gradle Plugin, but the registrant
+// still references it, causing a compilation error.
+// https://github.com/flutter/flutter/issues/56591
+tasks.whenTaskAdded {
+    if (name.startsWith("compileRelease") && name.endsWith("WithJavac")) {
+        doFirst {
+            val registrant = file("src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java")
+            if (registrant.exists()) {
+                val cleaned = registrant.readText().replace(
+                    Regex(
+                        """\s*try \{\s*flutterEngine\.getPlugins\(\)\.add\(new dev\.flutter\.plugins\.integration_test\.IntegrationTestPlugin\(\)\);\s*\} catch \(Exception e\) \{\s*Log\.e\(TAG, "Error registering plugin integration_test, dev\.flutter\.plugins\.integration_test\.IntegrationTestPlugin", e\);\s*\}"""
+                    ),
+                    ""
+                )
+                registrant.writeText(cleaned)
+            }
+        }
+    }
+}

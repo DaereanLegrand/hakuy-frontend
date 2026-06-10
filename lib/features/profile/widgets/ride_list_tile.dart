@@ -4,11 +4,15 @@ import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/design_tokens/app_radius.dart';
+import '../../../core/design_tokens/app_icons.dart';
+import '../../../shared/models/ride_item.dart';
 import '../../../shared/widgets/premium_card.dart';
+import 'package:juega/generated/l10n/app_localizations.dart';
 
-/// A compact card for displaying a ride in a list.
 class RideListTile extends StatelessWidget {
-  final Map<String, dynamic> ride;
+  final RideItem ride;
   final Color accent;
   final Color text;
   final Color muted;
@@ -25,36 +29,36 @@ class RideListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final distM = (ride['distance_m'] as num?)?.toDouble() ?? 0;
-    final durS = (ride['duration_s'] as num?)?.toInt() ?? 0;
-    final started = ride['started_at'] as String?;
-    final isPub = (ride['is_public'] as bool?) ?? false;
-    final name = ride['name'] as String?;
-    final beast = (ride['beast_mode_triggered'] as bool?) ?? false;
+    final l10n = AppLocalizations.of(context);
+    final distM = ride.distanceM;
+    final durS = ride.durationS;
+    final started = ride.startedAt;
+    final isPub = ride.isPublic;
+    final name = ride.name;
+    final beast = ride.beastModeTriggered;
 
     final distKm = distM / 1000;
     final durMin = durS ~/ 60;
     final durStr = '$durMin min';
     String dateStr = '';
     if (started != null) {
-      final dt = DateTime.parse(started);
-      dateStr = DateFormat('dd MMM', 'es').format(dt);
+      dateStr = DateFormat('dd MMM', 'es').format(started);
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: GestureDetector(
         onTap: onTap,
         child: PremiumCard(
-          padding: const EdgeInsets.all(16),
-          borderRadius: 16,
+          padding: const EdgeInsets.all(AppSpacing.md),
+          borderRadius: AppRadius.card,
           child: Row(
             children: [
               Container(
                 width: 44, height: 44,
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(
                   beast ? Icons.local_fire_department : Icons.directions_bike,
@@ -67,7 +71,7 @@ class RideListTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name ?? 'Ruta sin nombre',
+                    Text(name ?? l10n.unnamedRide,
                       style: AppTypography.bodyLarge(text),
                       maxLines: 1, overflow: TextOverflow.ellipsis),
                     const SizedBox(height: 2),
@@ -76,9 +80,9 @@ class RideListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(isPub ? Icons.public : Icons.lock_outline, size: 16, color: muted),
-              const SizedBox(width: 8),
-              Icon(Icons.chevron_right, size: 20, color: muted),
+              Icon(isPub ? Icons.public : Icons.lock_outline, size: AppIconSizes.md, color: muted),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(Icons.chevron_right, size: AppIconSizes.md, color: muted),
             ],
           ),
         ),

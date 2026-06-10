@@ -1,12 +1,8 @@
-.PHONY: build dev install clean supabase-start supabase-stop supabase-status supabase-reset
-
-export PATH := /opt/homebrew/opt/ruby/bin:$(PATH)
+.PHONY: build dev install clean supabase-start supabase-stop supabase-status supabase-reset test-unit test-backend test-integration test-all
 
 APP_NAME := juega
 APK := build/app/outputs/flutter-apk/app-release.apk
 AAB := build/app/outputs/bundle/release/app-release.aab
-IPA_ADHOC := build/ios/ipa/juega-adhoc.ipa
-IPA_RELEASE := build/ios/ipa/juega-release.ipa
 
 NO_PUB ?= true
 TARGET ?=
@@ -30,23 +26,7 @@ build:
 		exit 1; \
 	fi
 	@set -a; . ./supabase/.env.local; set +a; \
-	if [ "$(TARGET)" = "ios-adhoc" ]; then \
-		set -a; . ./fastlane/.env; set +a; \
-		./bin/fastlane ios adhoc_local && \
-		echo "✅  IPA: $(IPA_ADHOC)"; \
-	elif [ "$(TARGET)" = "ios-adhoc-tf" ]; then \
-		set -a; . ./fastlane/.env; set +a; \
-		./bin/fastlane ios adhoc_testflight && \
-		echo "✅  IPA: $(IPA_ADHOC)"; \
-	elif [ "$(TARGET)" = "ios-release" ]; then \
-		set -a; . ./fastlane/.env; set +a; \
-		./bin/fastlane ios release_local && \
-		echo "✅  IPA: $(IPA_RELEASE)"; \
-	elif [ "$(TARGET)" = "ios-release-asc" ]; then \
-		set -a; . ./fastlane/.env; set +a; \
-		./bin/fastlane ios release_appstore && \
-		echo "✅  IPA: $(IPA_RELEASE)"; \
-	elif [ "$(PROD)" = "true" ]; then \
+	if [ "$(PROD)" = "true" ]; then \
 		flutter build appbundle $(PUB_FLAG) \
 			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
 			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" && \
@@ -75,14 +55,6 @@ dev:
 		else \
 			flutter run $(PUB_FLAG) $(DART_DEFINES); \
 		fi; \
-	elif [ "$(TARGET)" = "ios" ]; then \
-		DEVICE=$$(idevice_id -l | head -1); \
-		if [ -z "$$DEVICE" ]; then \
-			echo "❌  No iOS device connected."; \
-			exit 1; \
-		fi; \
-		echo "📱  Running on device: $$DEVICE"; \
-		flutter run $(PUB_FLAG) -d "$$DEVICE" $(DART_DEFINES); \
 	elif [ -n "$(TARGET)" ]; then \
 		flutter run $(PUB_FLAG) -d "$(TARGET)" $(DART_DEFINES); \
 	else \
@@ -92,25 +64,7 @@ dev:
 # ── Install ───────────────────────────────────────────────────────────────────
 
 install:
-	@	if [ "$(TARGET)" = "ios-adhoc" ] || [ "$(TARGET)" = "ios-adhoc-tf" ]; then \
-		IPAF="$(IPA_ADHOC)"; \
-	elif [ "$(TARGET)" = "ios-release" ] || [ "$(TARGET)" = "ios-release-asc" ]; then \
-		IPAF="$(IPA_RELEASE)"; \
-	fi; \
-	if [ -n "$${IPAF:-}" ]; then \
-		if [ ! -f "$$IPAF" ]; then \
-			echo "❌  IPA not found at $$IPAF. Run 'make build TARGET=$(TARGET)' first."; \
-			exit 1; \
-		fi; \
-		DEVICE=$$(idevice_id -l | head -1); \
-		if [ -z "$$DEVICE" ]; then \
-			echo "❌  No iOS device connected."; \
-			exit 1; \
-		fi; \
-		echo "📱  Installing to device: $$DEVICE"; \
-		ideviceinstaller -u "$$DEVICE" install "$$IPAF" && \
-		echo "✅  Installed $$IPAF to device"; \
-	elif [ "$(TARGET)" = "waydroid" ]; then \
+	@if [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
 		adb connect "$$IP:5555" && adb -s "$$IP:5555" install -r $(APK); \
 	elif [ "$(TARGET)" = "android" ]; then \
@@ -160,3 +114,32 @@ supabase-status:
 
 supabase-reset:
 	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) supabase db reset
+
+# ── Tests ──────────────────────────────────────────────────────────────────
+
+test-unit:
+	flutter test test/
+
+test-backend:
+	@for f in test/opt-*.sh; do \
+		echo "━━━ Running $$f ━━━"; \
+		bash "$$f" || exit 1; \
+	done
+
+test-integration:
+	@if [ "$(TARGET)" = "waydroid" ]; then \
+		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
+		adb connect "$$IP:5555"; \
+		flutter test integration_test/ -d "$$IP:5555"; \
+	elif [ "$(TARGET)" = "android" ]; then \
+		DEV=$$(adb devices | grep -o 'emulator-[0-9]*' | head -1); \
+		if [ -n "$$DEV" ]; then \
+			flutter test integration_test/ -d "$$DEV"; \
+		else \
+			flutter test integration_test/; \
+		fi; \
+	else \
+		flutter test integration_test/; \
+	fi
+
+test-all: test-unit test-backend test-integration
