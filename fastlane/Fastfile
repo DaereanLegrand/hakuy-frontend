@@ -16,7 +16,10 @@ platform :ios do
       issuer_id: ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"],
       key_filepath: ENV["APP_STORE_CONNECT_API_KEY_KEY_FILEPATH"]
     )
-    upload_to_testflight(api_key: api_key)
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: "build/ios/ipa/juega-adhoc.ipa"
+    )
   end
 
   desc "Build app-store IPA locally (no upload)"
