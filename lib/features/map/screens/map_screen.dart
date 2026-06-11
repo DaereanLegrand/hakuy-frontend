@@ -157,6 +157,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _mapController.move(cached, AppConstants.defaultMapZoom);
       });
+      // Seed may already be loaded (cached from previous session) — generate
+      // prismas immediately from cached position instead of waiting for GPS fix
+      final seed = ref.read(dailySeedProvider).whenOrNull(data: (s) => s);
+      if (seed != null) {
+        _log.info('_loadCachedPosition: refreshing prismas from cached position');
+        ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(cached, seed);
+      } else {
+        _log.info('_loadCachedPosition: seed not yet loaded, deferred');
+      }
     }
   }
 
