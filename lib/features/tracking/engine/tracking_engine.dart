@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image/image.dart' as img;
@@ -96,6 +97,13 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         desiredAccuracy: tl.DesiredAccuracy.high,
         distanceFilter: AppConstants.minDistanceFilterMeters.toDouble(),
         filter: const tl.LocationFilter(useKalmanFilter: true),
+      ),
+      ios: tl.IosConfig(
+        activityType: tl.LocationActivityType.fitness,
+        showsBackgroundLocationIndicator: true,
+        pausesLocationUpdatesAutomatically: false,
+        locationAuthorizationRequest: tl.LocationAuthorizationRequest.always,
+        preventSuspend: true,
       ),
       motion: const tl.MotionConfig(
         disableMotionActivityUpdates: true,
@@ -256,6 +264,14 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
           ));
         }
       });
+
+      // Start background service to keep Dart isolate alive when locked
+      try {
+        await FlutterBackgroundService().startService();
+        _log.sync('startTracking() — background service started');
+      } catch (e) {
+        _log.warn('Background service start failed (tracking continues): $e');
+      }
 
       _startEmitTimer();
       _log.sync('startTracking() — all streams started successfully');
@@ -455,6 +471,14 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     // Clear local in-progress flag
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(SharedPrefsKeys.trackingInProgress, false);
+
+    // Stop background service
+    try {
+      FlutterBackgroundService().invoke('stop');
+      _log.sync('stopTracking() — background service stopped');
+    } catch (e) {
+      _log.warn('Background service stop failed: $e');
+    }
 
     _log.info('Stopped, lastRide=${state.valueOrNull?.lastRide != null ? "present" : "null"}');
   }
