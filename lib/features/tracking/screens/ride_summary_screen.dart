@@ -17,6 +17,8 @@ import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/juega_alert_dialog.dart';
 import '../../../shared/widgets/juega_error_banner.dart';
+import '../../../shared/services/reverse_geocode_service.dart';
+import '../../../shared/models/ride_summary.dart';
 import '../../profile/widgets/ride_detail_sheet.dart';
 import '../engine/tracking_engine.dart';
 import '../../profile/providers/profile_provider.dart';
@@ -38,11 +40,115 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   List<({String name, Uint8List bytes})> _photos = [];
   bool _uploadingPhotos = false;
 
+  bool _autoSaving = false;
+  String? _autoSaveError;
+  bool _initDone = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _initAutoSave());
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
     _descController.dispose();
     super.dispose();
+  }
+
+  Future<void> _initAutoSave() async {
+    if (_initDone) return;
+    _initDone = true;
+
+    final profileAsync = ref.read(profileProvider);
+    final profile = profileAsync.valueOrNull;
+    if (profile == null) return;
+
+    final privacyDefault = profile.profile.isPublicByDefault;
+    final ride = ref.read(trackingProvider).valueOrNull?.lastRide;
+    if (ride == null) return;
+
+    final lat = ride.points.isNotEmpty ? ride.points.first.latitude : null;
+    final lng = ride.points.isNotEmpty ? ride.points.first.longitude : null;
+    final title = lat != null && lng != null
+        ? await _generateAutoTitle(ride, lat, lng)
+        : _generateSimpleTitle(ride);
+
+    if (privacyDefault == 'ask_every_time') {
+      _nameController.text = title;
+      return;
+    }
+
+    setState(() => _autoSaving = true);
+
+    try {
+      if (privacyDefault == 'public') {
+        await ref.read(trackingProvider.notifier).makeRidePublic(name: title);
+      } else {
+        await ref.read(trackingProvider.notifier).saveRidePrivate(name: title);
+      }
+
+      if (!mounted) return;
+
+      final err = ref.read(trackingProvider).error;
+      if (err != null) {
+        setState(() {
+          _autoSaving = false;
+          _autoSaveError = err.toAppError().message;
+        });
+        return;
+      }
+
+      ref.read(profileProvider.notifier).fetchRideStats();
+      if (privacyDefault == 'public') {
+        ref.invalidate(socialFeedProvider);
+      }
+
+      if (mounted) {
+        final msg = privacyDefault == 'public'
+            ? 'Ruta publicada'
+            : 'Ruta guardada como privada';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+        context.pop();
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _autoSaving = false;
+          _autoSaveError = e.toString();
+        });
+      }
+    }
+  }
+
+  Future<String> _generateAutoTitle(RideSummary ride, double lat, double lng) async {
+    final place = await ReverseGeocodeService.getPlace(lat, lng);
+    return '${_distancePrefix(ride.distanceMeters)} ${_timePhrase(ride.startedAt)} en $place';
+  }
+
+  String _generateSimpleTitle(RideSummary ride) {
+    return '${_distancePrefix(ride.distanceMeters)} ${_timePhrase(ride.startedAt)} en el planeta Tierra';
+  }
+
+  String _distancePrefix(double meters) {
+    final km = meters / 1000;
+    if (km < 5) return 'Rutita';
+    if (km <= 20) return 'Ruta';
+    return 'Rutaza';
+  }
+
+  String _timePhrase(DateTime time) {
+    final h = time.hour;
+    if (h < 1) return 'a media noche';
+    if (h < 3) return 'despues de la media noche';
+    if (h < 6) return 'madrugada';
+    if (h < 12) return 'en la mañana';
+    if (h < 14) return 'al medio dia';
+    if (h < 17) return 'despues del medio dia';
+    if (h < 19) return 'en la tarde';
+    if (h < 21) return 'al atardecer';
+    return 'en la noche';
   }
 
   Future<void> _pickPhotos() async {
@@ -131,6 +237,58 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     final trackingAsync = ref.watch(trackingProvider);
     final ride = trackingAsync.whenOrNull(data: (s) => s.lastRide);
     final l10n  = AppLocalizations.of(context);
+
+    if (_autoSaving) {
+      return Scaffold(
+        backgroundColor: colors.background,
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(color: colors.accent),
+              const SizedBox(height: AppSpacing.lg),
+              Text('Guardando...', style: AppTypography.bodyLarge(colors.textMuted)),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_autoSaveError != null) {
+      return Scaffold(
+        backgroundColor: colors.background,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(l10n.rideCompleted,
+                  style: AppTypography.displayMedium(colors.accent),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Icon(Icons.error_outline, size: 48, color: JuegaColors.error),
+                const SizedBox(height: AppSpacing.md),
+                Text('Error al guardar la ruta',
+                    style: AppTypography.bodyMedium(colors.textMuted)),
+                const SizedBox(height: AppSpacing.sm),
+                JuegaErrorBanner(message: _autoSaveError!),
+                const SizedBox(height: AppSpacing.lg),
+                _ActionButton(label: l10n.publish, icon: Icons.public,
+                  color: colors.accent, filled: true, loading: false, onTap: _publish),
+                const SizedBox(height: AppSpacing.sm + 4),
+                _ActionButton(label: l10n.saveForMe, icon: Icons.lock_outline,
+                  color: colors.textMuted, filled: false, loading: false, onTap: _savePrivate),
+                const SizedBox(height: AppSpacing.sm + 4),
+                _ActionButton(label: l10n.discard, icon: Icons.delete_outline,
+                  color: JuegaColors.error, filled: false, loading: false, onTap: _confirmDiscard),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     if (ride == null) {
       return Scaffold(

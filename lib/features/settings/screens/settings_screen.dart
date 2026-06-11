@@ -12,6 +12,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../profile/providers/profile_provider.dart';
 import 'debug_log_screen.dart';
 import 'eula_screen.dart';
 import 'privacy_policy_screen.dart';
@@ -51,6 +52,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       JuegaThemeMode.beast => l10n.themeAutoShort,
     };
 
+    final profileAsync = ref.watch(profileProvider);
+    final privacyDefault = profileAsync.whenOrNull(
+      data: (p) => p.profile.isPublicByDefault,
+    ) ?? 'ask_every_time';
+
+    final privacyLabel = switch (privacyDefault) {
+      'always_private' => l10n.privacyAlwaysPrivate,
+      'ask_every_time' => l10n.privacyAskEveryTime,
+      'public'         => l10n.privacyPublicByDefault,
+      _                => l10n.privacyAskEveryTime,
+    };
+
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -80,8 +93,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               _SectionHeader(label: l10n.sectionPrivacy, colors: colors),
               const SizedBox(height: AppSpacing.sm),
               _SettingsCard(colors: colors, children: [
-                _SettingsRow(label: l10n.publicRoutesDefault, value: l10n.disabled,
-                    icon: Icons.lock_outline, colors: colors, onTap: () {}),
+                _SettingsRow(label: l10n.publicRoutesDefault, value: privacyLabel,
+                    icon: Icons.lock_outline, colors: colors, onTap: () {
+                  final next = switch (privacyDefault) {
+                    'always_private' => 'ask_every_time',
+                    'ask_every_time' => 'public',
+                    _               => 'always_private',
+                  };
+                  ref.read(profileProvider.notifier)
+                      .updateProfile({'is_public_by_default': next});
+                }),
                 Divider(color: colors.border, height: 1),
                 _SettingsRow(label: l10n.timeObfuscation, value: l10n.timeObfuscationValue,
                     icon: Icons.schedule_outlined, colors: colors, onTap: () {}),
