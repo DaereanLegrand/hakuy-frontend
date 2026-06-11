@@ -175,21 +175,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     await prefs.setDouble(SharedPrefsKeys.cachedLng, pos.longitude);
   }
 
-  // [MAPS-004] _handleStartTracking — gates navigation to tracking behind background permission check.
+  // [MAPS-004] _handleStartTracking — gates navigation to tracking behind .always permission using Tracelet (required for iOS background GPS).
   Future<void> _handleStartTracking() async {
-    final perm = await Geolocator.checkPermission();
-
-    if (perm == LocationPermission.always) {
-      if (mounted) context.push(Routes.tracking);
-      return;
-    }
-
-    if (perm == LocationPermission.denied ||
-        perm == LocationPermission.deniedForever) {
-      if (mounted) _showLocationDeniedDialog();
-      return;
-    }
-
     final upgraded =
         await LocationPermissionService.ensureBackgroundPermission();
     if (!mounted) return;
@@ -199,18 +186,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     } else {
       _showBackgroundUpgradeDialog();
     }
-  }
-
-  void _showLocationDeniedDialog() {
-    final l10n = AppLocalizations.of(context);
-    JuegaAlertDialog.show(
-      context,
-      title: l10n.locationRequiredTitle,
-      message: l10n.locationRequiredMsg,
-      cancelText: l10n.cancel,
-      confirmText: l10n.openSettings,
-      onConfirmAction: () => Geolocator.openLocationSettings(),
-    );
   }
 
   void _showBackgroundUpgradeDialog() {

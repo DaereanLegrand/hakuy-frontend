@@ -90,7 +90,53 @@ class TrackingState {
 class TrackingNotifier extends AsyncNotifier<TrackingState> {
   @override
   Future<TrackingState> build() async {
+    // One-time Tracelet initialization (only first call configures native SDK)
+    await tl.Tracelet.ready(tl.Config.highAccuracy().copyWith(
+      geo: tl.GeoConfig(
+        desiredAccuracy: tl.DesiredAccuracy.high,
+        distanceFilter: AppConstants.minDistanceFilterMeters.toDouble(),
+        filter: const tl.LocationFilter(useKalmanFilter: true),
+      ),
+      motion: const tl.MotionConfig(
+        disableMotionActivityUpdates: true,
+      ),
+      app: tl.AppConfig(
+        stopOnTerminate: false,
+        startOnBoot: false,
+      ),
+      persistence: tl.PersistenceConfig(
+        maxDaysToPersist: 7,
+        maxRecordsToPersist: 5000,
+      ),
+      logger: tl.LoggerConfig(
+        debug: true,
+        logLevel: tl.LogLevel.verbose,
+      ),
+    ));
+    _log.info('build() — Tracelet ready');
+
+    // Subscribe once and keep alive across ride start/stop cycles
+    _traceletSub = tl.Tracelet.onLocation((tl.Location loc) {
+      final current = state.valueOrNull;
+      if (current == null || current.status != TrackingStatus.active) {
+        _log.info('onLocation skipped — status not active');
+        return;
+      }
+      _log.info('onLocation: lat=${loc.coords.latitude.toStringAsFixed(6)} '
+          'lng=${loc.coords.longitude.toStringAsFixed(6)} '
+          'speed=${(loc.coords.speed * 3.6).toStringAsFixed(1)}km/h '
+          'accuracy=${loc.coords.accuracy}m isMoving=${loc.isMoving}');
+      _processRawPosition(
+        loc.coords.latitude,
+        loc.coords.longitude,
+        loc.coords.speed,
+        loc.coords.accuracy,
+        DateTime.tryParse(loc.timestamp) ?? DateTime.now(),
+      );
+    });
+
     ref.onDispose(() {
+      _log.info('build() — dispose');
       _traceletSub?.cancel();
       _barometerSub?.cancel();
       _timer?.cancel();
@@ -130,19 +176,31 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   static const Duration _emitInterval = Duration(seconds: 5);
   static const int _emitThreshold = 50;
 
-  // [TRACK-008] startTracking — initializes Tracelet GPS stream (cross-platform), barometer stream (non-fatal if unavailable), 1s elapsed timer, and sync-logging checkpoint each step.
+  // [TRACK-008] startTracking — escalates location permission to .always (required for iOS background GPS), resets ride state, starts Tracelet GPS, barometer, elapsed timer.
   Future<void> startTracking() async {
     _log.sync('startTracking() entry');
 
-    final perm = await tl.Tracelet.requestLocationAuthorization();
-    if (perm != tl.AuthorizationStatus.whenInUse &&
-        perm != tl.AuthorizationStatus.always) {
-      _log.sync('startTracking() blocked — permissions revoked');
+    // Require .always permission for iOS background location
+    var perm = await tl.Tracelet.getLocationAuthorization();
+    _log.info('startTracking() — current authorization: $perm');
+    if (perm == tl.AuthorizationStatus.notDetermined ||
+        perm == tl.AuthorizationStatus.denied) {
+      _log.sync('startTracking() — requesting location authorization');
+      perm = await tl.Tracelet.requestLocationAuthorization();
+      _log.info('startTracking() — after request: $perm');
+    }
+    if (perm == tl.AuthorizationStatus.whenInUse) {
+      _log.sync('startTracking() — escalating from whenInUse to always');
+      perm = await tl.Tracelet.requestLocationAuthorization();
+      _log.info('startTracking() — after escalation: $perm');
+    }
+    if (perm != tl.AuthorizationStatus.always) {
+      _log.sync('startTracking() blocked — no .always permission, got $perm');
       return;
     }
-    _log.sync('startTracking() — permissions OK');
+    _log.sync('startTracking() — .always granted OK');
 
-    // Guard against duplicate calls — cancel any existing subscriptions
+    // Guard against duplicate calls
     await _barometerSub?.cancel();
     _timer?.cancel();
 
@@ -168,44 +226,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     ));
 
     try {
-      // Subscribe before start() to avoid missing initial locations
-      _traceletSub = tl.Tracelet.onLocation((tl.Location loc) {
-        final current = state.valueOrNull;
-        if (current == null || current.status != TrackingStatus.active) return;
-        _processRawPosition(
-          loc.coords.latitude,
-          loc.coords.longitude,
-          loc.coords.speed,
-          loc.coords.accuracy,
-          DateTime.tryParse(loc.timestamp) ?? DateTime.now(),
-        );
-      });
-      _log.sync('startTracking() — subscribed to Tracelet locations');
-
-      await tl.Tracelet.ready(tl.Config.highAccuracy().copyWith(
-        geo: tl.GeoConfig(
-          desiredAccuracy: tl.DesiredAccuracy.high,
-          distanceFilter: AppConstants.minDistanceFilterMeters.toDouble(),
-          filter: const tl.LocationFilter(useKalmanFilter: true),
-        ),
-        motion: const tl.MotionConfig(
-          disableMotionActivityUpdates: true,
-        ),
-        app: tl.AppConfig(
-          stopOnTerminate: false,
-          startOnBoot: false,
-        ),
-        persistence: tl.PersistenceConfig(
-          maxDaysToPersist: 7,
-          maxRecordsToPersist: 5000,
-        ),
-        logger: tl.LoggerConfig(
-          debug: true,
-          logLevel: tl.LogLevel.verbose,
-        ),
-      ));
-      _log.sync('startTracking() — Tracelet ready');
-
+      _log.sync('startTracking() — starting Tracelet');
       await tl.Tracelet.start();
       _log.sync('startTracking() — Tracelet started');
 
@@ -245,12 +266,24 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     }
   }
 
+  // Debug counter for tracking rapid position batch arrivals
+  int _processedCount = 0;
+
   void _processRawPosition(
     double latitude, double longitude, double speedMs, double accuracy,
     DateTime timestamp,
   ) {
+    _processedCount++;
     final prevState = state.valueOrNull;
-    if (prevState == null) return;
+    if (prevState == null) {
+      _log.warn('_processRawPosition#$_processedCount — state is null, dropping');
+      return;
+    }
+    if (_processedCount % 100 == 0) {
+      _log.info('_processRawPosition#$_processedCount — buffer=${_pointBuffer.length} '
+          'dist=${prevState.distanceMeters.toStringAsFixed(0)}m '
+          'speed=${prevState.currentSpeedKmh.toStringAsFixed(1)}km/h');
+    }
 
     // Tracelet's EKF already smoothed these coordinates — use directly
 
@@ -361,13 +394,18 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     state = AsyncData(current.copyWith(status: TrackingStatus.active));
   }
 
-  // [TRACK-011] stopTracking — cancels Tracelet + barometer streams, computes RideSummary from _pointBuffer, disables Beast Mode, clears tracking_in_progress pref.
+  // [TRACK-011] stopTracking — stops Tracelet (drains any remaining positions), computes RideSummary from _pointBuffer, disables Beast Mode, clears tracking_in_progress pref.
   Future<void> stopTracking() async {
-    _log.info('Stopping, points count=${_pointBuffer.length}');
+    _log.info('stopTracking() entry — _pointBuffer has ${_pointBuffer.length} points');
+
+    // Stop Tracelet first — this flushes native buffer to the Dart stream
+    // so any positions recorded while the phone was locked arrive now
+    _log.info('stopTracking() — stopping Tracelet');
+    await tl.Tracelet.stop();
+    _log.info('stopTracking() — Tracelet stopped, _pointBuffer has ${_pointBuffer.length} points');
 
     _traceletSub?.cancel();
     _traceletSub = null;
-    await tl.Tracelet.stop();
     await _barometerSub?.cancel();
     _timer?.cancel();
     _emitTimer?.cancel();
@@ -376,9 +414,14 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     // [OPT-012] Final snapshot before computing RideSummary
     _emitState();
 
+    _log.info('stopTracking() — after emitState, _pointBuffer has ${_pointBuffer.length} points');
+
     final endedAt = DateTime.now();
     final current = state.valueOrNull;
-    if (current == null) return;
+    if (current == null) {
+      _log.warn('stopTracking() — state is null, aborting');
+      return;
+    }
 
     final avgSpeed = _pointBuffer.isEmpty ? 0.0
         : _pointBuffer.map((p) => p.speedKmh).reduce((a, b) => a + b) / _pointBuffer.length;
