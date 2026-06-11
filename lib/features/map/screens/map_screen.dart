@@ -69,7 +69,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _loadCachedPosition();
     _initLocation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.invalidate(mapDataProvider);
+      ref.read(mapDataProvider.notifier).fetchCooldowns();
       ref.invalidate(profileProvider);
       _checkRecovery();
     });
@@ -137,6 +137,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final granted = await LocationPermissionService.ensureForegroundPermission();
     if (!granted) return;
     await _getCurrentPosition();
+    if (_gpsPosition != null) {
+      final seed = ref.read(dailySeedProvider).whenOrNull(data: (s) => s);
+      if (seed != null) {
+        ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(_gpsPosition!, seed);
+      }
+    }
     _startPositionStream();
   }
 

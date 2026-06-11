@@ -211,7 +211,10 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
     _trailsLoaded = true;
     try {
       final trails = await _fetchPublicTrails();
-      state = AsyncData(state.valueOrNull!.copyWith(publicTrails: trails));
+      final current = state.valueOrNull;
+      if (current != null) {
+        state = AsyncData(current.copyWith(publicTrails: trails));
+      }
     } catch (e) {
       _log.warn('refreshPublicTrailsIfNeeded error: $e');
     }
