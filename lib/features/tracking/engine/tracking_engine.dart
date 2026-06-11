@@ -91,6 +91,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   @override
   Future<TrackingState> build() async {
     ref.onDispose(() {
+      _traceletSub?.cancel();
       _barometerSub?.cancel();
       _timer?.cancel();
       _emitTimer?.cancel();
@@ -99,6 +100,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   }
 
   StreamSubscription<BarometerEvent>? _barometerSub;
+  StreamSubscription<tl.Location>? _traceletSub;
   Timer? _timer;
 
   // Time-windowed speed (last 5 seconds)
@@ -166,11 +168,28 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     ));
 
     try {
-      await tl.Tracelet.ready(tl.Config.balanced().copyWith(
+      // Subscribe before start() to avoid missing initial locations
+      _traceletSub = tl.Tracelet.onLocation((tl.Location loc) {
+        final current = state.valueOrNull;
+        if (current == null || current.status != TrackingStatus.active) return;
+        _processRawPosition(
+          loc.coords.latitude,
+          loc.coords.longitude,
+          loc.coords.speed,
+          loc.coords.accuracy,
+          DateTime.tryParse(loc.timestamp) ?? DateTime.now(),
+        );
+      });
+      _log.sync('startTracking() — subscribed to Tracelet locations');
+
+      await tl.Tracelet.ready(tl.Config.highAccuracy().copyWith(
         geo: tl.GeoConfig(
           desiredAccuracy: tl.DesiredAccuracy.high,
           distanceFilter: AppConstants.minDistanceFilterMeters.toDouble(),
           filter: const tl.LocationFilter(useKalmanFilter: true),
+        ),
+        motion: const tl.MotionConfig(
+          disableMotionActivityUpdates: true,
         ),
         app: tl.AppConfig(
           stopOnTerminate: false,
@@ -189,18 +208,6 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
       await tl.Tracelet.start();
       _log.sync('startTracking() — Tracelet started');
-
-      tl.Tracelet.onLocation((tl.Location loc) {
-        final current = state.valueOrNull;
-        if (current == null || current.status != TrackingStatus.active) return;
-        _processRawPosition(
-          loc.coords.latitude,
-          loc.coords.longitude,
-          loc.coords.speed,
-          loc.coords.accuracy,
-          DateTime.tryParse(loc.timestamp) ?? DateTime.now(),
-        );
-      });
 
       // Barometer — wrapped defensively; non-fatal if it fails
       try {
@@ -358,6 +365,8 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   Future<void> stopTracking() async {
     _log.info('Stopping, points count=${_pointBuffer.length}');
 
+    _traceletSub?.cancel();
+    _traceletSub = null;
     await tl.Tracelet.stop();
     await _barometerSub?.cancel();
     _timer?.cancel();

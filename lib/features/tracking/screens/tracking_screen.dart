@@ -26,6 +26,7 @@ class TrackingScreen extends ConsumerStatefulWidget {
 
 class _TrackingScreenState extends ConsumerState<TrackingScreen> {
   final _log = AppLogger('TrackingScreen');
+  bool _isStopping = false;
 
   @override
   void initState() {
@@ -41,6 +42,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
 
   // [TRACK-025]
   Future<void> _stop() async {
+    setState(() => _isStopping = true);
     await ref.read(trackingProvider.notifier).stopTracking();
     if (!mounted) return;
 
@@ -263,7 +265,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(40, 0, 40, 40),
                   child: GestureDetector(
-                    onTap: _stop,
+                    onTap: _isStopping ? null : _stop,
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md + 4),
@@ -273,10 +275,29 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                         border: Border.all(color: JuegaColors.error, width: 2),
                       ),
                       child: Center(
-                        child: Text(
-                          l10n.finishRoute,
-                          style: AppTypography.labelLarge(JuegaColors.darkPrimary),
-                        ),
+                        child: _isStopping
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: JuegaColors.darkPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Text(
+                                    l10n.finishing,
+                                    style: AppTypography.labelLarge(JuegaColors.darkPrimary),
+                                  ),
+                                ],
+                              )
+                            : Text(
+                                l10n.finishRoute,
+                                style: AppTypography.labelLarge(JuegaColors.darkPrimary),
+                              ),
                       ),
                     ),
                   ),

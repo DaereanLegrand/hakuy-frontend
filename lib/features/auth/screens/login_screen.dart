@@ -78,6 +78,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
       }
     } catch (e) {
+      debugPrint('[JUEGA][AUTH] login error — type: ${e.runtimeType}, toString: $e');
       final l10n = AppLocalizations.of(context);
       if (AuthNotifier.isRateLimitError(e)) {
         setState(() => _error = l10n.rateLimitError);

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../errors/app_error.dart';
 
@@ -24,8 +25,10 @@ extension ObjectX on Object {
         return const ValidationError('código', 'El código ha expirado');
       }
       if (msg.contains('jwt') || msg.contains('token')) {
+        debugPrint('[JUEGA][AUTH] AuthException with jwt/token — code: ${authErr.code}, message: ${authErr.message}');
         return const UnauthorizedError();
       }
+      debugPrint('[JUEGA][AUTH] unhandled AuthException — code: ${authErr.code}, message: ${authErr.message}');
       return const UnauthorizedError();
     }
 

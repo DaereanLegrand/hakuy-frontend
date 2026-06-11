@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -50,6 +51,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       );
       state = AsyncData(AuthState(user: res.user));
     } on AuthException catch (e) {
+      debugPrint('[JUEGA][AUTH] signInWithEmail failed — code: ${e.code}, message: ${e.message}');
       state = AsyncError(e.toAppError(), StackTrace.current);
       rethrow;
     }
