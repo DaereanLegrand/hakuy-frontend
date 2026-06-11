@@ -183,8 +183,12 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
     try {
       if (Platform.isIOS) {
-        await IosLocationService.start();
-        _log.sync('startTracking() — iOS native location started');
+        try {
+          await IosLocationService.start();
+          _log.sync('startTracking() — iOS native location started');
+        } catch (e) {
+          _log.error('Failed to start iOS location service: $e');
+        }
       } else {
         _log.sync('startTracking() — about to start GPS stream');
         _positionSub = Geolocator.getPositionStream(
@@ -415,7 +419,11 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _emitTimer = null;
 
     if (Platform.isIOS) {
-      await IosLocationService.stop();
+      try {
+        await IosLocationService.stop();
+      } catch (e) {
+        _log.warn('Error stopping iOS location service: $e');
+      }
       try {
         final remaining = await IosLocationService.getPositions();
         for (final p in remaining) {
@@ -459,6 +467,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     final afterRide = state.valueOrNull;
     state = AsyncData((afterRide ?? const TrackingState()).copyWith(
       status: TrackingStatus.idle,
+      points: const [],
       lastRide: afterRide?.lastRide,
     ));
 
@@ -551,7 +560,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         durationS: ride.durationSeconds, isPublic: true,
       );
 
-      state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true));
+      state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true, points: const []));
       _log.info('Ride published: $rideId');
     } catch (e) {
       _log.error('makeRidePublic error: $e');
@@ -610,7 +619,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       await _uploadRidePhotos(rideId, photos, photoPaths);
       await _insertAllSegments(rideId, ride.points);
 
-      state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true));
+      state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true, points: const []));
       _log.info('Ride saved privately: $rideId');
     } catch (e) {
       _log.error('saveRidePrivate error: $e');
@@ -626,7 +635,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _log.info('discardRide');
     final current = state.valueOrNull;
     if (current != null) {
-      state = AsyncData(current.copyWith(clearLastRide: true));
+      state = AsyncData(current.copyWith(clearLastRide: true, points: const []));
     }
   }
 
