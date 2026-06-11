@@ -69,6 +69,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _loadCachedPosition();
     _initLocation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _log.info('postFrameCallback: refreshing cooldowns');
       ref.read(mapDataProvider.notifier).fetchCooldowns();
       ref.invalidate(profileProvider);
       _checkRecovery();
@@ -245,6 +246,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           final seed = ref.read(dailySeedProvider).whenOrNull(data: (s) => s);
           if (seed != null) {
             ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(latLng, seed);
+          } else {
+            _log.info('GPS stream: seed not loaded yet, skipping prisma refresh');
           }
           ref.read(mapDataProvider.notifier).refreshPublicTrailsIfNeeded();
           _checkProximity(latLng);
@@ -469,9 +472,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(dailySeedProvider, (_, next) {
+    ref.listen(dailySeedProvider, (prev, next) {
       if (next is AsyncData && next.value != null && _gpsPosition != null && mounted) {
+        _log.info('dailySeedProvider listener: seed resolved, triggering prisma refresh');
         ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(_gpsPosition!, next.value!);
+      } else if (next is AsyncData && next.value != null && _gpsPosition == null) {
+        _log.info('dailySeedProvider listener: seed resolved but _gpsPosition null');
       }
       if (next is AsyncError && mounted && !_shownSeedError) {
         _shownSeedError = true;

@@ -132,7 +132,13 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
 
       final cooldowns = await _fetchPrismaCooldowns();
 
-      return MapDataState(pitStops: pitStops, prismaCooldowns: cooldowns);
+      final prismas = _pendingPrismas ?? [];
+      if (_pendingPrismas != null) {
+        _log.info('build: recovered ${prismas.length} pending prismas');
+        _pendingPrismas = null;
+      }
+
+      return MapDataState(pitStops: pitStops, prismaCooldowns: cooldowns, prismas: prismas);
     } catch (e) {
       _log.error('fetchAll error: $e');
       throw e.toAppError();
@@ -145,6 +151,7 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
   LatLng? _lastFetchPos;
   List<PrismaItem> _cachedPrismas = [];
   bool _trailsLoaded = false;
+  List<PrismaItem>? _pendingPrismas;
 
   Future<void> fetchCooldowns() async {
     final cooldowns = await _fetchPrismaCooldowns();
@@ -201,7 +208,11 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
 
     final current = state.valueOrNull;
     if (current != null) {
+      _log.info('refreshPrismasIfNeeded: applying ${visible.length} prismas to live state');
       state = AsyncData(current.copyWith(prismas: visible));
+    } else {
+      _pendingPrismas = visible;
+      _log.info('refreshPrismasIfNeeded: state is loading, stashed ${visible.length} prismas in _pendingPrismas');
     }
   }
 
