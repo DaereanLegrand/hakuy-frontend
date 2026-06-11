@@ -76,5 +76,9 @@
 	</array>
 	<key>NSMotionUsageDescription</key>
 	<string>Juega usa el barómetro para medir la altitud durante tus rutas.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Juega necesita acceder a tu galería para agregar fotos a tus rutas y actualizar tu avatar.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Juega necesita acceso a la cámara para tomar fotos para tus rutas y avatar.</string>
 </dict>
 </plist>
