@@ -25,7 +25,7 @@ Juega! follows a **client-server architecture** with a thick client (Flutter) an
 │  └────────────────────────────────────┬────────────────────────────────┘   │
 │                                       │                                    │
 │                              State Management                             │
-│                         (Flutter Riverpod / StateNotifier)                │
+│                         (Flutter Riverpod / AsyncNotifier)                │
 └───────────────────────────────────────┬────────────────────────────────────┘
                                          │ HTTPS / WebSocket
 ┌───────────────────────────────────────┴────────────────────────────────────┐
@@ -50,7 +50,7 @@ Juega! follows a **client-server architecture** with a thick client (Flutter) an
 
 ### 2.2 State Layer (Notifiers / Providers)
 - **Responsibility:** Hold business logic, mutate state, orchestrate side effects (GPS, HTTP, Storage)
-- **Pattern:** `StateNotifier<T>` + `StateNotifierProvider`
+- **Pattern:** `AsyncNotifier<T>` + `AsyncNotifierProvider`
 
 ### 2.3 Domain Layer (Models / Constants)
 - **Responsibility:** Immutable data structures, pure functions, configuration

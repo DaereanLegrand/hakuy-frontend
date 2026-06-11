@@ -1,5 +1,7 @@
 # Juega! — Data Flows
 
+**Last Updated:** 2026-06-10
+
 ## Authentication Flow
 
 ```
@@ -70,11 +72,11 @@ Rate-limit state (client-side, SharedPreferences):
 
 ### Crash Recovery
 If the app is killed mid-ride (native iOS kill, crash, force-close):
-1. `TrackingNotifier.startTracking()` writes `tracking_in_progress = true` to `SharedPreferences`
+1. `TrackingNotifier.startTracking()` writes `tracking_in_progress = true` and `trackingStartedAt` timestamp to `SharedPreferences`
 2. On next launch, `SplashScreen._navigate()` calls `TrackingNotifier.hasActiveRide()` to check the flag
-3. If an active ride is found, sets `pendingRecoveryRideIdProvider.state = 'recovery'`
+3. If an active ride is found, sets `pendingRecoveryRideIdProvider.state = 'recovery'`, or `'recovery_paused'` if the ride was paused
 4. `MapScreen._checkRecovery()` [MAPS-022] detects the pending recovery and shows a dialog offering "Continue" or "Discard"
-5. Discard clears the `tracking_in_progress` pref; Continue navigates to `/tracking`
+5. Discard clears the `tracking_in_progress` and `trackingWasPaused` prefs; Continue navigates to `/tracking`
 6. `TrackingNotifier.stopTracking()` clears the pref. `discardRide()` only clears `lastRide` from in-memory state (pref is already cleared by `stopTracking()`).
 
 ## Tracking Flow
@@ -198,7 +200,7 @@ User within prismaCollectRadiusMeters (50m) of a visible prisma [CONST-006C]
 ```
 
 ### Cooldown Lifecycle
-1. App load: `_fetchPrismaCooldowns()` [MAPD-014] queries `user_prisma_collections` and resolves `respawn_hours` from the locally cached `PrismaItem` list (no DB join)
+1. App load: `_fetchPrismaCooldowns()` [MAPD-014] queries `user_prisma_collections` and reads `respawn_hours` directly from the `user_prisma_collections` DB row (no PrismaItem lookup)
 2. `PrismaCooldown.isExpired` [MAPD-004] checks `DateTime.now().toUtc().isAfter(availableAt)`
 3. Cooldown: bronce=6h, plata=12h, oro=24h [CONST-007]
 4. After expiry → marker returns to pulsing state
@@ -226,7 +228,7 @@ User → ProfileScreen (ConsumerState)
 ```
 FeedScreen (ConsumerStatefulWidget)
   → CustomScrollView → RefreshIndicator → SliverList → _FeedCard
-    → SocialFeedNotifier.fetchFeed() → Supabase query (social_feed + profiles join)
+    → SocialFeedNotifier.build() → Supabase query (social_feed + profiles join)
     → Real data with pagination (20 per page), pull-to-refresh, loadMore cursor
      → Card types: ride_complete
 ```
@@ -245,7 +247,7 @@ LeaderboardScreen (ConsumerWidget)
   → _Podium (top 3) → ListView (rest)
 ```
 
-**Current:** LeaderboardNotifier calls `get_monthly_leaderboard(currentYearMonth)` RPC which aggregates live from `rides` and `user_prisma_collections`. Results are sorted by the selected category: **Velocidad** (max speed descending), **Distancia** (total distance descending), or **Puntaje** (composite score descending). Ranks assigned dynamically in Dart.
+**Current:** LeaderboardNotifier calls `get_monthly_leaderboard(currentYearMonth, p_limit: 10)` RPC which aggregates live from `rides` and `user_prisma_collections`. Results are sorted by the selected category: **Velocidad** (max speed descending), **Distancia** (total distance descending), or **Puntaje** (composite score descending). Ranks assigned dynamically in Dart.
 
 **Scoring formula:** `score = (maxSpeedKmh * 0.25) + (totalDistanceM / 1000 * 0.25) + (totalElevationM * 0.20) + (prismaCount * 10 * 0.15) + (shardTotal * 0.15)`. Distance normalized to km before weighting. Top 3 → `_Podium`, remainder → `_LeaderboardRow`.
 
@@ -321,7 +323,7 @@ PublicProfileScreen:
 Group Creation:
   → GroupsTab "+" FAB → CreateGroupScreen
     → Form: name, optional description
-    → FriendsGroupsNotifier.createGroup(name, desc)
+    → FriendsGroupsNotifier.createTeam(name, desc)
       → `create_group_atomic()` RPC → INSERT into groups + group_members (role=group_admin) atomically
     → Pop back → refresh groups list
 
@@ -337,7 +339,7 @@ Group Detail:
         (co-admin cannot kick admin/co-admin; auto-promotes next admin if target is group_admin)
       → Transfer admin → SocialService.transferAdmin(groupId, newAdminId) → `transfer_admin()` SECURITY DEFINER RPC
     → Regular controls:
-      → Leave group → SocialService.leaveGroup(groupId) → `leave_group()` SECURITY DEFINER RPC (auto-transfers admin if leaver is admin, auto-deletes if last member)
+      → Leave group → SocialService.leaveTeam(groupId) → `leave_group()` SECURITY DEFINER RPC (auto-transfers admin if leaver is admin, auto-deletes if last member)
 ```
 
 ## Location Permission Flow
@@ -355,9 +357,11 @@ App startup → MapScreen._initLocation()
 MapScreen._handleStartTracking() → "Start" button tapped
   → LocationPermissionService.currentPermission
     → Denied → _showLocationDeniedDialog (Go to Settings)
-    → WhenInUse → _showBackgroundUpgradeDialog → LocationPermissionService.ensureBackgroundPermission()
-      → wasBackgroundPrompted? → skip to Permissions
-      → Geolocator.requestPermission() → persist wasBackgroundPrompted=true
+    → WhenInUse → LocationPermissionService.ensureBackgroundPermission()
+      → upgraded == false → _showBackgroundUpgradeDialog
+        → wasBackgroundPrompted? → skip to Permissions
+        → Geolocator.requestPermission() → persist wasBackgroundPrompted=true
+      → upgraded == true → navigate to /tracking
     → Always → navigate to /tracking
 
 PrivacyZonesScreen._addZone() → FAB
@@ -393,7 +397,7 @@ Files involved: planned_route_provider.dart, planned_route_editor_screen.dart,
 Database: public.planned_routes (id, user_id, name, description, points JSONB, created_at, updated_at)
 
 ProfileScreen → "Rutas creadas" section
-  → initState → plannedRouteProvider.notifier.fetchRoutes()
+  → build() → plannedRouteProvider.notifier.build() → private _fetchRoutes()
     → SELECT * FROM planned_routes WHERE user_id = auth.uid()
     → Populates list of PlannedRouteListTiles
 

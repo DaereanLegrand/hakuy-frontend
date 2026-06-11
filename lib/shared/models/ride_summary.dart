@@ -7,6 +7,7 @@ import 'track_point.dart';
 part 'ride_summary.freezed.dart';
 part 'ride_summary.g.dart';
 
+// [TRACK-003]
 @freezed
 class RideSummary with _$RideSummary {
   const factory RideSummary({

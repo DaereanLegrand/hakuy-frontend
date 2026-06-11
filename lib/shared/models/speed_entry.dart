@@ -3,6 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'speed_entry.freezed.dart';
 part 'speed_entry.g.dart';
 
+// [TRACK-002]
 @freezed
 class SpeedEntry with _$SpeedEntry {
   const factory SpeedEntry({

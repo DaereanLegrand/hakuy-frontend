@@ -1,10 +1,12 @@
 # Juega! — Core Layer
 
+> **Last Updated:** 2026-06-10
+
 ## Routing (`lib/core/router/app_router.dart`)
 
 The routing system is built around two key elements:
 
-- **`Routes` abstract class** — holds all route path constants (`splash`, `login`, `onboarding`, `map`, `tracking`, `ride-summary`, `feed`, `profile`, `leaderboard`, `settings`)
+- **`Routes` abstract class** — holds all route path constants (`splash`, `login`, `onboarding`, `map`, `tracking`, `rideSummary`, `feed`, `profile`, `leaderboard`, `settings`)
 - **`routerProvider`** — `Provider<GoRouter>` that watches `authProvider` for redirect guards
 
 ### Route Constants
@@ -25,7 +27,7 @@ The routing system is built around two key elements:
 - While `loading == true`: no redirect (allows splash resolution)
 - Unauthenticated users hitting non-auth routes → `/login`
 - Authenticated users are not blocked from auth routes
-- **Email confirmation guard:** The router checks `user.emailConfirmedAt != null` (`app_router.dart:49`). A `User` object without confirmed email is treated as unauthenticated — only OTP-verified users (or those with confirmed email via other flows) pass through to auth-only routes.
+- **Email confirmation guard:** The router uses `isUserAuthenticated()` (`lib/core/utils/auth_check.dart:8-14`) which checks `user.emailConfirmedAt != null` for email users, and falls back to checking OAuth identities for Google/Apple sign-in. A `User` object without confirmed email (and no OAuth identity) is treated as unauthenticated — only OTP-verified users (or those with confirmed email via other flows) pass through to auth-only routes.
 
 ### ShellRoute (`MainShell`)
 Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bottom nav bar + animated transitions).
@@ -37,7 +39,7 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 
 **Light Theme (Clásico/Día):** [COLOR-002] Background `#F5F0E8`, Surface `#FDFBF7`, Primary `#1A1A1A`, Accent `#C9A84C`, Border `#D4CCBB`, Text Muted `#7A7469`
 
-**Dark Theme (Dracula/Noche):** [COLOR-003] Background `#000000`, Surface `#080808`, Primary `#FFFFFF`, Accent `#5C0000`, Border `#1A1A1A`, Text Muted `#666666`
+**Dark Theme (Dracula/Noche):** [COLOR-003] Background `#000000`, Surface `#080808`, Primary `#FFFFFF`, Accent `#8B0000`, Border `#1A1A1A`, Text Muted `#666666`
 
 **Beast Mode (Override):** [COLOR-004] Always dark, Accent `#FF0000`, Glow `#66FF0000`, Edge `#CC0000`
 
@@ -129,11 +131,12 @@ JuegaColorScheme.dark   // same fields, dark values
 | `prismaRefreshThreshold` | `prismaViewRadius / 2` | Distance (m) player must move to trigger local prisma regeneration — derived from RADIUS [CONST-006B] |
 | `prismaCellSize` | `500.0` | World grid cell size (meters) for deterministic prisma cell addressing [CONST-006B] |
 | `prismaCollectRadiusMeters` | `50.0` | Max distance (m) between user and prisma to trigger collection [CONST-006C] |
-| `prismaCooldownBronce/Plata/OroHours` | `6` / `12` / `24` | Cooldown by rarity — moved to `AppDurations` [CONST-007] |
 | `defaultMapZoom` / `trackingMapZoom` | `15.0` / `17.0` | Map zoom levels [CONST-008] |
 | `defaultLatitude/Longitude` | `-16.3988` / `-71.5369` | Plaza de Armas, Arequipa [CONST-008] |
 | `defaultTimeObfuscationMinutes` | `30` | Default time obfuscation [CONST-009] |
 | `maxTeamMembers` / `totalNations` | `16` / `4` | Team/nation limits (V1.5) [CONST-010] |
+
+> **Note:** Prisma cooldown hours are defined in `AppDurations` (`lib/core/design_tokens/app_durations.dart`), not in `AppConstants`.
 
 ## AppLogger (`lib/core/utils/app_logger.dart`)
 Centralized logging utility used by all Notifiers and Screens.

@@ -351,7 +351,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     }
   }
 
-  // [TRACK-024] _processNativePositions — polls the native iOS location buffer and delegates each point to _processRawPosition.
+  // [TRACK-028] _processNativePositions — polls the native iOS location buffer and delegates each point to _processRawPosition.
   void _processNativePositions() {
     if (_processingNativePositions) return;
     _processingNativePositions = true;

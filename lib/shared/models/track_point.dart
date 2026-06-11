@@ -5,6 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'track_point.freezed.dart';
 part 'track_point.g.dart';
 
+// [TRACK-001]
 @freezed
 class TrackPoint with _$TrackPoint {
   const factory TrackPoint({

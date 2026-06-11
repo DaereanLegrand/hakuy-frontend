@@ -5,6 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'ride_stats.freezed.dart';
 part 'ride_stats.g.dart';
 
+// [PROF-001]
 @freezed
 class RideStats with _$RideStats {
   const factory RideStats({

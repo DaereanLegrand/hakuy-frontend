@@ -1,5 +1,7 @@
 # Juega! — Shared Layer & State Management
 
+> **Last Updated:** 2026-06-10
+
 ## Shared Layer
 
 ### Geography Parsing (`lib/features/map/providers/map_data_provider.dart` [MAPD-001])
@@ -40,7 +42,7 @@ Reusable `StatefulWidget` for displaying static legal documents. Accepts constru
 
 ### Main Shell (`lib/shared/widgets/main_shell.dart`)
 - Wraps ShellRoute children
-- On build, calls `ref.read(friendsGroupsProvider.notifier).init()` to eagerly load social data for badge counts
+- On build, watches `friendsGroupsProvider` via `ref.watch()` which triggers auto-load via the notifier's `build()` method
 - Determines selected index from `GoRouterState.matchedLocation`
 - `static double navBarInset(BuildContext)` — returns `MediaQuery.padding.bottom + 20` for scrollable content to avoid clipping behind the floating nav bar. Used by `FeedScreen`, `GroupsTab`, `FriendsTab`, `GroupDetailScreen`, and `BlockedUsersScreen`
 - `_FloatingNavBar`: PremiumCard with blur, 5 tabs (Map, Feed, Leaderboard, Profile, Settings), animated selection indicator, `flutter_animate` page transitions
@@ -54,25 +56,26 @@ Reusable glassmorphism container: `ClipRRect` → `BackdropFilter` (Gaussian blu
 
 ## State Management Architecture
 
-All state is managed via **Riverpod** using `StateNotifier` pattern.
+All state is managed via **Riverpod** using `AsyncNotifier` pattern.
 
 ### Provider Categories
 
 **Global Singletons:**
 - `routerProvider` — `Provider<GoRouter>`
-- `authProvider` — `StateNotifierProvider<AuthNotifier, AuthState>`
-- `themeProvider` — `StateNotifierProvider<ThemeNotifier, ThemeState>`
+- `authProvider` — `AsyncNotifierProvider<AuthNotifier, AuthState>`
+- `themeProvider` — `AsyncNotifierProvider<ThemeNotifier, ThemeState>`
 - `activeThemeDataProvider` — `Provider<ThemeData>`
-- `trackingProvider` — `StateNotifierProvider<TrackingNotifier, TrackingState>`
+- `trackingProvider` — `AsyncNotifierProvider<TrackingNotifier, TrackingState>`
 - `pendingRecoveryRideIdProvider` — `StateProvider<String?>` holds ride ID for crash recovery (checked by `MapScreen._checkRecovery()`)
-- `profileProvider` — `StateNotifierProvider<ProfileNotifier, ProfileState>`
-- `mapDataProvider` — `StateNotifierProvider<MapDataNotifier, MapDataState>`
-- `socialFeedProvider` — `StateNotifierProvider<SocialFeedNotifier, SocialFeedState>`
-- `leaderboardProvider` — `StateNotifierProvider<LeaderboardNotifier, LeaderboardState>`
-- `privacyZoneProvider` — `StateNotifierProvider<PrivacyZoneNotifier, PrivacyZoneState>`
-- `plannedRouteProvider` — `StateNotifierProvider<PlannedRouteNotifier, PlannedRouteState>`
-- `friendsGroupsProvider` — `StateNotifierProvider<FriendsGroupsNotifier, FriendsGroupsState>`
+- `profileProvider` — `AsyncNotifierProvider<ProfileNotifier, ProfileScreenData>`
+- `mapDataProvider` — `AsyncNotifierProvider<MapDataNotifier, MapDataState>`
+- `socialFeedProvider` — `AsyncNotifierProvider<SocialFeedNotifier, SocialFeedState>`
+- `leaderboardProvider` — `AsyncNotifierProvider<LeaderboardNotifier, LeaderboardState>`
+- `privacyZoneProvider` — `AsyncNotifierProvider<PrivacyZoneNotifier, List<PrivacyZone>>`
+- `plannedRouteProvider` — `AsyncNotifierProvider<PlannedRouteNotifier, List<PlannedRoute>>`
+- `friendsGroupsProvider` — `AsyncNotifierProvider<FriendsGroupsNotifier, FriendsGroupsState>`
 - `currentUserProvider` — `Provider<User?>` (selects from `authProvider`)
+- `dailySeedProvider` — `FutureProvider<String?>` (deterministic seed for day)
 
 ### Dependency Rules
 - Notifiers accept `Ref` to read other providers

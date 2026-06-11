@@ -2,13 +2,13 @@
 
 > **Version:** 1.0.2+7
 > **Flutter SDK:** ^3.5.0
-> **Last Updated:** 2026-06-07 (doc audit — fixed internal inconsistencies)
+> **Last Updated:** 2026-06-10
 
 ## Overview
 
 Juega! is a cross-platform mobile app built with **Flutter** for cyclists and runners in Arequipa, Peru. Features include real-time GPS tracking, interactive maps with a "Thanos pixel-dissolve" trail renderer, gamified prisma collection, and a dynamic theme system with intensity-reactive **Beast Mode**.
 
-The codebase follows a **feature-first** structure with a shared core layer. State management uses **Flutter Riverpod** (v2.6.1) with `StateNotifier` patterns. Navigation uses **GoRouter** (v14.8.1). Backend is consumed through **Supabase Flutter** (v2.8.4).
+The codebase follows a **feature-first** structure with a shared core layer. State management uses **Flutter Riverpod** (v2.6.1) with `AsyncNotifier` patterns. Navigation uses **GoRouter** (v14.8.1). Backend is consumed through **Supabase Flutter** (v2.8.4).
 
 ## Tech Stack & Dependencies
 
@@ -56,11 +56,11 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 ### Storage & Utilities
 | Package | Version | Purpose |
 |---------|---------|---------|
-| `shared_preferences` | ^2.5.3 | Local theme persistence |
+| `shared_preferences` | ^2.5.5 | Local theme persistence |
 | `path_provider` | ^2.1.5 | Application documents directory |
-| `file_picker` | ^10.1.7 | Image selection |
+| `file_picker` | ^11.0.1 | Image selection |
 | `intl` | ^0.20.2 | Internationalization & formatting |
-| `url_launcher` | ^6.3.1 | External link handling |
+| `url_launcher` | ^6.3.2 | External link handling |
 | `uuid` | ^4.5.1 | UUID generation |
 | `image` | ^4.5.3 | Image processing (HEIC conversion, resize) |
 | `flutter_background_service` | ^5.0.0 | Android foreground service for background tracking |
@@ -88,7 +88,20 @@ lib/
 │   ├── config/
 │   │   └── app_config.dart            # App configuration (OTP cooldowns, rate limits)
 │   ├── constants/
-│   │   └── app_constants.dart         # App-wide constants [CONST-*]
+│   │   ├── app_constants.dart         # App-wide constants [CONST-*]
+│   │   ├── supabase_schema.dart       # Supabase table schemas
+│   │   └── shared_prefs_keys.dart     # SharedPreferences key constants
+│   ├── design_tokens/
+│   │   ├── app_spacing.dart           # Spacing tokens
+│   │   ├── app_radius.dart            # Radius tokens
+│   │   ├── app_durations.dart         # Duration tokens
+│   │   ├── app_elevation.dart         # Elevation tokens
+│   │   └── app_icons.dart             # Icon size tokens
+│   ├── errors/
+│   │   └── app_exceptions.dart        # Custom exception types
+│   ├── extensions/
+│   │   ├── juega_theme_context.dart   # BuildContext theme extensions
+│   │   └── error_mapper.dart          # Error mapping utilities
 │   ├── router/
 │   │   └── app_router.dart            # GoRouter + auth guards
 │   ├── theme/
@@ -132,8 +145,19 @@ lib/
 │   │   │   └── recovery_provider.dart   # Crash recovery [TRACK-024]
 │   │   └── screens/ (tracking, ride_summary)
 └── shared/
-    ├── services/supabase_config.dart     # [SUPA-*]
-    └── widgets/ (main_shell, premium_card, action_button)
+    ├── services/
+    │   ├── supabase_config.dart             # [SUPA-*]
+    │   ├── location_permission_service.dart # Location permission handling
+    │   └── ios_location_service.dart        # iOS native location bridge
+    └── widgets/
+        ├── main_shell.dart                  # Shell route with bottom nav
+        ├── premium_card.dart                # Glassmorphism container
+        ├── action_button.dart               # Primary/secondary button
+        ├── juega_alert_dialog.dart          # Styled alert dialog
+        ├── juega_bottom_sheet.dart          # Styled bottom sheet
+        ├── juega_error_banner.dart          # Inline error banner
+        ├── juega_error_view.dart            # Full-page error view
+        └── juega_loading_overlay.dart       # Loading overlay widget
 ```
 
 ---

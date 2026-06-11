@@ -29,6 +29,7 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
 
   @override
   Future<SocialFeedState> build() async {
+    // [FEED-004]
     final state = await _fetchPage();
     return state.copyWith(lastFetchedAt: DateTime.now());
   }

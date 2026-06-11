@@ -83,6 +83,14 @@ dev:
 		fi; \
 		echo "📱  Running on device: $$DEVICE"; \
 		flutter run $(PUB_FLAG) -d "$$DEVICE" $(DART_DEFINES); \
+	elif [ "$(TARGET)" = "simulator" ]; then \
+		SIMULATOR=$$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1); \
+		if [ -z "$$SIMULATOR" ]; then \
+			echo "❌  No booted simulator found. Open Simulator.app first."; \
+			exit 1; \
+		fi; \
+		echo "📱  Running on simulator: $$SIMULATOR"; \
+		flutter run $(PUB_FLAG) -d "$$SIMULATOR" $(DART_DEFINES); \
 	elif [ -n "$(TARGET)" ]; then \
 		flutter run $(PUB_FLAG) -d "$(TARGET)" $(DART_DEFINES); \
 	else \

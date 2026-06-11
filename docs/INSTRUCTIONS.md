@@ -1,7 +1,7 @@
 # Juega! — Project Navigation Instructions
 
 > **For:** New developers, LLMs, and anyone analyzing this codebase.  
-> **Last Updated:** 2026-06-07 (doc audit — friends/groups SECURITY DEFINER, monthly_leaderboard, InviteScreen, badges, 3-tab RequestsScreen)
+> **Last Updated:** 2026-06-10 (doc audit — friends/groups SECURITY DEFINER, monthly_leaderboard, InviteScreen, badges, 3-tab RequestsScreen)
 
 ---
 
@@ -11,7 +11,7 @@ Juega! is a gamified fitness tracking app for cyclists and runners in Arequipa, 
 
 - **Platform:** Flutter (Dart) cross-platform mobile app
 - **Backend:** Supabase (PostgreSQL 17 + PostGIS)
-- **State Management:** Riverpod (`StateNotifier` pattern)
+- **State Management:** Riverpod (`AsyncNotifier` pattern)
 - **Architecture:** Feature-first with a shared core layer
 
 ---
@@ -132,7 +132,7 @@ lib/                               # Flutter application source
     │   ├── vgroup.dart                # VGroup model
     │   │   # Tracking models
     │   ├── ride_item.dart             # RideItem model
-    │   ├── ride_stats.dart            # RideStats model [PROF-001]
+    │   ├── ride_stats.dart            # RideStats model
     │   ├── ride_summary.dart          # RideSummary model [TRACK-003]
     │   ├── speed_entry.dart           # SpeedEntry model [TRACK-002]
     │   ├── track_point.dart           # TrackPoint model [TRACK-001]
@@ -143,7 +143,7 @@ lib/                               # Flutter application source
     │   ├── public_trail_segment.dart  # PublicTrailSegment [MAPD-005]
     │   │   # Other models
     │   ├── feed_item.dart             # FeedItem model [FEED-001]
-    │   ├── leaderboard_entry.dart     # LeaderboardEntry model [LEAD-001]
+    │   ├── leaderboard_entry.dart     # LeaderboardEntry model
     │   ├── planned_route.dart         # PlannedRoute model
     │   ├── privacy_zone.dart          # PrivacyZone model [PRIV-001]
     │   └── profile.dart               # Profile model
@@ -211,7 +211,7 @@ Every structural element in the source code is tagged with a unique annotation:
 
 | Prefix | File |
 |--------|------|
-| `CONST` | `lib/core/constants/app_constants.dart` |
+| `CONST` | `lib/core/constants/app_constants.dart` (note: `[CONST-007]` is in `lib/core/design_tokens/app_durations.dart`) |
 | `COLOR` | `lib/core/theme/app_colors.dart` |
 | `THEME` | `lib/core/theme/theme_provider.dart` |
 | `SUPA` | `lib/shared/services/supabase_config.dart` |
@@ -220,8 +220,8 @@ Every structural element in the source code is tagged with a unique annotation:
 | `MAPD` | `lib/features/map/providers/map_data_provider.dart` |
 | `MAPD` (letter-suffix) | `lib/features/map/providers/map_data_provider.dart` (e.g. `[MAPD-013B]`, `[MAPD-013C]`) |
 | `MAPS` | `lib/features/map/screens/map_screen.dart` (note: `[MAPS-022]` in `recovery_provider.dart` is a cross-reference to `MapScreen._checkRecovery`) |
-| `PROF` | `lib/features/profile/providers/profile_provider.dart` |
-| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `lib/shared/models/track_point.dart`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` is shared across `recovery_provider.dart`, `tracking_screen.dart`, and `tracking_engine.dart`) |
+| `PROF` | `lib/shared/models/ride_stats.dart` for `[PROF-001]`, `lib/features/profile/providers/profile_provider.dart` for `[PROF-002]`–`[PROF-011]` |
+| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `lib/shared/models/track_point.dart`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` is in `recovery_provider.dart`) |
 | `FEED` | `lib/features/social/providers/social_feed_provider.dart`, `lib/features/social/screens/feed_screen.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
 | `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart` |
@@ -276,7 +276,7 @@ To understand how prisma collection works, follow these code references in order
 ## 5. Key Architectural Patterns
 
 ### State Management
-All state uses `StateNotifier` + `StateNotifierProvider` from Riverpod:
+All state uses `AsyncNotifier` + `AsyncNotifierProvider` from Riverpod:
 - State classes are immutable with `copyWith()`.
 - Notifiers contain business logic and call Supabase for I/O.
 - Screens are `ConsumerWidget` or `ConsumerStatefulWidget`.
@@ -347,13 +347,13 @@ DB access: `ssh pc psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres
 
 ---
 
-## 7. Documentation Cross-Reference
+## 8. Documentation Cross-Reference
 
 | Topic | Doc | Source Code |
 |-------|-----|-------------|
 | Prisma collection flow | `docs/architecture/flows.md` (Prisma) | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]` |
 | Cooldown lifecycle | `docs/frontend/features.md` (Map) | `[MAPD-004]`, `[MAPD-008]`, `[MAPD-014]` |
-| Radius-based prisma fetch | `docs/frontend/features.md` (Map) | `[MAPD-013]`, `[MAPD-013B]`, `[MAPD-013C]` |
+| Radius-based prisma fetch | `docs/frontend/features.md` (Map) | `[MAPD-013B]`, `[MAPD-013C]` |
 | Database schema | `docs/backend/schema.md` | `supabase/schema.sql`, migrations |
 | RLS policies | `docs/backend/schema.md` (RLS Summary) | Live DB: `SELECT * FROM pg_policies` |
 | Tracking engine | `docs/frontend/features.md` (Tracking) | `[TRACK-006]` through `[TRACK-027]` |
@@ -376,7 +376,7 @@ DB access: `ssh pc psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres
 
 ---
 
-## 8. Inconsistency Protocol
+## 9. Inconsistency Protocol
 
 If you find any discrepancy between:
 - What the docs say
@@ -389,7 +389,7 @@ Example: If a code annotation reference (`[MAPD-016]`) points to a function that
 
 ---
 
-## 9. 🔴 Build Warning — Kotlin Gradle Plugin (KGP) Migration
+## 10. 🔴 Build Warning — Kotlin Gradle Plugin (KGP) Migration
 
 **Last assessed:** 2026-06-07 — Flutter 3.44.0, AGP 8.11.1, `android.builtInKotlin=false`
 
@@ -411,8 +411,8 @@ This is **not an error** — the build succeeds. It warns that these plugins wil
 | `sensors_plus` | 6.1.2 | ❌ | Same repo as `device_info_plus`. |
 | `sign_in_with_apple` | 6.1.4 | ❌ | [Issue #483](https://github.com/aboutyou/dart_packages/issues/483). Maintainer waits on Flutter. |
 | `file_picker` | 11.0.2 | ✅ (conditional) | KGP-free at v11. Warns only while `builtInKotlin=false`. |
-| `shared_preferences_android` | 2.4.25 | ✅ | KGP-free since 2.4.24. |
-| `url_launcher_android` | 6.3.32 | ✅ | KGP-free since 6.3.31. |
+| `shared_preferences_android` | 2.4.23 | ❌ | KGP-free since 2.4.24. |
+| `url_launcher_android` | 6.3.30 | ❌ | KGP-free since 6.3.31. |
 
 ### When Will This Break?
 

@@ -1,11 +1,13 @@
 # Juega! — Architecture Reference
 
+**Last Updated:** 2026-06-10
+
 ## Data Flow Summary Table
 
 | Feature | Source of Truth | Frontend State | Backend Table | Realtime? |
 |---------|-----------------|----------------|---------------|-----------|
 | Auth | Supabase Auth | `AuthState` | `auth.users` | Implicit (onAuthStateChange) |
-| Profile | Supabase DB | `ProfileState` | `profiles` | No |
+| Profile | Supabase DB | `ProfileScreenData` | `profiles` | No |
 | Tracking | Device Sensors | `TrackingState` | `rides`, `trail_segments` | No (local only) |
 | Map Data | Client-side from daily seed | `MapDataState` | `daily_prisma_seeds`, `pit_stops`, `user_prisma_collections` | No |
 | Map Trails | Supabase DB + Sensors | `TrackingState.points` | `public_trails` view | No |
@@ -14,13 +16,15 @@
 | Social Feed | Supabase DB | `List<FeedItem>` | `social_feed` | No |
 | Friends & Groups | Supabase DB | `FriendsGroupsState` | `friendships`, `groups`, `group_members` + SECURITY DEFINER RPCs | No |
 | User Search | Supabase DB | (inline in SearchScreen) | `user_search_view` | No |
-| Leaderboard | Supabase DB (table + RPC) | `List<LeaderboardEntry>` | `monthly_leaderboard` table, `get_monthly_leaderboard()` RPC | No |
-| Avatar | Supabase Storage | `ProfileState.profile['avatar_url']` | `storage.objects` | No |
+| Leaderboard | Supabase DB (RPC) | `List<LeaderboardEntry>` | `get_monthly_leaderboard()` RPC (aggregation from rides + user_prisma_collections). Note: `monthly_leaderboard` table exists but is unused — RPC aggregates live. | No |
+| Avatar | Supabase Storage | `ProfileScreenData.profile.avatarUrl` | `storage.objects` | No |
 | Theme | Local Prefs | `ThemeState` | — | No |
 | Map Tiles | Self-hosted server | `VectorTileLayer` | `https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt` | No |
 | Privacy Zones | Supabase DB | `List<PrivacyZone>` | `privacy_zones` | No |
 | Planned Routes | Supabase DB | `List<PlannedRoute>` | `planned_routes` | No |
 | GPS Position Cache | SharedPreferences | `_gpsPosition` / `_userPosition` | — | No (local only) |
+
+**Security note — Leaderboard RPC:** `get_monthly_leaderboard(p_year_month text, p_limit INT DEFAULT 10)` was created `SECURITY DEFINER` in the lockdown migration, but the overloaded version that survives does NOT include `SECURITY DEFINER` — cross-user prisma data visibility may be limited by RLS.
 
 ## Security Flow
 
@@ -37,6 +41,7 @@ Flutter Request
 - **Select:** `USING` clause filters rows before returning
 - **Insert:** `WITH CHECK` ensures new rows satisfy conditions
 - **Update/Delete:** Implemented for `rides` (UPDATE, DELETE), `social_feed` (DELETE), `user_prisma_collections` (UPDATE)
+- **FORCE RLS:** Applied to 14 tables — enforcement cannot be bypassed by table owner or any role
 
 ### PostGIS Fog of War
 The `public_trails` view adds a spatial filter on top of RLS:
@@ -54,7 +59,7 @@ Even if a ride is public, segments inside a privacy zone are invisible at the SQ
 
 | Layer | Strategy |
 |-------|----------|
-| **AppLogger** | Centralized logging to console + file (`juega_debug.log`). INFO/WARN are enqueued and flushed every 2s. ERROR writes synchronously and flushes the queue. SYNC flushes pending queue then writes directly — used for tracking checkpoints. |
+| **AppLogger** | Centralized logging to console + file (`juega_debug.log`). INFO/WARN/ERROR are enqueued and flushed every 2s. SYNC flushes pending queue then writes directly — used for tracking checkpoints. Crash recovery: `markCrash()` writes a `.marker` file (`juega_crash.marker`) at crash time; on next launch, `_checkCrashMarker()` recovers it into `juega_crash.log`. |
 | **Global Error Handlers** | `FlutterError.onError` and `PlatformDispatcher.instance.onError` catch all unhandled errors, log to file, present visible error UI. |
 | **GPS** | Permission denial gracefully stops tracking. Stream errors caught in `onError` handler. |
 | **Barometer** | If unavailable, inner try-catch prevents crash; altitude stays 0, slope stays 0. Requires `NSMotionUsageDescription` in iOS `Info.plist`. |

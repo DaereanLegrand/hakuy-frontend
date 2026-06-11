@@ -1,5 +1,7 @@
 # Juega! — Feature Layers
 
+> **Last Updated:** 2026-06-10
+
 ## Authentication (`features/auth/`)
 
 **Config:** OTP cooldown durations and rate-limit thresholds are in `lib/core/config/app_config.dart` (`AppConfig`).
@@ -31,7 +33,7 @@
 
 ### ProfileNotifier (`profile_provider.dart` [PROF-*])
 - **RideStats** [PROF-001] — aggregated ride statistics (totalRides, totalDistanceM)
-- **ProfileState** [PROF-002] — profile data, ride stats, ride list, loading/error
+- **ProfileScreenData** [PROF-002] — profile data, ride stats, ride list, loading/error
 - **ProfileNotifier** [PROF-003]
 - `fetchProfile()` [PROF-004] — `SELECT * FROM profiles WHERE id = user.id`
 - `incrementLocalShards(amount)` [PROF-005] — optimistically adds shards to local profile state after prisma collection, avoiding a full DB re-fetch
@@ -40,18 +42,17 @@
 - `deleteRide(rideId)` [PROF-008] — deletes ride and its feed entry, refreshes list
 - `updateRideMetadata(rideId, name, desc)` [PROF-009] — updates ride name/description
 - `uploadAvatar(fileName, bytes)` [PROF-010] — upload to `avatars` bucket, update `profiles.avatar_url`
-- **profileProvider** [PROF-011] — `StateNotifierProvider<ProfileNotifier, ProfileState>`
+- **profileProvider** [PROF-011] — `AsyncNotifierProvider<ProfileNotifier, ProfileScreenData>`
 
 ### Planned Routes (`providers/planned_route_provider.dart`)
 - **RoutePoint** — lat/lng pair for a single route waypoint
 - **PlannedRoute** — id, userId, name, description, points (List<RoutePoint>), createdAt, updatedAt
-- **PlannedRouteState** — routes list, loading, error
 - **PlannedRouteNotifier**:
-  - `fetchRoutes()` — loads user's planned routes from `public.planned_routes`
+  - `build()` — loads user's planned routes via private `_fetchRoutes()`
   - `createRoute(name, description, points)` — inserts new planned route
   - `updateRoute(id, name, description, points)` — updates existing route
   - `deleteRoute(id)` — deletes route by id
-- **plannedRouteProvider** — `StateNotifierProvider<PlannedRouteNotifier, PlannedRouteState>`
+- **plannedRouteProvider** — `AsyncNotifierProvider<PlannedRouteNotifier, List<PlannedRoute>>`
 
 ### Screens
 - **ProfileScreen** — SliverAppBar with expanding header, Hero-tagged avatar (tap to pick via `file_picker`), editable display name, stats row (km/mes, shards, carreras), "Rutas creadas" section with planned route list or empty state prompt, "+" button to create new route, prisma gallery (placeholder), recent activity (placeholder)
@@ -100,7 +101,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **RideSummaryScreen** (`screens/ride_summary_screen.dart` [TRACK-027]) — Post-ride summary with name/description fields, photo picker, stats grid, error banner, three actions (Publicar, Guardar para mí, Descartar)
 
 ### Providers
-- `trackingProvider` [TRACK-022] — `StateNotifierProvider<TrackingNotifier, TrackingState>`
+- `trackingProvider` [TRACK-022] — `AsyncNotifierProvider<TrackingNotifier, TrackingState>`
 - `pendingRecoveryRideIdProvider` [TRACK-024] — `StateProvider<String?>` holds a ride ID if the previous session crashed mid-ride. On mount, `MapScreen._checkRecovery()` [MAPS-022] shows a dialog offering to continue or discard.
 
 ## Map (`features/map/`)
@@ -112,7 +113,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
   - `MapDataState.isPrismaOnCooldown(prismaId)` [MAPD-008] — true if prisma has active (non-expired) cooldown
   - `MapDataState.getPrismaCooldown(prismaId)` [MAPD-009] — returns cooldown entry or null
 - **MapDataNotifier** [MAPD-010]:
-  - `fetchAll()` [MAPD-011] — loads pit stops eagerly; prismas and trails deferred to GPS stream
+  - `build()` [MAPD-011] — loads pit stops eagerly; prismas and trails deferred to GPS stream
   - `_fetchPitStops()` [MAPD-012] — queries active pit stops from Supabase
   - `refreshPrismasIfNeeded(pos, seed)` [MAPD-013B] — regenerates prismas locally via `PrismaGenerator` when user moves >=RADIUS/2 from last position
   - `refreshPublicTrailsIfNeeded()` [MAPD-013C] — loads public trails once on first GPS fix
@@ -120,7 +121,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
   - `fetchCooldowns()` — public wrapper for `_fetchPrismaCooldowns`
   - `_fetchPublicTrails()` [MAPD-015] — loads public trail segments from `public_trails` view
   - `collectPrisma(prismaId, shardValue, respawnHours)` [MAPD-016] — optimistic UI → upsert `user_prisma_collections` → RPC increment → revert on failure
-- **mapDataProvider** [MAPD-017] — `StateNotifierProvider<MapDataNotifier, MapDataState>`
+- **mapDataProvider** [MAPD-017] — `AsyncNotifierProvider<MapDataNotifier, MapDataState>`
 
 ### Map Screen (`map_screen.dart` [MAPS-*])
 - **MapScreen** [MAPS-001], `_MapScreenState` [MAPS-002]
@@ -154,7 +155,7 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
 - **FeedItem** model [FEED-001] — `id`, `userId`, `displayName`, `avatarUrl`, `type`, `payload`, `isPublic`, `createdAt`. Derived: `actionText`, `emoji`, `accentColor`.
 - **SocialFeedState** [FEED-002] — items list, loading, error, hasMore, initialized
 - **SocialFeedNotifier** [FEED-003]:
-  - `fetchFeed()` [FEED-004] — queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated (20 per page). Only returns items with `is_public = true` (RLS).
+  - `build()` — initial fetch via `_fetchPage()` on notifier creation; queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated (20 per page). Only returns items with `is_public = true` (RLS). [FEED-004]
   - `loadMore()` [FEED-005] — compound cursor pagination (timestamp + id)
   - `insertRideFeedEvent()` [FEED-006] — writes `ride_complete` type with `ride_id`, `distance_m`, `duration_s`
 - **socialFeedProvider** [FEED-008] — `AsyncNotifierProvider<SocialFeedNotifier, SocialFeedState>`
@@ -180,7 +181,7 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
 ### Friends & Groups Provider (`providers/friends_groups_provider.dart` [SOC-PRV-*])
 - **FriendsGroupsState** [SOC-PRV-001] — friends list, friendRequests, groupInvites, myGroups, blockedUsers, lastFetchedAt. `loading`/`error` states come from `AsyncValue` wrapper.
 - **FriendsGroupsNotifier** [SOC-PRV-002]:
-  - `init()` — lazy-loads friends, requests, and groups on first access (does NOT fetch blocked users)
+  - `build()` — eagerly loads friends, requests, groups, blocked users, and group invites on first access
   - `refreshAll()` — full refresh of all data including blocked users
   - `sendFriendRequest(userId)`, `acceptFriendRequest(id)`, `declineFriendRequest(id)`, `cancelFriendRequest(id)`
   - `removeFriend(id)`, `blockUser(userId)`, `unblockUser(userId)`
@@ -235,7 +236,7 @@ Data-access layer abstracting Supabase queries for friendships, groups, and user
 - **Scoring formula:** `(maxSpeedKmh * 0.25) + (totalDistanceM / 1000 * 0.25) + (totalElevationM * 0.20) + (prismaCount * 10 * 0.15) + (shardTotal * 0.15)` — distance normalized to km before weighting.
 - `fetchMonthlyLeaderboard()` [LEAD-004] — calls `get_monthly_leaderboard(currentYearMonth)` RPC which aggregates live from `rides` + `user_prisma_collections`. Sorts by selected category.
 - `setCategory(category)` — re-sorts entries by `maxSpeedKmh` (Velocidad), `totalDistanceM` (Distancia), or `score` (Puntaje), re-assigns ranks
-- **leaderboardProvider** [LEAD-005] — `StateNotifierProvider<LeaderboardNotifier, LeaderboardState>`
+- **leaderboardProvider** [LEAD-005] — `AsyncNotifierProvider<LeaderboardNotifier, LeaderboardState>`
 
 ### LeaderboardScreen
 - Header ("Rankings" + month/year), `SegmentedButton` toggling between **Velocidad**, **Distancia**, and **Puntaje**. Podium (top 3 vertical columns), ListView (remaining entries as `_LeaderboardRow`). Podium and rows display values based on the active category. Puntaje uses the composite score formula.
@@ -269,13 +270,13 @@ Thin `StatelessWidget` wrapper around `LegalTextScreen` with title "Política de
 - Uses `LocationPermissionService` (persistent "was prompted" flags) instead of inline permission checks
 
 ### Privacy Zone Provider (`providers/privacy_zone_provider.dart` [PRIV-*])
-- **PrivacyZone** model [PRIV-001] — id, name, latitude, longitude, radiusM, isActive (separate `double` fields, no LatLng type)
+- **PrivacyZone** model [PRIV-001] [PRIV-002] — id, name, latitude, longitude, radiusM, isActive (separate `double` fields, no LatLng type)
 - **PrivacyZoneState** — not a separate class; `AsyncNotifier<List<PrivacyZone>>` uses `AsyncValue` for loading/error/data
 - **PrivacyZoneNotifier** [PRIV-003]:
   - `fetchZones()` [PRIV-004] — loads user's zones from `privacy_zones` table (filtered by `user_id`)
   - `addZone()` [PRIV-005] — inserts a new zone with WKT point format
   - `deleteZone()` [PRIV-006] — deletes a zone by id (with user_id guard)
-- **privacyZoneProvider** [PRIV-007] — `StateNotifierProvider<PrivacyZoneNotifier, PrivacyZoneState>`
+- **privacyZoneProvider** [PRIV-007] — `AsyncNotifierProvider<PrivacyZoneNotifier, List<PrivacyZone>>`
 
 ## Minigames (`features/minigames/`)
 

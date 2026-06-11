@@ -1,11 +1,14 @@
 # Juega! — Assets, Build & Implementation Details
 
+> **Last Updated:** 2026-06-10
+
 ## Assets
 
 ```yaml
 assets:
   - assets/audio/
   - assets/animations/
+  - assets/icons/
   - assets/images/
   - assets/fonts/
   - assets/legal/
@@ -28,7 +31,7 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 | `make build` | Build release APK (add `PROD=true` for AAB) |
 | `make install` | `adb install -r` release APK |
 | `make clear-storage` | Clear app data via ADB (accepts `TARGET=waydroid` or `TARGET=android`) |
-| `make clean` | Deletes APK/IPA outputs |
+| `make clean` | Runs `flutter clean` (removes `build/` and `.dart_tool/` directories) |
 
 **Dart Defines:**
 - `LOCAL=true`
