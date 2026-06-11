@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -13,17 +12,6 @@ import 'core/theme/theme_provider.dart';
 import 'core/utils/app_logger.dart';
 import 'generated/l10n/app_localizations.dart';
 import 'shared/services/supabase_config.dart';
-
-@pragma('vm:entry-point')
-void _onServiceStart(ServiceInstance service) {
-  service.on('stop').listen((_) => service.stopSelf());
-}
-
-@pragma('vm:entry-point')
-Future<bool> _onServiceIosBackground(ServiceInstance service) async {
-  service.on('stop').listen((_) => service.stopSelf());
-  return true;
-}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -69,24 +57,6 @@ Future<void> main() async {
   } catch (e, st) {
     crashLog.error('Supabase init failed: $e\n$st');
   }
-
-  await FlutterBackgroundService().configure(
-    androidConfiguration: AndroidConfiguration(
-      onStart: _onServiceStart,
-      autoStart: false,
-      autoStartOnBoot: false,
-      isForegroundMode: true,
-      foregroundServiceNotificationId: 888,
-      initialNotificationTitle: 'Juega',
-      initialNotificationContent: 'Registrando tu ruta...',
-      foregroundServiceTypes: [AndroidForegroundType.location],
-    ),
-    iosConfiguration: IosConfiguration(
-      autoStart: false,
-      onForeground: _onServiceStart,
-      onBackground: _onServiceIosBackground,
-    ),
-  );
 
   runApp(
     const ProviderScope(

@@ -1,16 +1,15 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image/image.dart' as img;
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:tracelet/tracelet.dart' as tl;
 import 'package:uuid/uuid.dart';
 
 import 'package:juega/core/constants/supabase_schema.dart';
@@ -23,7 +22,6 @@ import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/ride_summary.dart';
 import '../../../shared/models/speed_entry.dart';
 import '../../../shared/models/track_point.dart';
-import '../../../shared/services/ios_location_service.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../social/providers/social_feed_provider.dart';
 
@@ -93,7 +91,6 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   @override
   Future<TrackingState> build() async {
     ref.onDispose(() {
-      _positionSub?.cancel();
       _barometerSub?.cancel();
       _timer?.cancel();
       _emitTimer?.cancel();
@@ -101,17 +98,8 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     return const TrackingState();
   }
 
-  StreamSubscription<Position>? _positionSub;
   StreamSubscription<BarometerEvent>? _barometerSub;
   Timer? _timer;
-
-  // Kalman filter state
-  double _lat = 0, _lng = 0;
-  bool _kalmanSeeded = false;
-  final double _kalmanQ = 3;
-  final double _kalmanR = 10;
-  double _kalmanP = 1;
-  double _kalmanK = 0;
 
   // Time-windowed speed (last 5 seconds)
   final List<SpeedEntry> _speedTimeWindow = [];
@@ -133,7 +121,6 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   double _lastElevationForGain = 0;
   bool _elevationSeeded = false;
   bool _beastModeEverTriggered = false;
-  bool _processingNativePositions = false;
 
   // [OPT-012] Mutable point buffer — O(1) append per GPS tick, periodic snapshot to state
   final List<TrackPoint> _pointBuffer = [];
@@ -141,20 +128,19 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   static const Duration _emitInterval = Duration(seconds: 5);
   static const int _emitThreshold = 50;
 
-  // [TRACK-008] startTracking — initializes GPS stream (bestForNavigation, 5m filter), barometer stream (non-fatal if unavailable), 1s elapsed timer, and sync-logging checkpoint each step.
+  // [TRACK-008] startTracking — initializes Tracelet GPS stream (cross-platform), barometer stream (non-fatal if unavailable), 1s elapsed timer, and sync-logging checkpoint each step.
   Future<void> startTracking() async {
     _log.sync('startTracking() entry');
 
-    final perm = await Geolocator.checkPermission();
-    if (perm == LocationPermission.denied ||
-        perm == LocationPermission.deniedForever) {
+    final perm = await tl.Tracelet.requestLocationAuthorization();
+    if (perm != tl.AuthorizationStatus.whenInUse &&
+        perm != tl.AuthorizationStatus.always) {
       _log.sync('startTracking() blocked — permissions revoked');
       return;
     }
     _log.sync('startTracking() — permissions OK');
 
     // Guard against duplicate calls — cancel any existing subscriptions
-    await _positionSub?.cancel();
     await _barometerSub?.cancel();
     _timer?.cancel();
 
@@ -166,10 +152,8 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _lastElevationForGain = 0;
     _elevationSeeded = false;
     _beastModeEverTriggered = false;
-    _kalmanSeeded = false;
     _speedTimeWindow.clear();
     _pointBuffer.clear();
-    _lat = 0; _lng = 0;
 
     // Mark in-progress locally
     final prefs = await SharedPreferences.getInstance();
@@ -182,25 +166,41 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     ));
 
     try {
-      if (Platform.isIOS) {
-        await IosLocationService.start();
-        _log.sync('startTracking() — iOS native location started');
-      } else {
-        _log.sync('startTracking() — about to start GPS stream');
-        _positionSub = Geolocator.getPositionStream(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.bestForNavigation,
-            distanceFilter: AppConstants.minDistanceFilterMeters,
-          ),
-        ).listen(
-          _onPosition,
-          onError: (e) {
-            _log.error('GPS stream error: $e');
-            state = AsyncError(e.toAppError(), StackTrace.current);
-          },
+      await tl.Tracelet.ready(tl.Config.balanced().copyWith(
+        geo: tl.GeoConfig(
+          desiredAccuracy: tl.DesiredAccuracy.high,
+          distanceFilter: AppConstants.minDistanceFilterMeters.toDouble(),
+          filter: const tl.LocationFilter(useKalmanFilter: true),
+        ),
+        app: tl.AppConfig(
+          stopOnTerminate: false,
+          startOnBoot: false,
+        ),
+        persistence: tl.PersistenceConfig(
+          maxDaysToPersist: 7,
+          maxRecordsToPersist: 5000,
+        ),
+        logger: tl.LoggerConfig(
+          debug: true,
+          logLevel: tl.LogLevel.verbose,
+        ),
+      ));
+      _log.sync('startTracking() — Tracelet ready');
+
+      await tl.Tracelet.start();
+      _log.sync('startTracking() — Tracelet started');
+
+      tl.Tracelet.onLocation((tl.Location loc) {
+        final current = state.valueOrNull;
+        if (current == null || current.status != TrackingStatus.active) return;
+        _processRawPosition(
+          loc.coords.latitude,
+          loc.coords.longitude,
+          loc.coords.speed,
+          loc.coords.accuracy,
+          DateTime.tryParse(loc.timestamp) ?? DateTime.now(),
         );
-        _log.sync('startTracking() — GPS stream started');
-      }
+      });
 
       // Barometer — wrapped defensively; non-fatal if it fails
       try {
@@ -227,17 +227,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
             elapsed: _accumulatedElapsed + DateTime.now().difference(_lastResumeTime!),
           ));
         }
-        if (Platform.isIOS && current?.status == TrackingStatus.active) {
-          _processNativePositions();
-        }
       });
-
-      try {
-        FlutterBackgroundService().startService();
-        _log.sync('startTracking() — background service started');
-      } catch (e) {
-        _log.warn('Background service start failed (tracking continues): $e');
-      }
 
       _startEmitTimer();
       _log.sync('startTracking() — all streams started successfully');
@@ -248,15 +238,6 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     }
   }
 
-  // [TRACK-009] _onPosition — per-position processing: delegates to _processRawPosition.
-  void _onPosition(Position pos) {
-    _log.info('Raw GPS: lat=${pos.latitude.toStringAsFixed(6)} lng=${pos.longitude.toStringAsFixed(6)} '
-        'speed=${(pos.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${pos.accuracy}m');
-
-    _processRawPosition(pos.latitude, pos.longitude, pos.speed,
-        pos.accuracy, pos.timestamp);
-  }
-
   void _processRawPosition(
     double latitude, double longitude, double speedMs, double accuracy,
     DateTime timestamp,
@@ -264,19 +245,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     final prevState = state.valueOrNull;
     if (prevState == null) return;
 
-    if (!_kalmanSeeded) {
-      _lat = latitude;
-      _lng = longitude;
-      _kalmanSeeded = true;
-      _kalmanP = 1;
-      _log.info('Kalman seeded: lat=$_lat lng=$_lng');
-    } else {
-      _kalmanP += _kalmanQ;
-      _kalmanK  = _kalmanP / (_kalmanP + _kalmanR);
-      _lat      = _lat + _kalmanK * (latitude  - _lat);
-      _lng      = _lng + _kalmanK * (longitude - _lng);
-      _kalmanP  = (1 - _kalmanK) * _kalmanP;
-    }
+    // Tracelet's EKF already smoothed these coordinates — use directly
 
     // 5-second rolling speed
     final rawSpeed = speedMs * 3.6;
@@ -293,7 +262,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     double slope = 0;
     if (_pointBuffer.isNotEmpty && _lastAltitude != 0) {
       final lastPt = _pointBuffer.last;
-      final dx = Geolocator.distanceBetween(lastPt.latitude, lastPt.longitude, _lat, _lng);
+      final dx = Geolocator.distanceBetween(lastPt.latitude, lastPt.longitude, latitude, longitude);
       if (dx > 1) {
         final dh = _currentAltitude - _lastAltitude;
         slope = (dh / dx) * 100;
@@ -325,13 +294,13 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     double newDist = prevState.distanceMeters;
     if (_pointBuffer.isNotEmpty) {
       final last = _pointBuffer.last;
-      final delta = Geolocator.distanceBetween(last.latitude, last.longitude, _lat, _lng);
+      final delta = Geolocator.distanceBetween(last.latitude, last.longitude, latitude, longitude);
       newDist += delta;
       _log.info('Distance delta=${delta.toStringAsFixed(1)}m total=${newDist.toStringAsFixed(1)}m');
     }
 
     final point = TrackPoint(
-      latitude: _lat, longitude: _lng, altitude: _currentAltitude,
+      latitude: latitude, longitude: longitude, altitude: _currentAltitude,
       speedKmh: smoothSpeed, slopePct: slope, intensity: intensity, timestamp: timestamp,
     );
 
@@ -349,25 +318,6 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     if (_pointBuffer.length % _emitThreshold == 0) {
       _emitState();
     }
-  }
-
-  // [TRACK-028] _processNativePositions — polls the native iOS location buffer and delegates each point to _processRawPosition.
-  void _processNativePositions() {
-    if (_processingNativePositions) return;
-    _processingNativePositions = true;
-    IosLocationService.getPositions().then((positions) {
-      if (state.valueOrNull?.status != TrackingStatus.active) return;
-      for (final p in positions) {
-        _log.info('Raw GPS (native): lat=${p.lat.toStringAsFixed(6)} lng=${p.lng.toStringAsFixed(6)} '
-            'speed=${(p.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${p.accuracy}m');
-        _processRawPosition(p.lat, p.lng, p.speed, p.accuracy,
-            DateTime.fromMillisecondsSinceEpoch(p.timestampMs));
-      }
-    }).catchError((e) {
-      _log.warn('Native position processing error: $e');
-    }).whenComplete(() {
-      _processingNativePositions = false;
-    });
   }
 
   // [OPT-012] _emitState — snapshots _pointBuffer into state.points. Called periodically (5s timer), on threshold (50 points), on pause, and on stop.
@@ -404,28 +354,15 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     state = AsyncData(current.copyWith(status: TrackingStatus.active));
   }
 
-  // [TRACK-011] stopTracking — cancels all streams, computes RideSummary from _pointBuffer, disables Beast Mode, clears tracking_in_progress pref.
+  // [TRACK-011] stopTracking — cancels Tracelet + barometer streams, computes RideSummary from _pointBuffer, disables Beast Mode, clears tracking_in_progress pref.
   Future<void> stopTracking() async {
     _log.info('Stopping, points count=${_pointBuffer.length}');
 
-    await _positionSub?.cancel();
+    await tl.Tracelet.stop();
     await _barometerSub?.cancel();
     _timer?.cancel();
     _emitTimer?.cancel();
     _emitTimer = null;
-
-    if (Platform.isIOS) {
-      await IosLocationService.stop();
-      try {
-        final remaining = await IosLocationService.getPositions();
-        for (final p in remaining) {
-          _processRawPosition(p.lat, p.lng, p.speed, p.accuracy,
-              DateTime.fromMillisecondsSinceEpoch(p.timestampMs));
-        }
-      } catch (e) {
-        _log.warn('Error draining final native positions: $e');
-      }
-    }
 
     // [OPT-012] Final snapshot before computing RideSummary
     _emitState();
@@ -459,6 +396,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     final afterRide = state.valueOrNull;
     state = AsyncData((afterRide ?? const TrackingState()).copyWith(
       status: TrackingStatus.idle,
+      points: const [],
       lastRide: afterRide?.lastRide,
     ));
 
@@ -466,9 +404,6 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(SharedPrefsKeys.trackingInProgress, false);
 
-    try {
-      FlutterBackgroundService().invoke('stop');
-    } catch (_) {}
     _log.info('Stopped, lastRide=${state.valueOrNull?.lastRide != null ? "present" : "null"}');
   }
 
@@ -551,7 +486,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         durationS: ride.durationSeconds, isPublic: true,
       );
 
-      state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true));
+      state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true, points: const []));
       _log.info('Ride published: $rideId');
     } catch (e) {
       _log.error('makeRidePublic error: $e');
@@ -610,7 +545,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       await _uploadRidePhotos(rideId, photos, photoPaths);
       await _insertAllSegments(rideId, ride.points);
 
-      state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true));
+      state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true, points: const []));
       _log.info('Ride saved privately: $rideId');
     } catch (e) {
       _log.error('saveRidePrivate error: $e');
@@ -626,7 +561,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _log.info('discardRide');
     final current = state.valueOrNull;
     if (current != null) {
-      state = AsyncData(current.copyWith(clearLastRide: true));
+      state = AsyncData(current.copyWith(clearLastRide: true, points: const []));
     }
   }
 

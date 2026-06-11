@@ -1,5 +1,5 @@
-import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tracelet/tracelet.dart' as tl;
 
 import '../../core/constants/shared_prefs_keys.dart';
 
@@ -7,8 +7,11 @@ abstract final class LocationPermissionService {
   static const _fgPromptedKey = SharedPrefsKeys.locationFgPrompted;
   static const _bgPromptedKey = SharedPrefsKeys.locationBgPrompted;
 
-  static Future<LocationPermission> get currentPermission =>
-      Geolocator.checkPermission();
+  static Future<bool> get hasPermission async {
+    final status = await tl.Tracelet.getLocationAuthorization();
+    return status == tl.AuthorizationStatus.whenInUse ||
+        status == tl.AuthorizationStatus.always;
+  }
 
   static Future<bool> get wasForegroundPrompted async {
     final prefs = await SharedPreferences.getInstance();
@@ -22,21 +25,18 @@ abstract final class LocationPermissionService {
 
   static Future<bool> ensureForegroundPermission() async {
     try {
-      final perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.whileInUse ||
-          perm == LocationPermission.always) {
+      final status = await tl.Tracelet.requestLocationAuthorization();
+      if (status == tl.AuthorizationStatus.whenInUse ||
+          status == tl.AuthorizationStatus.always) {
         return true;
-      }
-      if (perm == LocationPermission.deniedForever) {
-        return false;
       }
       final prefs = await SharedPreferences.getInstance();
       final prompted = prefs.getBool(_fgPromptedKey) ?? false;
       if (prompted) return false;
       await prefs.setBool(_fgPromptedKey, true);
-      final result = await Geolocator.requestPermission();
-      return result == LocationPermission.whileInUse ||
-          result == LocationPermission.always;
+      final retry = await tl.Tracelet.requestLocationAuthorization();
+      return retry == tl.AuthorizationStatus.whenInUse ||
+          retry == tl.AuthorizationStatus.always;
     } catch (_) {
       return false;
     }
@@ -44,25 +44,14 @@ abstract final class LocationPermissionService {
 
   static Future<bool> ensureBackgroundPermission() async {
     try {
-      final perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.always) return true;
-      if (perm == LocationPermission.deniedForever) return false;
-
+      final status = await tl.Tracelet.requestLocationAuthorization();
+      if (status == tl.AuthorizationStatus.always) return true;
       final prefs = await SharedPreferences.getInstance();
       final prompted = prefs.getBool(_bgPromptedKey) ?? false;
       if (prompted) return false;
       await prefs.setBool(_bgPromptedKey, true);
-
-      if (perm == LocationPermission.denied) {
-        final fg = await Geolocator.requestPermission();
-        if (fg == LocationPermission.denied ||
-            fg == LocationPermission.deniedForever) {
-          return false;
-        }
-      }
-
-      final result = await Geolocator.requestPermission();
-      return result == LocationPermission.always;
+      final retry = await tl.Tracelet.requestLocationAuthorization();
+      return retry == tl.AuthorizationStatus.always;
     } catch (_) {
       return false;
     }

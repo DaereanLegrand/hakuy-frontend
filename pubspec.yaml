@@ -27,10 +27,10 @@ dependencies:
   vector_map_tiles_pmtiles: ^1.5.0
 
   # ── GPS & Sensors ─────────────────────────────────────────
+  tracelet: ^3.2.13
   geolocator: ^13.0.2
   sensors_plus: ^6.1.0
   permission_handler: ^11.4.0
-  flutter_background_service: ^5.0.0
 
   # ── Auth ──────────────────────────────────────────────────
   google_sign_in: ^6.2.2
