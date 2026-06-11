@@ -2,11 +2,11 @@
 
 > **Version:** 1.0.2+7
 > **Dart SDK:** ^3.5.0
-> **Last Updated:** 2026-06-11
+> **Last Updated:** 2026-06-11 (full codebase audit)
 
 ## Overview
 
-Juega! is a cross-platform mobile app built with **Flutter** for cyclists and runners in Arequipa, Peru. Features include real-time GPS tracking, interactive maps with a "Thanos pixel-dissolve" trail renderer, gamified prisma collection, and a dynamic theme system with intensity-reactive **Beast Mode**.
+Juega! is a cross-platform mobile app built with **Flutter** for cyclists and runners worldwide. Features include real-time GPS tracking, interactive maps with a "Thanos pixel-dissolve" trail renderer, gamified prisma collection, and a dynamic theme system with intensity-reactive **Beast Mode**.
 
 The codebase follows a **feature-first** structure with a shared core layer. State management uses **Flutter Riverpod** (v2.6.1) with `AsyncNotifier` patterns. Navigation uses **GoRouter** (v14.8.1). Backend is consumed through **Supabase Flutter** (v2.8.4).
 

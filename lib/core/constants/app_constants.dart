@@ -5,7 +5,7 @@ class AppConstants {
 
   // [CONST-001] App identity
   static const String appName = 'Juega!';
-  static const String appTagline = 'Quema tu huella en Arequipa.';
+  // Tagline is now in l10n (app_localizations) — see appTagline in arb
   static const String appLocale = 'es_PE';
 
   // [CONST-002] Tracking — GPS & motion thresholds
@@ -69,7 +69,7 @@ class AppConstants {
   static const double defaultMapZoom = 15.0;
   static const double trackingMapZoom = 17.0;
 
-  /// Default center: Plaza de Armas, Arequipa, Peru
+  /// Default map center
   static const double defaultLatitude = -16.3988;
   static const double defaultLongitude = -71.5369;
 

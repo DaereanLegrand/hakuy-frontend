@@ -79,7 +79,7 @@ void main() {
       // After splash + auth, user has no profile → redirects to onboarding
       // First step: activity type (Ciclista / Corredor / Ambos)
       await tester.pump(const Duration(seconds: 2));
-      expect(find.text('¿Cómo te mueves por Arequipa?'), findsOneWidget);
+      expect(find.text('¿Cuál es tu actividad principal?'), findsOneWidget);
 
       // Select "Ciclista" (first option)
       await tester.tap(find.text('Ciclista').last);
@@ -134,7 +134,7 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 4));
 
       await tester.pump(const Duration(seconds: 2));
-      expect(find.text('¿Cómo te mueves por Arequipa?'), findsOneWidget);
+      expect(find.text('¿Cuál es tu actividad principal?'), findsOneWidget);
 
       // Step 1: Ciclista
       await tester.tap(find.text('Ciclista').last);

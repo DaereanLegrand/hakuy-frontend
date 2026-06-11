@@ -124,7 +124,7 @@ class MapDataState {
 // and orchestrating prisma collection with optimistic UI updates.
 class MapDataNotifier extends AsyncNotifier<MapDataState> {
   @override
-  Future<MapDataState> build() async {
+  Future<MapDataState> build() async {  // [MAPD-011]
     try {
       final pitStops = await _fetchPitStops();
 

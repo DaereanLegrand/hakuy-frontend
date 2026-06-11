@@ -7,7 +7,7 @@
 
 ## 1. What is Juega?
 
-Juega! is a gamified fitness tracking app for cyclists and runners in Arequipa, Peru. Users record GPS rides, discover and collect **prismas** (collectible tokens on the map), compete on monthly leaderboards, and share activity in a social feed.
+Juega! is a gamified fitness tracking app for cyclists and runners worldwide. Users record GPS rides, discover and collect **prismas** (collectible tokens on the map), compete on monthly leaderboards, and share activity in a social feed.
 
 - **Platform:** Flutter (Dart) cross-platform mobile app
 - **Backend:** Supabase (PostgreSQL 17 + PostGIS)

@@ -1,6 +1,6 @@
 # Juega! — Architecture Overview
 
-> **Last Updated:** 2026-06-11 (doc audit — fixed internal inconsistencies)
+> **Last Updated:** 2026-06-11 (full codebase audit)
 
 ## System Overview
 

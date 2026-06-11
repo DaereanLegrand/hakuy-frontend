@@ -310,7 +310,7 @@ class _FeedCard extends StatelessWidget {
                               ],
                             ),
                           ),
-                          Text('$timeAgo * Arequipa, PE', style: AppTypography.bodySmall(muted)),
+                          Text(timeAgo, style: AppTypography.bodySmall(muted)),
                         ],
                       ),
                     ),

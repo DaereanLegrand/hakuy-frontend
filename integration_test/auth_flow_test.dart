@@ -113,7 +113,7 @@ void main() {
 
       // Should reach onboarding screen
       await tester.pumpAndSettle(const Duration(seconds: 3));
-      expect(find.text('¿Cómo te mueves por Arequipa?'), findsOneWidget);
+      expect(find.text('¿Cuál es tu actividad principal?'), findsOneWidget);
     });
 
     testWidgets('OPT-004: Google/Apple OAuth users (null email_confirmed_at) are NOT signed out',
@@ -151,7 +151,7 @@ void main() {
 
       // User should NOT be redirected to login — they should stay in authenticated flow
       // Since onboarding_complete is false, they go to onboarding
-      expect(find.text('¿Cómo te mueves por Arequipa?'), findsOneWidget,
+      expect(find.text('¿Cuál es tu actividad principal?'), findsOneWidget,
           skip: true); // Skip in CI if Mailpit not available
 
       await deleteTestAuthUser(oauthUserId);

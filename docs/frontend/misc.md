@@ -1,6 +1,6 @@
 # Juega! — Assets, Build & Implementation Details
 
-> **Last Updated:** 2026-06-10
+> **Last Updated:** 2026-06-11 (full codebase audit)
 
 ## Assets
 
@@ -41,7 +41,7 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 ## Notable Implementation Details
 
 ### GPS Position Caching
-Both `MapScreen` and `PlannedRouteEditorScreen` cache the last known GPS position in `SharedPreferences` under `cached_lat` and `cached_lng` keys. On launch, the cached position loads immediately (sync read after `getInstance()`) and the `FlutterMap` centers on it via `_mapController.move()`. When a real GPS fix arrives, the position updates and re-caches. This eliminates the Arequipa flash on subsequent launches. First-time users (no cache) fall back to the default Plaza de Armas coordinates until GPS resolves.
+Both `MapScreen` and `PlannedRouteEditorScreen` cache the last known GPS position in `SharedPreferences` under `cached_lat` and `cached_lng` keys. On launch, the cached position loads immediately (sync read after `getInstance()`) and the `FlutterMap` centers on it via `_mapController.move()`. When a real GPS fix arrives, the position updates and re-caches. This eliminates the jump from the default center on subsequent launches. First-time users (no cache) fall back to the default coordinates until GPS resolves.
 
 Entry points:
   - `MapScreen._loadCachedPosition()` — loads cache on init, moves map

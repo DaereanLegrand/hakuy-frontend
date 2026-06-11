@@ -1,6 +1,6 @@
 # Juega! — Core Layer
 
-> **Last Updated:** 2026-06-11
+> **Last Updated:** 2026-06-11 (full codebase audit)
 
 ## Routing (`lib/core/router/app_router.dart`)
 
@@ -27,6 +27,7 @@ The routing system is built around two key elements:
 ### Redirect Guard Logic
 - Watches `authProvider` for state changes
 - While `loading == true`: no redirect (allows splash resolution)
+- While `error == true`: redirects to `/login` (safety net for auth initialization failure)
 - Unauthenticated users hitting non-auth routes → `/login`
 - Authenticated users are not blocked from auth routes
 - **Email confirmation guard:** The router uses `isUserAuthenticated()` (`lib/core/utils/auth_check.dart:8-15`) which checks `user.emailConfirmedAt != null` for email users, and falls back to checking OAuth identities for Google/Apple sign-in. A `User` object without confirmed email (and no OAuth identity) is treated as unauthenticated — only OTP-verified users (or those with confirmed email via other flows) pass through to auth-only routes.
@@ -39,11 +40,11 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 ### Colors (`lib/core/theme/app_colors.dart` [COLOR-*])
 `JuegaColors` [COLOR-001] defines three palettes as static `Color` constants plus trail, nation, prisma, and shared colors.
 
-**Light Theme (Clásico/Día):** [COLOR-002] Background `#F5F0E8`, Surface `#FDFBF7`, Primary `#1A1A1A`, Accent `#C9A84C`, Border `#D4CCBB`, Text Muted `#7A7469`
+**Light Theme (Clásico/Día):** [COLOR-002] Background `#F5F0E8`, Surface `#FDFBF7`, SurfaceAlt `#EDE8DD`, Primary `#1A1A1A`, Secondary `#3D3D3D`, Accent `#C9A84C`, AccentSoft `#E8D5A3`, Border `#D4CCBB`, Text Muted `#7A7469`
 
-**Dark Theme (Dracula/Noche):** [COLOR-003] Background `#000000`, Surface `#080808`, Primary `#FFFFFF`, Accent `#5C0000` (`darkAccent`), Border `#1A1A1A`, Text Muted `#666666`
+**Dark Theme (Dracula/Noche):** [COLOR-003] Background `#000000`, Surface `#080808`, SurfaceAlt `#111111`, Primary `#FFFFFF`, Secondary `#999999`, Accent `#8B0000` (`darkAccentBright`), AccentBright`#8B0000`, Border `#1A1A1A`, Text Muted `#666666`. Note: `accentGlow` (in `JuegaThemeExtension`) uses `#5C0000` (`darkAccent`).
 
-**Beast Mode (Override):** [COLOR-004] Always dark, Accent `#FF0000`, Glow `#66FF0000`, Edge `#CC0000`
+**Beast Mode (Override):** [COLOR-004] Always dark, Background `#000000`, Surface `#0A0A0A`, Accent `#FF0000`, Glow `#66FF0000`, Edge `#CC0000`
 
 **Trail Colors:** [COLOR-005] Light (black→gold by intensity), Dark (blood red→darker blood), Beast (electric red `#FF1A00`)
 
@@ -67,7 +68,7 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 ### Theme Provider (`lib/core/theme/theme_provider.dart` [THEME-*])
 - **State:** `ThemeState` [THEME-001] — `userPreference` (`auto`/`light`/`dark`/`beast`) + `beastModeActive`
 - **Notifier:** `ThemeNotifier` [THEME-002]
-- **Effective Theme:** `auto` resolves by hour (06:00–19:00 → light, else dark). Beast Mode overrides.
+- **Effective Theme:** `auto` resolves by hour (06:00 ≤ hour < 19:00 → light, else dark). At 19:00 sharp the theme switches to dark. Beast Mode overrides.
 - **Persistence:** `SharedPreferences`
 - **Methods:** `setPreference()`, `togglePreference()`, `setBeastMode()`
 - **Provider:** `themeProvider [THEME-003]`, `activeThemeDataProvider [THEME-004]` — resolves to the active `ThemeData`
@@ -91,9 +92,9 @@ Centralized constants for UI spacing, radius, durations, elevations, and icon si
 
 | File | Class | Values |
 |------|-------|--------|
-| `app_spacing.dart` | `AppSpacing` | `none(0)`, `xs(4)`, `sm(8)`, `md(16)`, `lg(24)`, `xl(32)`, `xxl(48)` + semantic aliases (`screenHorizontal`, `cardPadding`, `buttonPadding`) |
-| `app_radius.dart` | `AppRadius` | `none(0)`, `xs(4)`, `sm(8)`, `md(12)`, `lg(16)`, `xl(20)`, `xxl(24)`, `full(999)` + semantic aliases (`button`, `card`, `bottomSheet`) |
-| `app_durations.dart` | `AppDurations` | `instant(50ms)`, `fast(150ms)`, `normal(300ms)`, `slow(500ms)`, `shimmer(2s)`, `splash(2200ms)` + prisma cooldown hours |
+| `app_spacing.dart` | `AppSpacing` | `none(0)`, `xs(4)`, `sm(8)`, `md(16)`, `lg(24)`, `xl(32)`, `xxl(48)` + semantic aliases (`screenHorizontal`, `screenVertical`, `cardPadding`, `buttonPadding`, `inputPadding`, `listGap`, `sectionGap`) |
+| `app_radius.dart` | `AppRadius` | `none(0)`, `xs(4)`, `sm(8)`, `md(12)`, `lg(16)`, `xl(20)`, `xxl(24)`, `full(999)` + semantic aliases (`button`, `card`, `bottomSheet`, `chip`) |
+| `app_durations.dart` | `AppDurations` | `instant(50ms)`, `fast(150ms)`, `normal(300ms)`, `slow(500ms)`, `shimmer(2s)`, `splash(2200ms)`, `pageTransition`, `buttonPress`, `modalOpen`, `snackbar`, `shimmerDelay` + prisma cooldown hours (bronce 6h, plata 12h, oro 24h) |
 | `app_elevation.dart` | `AppElevation` | `none`, `card`, `bottomNav` BoxShadow definitions |
 | `app_icons.dart` | `AppIconSizes` | `xs(12)`, `sm(16)`, `md(20)`, `lg(24)`, `xl(32)`, `xxl(48)`, `avatar(40)`, `avatarLarge(80)` |
 
@@ -101,6 +102,7 @@ Centralized constants for UI spacing, radius, durations, elevations, and icon si
 
 `JuegaThemeContext` on `BuildContext` provides:
 - `context.isDark` — replaces `Theme.of(context).brightness == Brightness.dark`
+- `context.isBeastMode` — checks if the custom `JuegaThemeExtension.isBeastMode` is true
 - `context.juegaColors` — returns `JuegaColorScheme` (light/dark), replaces `isDark ? JuegaColors.darkX : JuegaColors.lightX` ternaries
 - `context.juegaText` — shorthand for `Theme.of(context).textTheme`
 
@@ -116,7 +118,7 @@ JuegaColorScheme.dark   // same fields, dark values
 
 | Constant | Value | Description |
 |----------|-------|-------------|
-| App identity (`appName`, `appTagline`, `appLocale`) | — | `Juega!` / `Quema tu huella en Arequipa.` / `es_PE` [CONST-001] |
+| App identity (`appName`, `appTagline`, `appLocale`) | — | `Juega!` / see `appTagline` in l10n / `es_PE` [CONST-001] |
 | `gpsIntervalSeconds` | `2` | Conceptual GPS sampling [CONST-002] |
 | `minMovingSpeedKmh` | `5.0` | Threshold to consider user moving [CONST-002] |
 | `minDistanceFilterMeters` | `5` | Min GPS distance between points (tracking engine) [CONST-002] |
@@ -134,7 +136,7 @@ JuegaColorScheme.dark   // same fields, dark values
 | `prismaCellSize` | `500.0` | World grid cell size (meters) for deterministic prisma cell addressing [CONST-006B] |
 | `prismaCollectRadiusMeters` | `50.0` | Max distance (m) between user and prisma to trigger collection [CONST-006C] |
 | `defaultMapZoom` / `trackingMapZoom` | `15.0` / `17.0` | Map zoom levels [CONST-008] |
-| `defaultLatitude/Longitude` | `-16.3988` / `-71.5369` | Plaza de Armas, Arequipa [CONST-008] |
+| `defaultLatitude/Longitude` | `-16.3988` / `-71.5369` | Default map center [CONST-008] |
 | `defaultTimeObfuscationMinutes` | `30` | Default time obfuscation [CONST-009] |
 | `maxTeamMembers` / `totalNations` | `16` / `4` | Team/nation limits (V1.5) [CONST-010] |
 

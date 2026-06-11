@@ -1,6 +1,6 @@
 # Juega! — Feature Layers
 
-> **Last Updated:** 2026-06-11
+> **Last Updated:** 2026-06-11 (full codebase audit)
 
 ## Authentication (`features/auth/`)
 
@@ -73,14 +73,14 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **TrackPoint** (`lib/shared/models/track_point.dart` [TRACK-001]) — Immutable GPS point with latitude, longitude, altitude, speedKmh, slopePct, intensity, timestamp. Has `toJson()`/`fromJson()` for Supabase serialization.
 
 ### Tracking Engine (`engine/tracking_engine.dart` [TRACK-*])
-- **Internal models:** `_SpeedEntry` [TRACK-002] (timestamped speed for 5s rolling window), `RideSummary` [TRACK-003] (completed ride in-memory model), `TrackingStatus` enum [TRACK-004] (idle/active/paused)
+- **Internal models:** `SpeedEntry` [TRACK-002] (timestamped speed for 5s rolling window, public model in `lib/shared/models/speed_entry.dart`), `RideSummary` [TRACK-003] (completed ride in-memory model), `TrackingStatus` enum [TRACK-004] (idle/active/paused)
 - **TrackingState** [TRACK-005] — `status` (idle/active/paused), `points`, `currentSpeedKmh`, `currentSlopePct`, `currentIntensity`, `distanceMeters`, `currentAltitude`, `elapsed`, `beastModeActive`, `lastRide`
 - **TrackingNotifier** [TRACK-006] methods:
   - [TRACK-007] — retired (previously a tracking state property, no longer in use)
   - `startTracking()` [TRACK-008] — Permissions → GPS stream via `Geolocator` (Android) or native `IosLocationService` (iOS) + barometer stream → 1s elapsed timer. On iOS, `IosLocationService.start()` initiates native CLLocationManager; a periodic poller (`_processNativePositions()`) drains buffered positions and feeds them through the same Kalman pipeline.
   - `_onPosition` [TRACK-009] — Callback invoked on each GPS position update; feeds data through the Kalman filter pipeline and updates tracking state (speed, altitude, slope, intensity).
   - `_processRawPosition(latitude, longitude, speedMs, accuracy, timestamp)` — Central processing method (5 params, no separate altitude arg — altitude is read from `_currentAltitude` instance field updated by barometer). Kalman filter (lat/lng), 5-second speed smoothing, slope from barometer, intensity score, Beast Mode detection, Haversine distance accumulation. Both geolocator and native iOS positions feed into this method.
-  - `_processNativePositions()` — Periodically polls `IosLocationService.getPositions()` and delegates each to `_processRawPosition()`. Drains the complete native buffer on tracking stop.
+  - `_processNativePositions()` [TRACK-028] — Periodically polls `IosLocationService.getPositions()` and delegates each to `_processRawPosition()`. Drains the complete native buffer on tracking stop.
   - `pauseTracking()` / `resumeTracking()` [TRACK-010] — Status toggling with accumulated elapsed tracking
   - `stopTracking()` [TRACK-011] — Cancel streams, compute RideSummary, clear prefs
   - `_insertAllSegments(rideId, points)` [TRACK-012] — batch inserts trail_segments in groups of 20 with WKT encoding
@@ -158,6 +158,7 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
   - `build()` — initial fetch via `_fetchPage()` on notifier creation; queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated (20 per page). Only returns items with `is_public = true` (RLS). [FEED-004]
   - `loadMore()` [FEED-005] — compound cursor pagination (timestamp + id)
   - `insertRideFeedEvent()` [FEED-006] — writes `ride_complete` type with `ride_id`, `distance_m`, `duration_s`
+- (FEED-007 retired, do not reuse)
 - **socialFeedProvider** [FEED-008] — `AsyncNotifierProvider<SocialFeedNotifier, SocialFeedState>`
 - **FeedScreen (ConsumerStatefulWidget)** — Contains a `TabController` with 3 tabs:
   - **Feed tab** (`_FeedContent`): `CustomScrollView` with `SliverList` of `_FeedCard` widgets (same feed logic as before)
@@ -173,10 +174,10 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
 - `GroupRole` enum: `member`, `group_admin`, `co_admin`
 - `Friend` — friendshipId, userId, username, avatarUrl, status
 - `Friendship` — id, requesterId, addresseeId, status, createdAt
-- `VGroup` — id, name, description, coverUrl, createdByUserId, myRole
-- `GroupMember` — id, groupId, userId, role, status, username, avatarUrl
-- `UserSearchResult` — id, username, avatarUrl, friendshipStatus (for user discovery)
-- `FriendRequest` — type (received/sent), friendshipId, userId, username, avatarUrl
+- `VGroup` — id, name, description, coverUrl, createdByUserId, myRole, createdAt, updatedAt
+- `GroupMember` — id, groupId, userId, role, status, username, avatarUrl, joinedAt
+- `UserSearchResult` — id, username, avatarUrl, friendshipStatus, friendshipRequesterId (for user discovery)
+- `FriendRequest` — type (received/sent), friendshipId, userId, username, avatarUrl, createdAt
 - `GroupInvite` — membershipId, groupId, role, groupName
 
 ### Friends & Groups Provider (`providers/friends_groups_provider.dart` [SOC-PRV-*])
@@ -250,7 +251,7 @@ Data-access layer abstracting Supabase queries for friendships, groups, and user
 - **Account Section:** Team assignment (placeholder), Sign Out → `/login`
 - **Legal Section:** "Términos de uso" → pushes `EulaScreen`, "Política de privacidad" → pushes `PrivacyPolicyScreen`
 - **Depuración Section:** Link to `DebugLogScreen` — reads `juega_debug.log`, supports copy-to-clipboard and clearing
-- **Version Footer:** `Juega! v1.0.2 — Arequipa, Perú`
+- **Version Footer:** localized in `versionFooter` l10n key
 
 ### Legal Text Screen (`legal_text_screen.dart`)
 Reusable widget for displaying static legal documents from assets. Accepts `title`, `assetPath`, and `errorMessage` parameters. Loads text via `rootBundle.loadString()`, displays in a themed scrollable `Scaffold` with AppBar and spinner during loading. Handles file read errors gracefully.

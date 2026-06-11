@@ -8,6 +8,7 @@ import '../../../core/design_tokens/app_durations.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_router.dart';
+import '../../../generated/l10n/app_localizations.dart';
 import '../../../core/utils/auth_check.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../tracking/engine/tracking_engine.dart';
@@ -105,7 +106,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             const SizedBox(height: 8),
 
             Text(
-              AppConstants.appTagline,
+              AppLocalizations.of(context).appTagline,
               style: AppTypography.bodyMedium(colors.textMuted),
             )
                 .animate(delay: 700.ms)

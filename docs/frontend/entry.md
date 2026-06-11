@@ -1,6 +1,6 @@
 # Juega! — Entry Point (`lib/main.dart`)
 
-> **Last Updated:** 2026-06-10
+> **Last Updated:** 2026-06-11 (full codebase audit)
 
 ## Initialization Sequence
 1. `WidgetsFlutterBinding.ensureInitialized()`

@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// App tagline shown on splash screen
   ///
   /// In es, this message translates to:
-  /// **'Quema tu huella en Arequipa.'**
+  /// **'Quema tu huella.'**
   String get appTagline;
 
   /// Foreground service notification title
@@ -295,7 +295,7 @@ abstract class AppLocalizations {
   /// Onboarding step 1 title — activity type
   ///
   /// In es, this message translates to:
-  /// **'¿Cómo te mueves por Arequipa?'**
+  /// **'¿Cuál es tu actividad principal?'**
   String get onboardingStep1Title;
 
   /// Onboarding step 1 description
@@ -565,7 +565,7 @@ abstract class AppLocalizations {
   /// Version and location footer
   ///
   /// In es, this message translates to:
-  /// **'Juega! v1.0.1 — Arequipa, Perú 🦅'**
+  /// **'Juega! v1.0.1 🦅'**
   String get versionFooter;
 
   /// Default display name fallback

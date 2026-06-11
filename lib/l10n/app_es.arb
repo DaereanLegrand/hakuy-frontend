@@ -7,7 +7,7 @@
     "description": "Application name"
   },
 
-  "appTagline": "Quema tu huella en Arequipa.",
+  "appTagline": "Quema tu huella.",
   "@appTagline": {
     "description": "App tagline shown on splash screen"
   },
@@ -176,7 +176,7 @@
     }
   },
 
-  "onboardingStep1Title": "¿Cómo te mueves por Arequipa?",
+  "onboardingStep1Title": "¿Cuál es tu actividad principal?",
   "@onboardingStep1Title": {
     "description": "Onboarding step 1 title — activity type"
   },
@@ -401,7 +401,7 @@
     "description": "View action label"
   },
 
-  "versionFooter": "Juega! v1.0.1 — Arequipa, Perú 🦅",
+  "versionFooter": "Juega! v1.0.1 🦅",
   "@versionFooter": {
     "description": "Version and location footer"
   },

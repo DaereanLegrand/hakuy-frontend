@@ -1,6 +1,6 @@
 # Juega! — Data Flows
 
-**Last Updated:** 2026-06-11
+**Last Updated:** 2026-06-11 (full codebase audit)
 
 ## Authentication Flow
 

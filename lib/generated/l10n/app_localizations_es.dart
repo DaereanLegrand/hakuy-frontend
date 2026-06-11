@@ -12,7 +12,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appName => 'Juega!';
 
   @override
-  String get appTagline => 'Quema tu huella en Arequipa.';
+  String get appTagline => 'Quema tu huella.';
 
   @override
   String get serviceNotificationTitle => 'Juega';
@@ -116,7 +116,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get onboardingStep1Title => '¿Cómo te mueves por Arequipa?';
+  String get onboardingStep1Title => '¿Cuál es tu actividad principal?';
 
   @override
   String get onboardingStep1Desc =>
@@ -255,7 +255,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get view => 'Ver';
 
   @override
-  String get versionFooter => 'Juega! v1.0.1 — Arequipa, Perú 🦅';
+  String get versionFooter => 'Juega! v1.0.1 🦅';
 
   @override
   String get profileDefaultName => 'Jugador';
