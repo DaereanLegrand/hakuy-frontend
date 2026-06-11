@@ -1,6 +1,37 @@
+import CoreLocation
 import Flutter
 import UIKit
 
 class SceneDelegate: FlutterSceneDelegate {
+  override func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    super.scene(scene, willConnectTo: session, options: connectionOptions)
 
+    guard let controller = window?.rootViewController as? FlutterViewController else { return }
+
+    let channel = FlutterMethodChannel(
+      name: "com.qallariy.juega/location",
+      binaryMessenger: controller.binaryMessenger
+    )
+
+    channel.setMethodCallHandler { (call, result) in
+      switch call.method {
+      case "start":
+        LocationService.shared.start()
+        result(nil)
+      case "stop":
+        LocationService.shared.stop()
+        result(nil)
+      case "getPositions":
+        result(LocationService.shared.getAndClearPositions())
+      case "clear":
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
 }
