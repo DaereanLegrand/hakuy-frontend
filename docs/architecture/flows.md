@@ -1,6 +1,6 @@
 # Juega! — Data Flows
 
-**Last Updated:** 2026-06-10
+**Last Updated:** 2026-06-11
 
 ## Authentication Flow
 
@@ -15,8 +15,8 @@ User → SplashScreen (2200ms) → SupabaseConfig.currentUser == null → LoginS
                     → updateUser(password) → session created → onboarding? → OnboardingScreen
     → user exists → onboarding_complete?
                       → false → OnboardingScreen (4-step wizard) → UPDATE profiles → MapScreen
-                      → true → check TrackingNotifier.hasActiveRide()
-                               → recovery? → set pendingRecoveryRideIdProvider = 'recovery'
+                       → true → check TrackingNotifier.hasActiveRide()
+                               → recovery? → set pendingRecoveryRideIdProvider.state = 'recovery'
                                                                → MapScreen (Main Shell)
 ```
 
@@ -74,9 +74,9 @@ Rate-limit state (client-side, SharedPreferences):
 If the app is killed mid-ride (native iOS kill, crash, force-close):
 1. `TrackingNotifier.startTracking()` writes `tracking_in_progress = true` and `trackingStartedAt` timestamp to `SharedPreferences`
 2. On next launch, `SplashScreen._navigate()` calls `TrackingNotifier.hasActiveRide()` to check the flag
-3. If an active ride is found, sets `pendingRecoveryRideIdProvider.state = 'recovery'`, or `'recovery_paused'` if the ride was paused
+3. If an active ride is found, sets `pendingRecoveryRideIdProvider.state = 'recovery'`
 4. `MapScreen._checkRecovery()` [MAPS-022] detects the pending recovery and shows a dialog offering "Continue" or "Discard"
-5. Discard clears the `tracking_in_progress` and `trackingWasPaused` prefs; Continue navigates to `/tracking`
+5. Discard clears the `tracking_in_progress` pref; Continue navigates to `/tracking`
 6. `TrackingNotifier.stopTracking()` clears the pref. `discardRide()` only clears `lastRide` from in-memory state (pref is already cleared by `stopTracking()`).
 
 ## Tracking Flow
@@ -142,8 +142,8 @@ Per-point algorithm: dynamic buffer (speed×15, 100-800m) → age ratio → cull
 ```
 App startup (post-auth):
   → dailySeedProvider fetches today's seed from daily_prisma_seeds table
-    → If null → show error dialog ("No se pudieron cargar los shards")
-    → If loaded → seed becomes available for prisma generation
+    → If AsyncError → MapScreen listens via ref.listen and shows error dialog ("No se pudieron cargar los shards")
+    → If loaded (AsyncData) → seed becomes available for prisma generation
 ```
 
 ### Client-Side Prisma Generation (Player Position)
@@ -155,9 +155,9 @@ Every GPS position update:
                   → Converts pos to Web Mercator (EPSG:3857) projected coords
                   → Determines overlapping 500m grid cells
                   → For each cell (cx, cy) and index i in 0..1:
-                      combinedSeed = hashCombine(seed, cx, cy, i)
+                      combinedSeed = hashCombine(seed.hashCode, cx, cy, i)
                       PRNG seeded → deterministic position in cell, rarity, shard, shape, UUID
-                      UUID = uuid_v5(namespace, "juega:seed:cx:cy:i") — same on all clients
+                      UUID = uuid_v5(namespace, "juega:$seed:$cx:$cy:$i") — same on all clients (seed is the actual hex seed value)
                   → Filters prismas >1000m from user
                   → Returns List<PrismaItem>
         → NO  → use cached prisma list
@@ -216,7 +216,7 @@ User → ProfileScreen (ConsumerState)
 ```
 
 ### Avatar Upload Sequence
-1. `FilePicker.platform.pickFiles(type: FileType.image, withData: true)`
+1. `FilePicker.pickFiles(type: FileType.image, withData: true)`
 2. Validate bytes
 3. `storage.from('avatars').uploadBinary('${user.id}/avatar.jpg', bytes, upsert: true)`
 4. Retrieve public URL
@@ -230,7 +230,7 @@ FeedScreen (ConsumerStatefulWidget)
   → CustomScrollView → RefreshIndicator → SliverList → _FeedCard
     → SocialFeedNotifier.build() → Supabase query (social_feed + profiles join)
     → Real data with pagination (20 per page), pull-to-refresh, loadMore cursor
-     → Card types: ride_complete
+     → Card types: ride_complete (prisma_earned rendering exists but not yet inserted)
 ```
 
 **Current:** Feed queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated with compound cursor (timestamp + id).
@@ -240,9 +240,9 @@ FeedScreen (ConsumerStatefulWidget)
 ## Leaderboard Flow
 
 ```
-LeaderboardScreen (ConsumerWidget)
-  → Column → Header (month/year)
-    → SegmentedButton [Velocidad / Distancia / Puntaje]
+LeaderboardScreen (ConsumerStatefulWidget)
+  → DefaultTabController → Column → Header (month/year)
+    → TabBar [Velocidad / Distancia / Puntaje]
       → LeaderboardNotifier.setCategory(category) → re-sorts entries
   → _Podium (top 3) → ListView (rest)
 ```
@@ -402,11 +402,11 @@ ProfileScreen → "Rutas creadas" section
     → Populates list of PlannedRouteListTiles
 
 Create Route:
-  → ProfileScreen "+" button → GoRouter.navigate(Routes.plannedRouteEditor)
+  → ProfileScreen "+" button → context.push(Routes.plannedRouteEditor)
     → PlannedRouteEditorScreen (create mode, no routeId)
       → Map with Carto tiles, tap to add waypoints
-      → Points displayed as custom markers: green "S" (start), white numbered (intermediate), red "E" (end)
-      → Blue polyline connects all points
+      → Points displayed as custom markers: green "S" (start), accent-colored numbered (intermediate), red "E" (end)
+      → Accent-colored polyline connects all points
       → Bottom bar: undo last point, set end point
       → PremiumCard top bar: "Crear ruta" title, "Guardar" button
       → Save → dialog for route name → PlannedRouteNotifier.createRoute(name, desc, points)
@@ -414,7 +414,7 @@ Create Route:
         → Pop back to ProfileScreen → fetchRoutes() refreshes list
 
 Edit Route:
-  → ProfileScreen tap existing PlannedRouteListTile → Navigator.push plannedRouteEditor(routeId: id)
+  → ProfileScreen tap existing PlannedRouteListTile → context.push('${Routes.plannedRouteEditor}?routeId=${r.id}')
     → PlannedRouteEditorScreen (edit mode)
       → fetchRoutes() → find route by id → pre-populate map with existing waypoints
       → Same editing UX as create

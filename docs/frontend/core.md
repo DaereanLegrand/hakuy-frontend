@@ -1,6 +1,6 @@
 # Juega! — Core Layer
 
-> **Last Updated:** 2026-06-10
+> **Last Updated:** 2026-06-11
 
 ## Routing (`lib/core/router/app_router.dart`)
 
@@ -21,13 +21,15 @@ The routing system is built around two key elements:
 | `profile` | `/profile` | Auth-only (shell) |
 | `settings` | `/settings` | Auth-only (shell) |
 | `plannedRouteEditor` | `/planned-route-editor` | Auth-only |
+| `tracking` | `/tracking` | Auth-only |
+| `rideSummary` | `/ride-summary` | Auth-only |
 
 ### Redirect Guard Logic
 - Watches `authProvider` for state changes
 - While `loading == true`: no redirect (allows splash resolution)
 - Unauthenticated users hitting non-auth routes → `/login`
 - Authenticated users are not blocked from auth routes
-- **Email confirmation guard:** The router uses `isUserAuthenticated()` (`lib/core/utils/auth_check.dart:8-14`) which checks `user.emailConfirmedAt != null` for email users, and falls back to checking OAuth identities for Google/Apple sign-in. A `User` object without confirmed email (and no OAuth identity) is treated as unauthenticated — only OTP-verified users (or those with confirmed email via other flows) pass through to auth-only routes.
+- **Email confirmation guard:** The router uses `isUserAuthenticated()` (`lib/core/utils/auth_check.dart:8-15`) which checks `user.emailConfirmedAt != null` for email users, and falls back to checking OAuth identities for Google/Apple sign-in. A `User` object without confirmed email (and no OAuth identity) is treated as unauthenticated — only OTP-verified users (or those with confirmed email via other flows) pass through to auth-only routes.
 
 ### ShellRoute (`MainShell`)
 Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bottom nav bar + animated transitions).
@@ -39,7 +41,7 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 
 **Light Theme (Clásico/Día):** [COLOR-002] Background `#F5F0E8`, Surface `#FDFBF7`, Primary `#1A1A1A`, Accent `#C9A84C`, Border `#D4CCBB`, Text Muted `#7A7469`
 
-**Dark Theme (Dracula/Noche):** [COLOR-003] Background `#000000`, Surface `#080808`, Primary `#FFFFFF`, Accent `#8B0000`, Border `#1A1A1A`, Text Muted `#666666`
+**Dark Theme (Dracula/Noche):** [COLOR-003] Background `#000000`, Surface `#080808`, Primary `#FFFFFF`, Accent `#5C0000` (`darkAccent`), Border `#1A1A1A`, Text Muted `#666666`
 
 **Beast Mode (Override):** [COLOR-004] Always dark, Accent `#FF0000`, Glow `#66FF0000`, Edge `#CC0000`
 
@@ -59,7 +61,7 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 - 15 style categories: `displayLarge/Medium`, `headlineLarge/Medium/Small`, `labelLarge/Medium/Small`, `bodyLarge/Medium/Small`, `hudLarge` (52px), `hudMedium` (28px), `hudUnit` (14px), `otpInputText` (30px)
 
 ### Theme Data (`lib/core/theme/app_theme.dart`)
-- `AppTheme.light`, `AppTheme.dark`, `AppTheme.beast` (`.copyWith` override on dark)
+- `AppTheme.light`, `AppTheme.dark`, `AppTheme.beast` (fresh call to `_buildTheme()` with Beast parameters)
 - `JuegaThemeExtension` extends `ThemeExtension` for custom attributes (`trailColorLow/High`, `accentGlow`, `surfaceAlt`, `textMuted`, `isBeastMode`)
 
 ### Theme Provider (`lib/core/theme/theme_provider.dart` [THEME-*])
@@ -67,8 +69,8 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 - **Notifier:** `ThemeNotifier` [THEME-002]
 - **Effective Theme:** `auto` resolves by hour (06:00–19:00 → light, else dark). Beast Mode overrides.
 - **Persistence:** `SharedPreferences`
-- **Methods:** `setPreference()`, `togglePreference()` [THEME-003], `setBeastMode()`
-- **Provider:** `themeProvider` [THEME-003], `activeThemeDataProvider` [THEME-004] — resolves to the active `ThemeData`
+- **Methods:** `setPreference()`, `togglePreference()`, `setBeastMode()`
+- **Provider:** `themeProvider [THEME-003]`, `activeThemeDataProvider [THEME-004]` — resolves to the active `ThemeData`
 
 ## App Config (`lib/core/config/app_config.dart`)
 

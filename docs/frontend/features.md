@@ -1,6 +1,6 @@
 # Juega! — Feature Layers
 
-> **Last Updated:** 2026-06-10
+> **Last Updated:** 2026-06-11
 
 ## Authentication (`features/auth/`)
 
@@ -33,7 +33,7 @@
 
 ### ProfileNotifier (`profile_provider.dart` [PROF-*])
 - **RideStats** [PROF-001] — aggregated ride statistics (totalRides, totalDistanceM)
-- **ProfileScreenData** [PROF-002] — profile data, ride stats, ride list, loading/error
+- **ProfileScreenData** [PROF-002] — profile, rideStats, rides fields (loading/error come from `AsyncValue` wrapper)
 - **ProfileNotifier** [PROF-003]
 - `fetchProfile()` [PROF-004] — `SELECT * FROM profiles WHERE id = user.id`
 - `incrementLocalShards(amount)` [PROF-005] — optimistically adds shards to local profile state after prisma collection, avoiding a full DB re-fetch
@@ -46,7 +46,7 @@
 
 ### Planned Routes (`providers/planned_route_provider.dart`)
 - **RoutePoint** — lat/lng pair for a single route waypoint
-- **PlannedRoute** — id, userId, name, description, points (List<RoutePoint>), createdAt, updatedAt
+- **PlannedRoute** — id, name, description, points (List<RoutePoint>), createdAt, updatedAt (userId is in the DB row but not on the model)
 - **PlannedRouteNotifier**:
   - `build()` — loads user's planned routes via private `_fetchRoutes()`
   - `createRoute(name, description, points)` — inserts new planned route
@@ -153,7 +153,7 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
 
 ### SocialFeedNotifier (`social_feed_provider.dart` [FEED-*])
 - **FeedItem** model [FEED-001] — `id`, `userId`, `displayName`, `avatarUrl`, `type`, `payload`, `isPublic`, `createdAt`. Derived: `actionText`, `emoji`, `accentColor`.
-- **SocialFeedState** [FEED-002] — items list, loading, error, hasMore, initialized
+- **SocialFeedState** [FEED-002] — items list, loading, error, hasMore, lastFetchedAt
 - **SocialFeedNotifier** [FEED-003]:
   - `build()` — initial fetch via `_fetchPage()` on notifier creation; queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated (20 per page). Only returns items with `is_public = true` (RLS). [FEED-004]
   - `loadMore()` [FEED-005] — compound cursor pagination (timestamp + id)
@@ -188,7 +188,7 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
   - `removeFriend(id)`, `blockUser(userId)`, `unblockUser(userId)`
   - `createGroup(name, description?)` — calls `create_group_atomic()` RPC which atomically creates the group + inserts creator as `group_admin`
   - `leaveGroup(groupId)` — calls `leave_group()` SECURITY DEFINER RPC; auto-transfers admin if leaver is admin, auto-deletes group if empty
-  - **Note:** The Dart methods are named `createTeam()` and `leaveTeam()` in code, though they still call the `create_group_atomic()` and `leave_group()` RPCs respectively.
+  - **Note:** The Dart methods are named `createTeam()` and `leaveTeam()` in code, though they still call the `create_group_atomic()` and `leave_group()` RPCs respectively. The same naming applies in `SocialService`.
   - `acceptGroupInvite(id)`, `declineGroupInvite(id)`
   - `kickMember(groupId, userId)` — calls `kick_member()` SECURITY DEFINER RPC
   - `transferAdmin(groupId, newAdminId)` — calls `transfer_admin()` SECURITY DEFINER RPC
@@ -201,13 +201,13 @@ Data-access layer abstracting Supabase queries for friendships, groups, and user
 - `getFriendRequests()` — both received and sent pending requests with profile joins
 - `getFriendshipStatus(userId)`, `getFriendshipIdForUser(userId)` — helper queries
 - `getBlockedUsers()`, `getBlockStatus(userId)`, `blockUser(userId)`, `unblockUser(userId)`
-- `createGroup(name, description?, coverUrl?)` — calls `create_group_atomic()` RPC which atomically inserts `groups` row + `group_members` row
+- `createTeam(name, description?, coverUrl?)` — calls `create_group_atomic()` RPC which atomically inserts `groups` row + `group_members` row
 - `getGroup(groupId)`, `getMyGroups()`, `updateGroup(groupId, patch)`
 - `getGroupMembers(groupId)` — calls `get_group_members()` SECURITY DEFINER RPC (with profile join, ordered by role then join date)
 - `getGroupInvites()` — queries `group_members` with status `invited` and `groups` join for group name
 - `inviteMember(groupId, userId)` — calls `invite_member()` SECURITY DEFINER RPC
 - `kickMember(groupId, userId)` — calls `kick_member()` SECURITY DEFINER RPC
-- `leaveGroup(groupId)` — calls `leave_group()` SECURITY DEFINER RPC
+- `leaveTeam(groupId)` — calls `leave_group()` SECURITY DEFINER RPC
 - `transferAdmin(groupId, newAdminId)` — calls `transfer_admin()` SECURITY DEFINER RPC
 - `setMemberRole(groupId, userId, role)` — calls `set_member_role()` SECURITY DEFINER RPC
 - `joinGroup(groupId)` — inserts caller as `member` into `group_members` (used for direct join flows)
@@ -235,21 +235,21 @@ Data-access layer abstracting Supabase queries for friendships, groups, and user
 ### LeaderboardNotifier (`leaderboard_provider.dart` [LEAD-*])
 - **Models:** `LeaderboardEntry` [LEAD-001] with dynamic `score` getter, `LeaderboardState` [LEAD-002] (includes `selectedCategory`), `LeaderboardNotifier` [LEAD-003], `LeaderboardCategory` enum (`speed`, `distance`, `score`)
 - **Scoring formula:** `(maxSpeedKmh * 0.25) + (totalDistanceM / 1000 * 0.25) + (totalElevationM * 0.20) + (prismaCount * 10 * 0.15) + (shardTotal * 0.15)` — distance normalized to km before weighting.
-- `fetchMonthlyLeaderboard()` [LEAD-004] — calls `get_monthly_leaderboard(currentYearMonth)` RPC which aggregates live from `rides` + `user_prisma_collections`. Sorts by selected category.
+- `_fetchEntries()` (private) [LEAD-004] — calls `get_monthly_leaderboard(currentYearMonth)` RPC which aggregates live from `rides` + `user_prisma_collections`. Sorts by selected category.
 - `setCategory(category)` — re-sorts entries by `maxSpeedKmh` (Velocidad), `totalDistanceM` (Distancia), or `score` (Puntaje), re-assigns ranks
 - **leaderboardProvider** [LEAD-005] — `AsyncNotifierProvider<LeaderboardNotifier, LeaderboardState>`
 
 ### LeaderboardScreen
-- Header ("Rankings" + month/year), `SegmentedButton` toggling between **Velocidad**, **Distancia**, and **Puntaje**. Podium (top 3 vertical columns), ListView (remaining entries as `_LeaderboardRow`). Podium and rows display values based on the active category. Puntaje uses the composite score formula.
+- Header ("Rankings" + month/year), `TabBar` toggling between **Velocidad**, **Distancia**, and **Puntaje**. Podium (top 3 vertical columns), ListView (remaining entries as `_LeaderboardRow`). Podium and rows display values based on the active category. Puntaje uses the composite score formula.
 
 ## Settings (`features/settings/`)
 
 ### SettingsScreen
 - **Visual Section:** Theme toggle (cycles auto/light/dark — Beast Mode is activated only by the tracking engine)
-- **Depuración Section:** Link to `DebugLogScreen` — reads `juega_debug.log`, supports copy-to-clipboard and clearing
 - **Privacy Section:** Route public default (placeholder), time obfuscation (placeholder), privacy zones (`PrivacyZonesScreen`)
 - **Account Section:** Team assignment (placeholder), Sign Out → `/login`
 - **Legal Section:** "Términos de uso" → pushes `EulaScreen`, "Política de privacidad" → pushes `PrivacyPolicyScreen`
+- **Depuración Section:** Link to `DebugLogScreen` — reads `juega_debug.log`, supports copy-to-clipboard and clearing
 - **Version Footer:** `Juega! v1.0.2 — Arequipa, Perú`
 
 ### Legal Text Screen (`legal_text_screen.dart`)
@@ -266,7 +266,7 @@ Thin `StatelessWidget` wrapper around `LegalTextScreen` with title "Política de
 - Each zone displayed as a card (`_PrivacyZoneCard` [PRIV-009]) with name, radius, and coordinates
 - Swipe-to-refresh and pull-to-refresh support
 - Empty state with explanation when no zones exist
-- **Add Zone (`_addZone`):** `LocationPermissionService.ensureForegroundPermission()` → gets current location → dialog for name/radius → inserts via `privacyZoneProvider`
+- **Add Zone (screen `_addZone`):** `LocationPermissionService.ensureForegroundPermission()` → gets current location → dialog for name/radius → calls `privacyZoneProvider.notifier.addZone(name, lat, lng, radius)`
 - **Delete Zone:** Delete icon per card → confirmation dialog → removes via `privacyZoneProvider`
 - Uses `LocationPermissionService` (persistent "was prompted" flags) instead of inline permission checks
 
@@ -275,7 +275,7 @@ Thin `StatelessWidget` wrapper around `LegalTextScreen` with title "Política de
 - **PrivacyZoneState** — not a separate class; `AsyncNotifier<List<PrivacyZone>>` uses `AsyncValue` for loading/error/data
 - **PrivacyZoneNotifier** [PRIV-003]:
   - `fetchZones()` [PRIV-004] — loads user's zones from `privacy_zones` table (filtered by `user_id`)
-  - `addZone()` [PRIV-005] — inserts a new zone with WKT point format
+  - `addZone(name, latitude, longitude, radiusM)` [PRIV-005] — inserts a new zone with WKT point format
   - `deleteZone()` [PRIV-006] — deletes a zone by id (with user_id guard)
 - **privacyZoneProvider** [PRIV-007] — `AsyncNotifierProvider<PrivacyZoneNotifier, List<PrivacyZone>>`
 

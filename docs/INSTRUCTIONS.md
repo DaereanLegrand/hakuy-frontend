@@ -1,7 +1,7 @@
 # Juega! — Project Navigation Instructions
 
 > **For:** New developers, LLMs, and anyone analyzing this codebase.  
-> **Last Updated:** 2026-06-10 (doc audit — friends/groups SECURITY DEFINER, monthly_leaderboard, InviteScreen, badges, 3-tab RequestsScreen)
+> **Last Updated:** 2026-06-11 (doc audit — friends/groups SECURITY DEFINER, monthly_leaderboard, InviteScreen, badges, 3-tab RequestsScreen)
 
 ---
 
@@ -116,12 +116,12 @@ lib/                               # Flutter application source
 │   │       └── ride_route_preview.dart
 │   ├── tracking/
 │   │   ├── engine/tracking_engine.dart   # GPS + barometer, Kalman filter [TRACK-*]
-│   │   ├── models/                    # TrackPoint in lib/shared/models/track_point.dart
 │   │   ├── providers/
 │   │   │   └── recovery_provider.dart # Crash recovery [TRACK-024]
 │   │   └── screens/
 │   │       ├── tracking_screen.dart
 │   │       └── ride_summary_screen.dart
+│   │   # Note: TrackPoint model in lib/shared/models/track_point.dart
 └── shared/
     ├── models/
     │   │   # Social models
@@ -147,7 +147,7 @@ lib/                               # Flutter application source
     │   ├── feed_item.dart             # FeedItem model [FEED-001]
     │   ├── leaderboard_entry.dart     # LeaderboardEntry model
     │   ├── planned_route.dart         # PlannedRoute model
-    │   ├── privacy_zone.dart          # PrivacyZone model [PRIV-001]
+    │       ├── privacy_zone.dart          # PrivacyZone model
     │   └── profile.dart               # Profile model
     ├── services/
     │   ├── supabase_config.dart [SUPA-*]
@@ -190,7 +190,7 @@ supabase/                            # Backend
     ├── 20260527000000_planned_routes.sql
     ├── 20260602000000_daily_prisma_seed.sql
     ├── 20260603000000_friends_groups.sql
-    ├── 20260607000000_privacy_default_text.sql  # [OPT-004] BOOLEAN→TEXT
+    ├── 20260607000000_privacy_default_text.sql  # [OPT-004] Onboarding privacyMap fix, BOOLEAN→TEXT migration
     ├── 20260607000001_rls_security_lockdown.sql # [OPT-001] RLS lockdown
     ├── 20260607000002_search_friendship_status.sql # [OPT-013] N+1 fix
     ├── 20260607000003_add_missing_indexes.sql   # [OPT-014] 14 indexes
@@ -224,14 +224,14 @@ Every structural element in the source code is tagged with a unique annotation:
 | `MAPD` | `lib/features/map/providers/map_data_provider.dart` |
 | `MAPD` (letter-suffix) | `lib/features/map/providers/map_data_provider.dart` (e.g. `[MAPD-013B]`, `[MAPD-013C]`) |
 | `MAPS` | `lib/features/map/screens/map_screen.dart` (note: `[MAPS-022]` in `recovery_provider.dart` is a cross-reference to `MapScreen._checkRecovery`) |
-| `PROF` | `lib/shared/models/ride_stats.dart` for `[PROF-001]`, `lib/features/profile/providers/profile_provider.dart` for `[PROF-002]`–`[PROF-011]` (note: `[PROF-004]` is the private `_fetchProfile` method) |
-| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `lib/shared/models/track_point.dart`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` is in `recovery_provider.dart`) |
-| `FEED` | `lib/features/social/providers/social_feed_provider.dart`, `lib/features/social/screens/feed_screen.dart` |
+| `PROF` | `lib/shared/models/ride_stats.dart` for `[PROF-001]`, `lib/features/profile/providers/profile_provider.dart` for `[PROF-002]`–`[PROF-011]` (note: `[PROF-004]` is the private `_fetchProfile` method, `[PROF-005]` is `incrementLocalShards`) |
+| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart` (includes `[TRACK-028]` on `_processNativePositions`), `lib/shared/models/track_point.dart` for `[TRACK-001]`, `lib/shared/models/speed_entry.dart` for `[TRACK-002]`, `lib/shared/models/ride_summary.dart` for `[TRACK-003]`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` is in `recovery_provider.dart`) |
+| `FEED` | `lib/shared/models/feed_item.dart` for `[FEED-001]`, `lib/features/social/providers/social_feed_provider.dart`, `lib/features/social/screens/feed_screen.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
 | `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart` |
 | `SOC` | `lib/shared/models/friend.dart`, `lib/shared/models/friendship.dart`, `lib/shared/models/friend_request.dart`, `lib/shared/models/group_invite.dart`, `lib/shared/models/group_member.dart`, `lib/shared/models/user_search_result.dart`, `lib/shared/models/vgroup.dart` |
 | `SOC-PRV` | `lib/features/social/providers/friends_groups_provider.dart` |
-| `OPT` | Cross-cutting optimization/inconsistency markers. See individual `[OPT-NNN]` references throughout migrations and code (e.g. `[OPT-001]` RLS lockdown, `[OPT-012]` in `tracking_engine.dart`, `[OPT-013]` search_friendship_status, `[OPT-014]` indexes). |
+| `OPT` | Cross-cutting optimization/inconsistency markers. See individual `[OPT-NNN]` references throughout migrations and code (e.g. `[OPT-001]` RLS lockdown, `[OPT-002]` in `auth_check.dart`, `[OPT-004]` privacy default BOOLEAN→TEXT, `[OPT-012]` in `tracking_engine.dart`, `[OPT-013]` search_friendship_status + `social_service.dart`, `[OPT-014]` indexes, `[OPT-016]` in `supabase_schema.dart` + `shared_prefs_keys.dart`). |
 | `SOC` (duplicate) | Note: All 7 social model files (`friend.dart`, `friendship.dart`, `friend_request.dart`, `group_invite.dart`, `group_member.dart`, `user_search_result.dart`, `vgroup.dart`) share the same `[SOC-001]` tag. No `SOC-002+` exist — each file is independently annotated. |
 
 **Example:** `// [MAPD-016]` → `lib/features/map/providers/map_data_provider.dart`, element #16 (`collectPrisma` function).

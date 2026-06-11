@@ -1,6 +1,6 @@
 # Juega! — Architecture Overview
 
-> **Last Updated:** 2026-06-07 (doc audit — fixed internal inconsistencies)
+> **Last Updated:** 2026-06-11 (doc audit — fixed internal inconsistencies)
 
 ## System Overview
 
@@ -32,7 +32,7 @@ Juega! follows a **client-server architecture** with a thick client (Flutter) an
 │                              BACKEND (Supabase)                            │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐   │
 │  │  Auth/GoTrue │  │  PostgreSQL  │  │   Storage    │  │   Realtime   │   │
-│  │   (JWT/PKCE) │  │  + PostGIS   │  │(Avatars/Rides)│  │  (WebSocket) │   │
+│  │   (JWT/PKCE) │  │  + PostGIS   │  │(Avatars/Ride Photos)│  │  (WebSocket) │   │
 │  └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘   │
 │                                                                             │
 │  ┌─────────────────────────────────────────────────────────────────────┐   │

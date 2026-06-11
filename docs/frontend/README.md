@@ -1,8 +1,8 @@
 # Juega! — Frontend Overview
 
 > **Version:** 1.0.2+7
-> **Flutter SDK:** ^3.5.0
-> **Last Updated:** 2026-06-10
+> **Dart SDK:** ^3.5.0
+> **Last Updated:** 2026-06-11
 
 ## Overview
 
@@ -68,6 +68,9 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 | `freezed_annotation` | ^2.4.4 | Immutable data classes |
 | `json_annotation` | ^4.9.0 | JSON serialization |
 | `cupertino_icons` | ^1.0.8 | iOS-style icons (default Flutter asset) |
+| `vector_tile` | ^2.0.1 | Vector tile decoding for MVT rendering |
+| `http` | ^1.4.0 | HTTP client |
+| `synchronized` | ^3.3.0 | Lock for thread-safe file writes (AppLogger) |
 
 ### Dev Dependencies
 | Package | Version | Purpose |
@@ -78,6 +81,8 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 | `riverpod_generator` | ^2.6.1 | Riverpod provider codegen |
 | `freezed` | ^2.5.7 | Immutable class codegen |
 | `json_serializable` | ^6.9.2 | JSON serde codegen |
+| `flutter_launcher_icons` | ^0.14.3 | App launcher icon generation |
+| `integration_test` | SDK | Integration testing framework |
 
 ## Directory Structure
 
@@ -137,19 +142,19 @@ lib/
 │   │   ├── providers/privacy_zone_provider.dart   # [PRIV-*]
 │   │   └── screens/ (settings, debug_log, eula, legal_text, privacy_policy, privacy_zones)
 │   ├── social/
-│   │   ├── models/                       # Models in lib/shared/models/
 │   │   ├── providers/
 │   │   │   ├── social_feed_provider.dart     # [FEED-*]
 │   │   │   └── friends_groups_provider.dart  # [SOC-PRV-*]
 │   │   ├── screens/ (feed, friends_tab, groups_tab, group_detail, create_group, search, requests, blocked_users, public_profile)
 │   │   ├── services/social_service.dart     # Friendships, groups, user search
 │   │   └── widgets/ride_route_preview.dart
+│   │   # Note: Social models are in lib/shared/models/
 │   ├── tracking/
 │   │   ├── engine/tracking_engine.dart     # [TRACK-*]
-│   │   ├── models/                       # TrackPoint in lib/shared/models/track_point.dart
 │   │   ├── providers/
 │   │   │   └── recovery_provider.dart   # Crash recovery [TRACK-024]
 │   │   └── screens/ (tracking, ride_summary)
+│   │   # Note: TrackPoint model is in lib/shared/models/track_point.dart
 └── shared/
     ├── services/
     │   ├── supabase_config.dart             # [SUPA-*]

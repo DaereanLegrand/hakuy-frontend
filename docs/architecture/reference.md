@@ -1,6 +1,6 @@
 # Juega! — Architecture Reference
 
-**Last Updated:** 2026-06-10
+**Last Updated:** 2026-06-11
 
 ## Data Flow Summary Table
 
@@ -41,7 +41,7 @@ Flutter Request
 - **Select:** `USING` clause filters rows before returning
 - **Insert:** `WITH CHECK` ensures new rows satisfy conditions
 - **Update/Delete:** Implemented for `rides` (UPDATE, DELETE), `social_feed` (DELETE), `user_prisma_collections` (UPDATE)
-- **FORCE RLS:** Applied to 14 tables — enforcement cannot be bypassed by table owner or any role
+- **FORCE RLS:** Applied to 15 tables — enforcement cannot be bypassed by table owner or any role
 
 ### PostGIS Fog of War
 The `public_trails` view adds a spatial filter on top of RLS:
