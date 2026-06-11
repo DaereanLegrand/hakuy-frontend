@@ -978,4 +978,42 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mapHudTitle => 'Juega!';
+
+  @override
+  String get rideTitleShort => 'Rutita';
+
+  @override
+  String get rideTitleMedium => 'Ruta';
+
+  @override
+  String get rideTitleLong => 'Rutaza';
+
+  @override
+  String get timeMidnight => 'a la medianoche';
+
+  @override
+  String get timeEarlyMorning => 'de madrugada';
+
+  @override
+  String get timeMorning => 'en la mañana';
+
+  @override
+  String get timeNoon => 'al mediodía';
+
+  @override
+  String get timeAfternoon => 'en la tarde';
+
+  @override
+  String get timeEvening => 'al atardecer';
+
+  @override
+  String get timeNight => 'en la noche';
+
+  @override
+  String autoRideTitle(String distancePrefix, String timePhrase, String place) {
+    return '$distancePrefix $timePhrase en $place';
+  }
+
+  @override
+  String get placeEarth => 'el mundo';
 }

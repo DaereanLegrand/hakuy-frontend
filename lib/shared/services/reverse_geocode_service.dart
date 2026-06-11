@@ -6,17 +6,24 @@ import 'package:vector_tile/vector_tile.dart';
 
 class ReverseGeocodeService {
   static const _baseUrl = 'https://tiles.qallariy.lat/20260603';
-  static const _cityZoom = 8;
+  static const _cityZoom = 12;
+  static const _regionZoom = 7;
   static const _countryZoom = 3;
 
-  static Future<String> getPlace(double lat, double lng) async {
+  static Future<String?> getPlace(double lat, double lng) async {
     final city = await _findPlace(lat, lng, _cityZoom, 'locality');
     if (city != null) return city;
+
+    final borough = await _findPlace(lat, lng, _cityZoom, 'borough');
+    if (borough != null) return borough;
+
+    final region = await _findPlace(lat, lng, _regionZoom, 'region');
+    if (region != null) return region;
 
     final country = await _findPlace(lat, lng, _countryZoom, 'country');
     if (country != null) return country;
 
-    return 'América';
+    return null;
   }
 
   static Future<String?> _findPlace(

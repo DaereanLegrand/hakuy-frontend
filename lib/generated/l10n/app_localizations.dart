@@ -1917,6 +1917,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Juega!'**
   String get mapHudTitle;
+
+  /// Auto-generated ride title prefix — short ride (<5km)
+  ///
+  /// In es, this message translates to:
+  /// **'Rutita'**
+  String get rideTitleShort;
+
+  /// Auto-generated ride title prefix — medium ride (5-20km)
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta'**
+  String get rideTitleMedium;
+
+  /// Auto-generated ride title prefix — long ride (>20km)
+  ///
+  /// In es, this message translates to:
+  /// **'Rutaza'**
+  String get rideTitleLong;
+
+  /// Time phrase — midnight (00:00-00:59)
+  ///
+  /// In es, this message translates to:
+  /// **'a la medianoche'**
+  String get timeMidnight;
+
+  /// Time phrase — early morning (01:00-05:59)
+  ///
+  /// In es, this message translates to:
+  /// **'de madrugada'**
+  String get timeEarlyMorning;
+
+  /// Time phrase — morning (06:00-11:59)
+  ///
+  /// In es, this message translates to:
+  /// **'en la mañana'**
+  String get timeMorning;
+
+  /// Time phrase — noon (12:00-13:59)
+  ///
+  /// In es, this message translates to:
+  /// **'al mediodía'**
+  String get timeNoon;
+
+  /// Time phrase — afternoon (14:00-16:59)
+  ///
+  /// In es, this message translates to:
+  /// **'en la tarde'**
+  String get timeAfternoon;
+
+  /// Time phrase — evening / sunset (17:00-18:59)
+  ///
+  /// In es, this message translates to:
+  /// **'al atardecer'**
+  String get timeEvening;
+
+  /// Time phrase — night (19:00-23:59)
+  ///
+  /// In es, this message translates to:
+  /// **'en la noche'**
+  String get timeNight;
+
+  /// Auto-generated ride title
+  ///
+  /// In es, this message translates to:
+  /// **'{distancePrefix} {timePhrase} en {place}'**
+  String autoRideTitle(String distancePrefix, String timePhrase, String place);
+
+  /// Fallback place name when reverse geocoding fails
+  ///
+  /// In es, this message translates to:
+  /// **'el mundo'**
+  String get placeEarth;
 }
 
 class _AppLocalizationsDelegate

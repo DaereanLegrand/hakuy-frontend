@@ -123,32 +123,36 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   }
 
   Future<String> _generateAutoTitle(RideSummary ride, double lat, double lng) async {
+    final l10n = AppLocalizations.of(context);
     final place = await ReverseGeocodeService.getPlace(lat, lng);
-    return '${_distancePrefix(ride.distanceMeters)} ${_timePhrase(ride.startedAt)} en $place';
+    final prefix = _distancePrefix(ride.distanceMeters, l10n);
+    final time = _timePhrase(ride.startedAt, l10n);
+    return l10n.autoRideTitle(prefix, time, place ?? l10n.placeEarth);
   }
 
   String _generateSimpleTitle(RideSummary ride) {
-    return '${_distancePrefix(ride.distanceMeters)} ${_timePhrase(ride.startedAt)} en el planeta Tierra';
+    final l10n = AppLocalizations.of(context);
+    final prefix = _distancePrefix(ride.distanceMeters, l10n);
+    final time = _timePhrase(ride.startedAt, l10n);
+    return l10n.autoRideTitle(prefix, time, l10n.placeEarth);
   }
 
-  String _distancePrefix(double meters) {
+  String _distancePrefix(double meters, AppLocalizations l10n) {
     final km = meters / 1000;
-    if (km < 5) return 'Rutita';
-    if (km <= 20) return 'Ruta';
-    return 'Rutaza';
+    if (km < 5) return l10n.rideTitleShort;
+    if (km <= 20) return l10n.rideTitleMedium;
+    return l10n.rideTitleLong;
   }
 
-  String _timePhrase(DateTime time) {
+  String _timePhrase(DateTime time, AppLocalizations l10n) {
     final h = time.hour;
-    if (h < 1) return 'a media noche';
-    if (h < 3) return 'despues de la media noche';
-    if (h < 6) return 'madrugada';
-    if (h < 12) return 'en la mañana';
-    if (h < 14) return 'al medio dia';
-    if (h < 17) return 'despues del medio dia';
-    if (h < 19) return 'en la tarde';
-    if (h < 21) return 'al atardecer';
-    return 'en la noche';
+    if (h < 1) return l10n.timeMidnight;
+    if (h < 6) return l10n.timeEarlyMorning;
+    if (h < 12) return l10n.timeMorning;
+    if (h < 14) return l10n.timeNoon;
+    if (h < 17) return l10n.timeAfternoon;
+    if (h < 19) return l10n.timeEvening;
+    return l10n.timeNight;
   }
 
   Future<void> _pickPhotos() async {
