@@ -9,7 +9,9 @@ import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_durations.dart';
 import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../../profile/providers/profile_provider.dart';
@@ -85,6 +87,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _select(String field, int index) {
     setState(() => _answers[field] = index);
+    if (field == SupabaseSchema.colThemePreference) {
+      const modes = [JuegaThemeMode.auto, JuegaThemeMode.light, JuegaThemeMode.dark];
+      ref.read(themeProvider.notifier).setPreference(modes[index]);
+    }
   }
 
   void _next() {
