@@ -1,3 +1,4 @@
+// [OPT-011] Reusable error banner
 import 'package:flutter/material.dart';
 import '../../core/extensions/juega_theme_context.dart';
 import '../../core/design_tokens/app_spacing.dart';

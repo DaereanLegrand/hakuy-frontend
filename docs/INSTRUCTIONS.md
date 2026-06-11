@@ -122,7 +122,13 @@ lib/                               # Flutter application source
 │   │       ├── tracking_screen.dart
 │   │       └── ride_summary_screen.dart
 │   │   # Note: TrackPoint model in lib/shared/models/track_point.dart
-└── shared/
+├── generated/                        # Generated code (l10n)
+│   └── l10n/
+│       ├── app_localizations.dart
+│       └── app_localizations_es.dart
+├── l10n/                             # Localization source files
+│   └── app_es.arb
+└── shared/                           # Shared services, models, widgets
     ├── models/
     │   │   # Social models
     │   ├── friend.dart                # Friend model
@@ -147,7 +153,7 @@ lib/                               # Flutter application source
     │   ├── feed_item.dart             # FeedItem model [FEED-001]
     │   ├── leaderboard_entry.dart     # LeaderboardEntry model
     │   ├── planned_route.dart         # PlannedRoute model
-    │       ├── privacy_zone.dart          # PrivacyZone model
+    │   ├── privacy_zone.dart          # PrivacyZone model
     │   └── profile.dart               # Profile model
     ├── services/
     │   ├── supabase_config.dart [SUPA-*]
@@ -195,6 +201,27 @@ supabase/                            # Backend
     ├── 20260607000002_search_friendship_status.sql # [OPT-013] N+1 fix
     ├── 20260607000003_add_missing_indexes.sql   # [OPT-014] 14 indexes
     └── 20260608000000_drop_old_leaderboard_overload.sql
+
+test/                                # Unit tests
+├── constants/
+├── core/
+├── map/
+├── shared/
+├── social/
+├── tracking/
+└── (optimization shell scripts)
+
+integration_test/                    # Integration tests
+├── auth_flow_test.dart
+├── friends_groups_test.dart
+├── leaderboard_rls_test.dart
+├── map_prisma_test.dart
+├── planned_routes_test.dart
+├── privacy_onboarding_test.dart
+├── privacy_zones_test.dart
+├── social_search_test.dart
+├── theme_tokens_test.dart
+└── tracking_recovery_test.dart
 
 docs/                                # Documentation
 ├── INSTRUCTIONS.md                   # This file — where to start

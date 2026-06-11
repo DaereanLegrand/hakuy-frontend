@@ -19,6 +19,7 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 | `flutter_riverpod` | ^2.6.1 | Reactive state management & DI |
 | `riverpod_annotation` | ^2.6.1 | Code-generation annotations for Riverpod |
 | `go_router` | ^14.8.1 | Declarative routing |
+| `flutter_localizations` | SDK | Localization & i18n support |
 
 ### Backend & Auth
 | Package | Version | Purpose |

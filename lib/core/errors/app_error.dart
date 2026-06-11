@@ -1,3 +1,4 @@
+// [OPT-010] Centralized error hierarchy
 sealed class AppError {
   const AppError();
   String get message;
