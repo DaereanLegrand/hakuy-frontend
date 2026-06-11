@@ -1,7 +1,7 @@
 # Juega! — Project Navigation Instructions
 
 > **For:** New developers, LLMs, and anyone analyzing this codebase.  
-> **Last Updated:** 2026-06-11 (doc audit — friends/groups SECURITY DEFINER, monthly_leaderboard, InviteScreen, badges, 3-tab RequestsScreen)
+> **Last Updated:** 2026-06-11 (doc audit — full codebase vs docs reconciliation)
 
 ---
 
@@ -152,7 +152,7 @@ lib/                               # Flutter application source
     │   │   # Other models
     │   ├── feed_item.dart             # FeedItem model [FEED-001]
     │   ├── leaderboard_entry.dart     # LeaderboardEntry model
-    │   ├── planned_route.dart         # PlannedRoute model
+    │       ├── planned_route.dart         # PlannedRoute model + RoutePoint
     │   ├── privacy_zone.dart          # PrivacyZone model
     │   └── profile.dart               # Profile model
     ├── services/
@@ -203,13 +203,24 @@ supabase/                            # Backend
     └── 20260608000000_drop_old_leaderboard_overload.sql
 
 test/                                # Unit tests
+├── README.md
 ├── constants/
 ├── core/
+│   └── design_tokens/ (spacing, radius, durations, icons, elevation)
+│   └── errors/ (app_error, error_mapper)
+│   └── extensions/ (juega_theme_context)
+│   └── theme/ (theme_provider)
+│   └── utils/ (auth_check)
 ├── map/
+│   └── providers/ (prisma_generator)
 ├── shared/
+│   └── widgets/ (bottom_sheet, error_view, loading_overlay)
 ├── social/
+│   └── services/ (social_service)
 ├── tracking/
-└── (optimization shell scripts)
+│   └── engine/ (tracking_engine)
+├── run_all_backend.sh
+└── (optimization shell scripts — opt-* *.sh)
 
 integration_test/                    # Integration tests
 ├── auth_flow_test.dart
@@ -220,6 +231,7 @@ integration_test/                    # Integration tests
 ├── privacy_onboarding_test.dart
 ├── privacy_zones_test.dart
 ├── social_search_test.dart
+├── test_helpers.dart
 ├── theme_tokens_test.dart
 └── tracking_recovery_test.dart
 

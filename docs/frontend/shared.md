@@ -1,6 +1,6 @@
 # Juega! — Shared Layer & State Management
 
-> **Last Updated:** 2026-06-10
+> **Last Updated:** 2026-06-11 (full codebase audit)
 
 ## Shared Layer
 
@@ -9,7 +9,7 @@
 - **GeoJSON** — `{"type":"Point","coordinates":[lng,lat]}` (preferred)
 - **EWKB hex** — Little-endian or big-endian hex strings (`0101000020E6100000...`)
 
-Used by `PrismaItem.fromJson()`, `PitStop.fromJson()`, `PublicTrailSegment.fromJson()`, and `PrivacyZone.fromJson()` to convert DB geography columns into `LatLng` objects. Returns `LatLng(0, 0)` on parse failure.
+Used by `PrismaItem.fromJson()`, `PitStop.fromJson()`, and `PublicTrailSegment.fromJson()` to convert DB geography columns into `LatLng` objects. Returns `LatLng(0, 0)` on parse failure. Note: `PrivacyZone.fromJson()` does NOT use `parseGeography` — it reads plain `double` fields (`latitude`, `longitude`) rather than a geography column.
 
 ### Supabase Configuration (`lib/shared/services/supabase_config.dart` [SUPA-*])
 `SupabaseConfig` [SUPA-000] is the central initialization and accessor for the Supabase client.
@@ -44,7 +44,7 @@ Reusable `StatefulWidget` for displaying static legal documents. Accepts constru
 - Wraps ShellRoute children
 - On build, watches `friendsGroupsProvider` via `ref.watch()` which triggers auto-load via the notifier's `build()` method
 - Determines selected index from `GoRouterState.matchedLocation`
-- `static double navBarInset(BuildContext)` — returns `MediaQuery.padding.bottom + 20` for scrollable content to avoid clipping behind the floating nav bar. Used by `FeedScreen`, `GroupsTab`, `FriendsTab`, `GroupDetailScreen`, and `BlockedUsersScreen`
+- `static double navBarInset(BuildContext)` — returns `MediaQuery.padding.bottom + 20` for scrollable content to avoid clipping behind the floating nav bar. Used by `FeedScreen`, `FriendsTab`, `GroupsTab`, `GroupDetailScreen`, `LeaderboardScreen`, and `ProfileScreen`
 - `_FloatingNavBar`: PremiumCard with blur, 5 tabs (Map, Feed, Leaderboard, Profile, Settings), animated selection indicator, `flutter_animate` page transitions
 - **Badges:** The Feed tab icon shows a red badge counting pending received friend requests + group invites when the user is on a different tab
 
