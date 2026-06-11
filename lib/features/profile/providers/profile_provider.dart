@@ -44,11 +44,14 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     if (user == null) throw const UnauthorizedError();
     final results = await Future.wait([
       _fetchProfile(user.id),
-      _fetchRideStats(user.id),
+      _fetchRidesAndStats(user.id),
     ]);
+    final profile = results[0] as Profile;
+    final (rides, stats) = results[1] as (List<RideItem>, RideStats);
     return ProfileScreenData(
-      profile: results[0] as Profile,
-      rideStats: results[1] as RideStats,
+      profile: profile,
+      rideStats: stats,
+      rides: rides,
     );
   }
 
@@ -67,7 +70,7 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     return profile;
   }
 
-  Future<RideStats> _fetchRideStats(String userId) async {
+  Future<(List<RideItem>, RideStats)> _fetchRidesAndStats(String userId) async {
     final res = await SupabaseConfig.client
         .from(SupabaseSchema.rides)
         .select('${SupabaseSchema.colId}, ${SupabaseSchema.colName}, ${SupabaseSchema.colDistanceM}, ${SupabaseSchema.colDurationS}, ${SupabaseSchema.colAvgSpeedKmh}, ${SupabaseSchema.colMaxSpeedKmh}, ${SupabaseSchema.colElevationGainM}, ${SupabaseSchema.colStartedAt}, ${SupabaseSchema.colIsPublic}, ${SupabaseSchema.colBeastModeTriggered}, ${SupabaseSchema.colDescription}')
@@ -81,14 +84,14 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
         .eq(SupabaseSchema.colUserId, userId);
 
     final rows = res as List<dynamic>? ?? [];
-    final typed = rows.map((r) => RideItem.fromJson(r as Map<String, dynamic>)).toList();
-    final totalRides = (countRes as List<dynamic>?)?.length ?? typed.length;
-    final totalDistanceM = typed.fold<double>(
+    final rides = rows.map((r) => RideItem.fromJson(r as Map<String, dynamic>)).toList();
+    final totalRides = (countRes as List<dynamic>?)?.length ?? rides.length;
+    final totalDistanceM = rides.fold<double>(
       0.0,
       (sum, r) => sum + r.distanceM,
     );
 
-    return RideStats(totalRides: totalRides, totalDistanceM: totalDistanceM);
+    return (rides, RideStats(totalRides: totalRides, totalDistanceM: totalDistanceM));
   }
 
   // [PROF-005]
@@ -136,8 +139,8 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     final current = state.valueOrNull;
     if (current == null) return;
     try {
-      final rideStats = await _fetchRideStats(user.id);
-      state = AsyncData(current.copyWith(rideStats: rideStats));
+      final (rides, stats) = await _fetchRidesAndStats(user.id);
+      state = AsyncData(current.copyWith(rideStats: stats, rides: rides));
     } catch (_) {}
   }
 
