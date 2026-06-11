@@ -171,6 +171,7 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
 ### Social Models (`lib/shared/models/` [SOC-001])
 - `FriendshipStatus` enum: `pending`, `accepted`, `blocked`
 - `GroupRole` enum: `member`, `group_admin`, `co_admin`
+- `Friend` — friendshipId, userId, username, avatarUrl, status
 - `Friendship` — id, requesterId, addresseeId, status, createdAt
 - `VGroup` — id, name, description, coverUrl, createdByUserId, myRole
 - `GroupMember` — id, groupId, userId, role, status, username, avatarUrl

@@ -44,10 +44,12 @@ lib/                               # Flutter application source
 │   ├── theme/
 │   │   ├── app_colors.dart          # Color palettes [COLOR-*] + JuegaColorScheme
 │   │   ├── app_theme.dart           # ThemeData builders
+│   │   ├── app_theme_extension.dart # JuegaThemeExtension (custom theme attrs)
 │   │   ├── app_typography.dart      # Text styles
 │   │   └── theme_provider.dart      # Theme state + persistence [THEME-*]
 │   ├── utils/
-│   │   └── app_logger.dart          # Centralized logging
+│   │   ├── app_logger.dart          # Centralized logging
+│   │   └── auth_check.dart          # isUserAuthenticated() [OPT-002]
 │   └── errors/
 │       └── app_error.dart            # Centralized error hierarchy [OPT-010]
 ├── features/                        # Vertical feature slices
@@ -150,7 +152,10 @@ lib/                               # Flutter application source
     ├── services/
     │   ├── supabase_config.dart [SUPA-*]
     │   ├── location_permission_service.dart # Foreground/background permission logic
-    │   └── ios_location_service.dart       # Native CLLocationManager bridge (iOS)
+    │   ├── ios_location_service.dart       # Native CLLocationManager bridge (iOS)
+    │   └── reverse_geocode_service.dart    # Protomaps-based reverse geocoding
+    ├── utils/
+    │   └── projection.dart                 # Web Mercator latLng ↔ meters conversion
     └── widgets/
         ├── main_shell.dart                # ShellRoute wrapper with bottom nav
         ├── premium_card.dart              # Glassmorphism container
@@ -195,8 +200,7 @@ docs/                                # Documentation
 ├── INSTRUCTIONS.md                   # This file — where to start
 ├── backend/ (README, schema, reference)
 ├── frontend/ (README, entry, core, features, shared, misc)
-├── architecture/ (README, flows, reference)
-└── optimize/ (README, TODO, LAST-TODO, INTEGRATION_TEST_PLAN, 01–16)
+└── architecture/ (README, flows, reference)
 ```
 
 ---
@@ -220,13 +224,15 @@ Every structural element in the source code is tagged with a unique annotation:
 | `MAPD` | `lib/features/map/providers/map_data_provider.dart` |
 | `MAPD` (letter-suffix) | `lib/features/map/providers/map_data_provider.dart` (e.g. `[MAPD-013B]`, `[MAPD-013C]`) |
 | `MAPS` | `lib/features/map/screens/map_screen.dart` (note: `[MAPS-022]` in `recovery_provider.dart` is a cross-reference to `MapScreen._checkRecovery`) |
-| `PROF` | `lib/shared/models/ride_stats.dart` for `[PROF-001]`, `lib/features/profile/providers/profile_provider.dart` for `[PROF-002]`–`[PROF-011]` |
+| `PROF` | `lib/shared/models/ride_stats.dart` for `[PROF-001]`, `lib/features/profile/providers/profile_provider.dart` for `[PROF-002]`–`[PROF-011]` (note: `[PROF-004]` is the private `_fetchProfile` method) |
 | `TRACK` | `lib/features/tracking/engine/tracking_engine.dart`, `lib/shared/models/track_point.dart`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` is in `recovery_provider.dart`) |
 | `FEED` | `lib/features/social/providers/social_feed_provider.dart`, `lib/features/social/screens/feed_screen.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
 | `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart` |
 | `SOC` | `lib/shared/models/friend.dart`, `lib/shared/models/friendship.dart`, `lib/shared/models/friend_request.dart`, `lib/shared/models/group_invite.dart`, `lib/shared/models/group_member.dart`, `lib/shared/models/user_search_result.dart`, `lib/shared/models/vgroup.dart` |
 | `SOC-PRV` | `lib/features/social/providers/friends_groups_provider.dart` |
+| `OPT` | Cross-cutting optimization/inconsistency markers. See individual `[OPT-NNN]` references throughout migrations and code (e.g. `[OPT-001]` RLS lockdown, `[OPT-012]` in `tracking_engine.dart`, `[OPT-013]` search_friendship_status, `[OPT-014]` indexes). |
+| `SOC` (duplicate) | Note: All 7 social model files (`friend.dart`, `friendship.dart`, `friend_request.dart`, `group_invite.dart`, `group_member.dart`, `user_search_result.dart`, `vgroup.dart`) share the same `[SOC-001]` tag. No `SOC-002+` exist — each file is independently annotated. |
 
 **Example:** `// [MAPD-016]` → `lib/features/map/providers/map_data_provider.dart`, element #16 (`collectPrisma` function).
 

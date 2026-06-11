@@ -36,7 +36,7 @@ class ProfileScreenData {
       );
 }
 
-// [PROF-003]
+  // [PROF-003]
 class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
   @override
   Future<ProfileScreenData> build() async {
@@ -55,6 +55,7 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     );
   }
 
+  // [PROF-004]
   Future<Profile> _fetchProfile(String userId) async {
     final res = await SupabaseConfig.client
         .from(SupabaseSchema.profiles)

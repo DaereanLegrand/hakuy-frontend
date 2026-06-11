@@ -98,7 +98,7 @@ lib/
 │   │   ├── app_elevation.dart         # Elevation tokens
 │   │   └── app_icons.dart             # Icon size tokens
 │   ├── errors/
-│   │   └── app_exceptions.dart        # Custom exception types
+│   │   └── app_error.dart              # Custom error types
 │   ├── extensions/
 │   │   ├── juega_theme_context.dart   # BuildContext theme extensions
 │   │   └── error_mapper.dart          # Error mapping utilities
@@ -108,9 +108,11 @@ lib/
 │   │   ├── app_colors.dart            # Color palettes [COLOR-*]
 │   │   ├── app_theme.dart             # ThemeData builders
 │   │   ├── app_typography.dart        # Text styles
+│   │   ├── app_theme_extension.dart   # JuegaThemeExtension
 │   │   └── theme_provider.dart        # Theme state + persistence [THEME-*]
 │   └── utils/
-│       └── app_logger.dart            # Centralized logging
+│       ├── app_logger.dart            # Centralized logging
+│       └── auth_check.dart            # isUserAuthenticated() [OPT-002]
 ├── features/                          # Vertical feature slices
 │   ├── auth/
 │   │   ├── providers/auth_provider.dart   # [AUTH-*]
@@ -121,15 +123,19 @@ lib/
 │   ├── map/
 │   │   ├── painters/trail_painter.dart
 │   │   ├── providers/map_data_provider.dart # [MAPD-*]
+│   │   ├── providers/seed_provider.dart     # dailySeedProvider
+│   │   ├── utils/prisma_generator.dart      # Client-side prisma generation
 │   │   ├── screens/map_screen.dart          # [MAPS-*]
 │   ├── minigames/ (removed)
 │   ├── profile/
 │   │   ├── providers/profile_provider.dart  # [PROF-*]
+│   │   ├── providers/planned_route_provider.dart  # Planned route CRUD
 │   │   ├── screens/profile_screen.dart
-│   │   └── widgets/ (ride_detail_sheet, ride_list_tile)
+│   │   ├── screens/planned_route_editor_screen.dart
+│   │   └── widgets/ (ride_detail_sheet, ride_list_tile, planned_route_list_tile)
 │   ├── settings/
 │   │   ├── providers/privacy_zone_provider.dart   # [PRIV-*]
-│   │   └── screens/ (settings, debug_log, eula, privacy_zones)
+│   │   └── screens/ (settings, debug_log, eula, legal_text, privacy_policy, privacy_zones)
 │   ├── social/
 │   │   ├── models/                       # Models in lib/shared/models/
 │   │   ├── providers/
@@ -148,7 +154,10 @@ lib/
     ├── services/
     │   ├── supabase_config.dart             # [SUPA-*]
     │   ├── location_permission_service.dart # Location permission handling
-    │   └── ios_location_service.dart        # iOS native location bridge
+    │   ├── ios_location_service.dart        # iOS native location bridge
+    │   └── reverse_geocode_service.dart     # Protomaps reverse geocoding
+    ├── utils/
+    │   └── projection.dart                 # Web Mercator latLng ↔ meters
     └── widgets/
         ├── main_shell.dart                  # Shell route with bottom nav
         ├── premium_card.dart                # Glassmorphism container

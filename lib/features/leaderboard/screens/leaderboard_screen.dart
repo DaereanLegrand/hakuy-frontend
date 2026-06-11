@@ -45,11 +45,6 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                     l10n.monthJuly, l10n.monthAugust, l10n.monthSeptember, l10n.monthOctober, l10n.monthNovember, l10n.monthDecember];
     final monthLabel = '${months[now.month - 1]} ${now.year}';
 
-    final category = leaderboardAsync.maybeWhen(
-      data: (d) => d.selectedCategory,
-      orElse: () => LeaderboardCategory.speed,
-    );
-
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -71,28 +66,34 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4),
-              child: SegmentedButton<LeaderboardCategory>(
-                segments: [
-                  ButtonSegment(value: LeaderboardCategory.speed, label: Text(l10n.categorySpeed)),
-                  ButtonSegment(value: LeaderboardCategory.distance, label: Text(l10n.categoryDistance)),
-                  ButtonSegment(value: LeaderboardCategory.score, label: Text(l10n.categoryScore)),
-                ],
-                selected: {category},
-                onSelectionChanged: (sel) {
-                  ref.read(leaderboardProvider.notifier).setCategory(sel.first);
-                },
-                style: ButtonStyle(
-                  visualDensity: VisualDensity.compact,
-                  textStyle: WidgetStatePropertyAll(AppTypography.labelSmall(colors.accent)),
-                  foregroundColor: WidgetStateProperty.resolveWith((states) {
-                    if (states.contains(WidgetState.selected)) return colors.accent;
-                    return colors.textMuted;
-                  }),
-                  backgroundColor: WidgetStateProperty.resolveWith((states) {
-                    if (states.contains(WidgetState.selected)) return colors.accent.withValues(alpha: 0.15);
-                    return Colors.transparent;
-                  }),
-                  side: WidgetStatePropertyAll(BorderSide(color: colors.accent.withValues(alpha: 0.3))),
+              child: DefaultTabController(
+                length: 3,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: colors.surface.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                  ),
+                  child: TabBar(
+                    onTap: (index) {
+                      ref.read(leaderboardProvider.notifier).setCategory(LeaderboardCategory.values[index]);
+                    },
+                    indicator: BoxDecoration(
+                      color: colors.accent.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(AppRadius.md + 2),
+                    ),
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    dividerColor: Colors.transparent,
+                    labelColor: colors.accent,
+                    unselectedLabelColor: colors.textMuted,
+                    labelStyle: AppTypography.labelLarge(colors.accent),
+                    unselectedLabelStyle: AppTypography.labelMedium(colors.textMuted),
+                    padding: const EdgeInsets.all(AppSpacing.xs),
+                    tabs: [
+                      Tab(text: l10n.categorySpeed),
+                      Tab(text: l10n.categoryDistance),
+                      Tab(text: l10n.categoryScore),
+                    ],
+                  ),
                 ),
               ),
             ),

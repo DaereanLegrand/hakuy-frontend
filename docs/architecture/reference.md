@@ -24,7 +24,7 @@
 | Planned Routes | Supabase DB | `List<PlannedRoute>` | `planned_routes` | No |
 | GPS Position Cache | SharedPreferences | `_gpsPosition` / `_userPosition` | — | No (local only) |
 
-**Security note — Leaderboard RPC:** `get_monthly_leaderboard(p_year_month text, p_limit INT DEFAULT 10)` was created `SECURITY DEFINER` in the lockdown migration, but the overloaded version that survives does NOT include `SECURITY DEFINER` — cross-user prisma data visibility may be limited by RLS.
+**Security note — Leaderboard RPC:** `get_monthly_leaderboard(p_year_month text, p_limit INT DEFAULT 10)` was created `SECURITY DEFINER` in the lockdown migration, and the final overloaded version that survives in migration 20260607000003 also includes `SECURITY DEFINER SET search_path = ''` — RLS is bypassed, so the RPC handles cross-user data correctly.
 
 ## Security Flow
 
