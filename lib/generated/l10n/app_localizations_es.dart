@@ -1016,4 +1016,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get placeEarth => 'el mundo';
+
+  @override
+  String get forgotPassword => '¿Olvidaste tu contraseña?';
+
+  @override
+  String get forgotPasswordTitle => 'Recuperar contraseña';
+
+  @override
+  String get forgotPasswordMessage =>
+      'Ingresa tu correo y te enviaremos un enlace para restablecer tu contraseña.';
+
+  @override
+  String get sendResetLink => 'Enviar enlace';
+
+  @override
+  String get resetLinkSent =>
+      'Te hemos enviado un enlace de recuperación a tu correo.';
+
+  @override
+  String get resetPasswordTitle => 'Nueva contraseña';
+
+  @override
+  String get newPasswordLabel => 'Nueva contraseña';
+
+  @override
+  String get confirmNewPasswordLabel => 'Repite la nueva contraseña';
+
+  @override
+  String get passwordUpdated => 'Contraseña actualizada correctamente.';
+
+  @override
+  String get updatePassword => 'Actualizar contraseña';
+
+  @override
+  String get passwordResetSuccess => 'Tu contraseña ha sido actualizada.';
 }

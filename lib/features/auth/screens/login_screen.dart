@@ -10,10 +10,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
 import '../../../generated/l10n/app_localizations.dart';
-import '../../../shared/services/supabase_config.dart';
 import '../providers/auth_provider.dart';
 import 'verify_email_screen.dart';
-import '../../../core/constants/supabase_schema.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -39,22 +37,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _routeAfterAuth() async {
-    final user = SupabaseConfig.currentUser;
-    if (user == null) return;
-    try {
-      final profile = await SupabaseConfig.client
-          .from(SupabaseSchema.profiles)
-          .select(SupabaseSchema.colOnboardingComplete)
-          .eq(SupabaseSchema.colId, user.id)
-          .single();
-      final done = (profile[SupabaseSchema.colOnboardingComplete] as bool?) ?? false;
-      if (mounted) context.go(done ? Routes.map : Routes.onboarding);
-    } catch (_) {
-      if (mounted) context.go(Routes.onboarding);
-    }
-  }
-
   Future<void> _submitEmail() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() { _loading = true; _error = null; });
@@ -62,7 +44,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final auth = ref.read(authProvider.notifier);
       if (_isLogin) {
         await auth.signInWithEmail(_emailCtrl.text.trim(), _passCtrl.text);
-        await _routeAfterAuth();
+        final route = await AuthNotifier.routeAfterAuth();
+        if (route != null && mounted) context.go(route);
       } else {
         await auth.sendOtp(_emailCtrl.text.trim());
         if (mounted) {
@@ -134,6 +117,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       validator: (v) =>
                           v == null || v.length < 6 ? l10n.passwordMinLength : null,
                     ),
+                    if (_isLogin)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => context.push(Routes.forgotPassword),
+                          child: Text(
+                            l10n.forgotPassword,
+                            style: AppTypography.labelSmall(colors.textMuted),
+                          ),
+                        ),
+                      ),
                     if (!_isLogin) ...[
                       const SizedBox(height: AppSpacing.md),
                       TextFormField(

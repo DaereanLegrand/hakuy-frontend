@@ -6,6 +6,8 @@ import '../../features/auth/providers/auth_provider.dart';
 import '../../features/auth/screens/splash_screen.dart';
 import '../utils/auth_check.dart';
 import '../../features/auth/screens/login_screen.dart';
+import '../../features/auth/screens/forgot_password_screen.dart';
+import '../../features/auth/screens/reset_password_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
 import '../../features/map/screens/map_screen.dart';
 import '../../features/tracking/screens/tracking_screen.dart';
@@ -30,6 +32,8 @@ abstract class Routes {
   static const leaderboard  = '/leaderboard';
   static const settings     = '/settings';
   static const plannedRouteEditor    = '/planned-route-editor';
+  static const forgotPassword        = '/forgot-password';
+  static const resetPassword         = '/reset-password';
 }
 
 // ── Router Provider ───────────────────────────────────────────────────────────
@@ -51,7 +55,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       final redirect = authAsync.when(
         data: (auth) {
           final isAuth = isUserAuthenticated(auth.user);
-          final isPublicRoute = loc == Routes.splash || loc == Routes.login;
+          final isPublicRoute = loc == Routes.splash ||
+              loc == Routes.login ||
+              loc == Routes.forgotPassword ||
+              loc == Routes.resetPassword;
           if (!isAuth && !isPublicRoute) return Routes.login;
           return null;
         },
@@ -68,6 +75,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.login,
         builder: (_, __) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: Routes.forgotPassword,
+        builder: (_, __) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: Routes.resetPassword,
+        builder: (_, __) => const ResetPasswordScreen(),
       ),
       GoRoute(
         path: Routes.onboarding,

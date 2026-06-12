@@ -103,6 +103,31 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     );
   }
 
+  // ── Password Reset ──────────────────────────────────────────
+  Future<void> resetPasswordForEmail(String email) async {
+    state = const AsyncLoading<AuthState>();
+    try {
+      await SupabaseConfig.client.auth.resetPasswordForEmail(email);
+      state = AsyncData(AuthState(user: SupabaseConfig.currentUser));
+    } on AuthException catch (e) {
+      state = AsyncError(e.toAppError(), StackTrace.current);
+      rethrow;
+    }
+  }
+
+  Future<void> updatePassword(String newPassword) async {
+    state = const AsyncLoading<AuthState>();
+    try {
+      await SupabaseConfig.client.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+      state = AsyncData(AuthState(user: SupabaseConfig.currentUser));
+    } on AuthException catch (e) {
+      state = AsyncError(e.toAppError(), StackTrace.current);
+      rethrow;
+    }
+  }
+
   // ── Sign Out ───────────────────────────────────────────────
   // [AUTH-007]
   Future<void> signOut() async {

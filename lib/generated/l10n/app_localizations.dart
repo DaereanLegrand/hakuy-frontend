@@ -1989,6 +1989,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'el mundo'**
   String get placeEarth;
+
+  /// Forgot password link on login screen
+  ///
+  /// In es, this message translates to:
+  /// **'¿Olvidaste tu contraseña?'**
+  String get forgotPassword;
+
+  /// Forgot password screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar contraseña'**
+  String get forgotPasswordTitle;
+
+  /// Forgot password screen description
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu correo y te enviaremos un enlace para restablecer tu contraseña.'**
+  String get forgotPasswordMessage;
+
+  /// Send reset link button text
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar enlace'**
+  String get sendResetLink;
+
+  /// Snackbar after reset link email is sent
+  ///
+  /// In es, this message translates to:
+  /// **'Te hemos enviado un enlace de recuperación a tu correo.'**
+  String get resetLinkSent;
+
+  /// Reset password screen title
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva contraseña'**
+  String get resetPasswordTitle;
+
+  /// New password field label
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva contraseña'**
+  String get newPasswordLabel;
+
+  /// Confirm new password field label
+  ///
+  /// In es, this message translates to:
+  /// **'Repite la nueva contraseña'**
+  String get confirmNewPasswordLabel;
+
+  /// Snackbar after password is successfully updated
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña actualizada correctamente.'**
+  String get passwordUpdated;
+
+  /// Update password button text
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar contraseña'**
+  String get updatePassword;
+
+  /// Success message after password reset
+  ///
+  /// In es, this message translates to:
+  /// **'Tu contraseña ha sido actualizada.'**
+  String get passwordResetSuccess;
 }
 
 class _AppLocalizationsDelegate
