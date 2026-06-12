@@ -14,9 +14,7 @@
   - `sendOtp(email)` [AUTH-004] — sends 6-digit OTP via `signInWithOtp(shouldCreateUser: true)`; creates auth user if new (triggers `handle_new_user`), does NOT create session
   - `verifyOtp(email, token, password)` [AUTH-004b] — verifies OTP via `verifyOTP(type: OtpType.email)` → creates session → `updateUser(password)` to set password → updates auth state
   - `resendOtp(email)` [AUTH-004c] — re-sends OTP via `signInWithOtp(shouldCreateUser: false)` for the same email
-  - `signInWithGoogle()` [AUTH-005] — native Google OAuth via `google_sign_in`
-  - `signInWithApple()` [AUTH-006] — native Apple Sign-In with PKCE redirect (`com.qallariy://login-callback`)
-  - `signOut()` [AUTH-007] — clears session and Google sign-in
+  - `signOut()` [AUTH-007] — clears session
   - `routeAfterAuth()` (static) — queries `profiles.onboarding_complete` and returns the correct route (`/onboarding` or `/map`)
   - `isExpiredOtpError(error)` (static) — checks if an `AuthException` has code `otp_expired`
   - `isRateLimitError(error)` (static) — checks for rate-limit auth exception codes
@@ -25,7 +23,7 @@
 
 ### Screens
 - **SplashScreen** — 2200ms branded animation (`_DiamondPainter`), then navigation logic (no user → `/login`, user + onboarding_complete → `/map`, else → `/onboarding`)
-- **LoginScreen** — Email + Password form with validators, social buttons (Google/Apple). On signup: calls `sendOtp(email)` then pushes `OtpVerificationScreen` via `Navigator.push(MaterialPageRoute(...))` with email+password as constructor parameters (not a GoRouter route).
+- **LoginScreen** — Email + Password form with validators. On signup: calls `sendOtp(email)` then pushes `OtpVerificationScreen` via `Navigator.push(MaterialPageRoute(...))` with email+password as constructor parameters (not a GoRouter route).
 - **OtpVerificationScreen** (`verify_email_screen.dart`) — 6-digit OTP entry with auto-submit on 6 digits. Pushed via `Navigator.push` from LoginScreen (not a GoRouter route). Uses `AnimationController` for a 120s resend cooldown (starts on screen init, tracks real time since OTP was sent). Calls `verifyOtp(email, token, password)` which verifies the code, sets the password, and creates the session. Cooldown/block messages are dynamic (rendered by build with live countdown, auto-disappear). Error messages via `_error` (red) only for non-cooldown errors — all failed OTP verifications show "El codigo es erróneo." "Reenviar codigo" button: pressed during 120s cooldown → reveals `_hasPressedResend` countdown message (no API call); pressed after cooldown → `resendOtp()` + cooldown reset. Client-side rate-limit: 5 wrong OTPs → 5min block (Timer-based, persistent via SharedPreferences, live countdown). "Volver al inicio de sesion" signs out. On success → navigates to onboarding or map.
 - **OnboardingScreen** — 4-step PageView: activity type, theme preference, privacy default (`['always_private', 'ask_every_time', 'public']` — 3 distinct values, not boolean), time obfuscation. On finish → `updateProfile({onboarding_complete: true})` → `/map`
 

@@ -65,11 +65,6 @@ Rate-limit state (client-side, SharedPreferences):
     "Demasiados intentos. Intenta de nuevo en MM:SS." (dynamic, live countdown in orange)
 ```
 
-### Deep Link Handling (Apple Sign-In)
-- Redirect URI: `com.qallariy://login-callback`
-- Supabase Auth captures OAuth callback, exchanges code for session
-- `AuthNotifier` listens to `onAuthStateChange` and updates state automatically
-
 ### Crash Recovery
 If the app is killed mid-ride (native iOS kill, crash, force-close):
 1. `TrackingNotifier.startTracking()` writes `tracking_in_progress = true` and `trackingStartedAt` timestamp to `SharedPreferences`

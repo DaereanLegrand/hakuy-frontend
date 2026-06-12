@@ -454,7 +454,7 @@ This is **not an error** — the build succeeds. It warns that these plugins wil
 | `audioplayers_android` | 5.2.1 | ❌ (PR merged Jun 6) | [Issue #1984](https://github.com/bluefireteam/audioplayers/issues/1984) closed. Pub release imminent. |
 | `device_info_plus` | 11.5.0 | ❌ | [Issue #3745](https://github.com/fluttercommunity/plus_plugins/issues/3745). Maintainer waits on Flutter green light. |
 | `sensors_plus` | 6.1.2 | ❌ | Same repo as `device_info_plus`. |
-| `sign_in_with_apple` | 6.1.4 | ❌ | [Issue #483](https://github.com/aboutyou/dart_packages/issues/483). Maintainer waits on Flutter. |
+
 | `file_picker` | 11.0.2 | ✅ (conditional) | KGP-free at v11. Warns only while `builtInKotlin=false`. |
 | `shared_preferences_android` | 2.4.23 | ❌ | KGP-free since 2.4.24. |
 | `url_launcher_android` | 6.3.30 | ❌ | KGP-free since 6.3.31. |

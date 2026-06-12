@@ -25,8 +25,7 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 | Package | Version | Purpose |
 |---------|---------|---------|
 | `supabase_flutter` | ^2.8.4 | Supabase client |
-| `google_sign_in` | ^6.2.2 | Native Google OAuth |
-| `sign_in_with_apple` | ^6.1.3 | Native Apple Sign-In |
+
 
 ### Maps & Location
 | Package | Version | Purpose |

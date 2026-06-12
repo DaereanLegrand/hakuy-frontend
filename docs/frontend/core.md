@@ -30,7 +30,7 @@ The routing system is built around two key elements:
 - While `error == true`: redirects to `/login` (safety net for auth initialization failure)
 - Unauthenticated users hitting non-auth routes → `/login`
 - Authenticated users are not blocked from auth routes
-- **Email confirmation guard:** The router uses `isUserAuthenticated()` (`lib/core/utils/auth_check.dart:8-15`) which checks `user.emailConfirmedAt != null` for email users, and falls back to checking OAuth identities for Google/Apple sign-in. A `User` object without confirmed email (and no OAuth identity) is treated as unauthenticated — only OTP-verified users (or those with confirmed email via other flows) pass through to auth-only routes.
+- **Email confirmation guard:** The router uses `isUserAuthenticated()` (`lib/core/utils/auth_check.dart:8-15`) which checks `user.emailConfirmedAt != null`. A `User` object without confirmed email is treated as unauthenticated — only OTP-verified users pass through to auth-only routes.
 
 ### ShellRoute (`MainShell`)
 Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bottom nav bar + animated transitions).
