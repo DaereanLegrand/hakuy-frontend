@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
-import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
@@ -86,30 +85,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       } else {
         setState(() => _error = e.toAppError().message);
       }
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  Future<void> _signInGoogle() async {
-    setState(() { _loading = true; _error = null; });
-    try {
-      await ref.read(authProvider.notifier).signInWithGoogle();
-      await _routeAfterAuth();
-    } catch (e) {
-      setState(() => _error = e.toAppError().message);
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  Future<void> _signInApple() async {
-    setState(() { _loading = true; _error = null; });
-    try {
-      await ref.read(authProvider.notifier).signInWithApple();
-      await _routeAfterAuth();
-    } catch (e) {
-      setState(() => _error = e.toAppError().message);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -205,34 +180,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ),
 
-              const SizedBox(height: 32),
-
-              Row(children: [
-                Expanded(child: Divider(color: colors.border)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                  child: Text(l10n.orDivider, style: AppTypography.bodySmall(colors.textMuted)),
-                ),
-                Expanded(child: Divider(color: colors.border)),
-              ]).animate(delay: 350.ms).fadeIn(),
-
-              const SizedBox(height: AppSpacing.lg),
-
-              Column(
-                children: [
-                  _SocialButton(
-                    label: l10n.continueWithGoogle,
-                    icon: Icons.g_mobiledata,
-                    onTap: _signInGoogle,
-                  ),
-                  const SizedBox(height: AppSpacing.sm + 4),
-                  _SocialButton(
-                    label: l10n.continueWithApple,
-                    icon: Icons.apple,
-                    onTap: _signInApple,
-                  ),
-                ],
-              ).animate(delay: 400.ms).fadeIn(duration: 400.ms),
             ],
           ),
         ),
@@ -241,33 +188,3 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-class _SocialButton extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _SocialButton({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.juegaColors;
-
-    return OutlinedButton.icon(
-      onPressed: onTap,
-      icon: Icon(icon, size: 20, color: colors.primary),
-      label: Text(label),
-      style: OutlinedButton.styleFrom(
-        backgroundColor: colors.surface,
-        foregroundColor: colors.primary,
-        side: BorderSide(color: colors.border),
-        minimumSize: const Size(double.infinity, 52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-        textStyle: AppTypography.labelMedium(colors.primary),
-      ),
-    );
-  }
-}

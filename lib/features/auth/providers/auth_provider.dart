@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/router/app_router.dart';
@@ -36,8 +35,6 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
 
     return AuthState(user: user);
   }
-
-  final _googleSignIn = GoogleSignIn(scopes: ['email']);
 
   // ── Email Auth ────────────────────────────────────────────
   // [AUTH-003]
@@ -106,52 +103,11 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     );
   }
 
-  // ── Google Auth ───────────────────────────────────────────
-  // [AUTH-005]
-  Future<void> signInWithGoogle() async {
-    state = const AsyncLoading<AuthState>();
-    try {
-      final googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        state = AsyncData(AuthState(user: SupabaseConfig.currentUser));
-        return;
-      }
-      final googleAuth = await googleUser.authentication;
-      final res = await SupabaseConfig.client.auth.signInWithIdToken(
-        provider: OAuthProvider.google,
-        idToken: googleAuth.idToken!,
-        accessToken: googleAuth.accessToken,
-      );
-      state = AsyncData(AuthState(user: res.user));
-    } on AuthException catch (e) {
-      state = AsyncError(e.toAppError(), StackTrace.current);
-      rethrow;
-    }
-  }
-
-  // ── Apple Auth ────────────────────────────────────────────
-  // [AUTH-006]
-  Future<void> signInWithApple() async {
-    state = const AsyncLoading<AuthState>();
-    try {
-      // Apple Sign In triggers Supabase PKCE OAuth flow
-      await SupabaseConfig.client.auth.signInWithOAuth(
-        OAuthProvider.apple,
-        redirectTo: 'com.qallariy://login-callback',
-      );
-      state = AsyncData(AuthState(user: SupabaseConfig.currentUser));
-    } on AuthException catch (e) {
-      state = AsyncError(e.toAppError(), StackTrace.current);
-      rethrow;
-    }
-  }
-
   // ── Sign Out ───────────────────────────────────────────────
   // [AUTH-007]
   Future<void> signOut() async {
     _suppressAuthEvents = false;
     await SupabaseConfig.client.auth.signOut();
-    await _googleSignIn.signOut();
     state = const AsyncData(AuthState());
   }
 
