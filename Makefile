@@ -156,18 +156,21 @@ clear-storage:
 clean:
 	flutter clean
 
-# ── Supabase ──────────────────────────────────────────────────────────────────
+# ── Supabase (Docker Compose) ────────────────────────────────────────────────
 supabase-start:
-	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) supabase start
+	cd supabase && SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d --wait
 
 supabase-stop:
-	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) supabase stop
+	cd supabase && docker compose down
 
 supabase-status:
-	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) supabase status
+	cd supabase && docker compose ps
 
 supabase-reset:
-	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) supabase db reset
+	cd supabase && docker compose down && \
+	rm -rf volumes/db/data volumes/storage && \
+	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d --wait && \
+	sh migrate.sh
 
 # ── Tests ──────────────────────────────────────────────────────────────────
 

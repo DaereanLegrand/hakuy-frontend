@@ -82,7 +82,7 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 | `otpResendCooldownSec` | `120` | Resend cooldown duration (seconds) — tracked by AnimationController |
 | `otpRateLimitMaxAttempts` | `5` | Max wrong OTP entries before rate-limit block |
 | `otpRateLimitCooldownSec` | `300` | Rate-limit block duration (seconds) — Timer-based live countdown |
-| `otpExpirySec` | `3600` | OTP code validity (seconds) — mirrors server-side `otp_expiry` in config.toml |
+| `otpExpirySec` | `3600` | OTP code validity (seconds) — mirrors server-side OTP expiry in GoTrue |
 
 ## Design Token System (`lib/core/design_tokens/`)
 

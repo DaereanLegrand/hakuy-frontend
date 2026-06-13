@@ -1,7 +1,7 @@
 # Juega! — Project Navigation Instructions
 
 > **For:** New developers, LLMs, and anyone analyzing this codebase.  
-> **Last Updated:** 2026-06-11 (doc audit — full codebase vs docs reconciliation)
+> **Last Updated:** 2026-06-12
 
 ---
 
@@ -172,12 +172,14 @@ lib/                               # Flutter application source
         ├── juega_error_view.dart          # Full-screen error view [OPT-011]
         └── juega_loading_overlay.dart     # Loading overlay [OPT-011]
 
-supabase/                            # Backend
-├── config.toml                       # Supabase local config
-├── schema.sql                        # Reference schema (for reading, not executed)
+supabase/                            # Backend (Docker Compose)
+├── .env                              # Secrets, URLs, SMTP, ports
+├── docker-compose.yml                # Base Supabase services
+├── docker-compose.pg17.yml           # Postgres 17 override
+├── docker-compose.s3.yml             # MinIO S3 storage override
+├── migrate.sh                        # Runs migrations + seed via psql
 ├── seed.sql                          # Dev seed data
-├── snippets/ (empty)
-└── migrations/                       # Ordered SQL migrations
+├── migrations/                       # Ordered SQL migrations                       # Ordered SQL migrations
     ├── 20260428000000_initial_schema.sql
     ├── 20260429000000_avatars_storage_bucket.sql
     ├── 20260503000000_prisma_collections_respawn.sql
@@ -388,7 +390,14 @@ make clean              # Remove build outputs
 flutter analyze         # Static analysis
 ```
 
-DB access: `ssh pc psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres"`
+DB access:
+```bash
+# Through Supavisor (session mode, port 5432 — password from supabase/.env POSTGRES_PASSWORD)
+psql "postgresql://postgres.juega:<password>@127.0.0.1:5432/postgres"
+
+# Direct (inside container)
+cd supabase && docker compose exec db psql -U postgres
+```
 
 ---
 
@@ -399,7 +408,7 @@ DB access: `ssh pc psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres
 | Prisma collection flow | `docs/architecture/flows.md` (Prisma) | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]` |
 | Cooldown lifecycle | `docs/frontend/features.md` (Map) | `[MAPD-004]`, `[MAPD-008]`, `[MAPD-014]` |
 | Radius-based prisma fetch | `docs/frontend/features.md` (Map) | `[MAPD-013B]`, `[MAPD-013C]` |
-| Database schema | `docs/backend/schema.md` | `supabase/schema.sql`, migrations |
+| Database schema | `docs/backend/schema.md` | `supabase/migrations/*.sql` |
 | RLS policies | `docs/backend/schema.md` (RLS Summary) | Live DB: `SELECT * FROM pg_policies` |
 | Tracking engine | `docs/frontend/features.md` (Tracking) | `[TRACK-006]` through `[TRACK-027]` |
 | Shard economy | `docs/frontend/core.md` (Constants) | `[CONST-006]`, `[CONST-007]` |

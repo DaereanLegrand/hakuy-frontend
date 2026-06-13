@@ -31,7 +31,7 @@ Register:
   1. LoginScreen (signup mode) → AuthNotifier.sendOtp(email)
      → calls Supabase.auth.signInWithOtp(email: email, shouldCreateUser: true)
      → creates auth user if new (triggers handle_new_user → INSERT profiles)
-     → sends 6-digit OTP to email (visible in Mailpit :54324 locally)
+     → sends 6-digit OTP via Purelymail SMTP (juegaverif@qallariy.lat)
      → NO session created yet (user is NOT authenticated)
      → client-side 120s resend cooldown starts (AnimationController)
   2. Push OtpVerificationScreen via `Navigator.push(MaterialPageRoute(...))`
