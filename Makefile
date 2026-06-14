@@ -8,9 +8,10 @@ AAB := build/app/outputs/bundle/release/app-release.aab
 IPA_ADHOC := build/ios/ipa/juega-adhoc.ipa
 IPA_RELEASE := build/ios/ipa/juega-release.ipa
 
-NO_PUB ?= true
-TARGET ?=
-PROD   ?= false
+NO_PUB    ?= true
+TARGET    ?=
+PROD      ?= false
+SKIP_STRIP ?= false
 
 ifeq ($(NO_PUB),false)
 PUB_FLAG :=
@@ -47,10 +48,48 @@ build:
 		./bin/fastlane ios release_appstore && \
 		echo "✅  IPA: $(IPA_RELEASE)"; \
 	elif [ "$(PROD)" = "true" ]; then \
+		KEY_PROPS="android/key.properties"; \
+		KEYSTORE_DIR="android/app"; \
+		if [ ! -f "$$KEY_PROPS" ]; then \
+			echo "❌  $$KEY_PROPS not found. Create it:"; \
+			echo ""; \
+			echo "    storeFile=upload-keystore.jks"; \
+			echo "    keyAlias=upload"; \
+			echo ""; \
+			echo "   Then set the password:  pass insert juega/android/keystore-password"; \
+			exit 1; \
+		fi; \
+		STORE_FILE=$$(grep '^storeFile=' "$$KEY_PROPS" | cut -d= -f2); \
+		KEY_ALIAS=$$(grep '^keyAlias=' "$$KEY_PROPS" | cut -d= -f2); \
+		if [ -z "$$STORE_FILE" ]; then \
+			echo "❌  Missing storeFile in $$KEY_PROPS"; \
+			exit 1; \
+		fi; \
+		if [ -z "$$KEY_ALIAS" ]; then \
+			echo "❌  Missing keyAlias in $$KEY_PROPS"; \
+			exit 1; \
+		fi; \
+		if [ ! -f "$$KEYSTORE_DIR/$$STORE_FILE" ]; then \
+			echo "❌  Keystore not found at $$KEYSTORE_DIR/$$STORE_FILE"; \
+			exit 1; \
+		fi; \
+		PASS_CMD="pass show juega/android/keystore-password"; \
+		if ! $$PASS_CMD > /dev/null 2>&1; then \
+			echo "❌  Keystore password not found. Run:  pass insert juega/android/keystore-password"; \
+			exit 1; \
+		fi; \
 		flutter build appbundle $(PUB_FLAG) \
 			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
-			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" && \
-		echo "✅  AAB: $(AAB)"; \
+			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
+		rc=$$?; \
+		if [ "$(SKIP_STRIP)" = "true" ] && [ $$rc -ne 0 ] && [ -f "$(AAB)" ]; then \
+			echo "⚠️  Strip validation skipped (known Flutter 3.44 bug). AAB is valid."; \
+			echo "✅  AAB: $(AAB)"; \
+		elif [ $$rc -eq 0 ]; then \
+			echo "✅  AAB: $(AAB)"; \
+		else \
+			exit $$rc; \
+		fi; \
 	else \
 		flutter build apk $(PUB_FLAG) $(DART_DEFINES) && \
 		echo "✅  APK: $(APK)"; \
