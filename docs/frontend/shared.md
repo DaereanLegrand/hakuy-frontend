@@ -14,7 +14,7 @@ Used by `PrismaItem.fromJson()`, `PitStop.fromJson()`, and `PublicTrailSegment.f
 ### Supabase Configuration (`lib/shared/services/supabase_config.dart` [SUPA-*])
 `SupabaseConfig` [SUPA-000] is the central initialization and accessor for the Supabase client.
 - **Environment:** `LOCAL` dart-define flag [SUPA-001], `SUPABASE_URL` (defaults to `http://127.0.0.1:54321`), `SUPABASE_ANON_KEY` injected via dart-define [SUPA-002]
-- **Initialization:** `initialize()` [SUPA-003] — `Supabase.initialize(url, anonKey, authOptions: pkce + autoRefreshToken, realtimeClientOptions: debug logging)`. Runtime check for empty `SUPABASE_ANON_KEY`.
+- **Initialization:** `initialize()` [SUPA-003] — `Supabase.initialize(url, anonKey, authOptions: pkce + autoRefreshToken, realtimeClientOptions: RealtimeLogLevel.info)`. Runtime check for empty `SUPABASE_ANON_KEY`.
 - **`effectiveUrl`** [SUPA-004] — returns appropriate URL based on environment (local vs production)
 - **Accessors:** `client` [SUPA-005], `currentUser` [SUPA-006], `currentSession` [SUPA-007]
 - `normalizeStorageUrl(rawUrl)` [SUPA-008] — rewrites Supabase storage URLs to the current `effectiveUrl`. Accepts URLs from any previous Supabase instance (local IP, old host) and normalizes the origin while preserving the storage path. Used by `ProfileNotifier.fetchProfile()`, `FeedItem.fromJson()`, and `LeaderboardEntry.fromJson()`.
@@ -36,6 +36,13 @@ MethodChannel bridge (`com.qallariy.juega/location`) to the native Swift `Locati
 - `clear()` — clears the native position buffer
 - Only active when `Platform.isIOS`. The native `LocationService` runs as a singleton in `AppDelegate.swift`.
 - **IosLocationPoint** — lat, lng, speed, accuracy, altitude, timestampMs (data class with `fromMap`/`toMap` for MethodChannel serialization)
+
+### Reverse Geocode Service (`lib/shared/services/reverse_geocode_service.dart`)
+Performs offline reverse geocoding by decoding Protomaps vector tiles (`places` layer) from the self-hosted tile server. Used by `RideSummaryScreen` to generate auto-ride titles (e.g. "Ruta larga de tarde en Arequipa").
+- `getPlace(lat, lng)` → `Future<String?>` — fetches tiles at zoom levels 12 (locality/borough), 7 (region), 3 (country), returns nearest place name in descending admin level priority, or `null` if none found
+- Falls back to `l10n.placeEarth` ("la Tierra") if geocoding fails
+- Tiles fetched via HTTP from `https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt`
+- Circuit-breaks silently on network/tile errors (returns `null`)
 
 ### Legal Text Screen (`lib/features/settings/screens/legal_text_screen.dart`)
 Reusable `StatefulWidget` for displaying static legal documents. Accepts constructor parameters: `title`, `assetPath`, `errorMessage`. Loads text via `rootBundle.loadString()`, renders in a themed scrollable `Scaffold` with AppBar and loading spinner. Used by `EulaScreen` and `PrivacyPolicyScreen` (thin `StatelessWidget` wrappers).

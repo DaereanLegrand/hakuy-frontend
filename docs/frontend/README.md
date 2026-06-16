@@ -1,6 +1,6 @@
 # Juega! — Frontend Overview
 
-> **Version:** 1.0.2+7
+> **Version:** 1.1.1+1
 > **Dart SDK:** ^3.5.0
 > **Last Updated:** 2026-06-11 (full codebase audit)
 

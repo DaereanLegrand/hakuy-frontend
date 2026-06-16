@@ -28,14 +28,26 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 | `make dev TARGET=waydroid` | Resolves Waydroid IP and runs on Waydroid Android emulator |
 | `make dev TARGET=android` | Runs on first emulator device |
 | `make dev TARGET=<device-id>` | Runs on a specific Android device |
+| `make dev TARGET=ios` | Runs on connected iOS physical device via `idevice_id` |
+| `make dev TARGET=simulator` | Runs on booted iOS simulator via `xcrun simctl` |
 | `make build` | Build release APK (add `PROD=true` for AAB) |
+| `make build TARGET=ios-adhoc` | Build ad-hoc IPA locally via fastlane (no upload) |
+| `make build TARGET=ios-adhoc-tf` | Build ad-hoc IPA and upload to TestFlight via fastlane |
+| `make build TARGET=ios-release` | Build app-store IPA locally via fastlane (no upload) |
+| `make build TARGET=ios-release-asc` | Build app-store IPA and upload to App Store Connect via fastlane |
 | `make install` | `adb install -r` release APK |
+| `make install TARGET=ios-adhoc/TARGET=ios-release` | Install IPA via `ideviceinstaller` |
 | `make clear-storage` | Clear app data via ADB (accepts `TARGET=waydroid` or `TARGET=android`) |
 | `make clean` | Runs `flutter clean` (removes `build/` and `.dart_tool/` directories) |
+| `make test-unit` | Unit tests: `flutter test test/` |
+| `make test-backend` | Backend optimization tests: runs `test/opt-*.sh` scripts |
+| `make test-integration` | Integration tests: `flutter test integration_test/` |
+| `make test-all` | Runs all three test suites |
 
 **Dart Defines:**
+The `Makefile` sources `supabase/.env.local` at build/run time and injects:
 - `LOCAL=true`
-- `SUPABASE_URL=http://127.0.0.1:54321`
+- `SUPABASE_URL=<from .env.local>`
 - `SUPABASE_ANON_KEY=<from .env.local>`
 
 ## Notable Implementation Details
@@ -74,4 +86,5 @@ The tracking engine directly calls `themeProvider.notifier.setBeastMode()` throu
 
 ### iOS App Store Compliance
 - **Privacy manifest:** `ios/Runner/PrivacyInfo.xcprivacy` declares 5 API categories (UserDefaults, FileTimestamp, SystemBootTime, DiskSpace, Location) with reasons and 7 collected data types (PreciseLocation, CoarseLocation, UserID, EmailAddress, Name, Photos, Fitness). `NSPrivacyTracking` set to `false`.
-- **CI:** `.github/workflows/build-ios.yml` manually dispatches App Store IPA builds. Uses Apple Distribution certificate (P12) + provisioning profile from GitHub Secrets. Exports `app-store` IPA via xcodebuild. Team: G4Z4T2RXP8.
+- **CI (App Store):** `.github/workflows/build-ios.yml` manually dispatches App Store IPA builds. Uses Apple Distribution certificate (P12) + provisioning profile from GitHub Secrets. Exports `app-store` IPA via xcodebuild. Team: G4Z4T2RXP8.
+- **CI (Ad Hoc):** `.github/workflows/build-ios-adhoc.yml` manually dispatches ad-hoc IPA builds. Same pattern as App Store but with ad-hoc provisioning profile and exports `ad-hoc` IPA.
