@@ -39,7 +39,7 @@
 - **ProfileNotifier** [PROF-003]
 - `fetchProfile()` [PROF-004] — `SELECT * FROM profiles WHERE id = user.id`
 - `incrementLocalShards(amount)` [PROF-005] — optimistically adds shards to local profile state after prisma collection, avoiding a full DB re-fetch
-- `updateProfile(updates)` [PROF-006] — `UPDATE profiles ...` then merges locally
+- `updateProfile(updates)` [PROF-006] — `UPDATE profiles ...` then merges locally. Returns `Future<bool>` and performs the DB write even when the provider state is still loading, preventing silent no-ops.
 - `fetchRideStats()` [PROF-007] — aggregates `rides` for the current user (count, distance) and fetches recent ride list (20 max)
 - `deleteRide(rideId)` [PROF-008] — deletes ride and its feed entry, refreshes list
 - `updateRideMetadata(rideId, name, desc)` [PROF-009] — updates ride name/description
@@ -129,7 +129,9 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **MapScreen** [MAPS-001], `_MapScreenState` [MAPS-002]
 - **Basemap:** Self-hosted vector tiles via `VectorTileLayer` (`vector_map_tiles`) using `NetworkVectorTileProvider` pointed at `https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt`. Uses `ProtomapsThemes.darkV4()` / `lightV4()` for styling. Theme keyed to `ref.watch(themeProvider)` via `ValueKey` so tiles re-render on dark/light toggle. Max zoom 15 (data limit) with `maximumZoom: 19` for on-device scaling. Replaces the previous CartoCDN raster `TileLayer`.
 - **Core methods:**
-  - `_initLocation()` [MAPS-003] — requests GPS permission via `LocationPermissionService.ensureForegroundPermission()`
+  - `_initializeLocation()` [MAPS-003B] — serialized location initialization: loads cached position first, then requests GPS permission and gets a fix, finally calls `_generatePrismasIfReady()` as a catch-all to guarantee prismas appear once both a position and the daily seed are available.
+  - `_generatePrismasIfReady()` [MAPS-003C] — awaits the daily seed (if still loading) and calls `refreshPrismasIfNeeded` with the current `_gpsPosition`. Designed as the reliable final path so prismas appear regardless of the order in which position and seed become ready.
+  - `_initLocation()` [MAPS-003] — requests GPS permission via `LocationPermissionService.ensureForegroundPermission()`, gets a one-shot GPS fix, and starts the position stream.
   - `_handleStartTracking()` [MAPS-004] — gates navigation to `/tracking` behind background location permission. Checks current permission level, upgrades to "Always" if needed, shows dialogs with "Go to Settings" if denied (`_showLocationDeniedDialog`, `_showBackgroundUpgradeDialog`).
   - `_getCurrentPosition()` [MAPS-005] — seeds initial map position
   - `_startPositionStream()` [MAPS-006] — GPS subscription, triggers radius-based prisma refresh + proximity checks

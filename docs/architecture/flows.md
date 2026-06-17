@@ -159,6 +159,21 @@ App startup (post-auth):
 ```
 
 ### Client-Side Prisma Generation (Player Position)
+
+**Initialization order (race prevention):**
+```
+MapScreen.initState:
+  → _initializeLocation() [MAPS-003B]:
+    1. _loadCachedPosition()     — sets _gpsPosition from cache (if available)
+    2. _initLocation() [MAPS-003] — GPS permission + one-shot fix + stream start
+    3. _generatePrismasIfReady() [MAPS-003C]
+       → awaits dailySeedProvider.future (triggers if not already loading)
+       → if _gpsPosition != null and seed != null → refreshPrismasIfNeeded()
+     This is the reliable catch-all that guarantees prismas appear once
+     BOTH a position (cached or real GPS) and the daily seed are ready,
+     regardless of which arrived first.
+```
+
 ```
 Every GPS position update:
   → MapDataNotifier.refreshPrismasIfNeeded(pos, seed) [MAPD-013B]
