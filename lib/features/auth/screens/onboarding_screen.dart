@@ -76,6 +76,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
   final Map<String, int> _answers = {};
+  bool _saving = false;
 
   List<_OnboardingStep> get _steps => _buildSteps(AppLocalizations.of(context));
 
@@ -118,8 +119,37 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       SupabaseSchema.colOnboardingComplete: true,
     };
 
-    await ref.read(profileProvider.notifier).updateProfile(updates);
-    if (mounted) context.go(Routes.map);
+    setState(() => _saving = true);
+
+    try {
+      // Ensure the profile provider has finished loading so updateProfile()
+      // can merge the result locally and report success accurately.
+      await ref.read(profileProvider.future);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _saving = false);
+        _showSaveError();
+      }
+      return;
+    }
+
+    final success = await ref.read(profileProvider.notifier).updateProfile(updates);
+
+    if (!mounted) return;
+    setState(() => _saving = false);
+
+    if (success) {
+      context.go(Routes.map);
+    } else {
+      _showSaveError();
+    }
+  }
+
+  void _showSaveError() {
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.onboardingSaveError)),
+    );
   }
 
   @override
@@ -180,14 +210,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _answers[_steps[_currentPage].field] != null
+                  onPressed: _answers[_steps[_currentPage].field] != null && !_saving
                       ? _next
                       : null,
-                  child: Text(
-                    _currentPage < _steps.length - 1
-                        ? AppLocalizations.of(context).next
-                        : AppLocalizations.of(context).startPlaying,
-                  ),
+                  child: _saving && _currentPage == _steps.length - 1
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(
+                          _currentPage < _steps.length - 1
+                              ? AppLocalizations.of(context).next
+                              : AppLocalizations.of(context).startPlaying,
+                        ),
                 ),
               ),
             ),

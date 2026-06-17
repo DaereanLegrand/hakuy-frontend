@@ -66,14 +66,40 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   void initState() {
     super.initState();
-    _loadCachedPosition();
-    _initLocation();
+    _initializeLocation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _log.info('postFrameCallback: refreshing cooldowns');
       ref.read(mapDataProvider.notifier).fetchCooldowns();
       ref.invalidate(profileProvider);
       _checkRecovery();
     });
+  }
+
+  // [MAPS-003B] _initializeLocation — loads cached position first so _gpsPosition
+  // has a fallback while waiting for the real GPS fix. This prevents the seed
+  // provider from resolving before any position is available.
+  Future<void> _initializeLocation() async {
+    try {
+      await _loadCachedPosition();
+      await _initLocation();
+      // Final catch-all: once we have a position (cached or GPS) and the seed
+      // is resolved, generate prismas. This covers the case where both had
+      // become ready at different times and no other path caught the moment.
+      await _generatePrismasIfReady();
+    } catch (_) {}
+  }
+
+  /// If [_gpsPosition] is set and the daily seed is available, generates
+  /// prismas.  Awaits the seed if it is still loading.  Designed as a
+  /// reliable catch-all so that prismas appear regardless of the order in
+  /// which position and seed become ready.
+  Future<void> _generatePrismasIfReady() async {
+    if (_gpsPosition == null) return;
+    try {
+      final seed = await ref.read(dailySeedProvider.future);
+      if (seed == null) return;
+      ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(_gpsPosition!, seed);
+    } catch (_) {}
   }
 
   void _showSeedErrorDialog() {
@@ -151,21 +177,28 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final prefs = await SharedPreferences.getInstance();
     final lat = prefs.getDouble(SharedPrefsKeys.cachedLat);
     final lng = prefs.getDouble(SharedPrefsKeys.cachedLng);
-    if (lat != null && lng != null && mounted) {
-      final cached = LatLng(lat, lng);
-      setState(() => _gpsPosition = cached);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _mapController.move(cached, AppConstants.defaultMapZoom);
-      });
-      // Seed may already be loaded (cached from previous session) — generate
-      // prismas immediately from cached position instead of waiting for GPS fix
-      final seed = ref.read(dailySeedProvider).whenOrNull(data: (s) => s);
-      if (seed != null) {
-        _log.info('_loadCachedPosition: refreshing prismas from cached position');
-        ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(cached, seed);
-      } else {
-        _log.info('_loadCachedPosition: seed not yet loaded, deferred');
+
+    // A partial write (only lat or only lng) is unusable; clear it.
+    if (lat == null || lng == null) {
+      if (lat != null || lng != null) {
+        await prefs.remove(SharedPrefsKeys.cachedLat);
+        await prefs.remove(SharedPrefsKeys.cachedLng);
       }
+      return;
+    }
+
+    if (!mounted) return;
+
+    final cached = LatLng(lat, lng);
+    setState(() => _gpsPosition = cached);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _mapController.move(cached, AppConstants.defaultMapZoom);
+    });
+    // Seed may already be loaded (cached from previous session) — generate
+    // prismas immediately from cached position instead of waiting for GPS fix
+    final seed = ref.read(dailySeedProvider).whenOrNull(data: (s) => s);
+    if (seed != null) {
+      ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(cached, seed);
     }
   }
 
@@ -234,7 +267,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         setState(() => _gpsPosition = latLng);
         _saveCachedPosition(latLng);
       }
-    } catch (e) {
+    } catch (_) {
       // GPS unavailable — keep null
     }
   }
@@ -483,10 +516,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   Widget build(BuildContext context) {
     ref.listen(dailySeedProvider, (prev, next) {
       if (next is AsyncData && next.value != null && _gpsPosition != null && mounted) {
-        _log.info('dailySeedProvider listener: seed resolved, triggering prisma refresh');
         ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(_gpsPosition!, next.value!);
       } else if (next is AsyncData && next.value != null && _gpsPosition == null) {
-        _log.info('dailySeedProvider listener: seed resolved but _gpsPosition null');
+        // Seed resolved before position was available — _generatePrismasIfReady
+        // or the GPS stream will catch it.
       }
       if (next is AsyncError && mounted && !_shownSeedError) {
         _shownSeedError = true;

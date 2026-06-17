@@ -186,6 +186,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get startPlaying => '¡Empezar a Jugar!';
 
   @override
+  String get onboardingSaveError =>
+      'No se pudo guardar tu perfil. Inténtalo de nuevo.';
+
+  @override
   String get settingsTitle => 'Ajustes';
 
   @override

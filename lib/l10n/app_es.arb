@@ -286,6 +286,11 @@
     "description": "Finish button on last onboarding step"
   },
 
+  "onboardingSaveError": "No se pudo guardar tu perfil. Inténtalo de nuevo.",
+  "@onboardingSaveError": {
+    "description": "Error shown when onboarding profile update fails"
+  },
+
   "settingsTitle": "Ajustes",
   "@settingsTitle": {
     "description": "Settings screen title"
