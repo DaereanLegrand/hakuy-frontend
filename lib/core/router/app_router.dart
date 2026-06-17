@@ -106,11 +106,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, state, child) => MainShell(child: child),
         routes: [
-          GoRoute(path: Routes.map, builder: (_, __) => const MapScreen()),
-          GoRoute(path: Routes.feed, builder: (_, __) => const FeedScreen()),
-          GoRoute(path: Routes.leaderboard, builder: (_, __) => const LeaderboardScreen()),
-          GoRoute(path: Routes.profile, builder: (_, __) => const ProfileScreen()),
-          GoRoute(path: Routes.settings, builder: (_, __) => const SettingsScreen()),
+          GoRoute(
+            path: Routes.map,
+            pageBuilder: (_, __) => const NoTransitionPage(child: MapScreen()),
+          ),
+          GoRoute(
+            path: Routes.feed,
+            pageBuilder: (_, __) => const NoTransitionPage(child: FeedScreen()),
+          ),
+          GoRoute(
+            path: Routes.leaderboard,
+            pageBuilder: (_, __) => const NoTransitionPage(child: LeaderboardScreen()),
+          ),
+          GoRoute(
+            path: Routes.profile,
+            pageBuilder: (_, __) => const NoTransitionPage(child: ProfileScreen()),
+          ),
+          GoRoute(
+            path: Routes.settings,
+            pageBuilder: (_, __) => const NoTransitionPage(child: SettingsScreen()),
+          ),
         ],
       ),
     ],
