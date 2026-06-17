@@ -34,15 +34,13 @@ class MainShell extends ConsumerWidget {
     // Respect reduced-motion accessibility preference
     final prefersReducedMotion = MediaQuery.of(context).disableAnimations;
 
-    // Fade Through — M3 pattern for peer destinations (bottom nav tabs).
-    // Sequential fade+scale: outgoing disappears, incoming fades in with a
-    // subtle scale-up. No directional component — tabs have no spatial
-    // relationship.
+    // Minimal fade — peer destinations snap in with barely perceptible
+    // opacity cross-fade. No spatial motion (no slide, no scale) — tabs
+    // have no directional relationship.
     final body = prefersReducedMotion
         ? child
         : child.animate(key: ValueKey(location))
-            .fadeIn(duration: 200.ms, curve: Curves.fastOutSlowIn)
-            .scaleXY(begin: 0.95, end: 1, duration: 200.ms, curve: Curves.fastOutSlowIn);
+            .fadeIn(duration: 150.ms, curve: Curves.easeOut);
 
     return Scaffold(
       extendBody: true,
