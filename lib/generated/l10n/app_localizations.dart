@@ -424,6 +424,12 @@ abstract class AppLocalizations {
   /// **'¡Empezar a Jugar!'**
   String get startPlaying;
 
+  /// Error shown when onboarding profile update fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar tu perfil. Inténtalo de nuevo.'**
+  String get onboardingSaveError;
+
   /// Settings screen title
   ///
   /// In es, this message translates to:

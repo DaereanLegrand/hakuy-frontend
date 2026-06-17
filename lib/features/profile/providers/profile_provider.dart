@@ -109,28 +109,49 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
   }
 
   // [PROF-006]
-  Future<void> updateProfile(Map<String, dynamic> updates) async {
+  /// Updates the current user's profile in the DB and returns `true` on success.
+  /// Performs the DB write even when the local provider state is still loading,
+  /// avoiding the silent no-op that caused onboarding to be replayed.
+  Future<bool> updateProfile(Map<String, dynamic> updates) async {
     final user = ref.read(currentUserProvider);
-    if (user == null) return;
+    if (user == null) return false;
+
     final current = state.valueOrNull;
-    if (current == null) return;
-    state = AsyncLoading<ProfileScreenData>().copyWithPrevious(state);
-    state = await AsyncValue.guard(() async {
-      await SupabaseConfig.client
-          .from(SupabaseSchema.profiles)
-          .update(updates)
-          .eq(SupabaseSchema.colId, user.id);
-      final updatedProfile = current.profile.copyWith(
-        displayName: updates[SupabaseSchema.colDisplayName] as String?,
-        avatarUrl: updates[SupabaseSchema.colAvatarUrl] as String?,
-        activityType: updates[SupabaseSchema.colActivityType] as String? ?? current.profile.activityType,
-        themePreference: updates[SupabaseSchema.colThemePreference] as String? ?? current.profile.themePreference,
-        isPublicByDefault: updates[SupabaseSchema.colIsPublicByDefault] as String? ?? current.profile.isPublicByDefault,
-        timeObfuscationMinutes: updates[SupabaseSchema.colTimeObfuscationMinutes] as int? ?? current.profile.timeObfuscationMinutes,
-        onboardingComplete: updates[SupabaseSchema.colOnboardingComplete] as bool? ?? current.profile.onboardingComplete,
-      );
-      return current.copyWith(profile: updatedProfile);
-    });
+
+    try {
+      // If the provider hasn't finished loading yet, perform the DB update
+      // without touching local state. The next read will fetch the updated row.
+      if (current == null) {
+        await SupabaseConfig.client
+            .from(SupabaseSchema.profiles)
+            .update(updates)
+            .eq(SupabaseSchema.colId, user.id);
+        return true;
+      }
+
+      state = AsyncLoading<ProfileScreenData>().copyWithPrevious(state);
+      state = await AsyncValue.guard(() async {
+        await SupabaseConfig.client
+            .from(SupabaseSchema.profiles)
+            .update(updates)
+            .eq(SupabaseSchema.colId, user.id);
+        final updatedProfile = current.profile.copyWith(
+          displayName: updates[SupabaseSchema.colDisplayName] as String?,
+          avatarUrl: updates[SupabaseSchema.colAvatarUrl] as String?,
+          activityType: updates[SupabaseSchema.colActivityType] as String? ?? current.profile.activityType,
+          themePreference: updates[SupabaseSchema.colThemePreference] as String? ?? current.profile.themePreference,
+          isPublicByDefault: updates[SupabaseSchema.colIsPublicByDefault] as String? ?? current.profile.isPublicByDefault,
+          timeObfuscationMinutes: updates[SupabaseSchema.colTimeObfuscationMinutes] as int? ?? current.profile.timeObfuscationMinutes,
+          onboardingComplete: updates[SupabaseSchema.colOnboardingComplete] as bool? ?? current.profile.onboardingComplete,
+        );
+        return current.copyWith(profile: updatedProfile);
+      });
+
+      return state is AsyncData;
+    } catch (e) {
+      state = AsyncError(e.toAppError(), StackTrace.current);
+      return false;
+    }
   }
 
   // [PROF-007]

@@ -122,6 +122,15 @@ void main() {
 
       // After completing onboarding, should reach MapScreen
       expect(find.byType(FlutterMap), findsOneWidget);
+
+      // Critical regression check: onboarding_complete must be persisted in the DB.
+      final profile = await Supabase.instance.client
+          .from('profiles')
+          .select('onboarding_complete')
+          .eq('id', userId)
+          .single();
+      expect(profile['onboarding_complete'], isTrue,
+          reason: 'onboarding_complete must be true after finishing onboarding');
     });
 
     testWidgets('is_public_by_default stores distinct TEXT values not booleans',
