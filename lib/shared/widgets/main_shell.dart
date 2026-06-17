@@ -17,26 +17,38 @@ class MainShell extends ConsumerWidget {
   static double navBarInset(BuildContext context) =>
       MediaQuery.of(context).padding.bottom + AppSpacing.md + 4;
 
+  static int _selectedIndex(String loc) {
+    if (loc.startsWith(Routes.map))         return 0;
+    if (loc.startsWith(Routes.feed))        return 1;
+    if (loc.startsWith(Routes.leaderboard)) return 2;
+    if (loc.startsWith(Routes.profile))     return 3;
+    if (loc.startsWith(Routes.settings))    return 4;
+    return 0;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).matchedLocation;
+    final currentIndex = _selectedIndex(location);
 
-    int selectedIndex(String loc) {
-      if (loc.startsWith(Routes.map))         return 0;
-      if (loc.startsWith(Routes.feed))        return 1;
-      if (loc.startsWith(Routes.leaderboard)) return 2;
-      if (loc.startsWith(Routes.profile))     return 3;
-      if (loc.startsWith(Routes.settings))    return 4;
-      return 0;
-    }
+    // Respect reduced-motion accessibility preference
+    final prefersReducedMotion = MediaQuery.of(context).disableAnimations;
+
+    // Fade Through — M3 pattern for peer destinations (bottom nav tabs).
+    // Sequential fade+scale: outgoing disappears, incoming fades in with a
+    // subtle scale-up. No directional component — tabs have no spatial
+    // relationship.
+    final body = prefersReducedMotion
+        ? child
+        : child.animate(key: ValueKey(location))
+            .fadeIn(duration: 200.ms, curve: Curves.fastOutSlowIn)
+            .scaleXY(begin: 0.95, end: 1, duration: 200.ms, curve: Curves.fastOutSlowIn);
 
     return Scaffold(
       extendBody: true,
-      body: child.animate(key: ValueKey(location))
-          .fadeIn(duration: AppDurations.normal, curve: Curves.easeOut)
-          .slideX(begin: 0.05, end: 0, duration: AppDurations.normal, curve: Curves.easeOut),
+      body: body,
       bottomNavigationBar: _FloatingNavBar(
-        selectedIndex: selectedIndex(location),
+        selectedIndex: currentIndex,
         onTap: (i) {
           switch (i) {
             case 0: context.go(Routes.map);
