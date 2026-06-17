@@ -97,8 +97,8 @@ class SocialService {
               avatarUrl: SupabaseConfig.normalizeStorageUrl(u.avatarUrl),
             );
           })
-          // [OPT-013] Filter sent-blocks in memory (no extra DB call)
-          .where((u) => !_isSentBlock(u))
+          // Filter received-blocks in memory (no extra DB call)
+          .where((u) => !_isReceivedBlock(u))
           .toList();
     } catch (e) {
       _log.error('searchUsers error: $e');
@@ -106,10 +106,11 @@ class SocialService {
     }
   }
 
-  // [OPT-013] Skip users where current user is the blocker (sent block)
-  bool _isSentBlock(UserSearchResult u) =>
+  // Skip users where someone else blocked the current user (received block)
+  // Blocker can still find the blocked user to unblock them.
+  bool _isReceivedBlock(UserSearchResult u) =>
       u.friendshipStatus == FriendshipStatus.blocked &&
-      u.friendshipRequesterId == uid;
+      u.friendshipRequesterId != uid;
 
   Future<void> sendFriendRequest(String userId) async {
     final existingId = await getFriendshipIdForUser(userId);

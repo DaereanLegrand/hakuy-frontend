@@ -124,11 +124,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         MaterialPageRoute(builder: (_) => PublicProfileScreen(userId: user.id)),
                       );
                     },
-                    onAction: () {
+                    onAction: (FriendshipStatus? newStatus) {
                       final idx = _results.indexWhere((r) => r.id == user.id);
                       if (idx != -1) {
                         setState(() {
-                          _results[idx] = _results[idx].copyWith(friendshipStatus: FriendshipStatus.pending);
+                          _results[idx] = _results[idx].copyWith(friendshipStatus: newStatus);
                         });
                       }
                     },
@@ -146,7 +146,7 @@ class _SearchResultTile extends StatelessWidget {
   final UserSearchResult user;
   final SocialService service;
   final VoidCallback onTap;
-  final VoidCallback onAction;
+  final ValueChanged<FriendshipStatus?> onAction;
 
   const _SearchResultTile({
     required this.user,
@@ -205,7 +205,7 @@ class _SearchResultTile extends StatelessWidget {
         color: accent,
         onTap: () async {
           await service.sendFriendRequest(user.id);
-          onAction();
+          onAction(FriendshipStatus.pending);
         },
       );
     }
@@ -215,6 +215,17 @@ class _SearchResultTile extends StatelessWidget {
       case FriendshipStatus.accepted:
         return _SmallButton(label: l10n.friendsStatus, color: accent.withValues(alpha: 0.5), onTap: null);
       case FriendshipStatus.blocked:
+        // Blocker can unblock from search
+        if (user.friendshipRequesterId == service.uid) {
+          return _SmallButton(
+            label: l10n.unblock,
+            color: JuegaColors.error,
+            onTap: () async {
+              await service.unblockUser(user.id);
+              onAction(null);
+            },
+          );
+        }
         return _SmallButton(label: l10n.blockedStatus, color: JuegaColors.error, onTap: null);
     }
   }
