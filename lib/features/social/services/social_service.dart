@@ -31,7 +31,7 @@ class SocialService {
     try {
       final res = await SupabaseConfig.client
           .from(SupabaseSchema.friendships)
-          .select(SupabaseSchema.colFriendshipStatus)
+          .select()
           .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
           .or('${SupabaseSchema.colRequesterId}.eq.$userId,${SupabaseSchema.colAddresseeId}.eq.$userId');
       final rows = res as List<dynamic>? ?? [];
