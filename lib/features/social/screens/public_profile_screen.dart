@@ -190,34 +190,20 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
           ],
         );
       case FriendshipStatus.blocked:
-        return Column(
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              decoration: BoxDecoration(
-                color: colors.error.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(AppRadius.card),
-              ),
-              child: Center(child: Text(l10n.blockedStatus, style: AppTypography.labelLarge(colors.error))),
+        return GestureDetector(
+          onTap: () async {
+            await ref.read(friendsGroupsProvider.notifier).unblockUser(widget.userId);
+            _load();
+          },
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(AppRadius.card),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            GestureDetector(
-              onTap: () async {
-                await ref.read(friendsGroupsProvider.notifier).unblockUser(widget.userId);
-                _load();
-              },
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(AppRadius.card),
-                ),
-                child: Center(child: Text(l10n.unblock, style: AppTypography.labelLarge(accent))),
-              ),
-            ),
-          ],
+            child: Center(child: Text(l10n.unblock, style: AppTypography.labelLarge(accent))),
+          ),
         );
     }
   }
