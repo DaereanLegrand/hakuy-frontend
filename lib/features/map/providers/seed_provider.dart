@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/supabase_schema.dart';
@@ -19,11 +18,8 @@ final dailySeedProvider = FutureProvider<String?>((ref) async {
         .eq(SupabaseSchema.colCreatedAt, dateStr)
         .single();
 
-    final seed = res['seed'] as String;
-    debugPrint('[JUEGA][SEED] resolved for $dateStr: seed=$seed');
-    return seed;
+    return res['seed'] as String;
   } catch (e) {
-    debugPrint('[JUEGA][SEED] failed for $dateStr: $e');
     _log.error('No daily seed for $dateStr: $e');
     return null;
   }
