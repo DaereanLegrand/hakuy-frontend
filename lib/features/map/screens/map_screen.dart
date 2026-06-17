@@ -79,8 +79,38 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   // has a fallback while waiting for the real GPS fix. This prevents the seed
   // provider from resolving before any position is available.
   Future<void> _initializeLocation() async {
-    await _loadCachedPosition();
-    await _initLocation();
+    try {
+      await _loadCachedPosition();
+      await _initLocation();
+      // Final catch-all: once we have a position (cached or GPS) and the seed
+      // is resolved, generate prismas. This covers the case where both had
+      // become ready at different times and no other path caught the moment.
+      await _generatePrismasIfReady();
+    } catch (e, st) {
+      debugPrint('[JUEGA][MAPS] _initializeLocation error: $e\n$st');
+    }
+  }
+
+  /// If [_gpsPosition] is set and the daily seed is available, generates
+  /// prismas.  Awaits the seed if it is still loading.  Designed as a
+  /// reliable catch-all so that prismas appear regardless of the order in
+  /// which position and seed become ready.
+  Future<void> _generatePrismasIfReady() async {
+    if (_gpsPosition == null) {
+      debugPrint('[JUEGA][MAPS] _generatePrismasIfReady: skipped, _gpsPosition null');
+      return;
+    }
+    try {
+      final seed = await ref.read(dailySeedProvider.future);
+      if (seed == null) {
+        debugPrint('[JUEGA][MAPS] _generatePrismasIfReady: skipped, seed null');
+        return;
+      }
+      debugPrint('[JUEGA][MAPS] _generatePrismasIfReady: pos=(${_gpsPosition!.latitude.toStringAsFixed(4)},${_gpsPosition!.longitude.toStringAsFixed(4)}) seed=$seed');
+      ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(_gpsPosition!, seed);
+    } catch (e) {
+      debugPrint('[JUEGA][MAPS] _generatePrismasIfReady: error $e');
+    }
   }
 
   void _showSeedErrorDialog() {
@@ -143,13 +173,19 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   // [MAPS-003] _initLocation — requests foreground GPS permission via shared service, then seeds position and starts stream.
   Future<void> _initLocation() async {
     final granted = await LocationPermissionService.ensureForegroundPermission();
+    debugPrint('[JUEGA][MAPS] _initLocation: permission=$granted');
     if (!granted) return;
     await _getCurrentPosition();
     if (_gpsPosition != null) {
       final seed = ref.read(dailySeedProvider).whenOrNull(data: (s) => s);
       if (seed != null) {
+        debugPrint('[JUEGA][MAPS] _initLocation: GPS=(${_gpsPosition!.latitude.toStringAsFixed(4)},${_gpsPosition!.longitude.toStringAsFixed(4)}) seed=$seed — generating');
         ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(_gpsPosition!, seed);
+      } else {
+        debugPrint('[JUEGA][MAPS] _initLocation: GPS set but seed not ready');
       }
+    } else {
+      debugPrint('[JUEGA][MAPS] _initLocation: GPS failed, _gpsPosition null');
     }
     _startPositionStream();
   }
@@ -179,9 +215,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     // prismas immediately from cached position instead of waiting for GPS fix
     final seed = ref.read(dailySeedProvider).whenOrNull(data: (s) => s);
     if (seed != null) {
+      debugPrint('[JUEGA][MAPS] _loadCachedPosition: cache=(${cached.latitude.toStringAsFixed(4)},${cached.longitude.toStringAsFixed(4)}) seed=$seed — generating');
       _log.info('_loadCachedPosition: refreshing prismas from cached position');
       ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(cached, seed);
     } else {
+      debugPrint('[JUEGA][MAPS] _loadCachedPosition: cache loaded, seed not yet ready, deferred');
       _log.info('_loadCachedPosition: seed not yet loaded, deferred');
     }
   }
@@ -248,10 +286,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       final pos = await Geolocator.getCurrentPosition();
       if (mounted) {
         final latLng = LatLng(pos.latitude, pos.longitude);
+        debugPrint('[JUEGA][MAPS] _getCurrentPosition: lat=${latLng.latitude.toStringAsFixed(4)} lng=${latLng.longitude.toStringAsFixed(4)}');
         setState(() => _gpsPosition = latLng);
         _saveCachedPosition(latLng);
       }
     } catch (e) {
+      debugPrint('[JUEGA][MAPS] _getCurrentPosition: failed — $e');
       // GPS unavailable — keep null
     }
   }
@@ -500,9 +540,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   Widget build(BuildContext context) {
     ref.listen(dailySeedProvider, (prev, next) {
       if (next is AsyncData && next.value != null && _gpsPosition != null && mounted) {
+        debugPrint('[JUEGA][MAPS] dailySeed listener: seed=${next.value} gps=(${_gpsPosition!.latitude.toStringAsFixed(4)},${_gpsPosition!.longitude.toStringAsFixed(4)}) — generating');
         _log.info('dailySeedProvider listener: seed resolved, triggering prisma refresh');
         ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(_gpsPosition!, next.value!);
       } else if (next is AsyncData && next.value != null && _gpsPosition == null) {
+        debugPrint('[JUEGA][MAPS] dailySeed listener: seed resolved but _gpsPosition null');
         _log.info('dailySeedProvider listener: seed resolved but _gpsPosition null');
       }
       if (next is AsyncError && mounted && !_shownSeedError) {
