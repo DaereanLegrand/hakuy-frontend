@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "juega-app",
+  "private_key_id": "30d56057920d62412db1afa1a520c38550ad44a8",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDWEJzZbDDZ5DDG\n7t4eML3OdT1p54PlzgkhHU//6UOohrfFSjGcRkAaF17r17BYzP2rHNXEahGYOL0b\niOT+D3roUrRMfLFKlVm375Ledj6l39AItFJ4FKRwqppUxxN+LRy+01i1xOrVUKAz\nx+yePUb4RwDLN2CUlYfwBy7fE/5EFX7P15cX6cnzzpQLziXNVOx8u3No7ppydxn/\ngi5iwjDZRrNrTFrUQmEGrxg9KodCgbU04Z2YeOd63++oWodNwf6K7uOfNzD2+gqk\nfJ8Q6FUwj8RB1X+gFFsmKwJaV5pYSeSupf7gknQSQ+F/bbPVMv+iUwZsEa4aqL7N\n+1nPCm99AgMBAAECggEAA2V8akdjrQldrBeyfC3Pd9JMuPycj020v7WXL9sedjLm\nVoyF+1HysWyegRpz01eJTNORIWPXcfVbLBqAxkvY6je/DERMNyqQeQZ665RaYR0L\nJXWK+28ZvtSOIfs4osoKHeL854FqLRvxjBtyHylKEiVk7KnXxUkWwOcJm4OAh3RS\nbJu7Io034VH4t3eDA6Nzzj8PIQGQUuWVPKOj6bPDOivJbSIeezwsGeydTLf2hBED\nf1DfCpc9lS/bv43AjLWFPtulT73mGP0tG4x5dPj22iWq6NzJWDFlYPJjcZniy7OA\nZ6Z6zbjEbGcuj/oGY6CXpoFRYMlBF1ks+UBilKOrNwKBgQDxk2XfbE/+5rKui4Xn\nXi15ov5taA5XnqdZIDijCL6f0m5P5S1PPUCMu/BBU06F3ROMerNVGNYdoheyqXhQ\nEaMx53UH041HPH/mwTaDEscAxJvPIZHBigVIR5LS0FTDxmMzwPp3JW+75Hw7tlA6\nXV4Y2+UGEtqBNFe3sz7oxVPCLwKBgQDi2LKcj30g4ZG7YE2KrRR256P7xTVx3Cn9\nypikQYP5Q9DQm3Jk/nPbaGZRpBS8fvHwWZUQITFAKRjCabtAMH2tUePDFLC5DQHu\n3B0y5tfiXaC671jSuv1+iSQCZ/8MLXaQo8ImeeB/rTMzmE5q/L1SVmtnb9Ut+3bn\nPYZxhjnaEwKBgQCSUOJs9l9lVjl3Oo552jLU74IGpfW54CAf/UIQjSVYC85AmeBd\nlA3ar6IPDvQKZCKI/XBM5GQbQqfz0G1MocIkYboiaWGyedRF4VSxAtiBgJOWWxC7\nFmuooaEuCnysryY6nHGXZJdOSE9uozfogdCSYe1PRnANvbQ7UVeTCKF4hQKBgQDY\nkPbcHuTfylnd4E/HD/wUlIrqZ1jhrcXtBEj7r4x2IXcuYOkyX/ZtxlrAoHwnhK4n\nvu5fasDhNxrrKBPbcS/aku51pMAeurtYtY2utdHuy2ISdUSAUoKGFhlprq1Ai/rA\nlYZaQ0q/ubPDEynyW/3GqLh7FLoZ3xOiKgu7P+DlPwKBgAe3cHPWj/XTWMAK2gWC\n5FRnQjUkxtPqmlx3YYoDQqN1VHc3VVTIHk2hi3u+0vEtC00m9qu0Ap/idI/Rgh1t\nUYhhi880iR00j6DwUNFMIrgI4lMwSbr4kTZ1KcdA/fVOymMtrLd2elysyuHBQScG\nD71QLycaooCUEOG7vn/kcouh\n-----END PRIVATE KEY-----\n",
+  "client_email": "juega-admin@juega-app.iam.gserviceaccount.com",
+  "client_id": "117823319392049899774",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/juega-admin%40juega-app.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

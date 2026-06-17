@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -47,6 +48,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       );
       state = AsyncData(AuthState(user: res.user));
     } on AuthException catch (e) {
+      debugPrint('[AUTH] signIn: code=${e.code} msg=${e.message}');
       state = AsyncError(e.toAppError(), StackTrace.current);
       rethrow;
     }

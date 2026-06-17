@@ -43,6 +43,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     try {
       final auth = ref.read(authProvider.notifier);
       if (_isLogin) {
+        await auth.signOut();
         await auth.signInWithEmail(_emailCtrl.text.trim(), _passCtrl.text);
         final route = await AuthNotifier.routeAfterAuth();
         if (route != null && mounted) context.go(route);
