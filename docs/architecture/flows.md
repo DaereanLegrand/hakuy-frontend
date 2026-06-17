@@ -65,6 +65,23 @@ Rate-limit state (client-side, SharedPreferences):
     "Demasiados intentos. Intenta de nuevo en MM:SS." (dynamic, live countdown in orange)
 ```
 
+### Password Reset Flow
+
+```
+LoginScreen "¿Olvidaste tu contraseña?" → /forgot-password
+  → ForgotPasswordScreen: email form → AuthNotifier.resetPasswordForEmail(email)
+    → Supabase sends recovery email via Purelymail SMTP (juegaverif@qallariy.lat)
+    → Success: check icon + "Link enviado" snackbar
+    → Error: inline error text
+User clicks recovery link in email → /reset-password (type=recovery, GoTrue auto-handles)
+  → ResetPasswordScreen: new password + confirm form (min 6 chars)
+    → AuthNotifier.updatePassword(newPassword) → Supabase updates password
+    → Success: check icon + "Continuar" button → context.go(Routes.map)
+    → Error: inline error text
+```
+
+**Note:** The recovery link flow is handled entirely by Supabase GoTrue — the link contains a type=recovery token that sets up a temporary session. `ResetPasswordScreen` only needs to call `updatePassword()`.
+
 ### Crash Recovery
 If the app is killed mid-ride (native iOS kill, crash, force-close):
 1. `TrackingNotifier.startTracking()` writes `tracking_in_progress = true` and `trackingStartedAt` timestamp to `SharedPreferences`
@@ -78,7 +95,7 @@ If the app is killed mid-ride (native iOS kill, crash, force-close):
 
 ```
 User taps Start → MapScreen._handleStartTracking() → LocationPermissionService.ensureBackgroundPermission()
-  → TrackingScreen.initState → if status != active → trackingProvider.notifier.startTracking()
+  → TrackingScreen.initState → if status == idle → trackingProvider.notifier.startTracking()
     → TrackingNotifier:
         1. Permissions (LocationPermissionService)
         2. Platform-specific GPS:

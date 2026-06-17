@@ -6,7 +6,7 @@
 
 The routing system is built around two key elements:
 
-- **`Routes` abstract class** — holds all route path constants (`splash`, `login`, `onboarding`, `map`, `tracking`, `rideSummary`, `feed`, `profile`, `leaderboard`, `settings`)
+- **`Routes` abstract class** — holds all route path constants (`splash`, `login`, `onboarding`, `map`, `tracking`, `rideSummary`, `feed`, `profile`, `leaderboard`, `settings`, `forgotPassword`, `resetPassword`)
 - **`routerProvider`** — `Provider<GoRouter>` that watches `authProvider` for redirect guards
 
 ### Route Constants
@@ -23,6 +23,8 @@ The routing system is built around two key elements:
 | `plannedRouteEditor` | `/planned-route-editor` | Auth-only |
 | `tracking` | `/tracking` | Auth-only |
 | `rideSummary` | `/ride-summary` | Auth-only |
+| `forgotPassword` | `/forgot-password` | Public |
+| `resetPassword` | `/reset-password` | Public |
 
 ### Redirect Guard Logic
 - Watches `authProvider` for state changes
@@ -30,7 +32,7 @@ The routing system is built around two key elements:
 - While `error == true`: redirects to `/login` (safety net for auth initialization failure)
 - Unauthenticated users hitting non-auth routes → `/login`
 - Authenticated users are not blocked from auth routes
-- **Email confirmation guard:** The router uses `isUserAuthenticated()` (`lib/core/utils/auth_check.dart:8-15`) which checks `user.emailConfirmedAt != null`. A `User` object without confirmed email is treated as unauthenticated — only OTP-verified users pass through to auth-only routes.
+- **Email confirmation guard:** The router uses `isUserAuthenticated()` (`lib/core/utils/auth_check.dart:8-15`) which first checks `user.emailConfirmedAt != null`. For OAuth providers (Google, Apple) that don't set `emailConfirmedAt`, it falls back to checking `user.identities` for a non‑email provider. A `User` object without confirmed email and without an OAuth identity is treated as unauthenticated — only OTP‑verified or OAuth users pass through to auth‑only routes.
 
 ### ShellRoute (`MainShell`)
 Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bottom nav bar + animated transitions).
@@ -82,7 +84,7 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 | `otpResendCooldownSec` | `120` | Resend cooldown duration (seconds) — tracked by AnimationController |
 | `otpRateLimitMaxAttempts` | `5` | Max wrong OTP entries before rate-limit block |
 | `otpRateLimitCooldownSec` | `300` | Rate-limit block duration (seconds) — Timer-based live countdown |
-| `otpExpirySec` | `3600` | OTP code validity (seconds) — mirrors server-side OTP expiry in GoTrue |
+| `otpExpirySec` | `3600` | OTP code validity (seconds, reference only — actual enforcement is server-side via GoTrue `otp_expiry`) |
 
 ## Design Token System (`lib/core/design_tokens/`)
 

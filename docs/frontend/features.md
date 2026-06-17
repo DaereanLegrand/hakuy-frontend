@@ -9,7 +9,7 @@
 ### AuthNotifier (`auth_provider.dart` [AUTH-*])
 - **AuthState** [AUTH-001] — `user` and `isAuthenticated` getter. `loading` and `error` states come from the `AsyncValue` wrapper provided by `AsyncNotifier`.
 - **AuthNotifier** [AUTH-002] — constructor loads `SupabaseConfig.currentUser`, listens to `onAuthStateChange`
-- **State actions:**
+- **State actions (11 total):**
   - `signInWithEmail(email, password)` [AUTH-003] — email/password sign-in
   - `sendOtp(email)` [AUTH-004] — sends 6-digit OTP via `signInWithOtp(shouldCreateUser: true)`; creates auth user if new (triggers `handle_new_user`), does NOT create session
   - `verifyOtp(email, token, password)` [AUTH-004b] — verifies OTP via `verifyOTP(type: OtpType.email)` → creates session → `updateUser(password)` to set password → updates auth state
@@ -19,12 +19,16 @@
   - `isExpiredOtpError(error)` (static) — checks if an `AuthException` has code `otp_expired`
   - `isRateLimitError(error)` (static) — checks for rate-limit auth exception codes
   - `isInvalidCredentialsError(error)` (static) — checks for `invalid_credentials`
+  - `resetPasswordForEmail(email)` [AUTH-010] — sends password reset email via Supabase `auth.resetPasswordForEmail()` (used by `ForgotPasswordScreen`)
+  - `updatePassword(newPassword)` [AUTH-011] — updates user password via `auth.updateUser()` after reset link (used by `ResetPasswordScreen`)
 - **Providers:** `authProvider` [AUTH-008], `currentUserProvider` [AUTH-009] selects `User?` from auth state
 
 ### Screens
 - **SplashScreen** — 2200ms branded animation (`_DiamondPainter`), then navigation logic (no user → `/login`, user + onboarding_complete → `/map`, else → `/onboarding`)
-- **LoginScreen** — Email + Password form with validators. On signup: calls `sendOtp(email)` then pushes `OtpVerificationScreen` via `Navigator.push(MaterialPageRoute(...))` with email+password as constructor parameters (not a GoRouter route).
+- **LoginScreen** — Email + Password form with validators. On signup: calls `sendOtp(email)` then pushes `OtpVerificationScreen` via `Navigator.push(MaterialPageRoute(...))` with email+password as constructor parameters (not a GoRouter route). Has a "¿Olvidaste tu contraseña?" link that navigates to `/forgot-password`.
 - **OtpVerificationScreen** (`verify_email_screen.dart`) — 6-digit OTP entry with auto-submit on 6 digits. Pushed via `Navigator.push` from LoginScreen (not a GoRouter route). Uses `AnimationController` for a 120s resend cooldown (starts on screen init, tracks real time since OTP was sent). Calls `verifyOtp(email, token, password)` which verifies the code, sets the password, and creates the session. Cooldown/block messages are dynamic (rendered by build with live countdown, auto-disappear). Error messages via `_error` (red) only for non-cooldown errors — all failed OTP verifications show "El codigo es erróneo." "Reenviar codigo" button: pressed during 120s cooldown → reveals `_hasPressedResend` countdown message (no API call); pressed after cooldown → `resendOtp()` + cooldown reset. Client-side rate-limit: 5 wrong OTPs → 5min block (Timer-based, persistent via SharedPreferences, live countdown). "Volver al inicio de sesion" signs out. On success → navigates to onboarding or map.
+- **ForgotPasswordScreen** (`forgot_password_screen.dart`) — Email form to request a password reset link. Calls `AuthNotifier.resetPasswordForEmail()` → Supabase sends recovery email via Purelymail SMTP. On success shows check icon + "Link enviado" message with snackbar feedback. Error handled via inline error text. "Volver al inicio de sesion" button pops back. Wired as a public GoRouter route at `/forgot-password`.
+- **ResetPasswordScreen** (`reset_password_screen.dart`) — New password + confirm password form (min 6 chars). Called after user clicks recovery link from email. Calls `AuthNotifier.updatePassword()` → Supabase updates password. On success shows check icon + "Continuar" button navigating to `/map`. Wired as a public GoRouter route at `/reset-password`.
 - **OnboardingScreen** — 4-step PageView: activity type, theme preference, privacy default (`['always_private', 'ask_every_time', 'public']` — 3 distinct values, not boolean), time obfuscation. On finish → `updateProfile({onboarding_complete: true})` → `/map`
 
 ## Profile (`features/profile/`)
@@ -54,7 +58,7 @@
 
 ### Screens
 - **ProfileScreen** — SliverAppBar with expanding header, Hero-tagged avatar (tap to pick via `file_picker`), editable display name, stats row (km/mes, shards, carreras), "Rutas creadas" section with planned route list or empty state prompt, "+" button to create new route, prisma gallery (placeholder), recent activity (placeholder)
-- **PlannedRouteEditorScreen** (`screens/planned_route_editor_screen.dart`) — Full-screen map-based route editor. User taps map to add waypoints (start "S", numbered intermediates, end "E"). Supports undo last point, set end point, name route via dialog, and save. Uses `flutter_map` with Carto tiles, custom markers, polylines, and PremiumCard top/bottom control bars. Supports both create and edit modes (via optional `routeId` query parameter). Navigated from ProfileScreen "+" button or tapping a planned route.
+- **PlannedRouteEditorScreen** (`screens/planned_route_editor_screen.dart`) — Full-screen map-based route editor. User taps map to add waypoints (start "S", numbered intermediates, end "E"). Supports undo last point, set end point, name route via dialog, and save. Uses `flutter_map` with self-hosted Protomaps vector tiles (`NetworkVectorTileProvider` at `tiles.qallariy.lat`), custom markers, polylines, and PremiumCard top/bottom control bars. Supports both create and edit modes (via optional `routeId` query parameter). Navigated from ProfileScreen "+" button or tapping a planned route.
 
 ### Widgets
 - **RideDetailSheet** (`lib/features/profile/widgets/ride_detail_sheet.dart`) — modal dialog showing ride details (route info, photos, stats, embedded `RideRoutePreview` mini-map). Supports owner edit/delete actions via `showRideDetail(context, ref, rideId, isOwner:)`.
@@ -220,9 +224,9 @@ Data-access layer abstracting Supabase queries for friendships, groups, and user
 
 ### Social Screens
 - **FriendsTab** (`screens/friends_tab.dart`) — friends list with friend requests badge, search bar, and 3 action tiles (Buscar, Solicitudes with badge count, Bloqueados) navigating to `SearchScreen`, `RequestsScreen`, `BlockedUsersScreen`
-- **GroupsTab** (`screens/groups_tab.dart`) — groups list with group cards, create group FAB, group invites section. Empty state when no groups
+- **GroupsTab** (`screens/groups_tab.dart`) — groups list with group cards and create group FAB. Empty state when no groups. Group invites are managed from the RequestsScreen (navigated via FriendsTab → Solicitudes).
 - **GroupDetailScreen** (`screens/group_detail_screen.dart`) — group info, member list with role badges ("Admin", "Co-Admin", "Invitado"), admin controls (invite, kick, promote/demote, transfer admin, leave group). Shows member count at top. Uses `InviteScreen` for member invitations
-- **CreateGroupScreen** (`screens/create_group_screen.dart`) — form with name, description fields; premium card wrapper with navigation
+- **CreateGroupScreen** (`screens/create_group_screen.dart`) — Scaffold with name and description TextField form, create button. Navigates back on success.
 - **InviteScreen** (`screens/invite_screen.dart`) — user search with 300ms debounce, multi-select checkboxes, "Invita (N)" button. Filters out existing members. Calls `invite_member()` SECURITY DEFINER RPC for each selected user
 - **SearchScreen** (`screens/search_screen.dart`) — user search with 300ms debounce, `TextField`, results as `_SearchResultTile` with add friend / pending / friends / blocked state buttons
 - **RequestsScreen** (`screens/requests_screen.dart`) — 3-tab layout: "Recibidas" (received friend requests with accept/decline), "Enviadas" (sent friend requests with cancel), "Invitaciones" (group invites with accept/decline). Recibidas and Invitaciones tabs show a badge counter when items exist. Calls `refreshAll()` on init to ensure up-to-date data

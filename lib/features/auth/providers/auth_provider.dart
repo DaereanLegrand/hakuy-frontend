@@ -106,6 +106,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
   }
 
   // ── Password Reset ──────────────────────────────────────────
+  // [AUTH-010]
   Future<void> resetPasswordForEmail(String email) async {
     state = const AsyncLoading<AuthState>();
     try {
@@ -117,6 +118,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     }
   }
 
+  // [AUTH-011]
   Future<void> updatePassword(String newPassword) async {
     state = const AsyncLoading<AuthState>();
     try {

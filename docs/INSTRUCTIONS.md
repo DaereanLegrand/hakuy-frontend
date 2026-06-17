@@ -60,7 +60,9 @@ lib/                               # Flutter application source
 │   │       ├── splash_screen.dart
 │   │       ├── login_screen.dart
 │   │       ├── verify_email_screen.dart
-│   │       └── onboarding_screen.dart
+│   │       ├── onboarding_screen.dart
+│   │       ├── forgot_password_screen.dart
+│   │       └── reset_password_screen.dart
 │   ├── leaderboard/
 │   │   ├── providers/leaderboard_provider.dart [LEAD-*]
 │   │   └── screens/leaderboard_screen.dart
@@ -260,7 +262,7 @@ Every structural element in the source code is tagged with a unique annotation:
 | `COLOR` | `lib/core/theme/app_colors.dart` |
 | `THEME` | `lib/core/theme/theme_provider.dart` |
 | `SUPA` | `lib/shared/services/supabase_config.dart` |
-| `AUTH` | `lib/features/auth/providers/auth_provider.dart` |
+| `AUTH` | `lib/features/auth/providers/auth_provider.dart` (includes `[AUTH-010]` and `[AUTH-011]` for password reset methods) |
 | `AUTH` (letter-suffix) | `lib/features/auth/providers/auth_provider.dart` (e.g. `[AUTH-004b]`, `[AUTH-004c]`) |
 | `MAPD` | `lib/features/map/providers/map_data_provider.dart` |
 | `MAPD` (letter-suffix) | `lib/features/map/providers/map_data_provider.dart` (e.g. `[MAPD-013B]`, `[MAPD-013C]`) |
@@ -270,10 +272,9 @@ Every structural element in the source code is tagged with a unique annotation:
 | `FEED` | `lib/shared/models/feed_item.dart` for `[FEED-001]`, `lib/features/social/providers/social_feed_provider.dart`, `lib/features/social/screens/feed_screen.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
 | `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart` |
-| `SOC` | `lib/shared/models/friend.dart`, `lib/shared/models/friendship.dart`, `lib/shared/models/friend_request.dart`, `lib/shared/models/group_invite.dart`, `lib/shared/models/group_member.dart`, `lib/shared/models/user_search_result.dart`, `lib/shared/models/vgroup.dart` |
+| `SOC` | `lib/shared/models/friend.dart`, `lib/shared/models/friendship.dart`, `lib/shared/models/friend_request.dart`, `lib/shared/models/group_invite.dart`, `lib/shared/models/group_member.dart`, `lib/shared/models/user_search_result.dart`, `lib/shared/models/vgroup.dart` (all share `[SOC-001]` — no `SOC-002+` exist, each file is independently annotated) |
 | `SOC-PRV` | `lib/features/social/providers/friends_groups_provider.dart` |
 | `OPT` | Cross-cutting optimization/inconsistency markers. See individual `[OPT-NNN]` references throughout migrations and code (e.g. `[OPT-001]` RLS lockdown, `[OPT-002]` in `auth_check.dart`, `[OPT-004]` privacy default BOOLEAN→TEXT, `[OPT-012]` in `tracking_engine.dart`, `[OPT-013]` search_friendship_status + `social_service.dart`, `[OPT-014]` indexes, `[OPT-016]` in `supabase_schema.dart` + `shared_prefs_keys.dart`). |
-| `SOC` (duplicate) | Note: All 7 social model files (`friend.dart`, `friendship.dart`, `friend_request.dart`, `group_invite.dart`, `group_member.dart`, `user_search_result.dart`, `vgroup.dart`) share the same `[SOC-001]` tag. No `SOC-002+` exist — each file is independently annotated. |
 
 **Example:** `// [MAPD-016]` → `lib/features/map/providers/map_data_provider.dart`, element #16 (`collectPrisma` function).
 
@@ -383,10 +384,21 @@ make dev                # Run Flutter with local Supabase
 make dev TARGET=waydroid # Resolve Waydroid IP and run on Waydroid
 make dev TARGET=android # Run on first emulator device
 make dev TARGET=<id>    # Run on specific device
+make dev TARGET=ios     # Run on connected iOS physical device
+make dev TARGET=simulator # Run on booted iOS simulator
 make build              # Build release APK (add PROD=true for AAB)
+make build TARGET=ios-adhoc    # Build ad-hoc IPA via fastlane (no upload)
+make build TARGET=ios-adhoc-tf # Build ad-hoc IPA + upload to TestFlight
+make build TARGET=ios-release  # Build app-store IPA locally (no upload)
+make build TARGET=ios-release-asc # Build app-store IPA + upload to App Store
 make install            # adb install -r release APK
+make install TARGET=ios-adhoc / ios-release # Install IPA via ideviceinstaller
 make clear-storage      # Clear app data via ADB
 make clean              # Remove build outputs
+make test-unit          # Run unit tests
+make test-backend       # Run backend optimization tests
+make test-integration   # Run integration tests
+make test-all           # Run all test suites
 flutter analyze         # Static analysis
 ```
 
@@ -410,13 +422,13 @@ cd supabase && docker compose exec db psql -U postgres
 | Radius-based prisma fetch | `docs/frontend/features.md` (Map) | `[MAPD-013B]`, `[MAPD-013C]` |
 | Database schema | `docs/backend/schema.md` | `supabase/migrations/*.sql` |
 | RLS policies | `docs/backend/schema.md` (RLS Summary) | Live DB: `SELECT * FROM pg_policies` |
-| Tracking engine | `docs/frontend/features.md` (Tracking) | `[TRACK-006]` through `[TRACK-027]` |
+| Tracking engine | `docs/frontend/features.md` (Tracking) | `[TRACK-006]` through `[TRACK-028]` |
 | Shard economy | `docs/frontend/core.md` (Constants) | `[CONST-006]`, `[CONST-007]` |
 | Authentication flow | `docs/architecture/flows.md` (Auth) | `[AUTH-001]` through `[AUTH-009]` |
 | Email verification (OTP) | `docs/architecture/flows.md` (OTP Verification) | `[AUTH-004]`, `[AUTH-004b]`, `[AUTH-004c]` (all in `auth_provider.dart`) |
 | Privacy zones | `docs/architecture/flows.md` (Privacy Zone) | `[PRIV-001]` through `[PRIV-009]` |
 | Leaderboard category | `docs/frontend/features.md` (Leaderboard) | `[LEAD-004]`, `LeaderboardCategory` |
-| Map tiles (vector) | `docs/frontend/features.md` (Map) | `VectorTileLayer`, `NetworkVectorTileProvider`, `ProtomapsThemes`, `app_router.dart:92` |
+| Map tiles (vector) | `docs/frontend/features.md` (Map) | `VectorTileLayer`, `NetworkVectorTileProvider`, `ProtomapsThemes`, `map_screen.dart:535` |
 | Prisma generation | `docs/frontend/features.md` (Map) | `PrismaGenerator`, `dailySeedProvider`, `[MAPD-013B]`, `[MAPD-014]` |
 | Prisma collection & cooldowns | `docs/architecture/flows.md` (Prisma) | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]`, `[PROF-005]` |
 | Planned routes | `docs/architecture/flows.md` (Planned Routes) | `planned_route_provider.dart`, `planned_route_editor_screen.dart`, `planned_route_list_tile.dart` |
