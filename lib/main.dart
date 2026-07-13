@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_colors.dart';
@@ -68,6 +69,25 @@ Future<void> main() async {
     await SupabaseConfig.initialize();
   } catch (e, st) {
     crashLog.error('Supabase init failed: $e\n$st');
+  }
+
+  // Wait for session recovery to complete before rendering the app.
+  // Without this, setInitialSession() briefly makes the user appear
+  // authenticated, but then recoverSession() runs async and may clear
+  // the session if the stored refresh token is invalid (e.g. local
+  // Supabase was reset, invalidating all DB sessions). This causes a
+  // flash of authenticated UI + failed API calls before the redirect
+  // to login.
+  try {
+    if (SupabaseConfig.currentUser != null) {
+      await Supabase.instance.client.auth.onAuthStateChange
+          .where((event) => event.event != AuthChangeEvent.initialSession)
+          .first
+          .timeout(const Duration(seconds: 10));
+    }
+  } catch (_) {
+    // Supabase not initialized, recovery timed out, or no event fired.
+    // The auth provider will use the current session state as-is.
   }
 
   await FlutterBackgroundService().configure(

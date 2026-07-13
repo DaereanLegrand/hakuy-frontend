@@ -37,16 +37,12 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
   Future<void> _fetchRoute() async {
     try {
       final res = await SupabaseConfig.client
-          .from(SupabaseSchema.trailSegments)
-          .select(SupabaseSchema.colPoint)
-          .eq(SupabaseSchema.colRideId, widget.rideId)
-          .order(SupabaseSchema.colSegmentIndex, ascending: true)
-          .limit(500);
+          .from(SupabaseSchema.rides)
+          .select(SupabaseSchema.colRoute)
+          .eq(SupabaseSchema.colId, widget.rideId)
+          .single();
 
-      final rows = res as List<dynamic>? ?? [];
-      final points = rows
-          .map((r) => parseGeography((r as Map<String, dynamic>)[SupabaseSchema.colPoint]))
-          .toList();
+      final points = parseLineStringGeography(res[SupabaseSchema.colRoute]);
 
       if (mounted) {
         setState(() {

@@ -17,7 +17,7 @@ import '../utils/prisma_generator.dart';
 
 final _log = AppLogger('MapData');
 
-// [MAPD-001] parseGeography — Parses a PostGIS geography column value.
+/// [MAPD-001] parseGeography — Parses a PostGIS geography column value.
 /// Handles both GeoJSON (`{"type":"Point","coordinates":[lng,lat]}`)
 /// and EWKB hex strings (`0101000020E6100000...`).
 LatLng parseGeography(dynamic raw) {
@@ -75,6 +75,23 @@ LatLng parseGeography(dynamic raw) {
   }
 
   return const LatLng(0, 0);
+}
+
+/// [MAPD-001B] parseLineStringGeography — Parses a PostGIS LINESTRING column value.
+/// Handles GeoJSON (`{"type":"LineString","coordinates":[[lng,lat],...]}`).
+List<LatLng> parseLineStringGeography(dynamic raw) {
+  if (raw == null) return [];
+  if (raw is! Map<String, dynamic>) return [];
+  if (raw['type'] != 'LineString') return [];
+
+  final coords = raw['coordinates'] as List<dynamic>?;
+  if (coords == null || coords.isEmpty) return [];
+
+  return coords.map((c) {
+    final lng = (c[0] as num).toDouble();
+    final lat = (c[1] as num).toDouble();
+    return LatLng(lat, lng);
+  }).toList();
 }
 
 // ── State ─────────────────────────────────────────────────────────────────────

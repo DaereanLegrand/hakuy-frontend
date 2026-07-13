@@ -7,7 +7,10 @@ import '../../../shared/services/supabase_config.dart';
 final _log = AppLogger('SeedProvider');
 
 final dailySeedProvider = FutureProvider<String?>((ref) async {
-  final now = DateTime.now().toUtc();
+  // Cron refreshes at 04:59 UTC (23:59 Peru time), so use Peru timezone
+  // to query the correct day's seed.
+  final peruOffset = const Duration(hours: -5);
+  final now = DateTime.now().toUtc().add(peruOffset);
   final dateStr =
       '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
