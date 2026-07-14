@@ -23,6 +23,22 @@ DART_DEFINES = --dart-define=LOCAL=true \
                --dart-define=SUPABASE_URL="$$SUPABASE_URL" \
                --dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"
 
+# ── SSH Tunnel Helpers (macOS → laptop) ─────────────────────────────────
+define tunnel-android
+  (trap 'adb disconnect localhost:5555; kill 0' EXIT; \
+   ssh -N -L 5555:127.0.0.1:5555 laptop & sleep 1; \
+   adb connect localhost:5555; \
+   $(1))
+endef
+
+define tunnel-waydroid
+  WIP=$$(ssh laptop "waydroid status | awk '/IP address/ {print \$$3}'"); \
+  (trap 'adb disconnect localhost:5555; kill 0' EXIT; \
+   ssh -N -L 5555:$$WIP:5555 laptop & sleep 1; \
+   adb connect localhost:5555; \
+   $(1))
+endef
+
 # ── Build ─────────────────────────────────────────────────────────────────────
 
 build:
@@ -103,7 +119,12 @@ dev:
 		exit 1; \
 	fi
 	@set -a; . ./supabase/.env.local; set +a; \
-	if [ "$(TARGET)" = "waydroid" ]; then \
+	UNAME=$$(uname); \
+	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
+		$(call tunnel-android, flutter run $(PUB_FLAG) -d localhost:5555 $(DART_DEFINES)); \
+	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
+		$(call tunnel-waydroid, flutter run $(PUB_FLAG) -d localhost:5555 $(DART_DEFINES)); \
+	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
 		adb connect "$$IP:5555"; \
 		flutter run $(PUB_FLAG) -d "$$IP:5555" $(DART_DEFINES); \
@@ -139,14 +160,14 @@ dev:
 # ── Install ───────────────────────────────────────────────────────────────────
 
 install:
-	@	if [ "$(TARGET)" = "ios-adhoc" ] || [ "$(TARGET)" = "ios-adhoc-tf" ]; then \
-		IPAF="$(IPA_ADHOC)"; \
-	elif [ "$(TARGET)" = "ios-release" ] || [ "$(TARGET)" = "ios-release-asc" ]; then \
-		IPAF="$(IPA_RELEASE)"; \
-	fi; \
-	if [ -n "$${IPAF:-}" ]; then \
-		if [ ! -f "$$IPAF" ]; then \
-			echo "❌  IPA not found at $$IPAF. Run 'make build TARGET=$(TARGET)' first."; \
+	@	UNAME=$$(uname); \
+	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
+		$(call tunnel-android, adb -s localhost:5555 install -r $(APK)); \
+	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
+		$(call tunnel-waydroid, adb -s localhost:5555 install -r $(APK)); \
+	elif [ "$(TARGET)" = "ios-adhoc" ] || [ "$(TARGET)" = "ios-adhoc-tf" ]; then \
+		if [ ! -f "$(IPA_ADHOC)" ]; then \
+			echo "❌  IPA not found at $(IPA_ADHOC). Run 'make build TARGET=$(TARGET)' first."; \
 			exit 1; \
 		fi; \
 		DEVICE=$$(idevice_id -l | head -1); \
@@ -155,8 +176,21 @@ install:
 			exit 1; \
 		fi; \
 		echo "📱  Installing to device: $$DEVICE"; \
-		ideviceinstaller -u "$$DEVICE" install "$$IPAF" && \
-		echo "✅  Installed $$IPAF to device"; \
+		ideviceinstaller -u "$$DEVICE" install "$(IPA_ADHOC)" && \
+		echo "✅  Installed $(IPA_ADHOC) to device"; \
+	elif [ "$(TARGET)" = "ios-release" ] || [ "$(TARGET)" = "ios-release-asc" ]; then \
+		if [ ! -f "$(IPA_RELEASE)" ]; then \
+			echo "❌  IPA not found at $(IPA_RELEASE). Run 'make build TARGET=$(TARGET)' first."; \
+			exit 1; \
+		fi; \
+		DEVICE=$$(idevice_id -l | head -1); \
+		if [ -z "$$DEVICE" ]; then \
+			echo "❌  No iOS device connected."; \
+			exit 1; \
+		fi; \
+		echo "📱  Installing to device: $$DEVICE"; \
+		ideviceinstaller -u "$$DEVICE" install "$(IPA_RELEASE)" && \
+		echo "✅  Installed $(IPA_RELEASE) to device"; \
 	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
 		adb connect "$$IP:5555" && adb -s "$$IP:5555" install -r $(APK); \
@@ -174,7 +208,12 @@ install:
 # ── Clear storage ───────────────────────────────────────────────────────────────────
 
 clear-storage:
-	@if [ "$(TARGET)" = "waydroid" ]; then \
+	@UNAME=$$(uname); \
+	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
+		$(call tunnel-android, adb -s localhost:5555 shell pm clear com.qallariy.juega); \
+	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
+		$(call tunnel-waydroid, adb -s localhost:5555 shell pm clear com.qallariy.juega); \
+	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
 		adb connect "$$IP:5555" && adb -s "$$IP:5555" shell pm clear com.qallariy.juega; \
 	elif [ "$(TARGET)" = "android" ]; then \
@@ -223,7 +262,12 @@ test-backend:
 	done
 
 test-integration:
-	@if [ "$(TARGET)" = "waydroid" ]; then \
+	@UNAME=$$(uname); \
+	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
+		$(call tunnel-android, flutter test integration_test/ -d localhost:5555); \
+	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
+		$(call tunnel-waydroid, flutter test integration_test/ -d localhost:5555); \
+	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
 		adb connect "$$IP:5555"; \
 		flutter test integration_test/ -d "$$IP:5555"; \
