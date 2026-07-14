@@ -2,8 +2,10 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/shared_prefs_keys.dart';
+import '../../core/utils/app_logger.dart';
 
 abstract final class LocationPermissionService {
+  static final _log = AppLogger('LocationPerms');
   static const _fgPromptedKey = SharedPrefsKeys.locationFgPrompted;
   static const _bgPromptedKey = SharedPrefsKeys.locationBgPrompted;
 
@@ -37,7 +39,8 @@ abstract final class LocationPermissionService {
       final result = await Geolocator.requestPermission();
       return result == LocationPermission.whileInUse ||
           result == LocationPermission.always;
-    } catch (_) {
+    } catch (e, st) {
+      _log.error('ensureForegroundPermission failed', e, st);
       return false;
     }
   }
@@ -63,7 +66,8 @@ abstract final class LocationPermissionService {
 
       final result = await Geolocator.requestPermission();
       return result == LocationPermission.always;
-    } catch (_) {
+    } catch (e, st) {
+      _log.error('ensureBackgroundPermission failed', e, st);
       return false;
     }
   }

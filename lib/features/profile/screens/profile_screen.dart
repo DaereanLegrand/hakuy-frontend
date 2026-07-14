@@ -12,6 +12,7 @@ import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/planned_route_provider.dart';
@@ -34,10 +35,12 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  final _log = AppLogger('ProfileScreen');
+
   @override
   void initState() {
     super.initState();
-    debugPrint('[JUEGA][SCREEN]: ProfileScreen loaded');
+    _log.info('loaded');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.invalidate(profileProvider);
       ref.invalidate(plannedRouteProvider);
@@ -46,7 +49,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   void dispose() {
-    debugPrint('[JUEGA][SCREEN]: ProfileScreen destroyed');
+    _log.info('destroyed');
     super.dispose();
   }
 
@@ -68,9 +71,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         }
         return;
       }
-      await ref.read(profileProvider.notifier).uploadAvatar('avatar.jpg', bytes);
+      await ref.read(profileProvider.notifier).uploadAvatar(file.name, bytes);
     } catch (e, stack) {
-      debugPrint('Avatar picker error: $e\n$stack');
+      _log.error('Avatar picker error', e, stack);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.avatarUploadError(e.toAppError().message))),

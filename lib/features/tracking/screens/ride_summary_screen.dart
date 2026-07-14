@@ -14,6 +14,7 @@ import '../../../core/design_tokens/app_durations.dart';
 import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/juega_alert_dialog.dart';
 import '../../../shared/widgets/juega_error_banner.dart';
@@ -33,6 +34,7 @@ class RideSummaryScreen extends ConsumerStatefulWidget {
 }
 
 class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
+  final _log = AppLogger('RideSummaryScreen');
   final _nameController = TextEditingController();
   final _descController = TextEditingController();
   bool _saving = false;
@@ -93,6 +95,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
       final err = ref.read(trackingProvider).error;
       if (err != null) {
+        _log.error('Auto-save failed: ${err.toAppError().message}');
         setState(() {
           _autoSaving = false;
           _autoSaveError = err.toAppError().message;
@@ -100,6 +103,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
         return;
       }
 
+      _log.info('Auto-save completed: privacyDefault=$privacyDefault');
       ref.read(profileProvider.notifier).fetchRideStats();
       if (privacyDefault == 'public') {
         ref.invalidate(socialFeedProvider);
@@ -112,7 +116,8 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
         context.pop();
       }
-    } catch (e) {
+    } catch (e, st) {
+      _log.error('Auto-save exception', e, st);
       if (mounted) {
         setState(() {
           _autoSaving = false;

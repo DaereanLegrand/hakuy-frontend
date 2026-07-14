@@ -198,9 +198,9 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
           ),
         ).listen(
           _onPosition,
-          onError: (e) {
-            _log.error('GPS stream error: $e');
-            state = AsyncError(e.toAppError(), StackTrace.current);
+          onError: (e, [st]) {
+            _log.error('GPS stream error', e, st);
+            state = AsyncError(e.toAppError(), st ?? StackTrace.current);
           },
         );
         _log.sync('startTracking() — GPS stream started');
@@ -212,7 +212,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
             .listen(
               (e) {
                 _currentAltitude = _pressureToAltitude(e.pressure);
-                _log.info('Barometer: ${e.pressure.toStringAsFixed(1)} hPa → ${_currentAltitude.toStringAsFixed(1)} m');
+                _log.debug('Barometer: ${e.pressure.toStringAsFixed(1)} hPa → ${_currentAltitude.toStringAsFixed(1)} m');
               },
               onError: (e) {
                 _log.warn('Barometer stream error (altitude disabled): $e');
@@ -254,7 +254,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
   // [TRACK-009] _onPosition — per-position processing: delegates to _processRawPosition.
   void _onPosition(Position pos) {
-    _log.info('Raw GPS: lat=${pos.latitude.toStringAsFixed(6)} lng=${pos.longitude.toStringAsFixed(6)} '
+    _log.debug('Raw GPS: lat=${pos.latitude.toStringAsFixed(6)} lng=${pos.longitude.toStringAsFixed(6)} '
         'speed=${(pos.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${pos.accuracy}m');
 
     _processRawPosition(pos.latitude, pos.longitude, pos.speed,
@@ -273,7 +273,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       _lng = longitude;
       _kalmanSeeded = true;
       _kalmanP = 1;
-      _log.info('Kalman seeded: lat=$_lat lng=$_lng');
+      _log.debug('Kalman seeded: lat=$_lat lng=$_lng');
     } else {
       _kalmanP += _kalmanQ;
       _kalmanK  = _kalmanP / (_kalmanP + _kalmanR);
@@ -290,7 +290,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         ? rawSpeed
         : _speedTimeWindow.map((e) => e.speed).reduce((a, b) => a + b) / _speedTimeWindow.length;
 
-    _log.info('Speed window: ${_speedTimeWindow.length} entries, smooth=$smoothSpeed');
+    _log.debug('Speed window: ${_speedTimeWindow.length} entries, smooth=$smoothSpeed');
     if (smoothSpeed > _maxSpeedKmh) _maxSpeedKmh = smoothSpeed;
 
     // Slope from barometer — use _pointBuffer instead of prevState.points
@@ -331,7 +331,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       final last = _pointBuffer.last;
       final delta = Geolocator.distanceBetween(last.latitude, last.longitude, _lat, _lng);
       newDist += delta;
-      _log.info('Distance delta=${delta.toStringAsFixed(1)}m total=${newDist.toStringAsFixed(1)}m');
+      _log.debug('Distance delta=${delta.toStringAsFixed(1)}m total=${newDist.toStringAsFixed(1)}m');
     }
 
     final point = TrackPoint(
@@ -362,7 +362,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     IosLocationService.getPositions().then((positions) {
       if (state.valueOrNull?.status != TrackingStatus.active) return;
       for (final p in positions) {
-        _log.info('Raw GPS (native): lat=${p.lat.toStringAsFixed(6)} lng=${p.lng.toStringAsFixed(6)} '
+        _log.debug('Raw GPS (native): lat=${p.lat.toStringAsFixed(6)} lng=${p.lng.toStringAsFixed(6)} '
             'speed=${(p.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${p.accuracy}m');
         _processRawPosition(p.lat, p.lng, p.speed, p.accuracy,
             DateTime.fromMillisecondsSinceEpoch(p.timestampMs));
@@ -399,6 +399,9 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _emitState();
     _accumulatedElapsed = current.elapsed;
     state = AsyncData(current.copyWith(status: TrackingStatus.paused));
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.setBool(SharedPrefsKeys.trackingWasPaused, true);
+    });
   }
   void resumeTracking() {
     _lastResumeTime = DateTime.now();
@@ -406,6 +409,9 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     if (current == null) return;
     _startEmitTimer();
     state = AsyncData(current.copyWith(status: TrackingStatus.active));
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.setBool(SharedPrefsKeys.trackingWasPaused, false);
+    });
   }
 
   // [TRACK-011] stopTracking — cancels all streams, computes RideSummary from _pointBuffer, disables Beast Mode, clears tracking_in_progress pref.
@@ -562,12 +568,12 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
       state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true, points: const []));
       _log.info('Ride published: $rideId');
-    } catch (e) {
-      _log.error('makeRidePublic error: $e');
+    } catch (e, st) {
+      _log.error('makeRidePublic error', e, st);
       if (rideId != null) {
         await _cleanupRide(rideId, photoPaths);
       }
-      state = AsyncError(e.toAppError(), StackTrace.current);
+      state = AsyncError(e.toAppError(), st);
     }
   }
 
@@ -621,12 +627,12 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
       state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true, points: const []));
       _log.info('Ride saved privately: $rideId');
-    } catch (e) {
-      _log.error('saveRidePrivate error: $e');
+    } catch (e, st) {
+      _log.error('saveRidePrivate error', e, st);
       if (rideId != null) {
         await _cleanupRide(rideId, photoPaths);
       }
-      state = AsyncError(e.toAppError(), StackTrace.current);
+      state = AsyncError(e.toAppError(), st);
     }
   }
 

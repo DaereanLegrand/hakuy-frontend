@@ -53,9 +53,9 @@ class PlannedRouteNotifier extends AsyncNotifier<List<PlannedRoute>> {
       ref.invalidateSelf();
       _log.info('Created planned route: $name');
       return true;
-    } catch (e) {
-      _log.error('createRoute error: $e');
-      state = AsyncError(e.toAppError(), StackTrace.current);
+    } catch (e, st) {
+      _log.error('createRoute failed', e, st);
+      state = AsyncError(e.toAppError(), st);
       return false;
     }
   }
@@ -84,9 +84,9 @@ class PlannedRouteNotifier extends AsyncNotifier<List<PlannedRoute>> {
       ref.invalidateSelf();
       _log.info('Updated planned route: $id');
       return true;
-    } catch (e) {
-      _log.error('updateRoute error: $e');
-      state = AsyncError(e.toAppError(), StackTrace.current);
+    } catch (e, st) {
+      _log.error('updateRoute failed', e, st);
+      state = AsyncError(e.toAppError(), st);
       return false;
     }
   }
@@ -105,9 +105,9 @@ class PlannedRouteNotifier extends AsyncNotifier<List<PlannedRoute>> {
       ref.invalidateSelf();
       _log.info('Deleted planned route: $id');
       return true;
-    } catch (e) {
-      _log.error('deleteRoute error: $e');
-      state = AsyncError(e.toAppError(), StackTrace.current);
+    } catch (e, st) {
+      _log.error('deleteRoute failed', e, st);
+      state = AsyncError(e.toAppError(), st);
       return false;
     }
   }

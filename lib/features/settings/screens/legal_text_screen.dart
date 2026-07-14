@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/app_logger.dart';
 
 class LegalTextScreen extends StatefulWidget {
   final String title;
@@ -22,6 +23,7 @@ class LegalTextScreen extends StatefulWidget {
 }
 
 class _LegalTextScreenState extends State<LegalTextScreen> {
+  final _log = AppLogger('LegalTextScreen');
   String _text = '';
   bool _loading = true;
 
@@ -34,7 +36,8 @@ class _LegalTextScreenState extends State<LegalTextScreen> {
   Future<void> _load() async {
     try {
       _text = await rootBundle.loadString(widget.assetPath);
-    } catch (_) {
+    } catch (e, st) {
+      _log.error('Failed to load ${widget.assetPath}', e, st);
       _text = widget.errorMessage;
     }
     if (mounted) setState(() => _loading = false);

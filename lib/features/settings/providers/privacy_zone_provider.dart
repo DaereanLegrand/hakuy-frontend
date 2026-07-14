@@ -67,9 +67,9 @@ class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
       ref.invalidateSelf();
       _log.info('Added privacy zone: $name');
       return true;
-    } catch (e) {
-      _log.error('addZone error: $e');
-      state = AsyncError(e.toAppError(), StackTrace.current);
+    } catch (e, st) {
+      _log.error('addZone failed', e, st);
+      state = AsyncError(e.toAppError(), st);
       return false;
     }
   }
@@ -89,9 +89,9 @@ class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
       ref.invalidateSelf();
       _log.info('Deleted privacy zone: $id');
       return true;
-    } catch (e) {
-      _log.error('deleteZone error: $e');
-      state = AsyncError(e.toAppError(), StackTrace.current);
+    } catch (e, st) {
+      _log.error('deleteZone failed', e, st);
+      state = AsyncError(e.toAppError(), st);
       return false;
     }
   }

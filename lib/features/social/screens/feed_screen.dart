@@ -11,6 +11,7 @@ import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/action_button.dart';
 import '../../../shared/widgets/main_shell.dart';
@@ -30,6 +31,7 @@ class FeedScreen extends ConsumerStatefulWidget {
 }
 
 class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStateMixin {
+  final _log = AppLogger('FeedScreen');
   static const _tabCount = 3;
 
   late final TabController _tabController;
@@ -42,7 +44,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.invalidate(friendsGroupsProvider);
     });
-    debugPrint('[JUEGA][SCREEN]: FeedScreen loaded');
+    _log.info('loaded');
   }
 
   void _onTabChanged() {
@@ -55,7 +57,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
   void dispose() {
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
-    debugPrint('[JUEGA][SCREEN]: FeedScreen destroyed');
+    _log.info('destroyed');
     super.dispose();
   }
 

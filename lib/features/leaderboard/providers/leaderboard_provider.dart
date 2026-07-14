@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/supabase_schema.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/leaderboard_entry.dart'; // [LEAD-001]
 import '../../../shared/services/supabase_config.dart';
 
@@ -40,8 +41,11 @@ class LeaderboardState {
 
 // [LEAD-003]
 class LeaderboardNotifier extends AsyncNotifier<LeaderboardState> {
+  final _log = AppLogger('Leaderboard');
+
   @override
   Future<LeaderboardState> build() async {
+    _log.info('build');
     final entries = await _fetchEntries();
     return LeaderboardState(entries: entries);
   }
@@ -50,6 +54,7 @@ class LeaderboardNotifier extends AsyncNotifier<LeaderboardState> {
   Future<List<LeaderboardEntry>> _fetchEntries() async {
     final now = DateTime.now();
     final yearMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    _log.info('fetchEntries: month=$yearMonth');
     final res = await SupabaseConfig.client
         .rpc('get_monthly_leaderboard', params: {'p_year_month': yearMonth, 'p_limit': 10});
     final rows = (res as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
@@ -69,6 +74,7 @@ class LeaderboardNotifier extends AsyncNotifier<LeaderboardState> {
   void setCategory(LeaderboardCategory category) {
     final current = state.valueOrNull;
     if (current == null || current.selectedCategory == category) return;
+    _log.info('setCategory: ${leaderboardCategoryLabel(category)}');
     final entries = List<LeaderboardEntry>.from(current.entries);
     _sortAndRank(entries, category);
     state = AsyncData(current.copyWith(entries: entries, selectedCategory: category));

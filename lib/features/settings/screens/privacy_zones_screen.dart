@@ -30,7 +30,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
   @override
   void initState() {
     super.initState();
-    debugPrint('[JUEGA][SCREEN]: PrivacyZonesScreen loaded');
+    _log.info('loaded');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.invalidate(privacyZoneProvider);
     });
@@ -38,7 +38,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
 
   @override
   void dispose() {
-    debugPrint('[JUEGA][SCREEN]: PrivacyZonesScreen destroyed');
+    _log.info('destroyed');
     super.dispose();
   }
 

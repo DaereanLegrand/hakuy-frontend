@@ -1,16 +1,19 @@
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image/image.dart' as img;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/constants/supabase_schema.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../core/extensions/error_mapper.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/profile.dart';
 import '../../../shared/models/ride_item.dart';
 import '../../../shared/models/ride_stats.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../auth/providers/auth_provider.dart';
-import 'package:juega/core/constants/supabase_schema.dart';
 
 // [PROF-002]
 class ProfileScreenData {
@@ -38,6 +41,8 @@ class ProfileScreenData {
 
   // [PROF-003]
 class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
+  final _log = AppLogger('Profile');
+
   @override
   Future<ProfileScreenData> build() async {
     final user = ref.watch(currentUserProvider);
@@ -148,8 +153,9 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
       });
 
       return state is AsyncData;
-    } catch (e) {
-      state = AsyncError(e.toAppError(), StackTrace.current);
+    } catch (e, st) {
+      _log.error('updateProfile failed', e, st);
+      state = AsyncError(e.toAppError(), st);
       return false;
     }
   }
@@ -163,7 +169,9 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     try {
       final (rides, stats) = await _fetchRidesAndStats(user.id);
       state = AsyncData(current.copyWith(rideStats: stats, rides: rides));
-    } catch (_) {}
+    } catch (e, st) {
+      _log.error('fetchRideStats failed', e, st);
+    }
   }
 
   // [PROF-008]
@@ -181,8 +189,9 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
           .eq(SupabaseSchema.colId, rideId)
           .eq(SupabaseSchema.colUserId, user.id);
       await fetchRideStats();
-    } catch (e) {
-      state = AsyncError(e.toAppError(), StackTrace.current);
+    } catch (e, st) {
+      _log.error('deleteRide failed', e, st);
+      state = AsyncError(e.toAppError(), st);
     }
   }
 
@@ -197,8 +206,9 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
           .eq(SupabaseSchema.colId, rideId)
           .eq(SupabaseSchema.colUserId, user.id);
       await fetchRideStats();
-    } catch (e) {
-      state = AsyncError(e.toAppError(), StackTrace.current);
+    } catch (e, st) {
+      _log.error('updateRideMetadata failed', e, st);
+      state = AsyncError(e.toAppError(), st);
     }
   }
 
@@ -210,10 +220,57 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     if (current == null) return;
     state = AsyncLoading<ProfileScreenData>().copyWithPrevious(state);
     state = await AsyncValue.guard(() async {
-      final path = '${user.id}/$fileName';
+      Uint8List processedBytes = bytes;
+      final ext = fileName.split('.').last.toLowerCase();
+      final needsConvert = ext == 'heic' || bytes.length > 7 * 1024 * 1024;
+
+      if (needsConvert) {
+        try {
+          final codec = await ui.instantiateImageCodec(bytes);
+          final frame = await codec.getNextFrame();
+          final uiImage = frame.image;
+
+          final rgba = await uiImage.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          );
+          if (rgba != null) {
+            final w = uiImage.width;
+            final h = uiImage.height;
+            // Resize to 1080p max dimension (1920x1080)
+            const double maxW = 1920;
+            const double maxH = 1080;
+            double scale = 1.0;
+            if (w > maxW) scale = maxW / w;
+            if (h * scale > maxH) scale = maxH / h;
+
+            img.Image decoded = img.Image.fromBytes(
+              width: w,
+              height: h,
+              bytes: rgba.buffer,
+              numChannels: 4,
+            );
+
+            if (scale < 1) {
+              decoded = img.copyResize(decoded,
+                width: (w * scale).round(),
+                height: (h * scale).round(),
+              );
+            }
+
+            processedBytes = Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
+          }
+        } catch (e, st) {
+          _log.warn('Avatar image conversion failed, uploading as-is', e, st);
+        }
+      }
+
+      final path = '${user.id}/avatar.jpg';
       await SupabaseConfig.client.storage
           .from(SupabaseSchema.bucketAvatars)
-          .uploadBinary(path, bytes, fileOptions: const FileOptions(upsert: true));
+          .uploadBinary(path, processedBytes, fileOptions: const FileOptions(
+            upsert: true,
+            contentType: 'image/jpeg',
+          ));
       final rawUrl = SupabaseConfig.client.storage.from(SupabaseSchema.bucketAvatars).getPublicUrl(path);
       final publicUrl = SupabaseConfig.normalizeStorageUrl(rawUrl);
       await SupabaseConfig.client

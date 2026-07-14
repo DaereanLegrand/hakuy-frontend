@@ -9,6 +9,7 @@ import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 
@@ -21,6 +22,7 @@ class ResetPasswordScreen extends ConsumerStatefulWidget {
 }
 
 class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
+  final _log = AppLogger('ResetPasswordScreen');
   final _formKey = GlobalKey<FormState>();
   final _passCtrl = TextEditingController();
   final _confirmCtrl = TextEditingController();
@@ -43,7 +45,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       if (mounted) {
         setState(() => _success = true);
       }
-    } catch (e) {
+    } catch (e, st) {
+      _log.error('updatePassword failed', e, st);
       if (mounted) {
         setState(() => _error = e.toAppError().message);
       }

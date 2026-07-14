@@ -6,7 +6,7 @@
 
 The routing system is built around two key elements:
 
-- **`Routes` abstract class** — holds all route path constants (`splash`, `login`, `onboarding`, `map`, `tracking`, `rideSummary`, `feed`, `profile`, `leaderboard`, `settings`, `forgotPassword`, `resetPassword`)
+- **`Routes` abstract class** — holds all route path constants (`splash`, `login`, `onboarding`, `map`, `tracking`, `rideSummary`, `feed`, `profile`, `leaderboard`, `settings`, `plannedRouteEditor`, `forgotPassword`, `resetPassword`)
 - **`routerProvider`** — `Provider<GoRouter>` that watches `authProvider` for redirect guards
 
 ### Route Constants
@@ -35,7 +35,7 @@ The routing system is built around two key elements:
 - **Email confirmation guard:** The router uses `isUserAuthenticated()` (`lib/core/utils/auth_check.dart:8-15`) which first checks `user.emailConfirmedAt != null`. For OAuth providers (Google, Apple) that don't set `emailConfirmedAt`, it falls back to checking `user.identities` for a non‑email provider. A `User` object without confirmed email and without an OAuth identity is treated as unauthenticated — only OTP‑verified or OAuth users pass through to auth‑only routes.
 
 ### ShellRoute (`MainShell`)
-Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bottom nav bar + animated transitions).
+Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bottom nav bar).
 
 ## Theme System
 
@@ -94,9 +94,9 @@ Centralized constants for UI spacing, radius, durations, elevations, and icon si
 
 | File | Class | Values |
 |------|-------|--------|
-| `app_spacing.dart` | `AppSpacing` | `none(0)`, `xs(4)`, `sm(8)`, `md(16)`, `lg(24)`, `xl(32)`, `xxl(48)` + semantic aliases (`screenHorizontal`, `screenVertical`, `cardPadding`, `buttonPadding`, `inputPadding`, `listGap`, `sectionGap`) |
+| `app_spacing.dart` | `AppSpacing` | `none(0)`, `xs(4)`, `sm(8)`, `md(16)`, `lg(24)`, `xl(32)`, `xxl(48)`, `avatar(40)`, `avatarLarge(80)` + semantic aliases (`screenHorizontal`, `screenVertical`, `cardPadding`, `buttonPadding`, `inputPadding`, `listGap`, `sectionGap`) |
 | `app_radius.dart` | `AppRadius` | `none(0)`, `xs(4)`, `sm(8)`, `md(12)`, `lg(16)`, `xl(20)`, `xxl(24)`, `full(999)` + semantic aliases (`button`, `card`, `bottomSheet`, `chip`) |
-| `app_durations.dart` | `AppDurations` | `instant(50ms)`, `fast(150ms)`, `normal(300ms)`, `slow(500ms)`, `shimmer(2s)`, `splash(2200ms)`, `pageTransition`, `buttonPress`, `modalOpen`, `snackbar`, `shimmerDelay` + prisma cooldown hours (bronce 6h, plata 12h, oro 24h) |
+| `app_durations.dart` | `AppDurations` | `instant(50ms)`, `fast(150ms)`, `normal(300ms)`, `slow(500ms)`, `shimmer(2s)`, `splash(2200ms)`, `pageTransition`, `buttonPress`, `modalOpen`, `snackbar`, `shimmerDelay` + prisma cooldown hours (bronce 6h, plata 12h, oro 24h) `[CONST-007]` |
 | `app_elevation.dart` | `AppElevation` | `none`, `card`, `bottomNav` BoxShadow definitions |
 | `app_icons.dart` | `AppIconSizes` | `xs(12)`, `sm(16)`, `md(20)`, `lg(24)`, `xl(32)`, `xxl(48)`, `avatar(40)`, `avatarLarge(80)` |
 
@@ -147,28 +147,65 @@ JuegaColorScheme.dark   // same fields, dark values
 ## AppLogger (`lib/core/utils/app_logger.dart`)
 Centralized logging utility used by all Notifiers and Screens.
 
+**Standardized logging format (must always be used — never `debugPrint`):**
+```
+[2026-07-14T10:30:00Z] [LEVEL] [Tag] message | error: exception
+stacktrace
+```
+
+### Conditional Compilation
+
+| Method | Production | Debug | Use Case |
+|--------|-----------|-------|----------|
+| `logger.debug(...)` | ❌ Compiled out | ✅ Console + file | Per-tick data, raw sensor values |
+| `logger.info(...)` | ❌ Compiled out | ✅ Console + file | Lifecycle events, user actions |
+| `logger.warn(...)` | ✅ File only | ✅ Console + file | Recoverable errors |
+| `logger.error(...)` | ✅ File only | ✅ Console + file | Caught exceptions |
+| `logger.emergency(...)` | ✅ File only (immediate flush) | ✅ Console + file | Tracking checkpoints |
+
+**In production:** only ERROR, WARN, and EMERGENCY persist to disk — INFO and DEBUG are zero-cost no-ops.
+
 ### Architecture
-- **File output:** `<Documents>/juega_debug.log` via `path_provider` (file-only, no console output)
-- **Single write strategy (queue + periodic flush):**
-  - INFO/WARN/ERROR: Enqueued, flushed to disk every 2s via `Timer.periodic` + `RandomAccessFile.writeStringSync()`
-  - SYNC: Enqueues then immediately flushes the queue — used for `startTracking()` checkpoints
-- **Queue cap:** 200 entries max
+- **File output:** `<Documents>/juega_debug.log` via `path_provider`
+- **Write strategy:** Entries written one-by-one to avoid OOM (no `join()`)
+- **Flush:** Periodic every 2s; `emergency()` flushes immediately
+- **Queue cap:** 200 entries max (oldest dropped)
 - **Crash persistence:** `markCrash()` writes a `.marker` file on crash; `init()` recovers it into `juega_crash.log`
-- **Thread safety:** `Lock` (`synchronized` package) guards flush to prevent interleaved writes
+- **Thread safety:** `Lock` (`synchronized` package) guards flush
+- **Console output:** All levels via `debugPrint` — only in debug/profile mode
 
 ### API
-| Method | Level | Write Path | Use Case |
-|--------|-------|-----------|----------|
-| `info(msg)` | INFO | Enqueued | Normal operations |
-| `warn(msg)` | WARN | Enqueued | Recoverable errors |
-| `error(msg)` | ERROR | Enqueued | Critical failures |
-| `sync(msg)` | SYNC | Enqueue + immediate flush | `startTracking()` checkpoints |
-| `flushSync()` | — | Drains queue | After critical operations |
 
-### Usage
+| Method | Signature | Description |
+|--------|-----------|-------------|
+| `debug(msg, [error, stack])` | `void debug(String, [Object?, StackTrace?])` | Debugging details — compiled out in prod |
+| `info(msg, [error, stack])` | `void info(String, [Object?, StackTrace?])` | Lifecycle, user actions — compiled out in prod |
+| `warn(msg, [error, stack])` | `void warn(String, [Object?, StackTrace?])` | Recoverable errors |
+| `error(msg, [error, stack])` | `void error(String, [Object?, StackTrace?])` | Critical failures with stack |
+| `emergency(msg, [error, stack])` | `void emergency(String, [Object?, StackTrace?])` | Tracking checkpoints — immediate flush |
+| `sync(msg)` | `void sync(String)` | Legacy alias for `emergency` |
+| `flushSync()` | `static void flushSync()` | Force-drain pending queue |
+
+### Usage Rules
+
 ```dart
+// ✅ Import
+import 'package:juega/core/utils/app_logger.dart';
+
+// ✅ Field declaration (top of class)
 final _log = AppLogger('ComponentName');
-_log.info('Something happened');
-_log.error('Something failed: $e');
-_log.sync('startTracking() entry');
+
+// ✅ Always include error + stack in catch blocks
+} catch (e, st) {
+  _log.error('Operation failed', e, st);
+}
+
+// ✅ No-op in production — safe for per-tick logs
+_log.debug('Raw GPS: $lat, $lng');
+
+// ❌ Never use debugPrint directly
+debugPrint('something');  // Not in log file, not grepable
+
+// ❌ Never concatenate exceptions into message string
+_log.error('Failed: $e');  // Loses stack trace — always pass as 2nd param
 ```

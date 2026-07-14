@@ -13,6 +13,7 @@ import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../../../core/constants/shared_prefs_keys.dart';
@@ -34,6 +35,7 @@ class OtpVerificationScreen extends ConsumerStatefulWidget {
 
 class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
     with SingleTickerProviderStateMixin {
+  final _log = AppLogger('OtpVerificationScreen');
   static const _cooldownDuration = AppConfig.otpResendCooldownSec;
 
   final _codeCtrl = TextEditingController();
@@ -67,7 +69,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
   @override
   void initState() {
     super.initState();
-    debugPrint('[JUEGA][SCREEN]: OtpVerificationScreen loaded');
+    _log.info('loaded');
     _cooldownController = AnimationController(
       duration: const Duration(seconds: _cooldownDuration),
       vsync: this,
@@ -79,9 +81,10 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
 
   @override
   void dispose() {
-    debugPrint('[JUEGA][SCREEN]: OtpVerificationScreen destroyed');
+    _log.info('destroyed');
     _codeCtrl.dispose();
     _cooldownController.dispose();
+    _cooldownTimer?.cancel();
     super.dispose();
   }
 
@@ -201,7 +204,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
         context.go(route);
       }
     } catch (e) {
-      debugPrint('[JUEGA][OTP_VERIFY] Supabase error: $e'); 
+      _log.error('OTP verify failed', e);
       final isRateLimit = AuthNotifier.isRateLimitError(e);
       if (isRateLimit) {
         final blockedMs =

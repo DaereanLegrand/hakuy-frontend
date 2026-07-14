@@ -11,6 +11,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import 'debug_log_screen.dart';
@@ -27,15 +28,17 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  final _log = AppLogger('SettingsScreen');
+
   @override
   void initState() {
     super.initState();
-    debugPrint('[JUEGA][SCREEN]: SettingsScreen loaded');
+    _log.info('loaded');
   }
 
   @override
   void dispose() {
-    debugPrint('[JUEGA][SCREEN]: SettingsScreen destroyed');
+    _log.info('destroyed');
     super.dispose();
   }
 

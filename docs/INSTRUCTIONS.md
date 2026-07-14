@@ -439,6 +439,7 @@ cd supabase && docker compose exec db psql -U postgres
 | Store compliance | `docs/frontend/misc.md` (Android/iOS compliance) | `PrivacyInfo.xcprivacy`, `network_security_config.xml`, `android/app/build.gradle.kts` |
 | Legal pages (EULA + Privacy) | `docs/frontend/features.md` (Settings → Legal) | `legal_text_screen.dart`, `eula_screen.dart`, `privacy_policy_screen.dart` |
 | GPS position cache | `docs/architecture/flows.md` (GPS Position Caching), `docs/frontend/misc.md` (GPS Position Caching) | `MapScreen._loadCachedPosition()`, `PlannedRouteEditorScreen._loadCachedPosition()` |
+| Logging standards | `docs/INSTRUCTIONS.md` (§11 Logging Standards), `docs/frontend/core.md` (AppLogger) | `lib/core/utils/app_logger.dart` |
 
 ---
 
@@ -498,5 +499,115 @@ This is **not an error** — the build succeeds. It warns that these plugins wil
    - Remove `id("kotlin-android")` from `android/app/build.gradle.kts`
    - Replace `kotlinOptions { jvmTarget = ... }` with `kotlin { compilerOptions { jvmTarget = ... } }` in `android/app/build.gradle.kts`
    - Remove `id("org.jetbrains.kotlin.android")` from `android/settings.gradle.kts`
+
+---
+
+## 11. 🔴 Logging Standards — Always Use AppLogger
+
+### Log Format
+
+Every log entry follows this exact format:
+
+```
+[2026-07-14T10:30:00Z] [LEVEL] [Tag] message | error: exception
+stacktrace
+```
+
+| Component | Example | Description |
+|-----------|---------|-------------|
+| **Timestamp** | `2026-07-14T10:30:00Z` | ISO 8601 UTC, millisecond precision |
+| **Level** | `[INFO]` | 5 levels (see below) |
+| **Tag** | `[Auth]` | CamelCase component name, matches the class |
+| **Message** | `signIn failed` | Human-readable description |
+| **Error** | ` | error: ...` | Optional — attached when logging caught exceptions |
+| **Stack** | (next line) | Optional — attached when logging caught exceptions |
+
+### Log Levels
+
+| Method | Production | Debug | When to use |
+|--------|-----------|-------|-------------|
+| `logger.debug(...)` | ❌ Compiled out | ✅ Console + file | Per-tick data, raw sensor values, detailed state dumps |
+| `logger.info(...)` | ❌ Compiled out | ✅ Console + file | Lifecycle events (screen loaded/destroyed), user actions, fetch results |
+| `logger.warn(...)` | ✅ File only | ✅ Console + file | Recoverable errors, unexpected but non-critical states |
+| `logger.error(...)` | ✅ File only | ✅ Console + file | Caught exceptions, DB failures, stream errors |
+| `logger.emergency(...)` | ✅ File only (immediate flush) | ✅ Console + file (immediate flush) | **Tracking checkpoints** only — `startTracking()` entry/exit, ride save milestones |
+
+### Usage Rules
+
+```dart
+// ✅ CORRECT — include error and stack trace for caught exceptions
+} catch (e, st) {
+  _log.error('Failed to save ride', e, st);
+}
+
+// ✅ CORRECT — lifecycle info (compiled out in prod)
+_log.info('MapScreen loaded');
+
+// ✅ CORRECT — warning with error context
+_log.warn('Barometer unavailable, altitude disabled', e);
+
+// ❌ WRONG — do not use debugPrint directly
+debugPrint('something happened');  // NOT grepable, NOT in log file
+
+// ❌ WRONG — do not concatenate exceptions into message string
+_log.error('Failed: $e');  // Loses stack trace, harder to parse
+
+// ❌ WRONG — do not use empty catch blocks
+} catch (_) {}  // Silent failures are invisible in production
+```
+
+### When to Log
+
+| Event | Level | Example |
+|-------|-------|---------|
+| Screen lifecycle | `info` | `ProfileScreen loaded / destroyed` |
+| User action (mutation) | `info` | `deleteRide: abc-123` |
+| API call result | `info` | `refresh: 5 new items` |
+| Caught exception | `error` | `saveRidePrivate error` |
+| Caught non-critical error | `warn` | `Avatar conversion failed, uploading as-is` |
+| Tracking checkpoint | `emergency` | `startTracking() entry` |
+| Per-tick sensor data | `debug` | `Raw GPS: lat=-16.39 lng=-71.53` |
+| Empty catch (must never happen) | `warn` | Any silent catch should log at `warn` |
+
+### Implementation Details
+
+- **File output:** `<Documents>/juega_debug.log` — only ERROR, WARN, EMERGENCY persist to disk in production
+- **Console output:** All levels via `debugPrint` — only in debug/profile mode
+- **Flush:** Periodic every 2 seconds; `emergency()` flushes immediately
+- **Queue:** 200 entries max, oldest dropped first
+- **Tags:** Use the class name as tag (e.g., `AppLogger('Tracking')`). By convention, tag matches the file/class being logged.
+
+### Tag Naming Convention
+
+Use a `final _log = AppLogger('TagName')` field at the top of every class that needs logging:
+
+```dart
+// Provider
+class MapDataNotifier extends AsyncNotifier<MapDataState> {
+  final _log = AppLogger('MapData');
+  ...
+}
+
+// Screen
+class _MapScreenState extends ConsumerState<MapScreen> {
+  final _log = AppLogger('MapScreen');
+  ...
+}
+
+// Service
+class SocialService {
+  static final _log = AppLogger('SocialService');
+  ...
+}
+```
+
+### Migration Checklist
+
+When adding new code:
+1. [ ] Import `app_logger.dart`
+2. [ ] Add `final _log = AppLogger('YourClassName');`
+3. [ ] Log at appropriate level (never `debugPrint`)
+4. [ ] Include error + stack in catch blocks
+5. [ ] Use `STDOUT` only through `debug()` (compiled out in prod)
 
 *(End of Instructions)*

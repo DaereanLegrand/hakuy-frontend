@@ -7,6 +7,7 @@ import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 
@@ -19,6 +20,7 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
+  final _log = AppLogger('ForgotPasswordScreen');
   final _formKey = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   bool _loading = false;
@@ -47,7 +49,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
+      _log.error('sendResetLink failed', e, st);
       if (mounted) {
         setState(() => _error = e.toAppError().message);
       }

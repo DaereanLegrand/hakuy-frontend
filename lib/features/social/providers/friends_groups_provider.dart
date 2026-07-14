@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/friend.dart';
 import '../../../shared/models/friend_request.dart';
 import '../../../shared/models/group_invite.dart';
@@ -44,6 +45,7 @@ class FriendsGroupsState {
 
 // [SOC-PRV-002] FriendsGroupsNotifier
 class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
+  final _log = AppLogger('FriendsGroups');
   final SocialService _service = SocialService();
   final Set<String> _processingActionIds = {};
 
@@ -58,7 +60,7 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
       _service.getMyGroups(),
       _service.getBlockedUsers(),
     ]);
-    return FriendsGroupsState(
+    final state = FriendsGroupsState(
       friends: results[0] as List<Friend>,
       friendRequests: results[1] as List<FriendRequest>,
       groupInvites: results[2] as List<GroupInvite>,
@@ -66,6 +68,8 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
       blockedUsers: results[4] as List<UserSearchResult>,
       lastFetchedAt: DateTime.now(),
     );
+    _log.info('build: ${state.friends.length} friends, ${state.friendRequests.length} requests, ${state.myGroups.length} groups');
+    return state;
   }
 
   Future<void> refreshAll() async {
@@ -100,77 +104,111 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
   }
 
   Future<void> sendFriendRequest(String userId) async {
+    _log.info('sendFriendRequest: userId=$userId');
     await _service.sendFriendRequest(userId);
     ref.invalidateSelf();
   }
 
   Future<void> acceptFriendRequest(String friendshipId) async {
+    _log.info('acceptFriendRequest: $friendshipId');
     _processingActionIds.add(friendshipId);
-    await _service.acceptFriendRequest(friendshipId);
-    _processingActionIds.remove(friendshipId);
+    try {
+      await _service.acceptFriendRequest(friendshipId);
+    } catch (e, st) {
+      _log.error('acceptFriendRequest failed', e, st);
+      rethrow;
+    } finally {
+      _processingActionIds.remove(friendshipId);
+    }
     ref.invalidateSelf();
   }
 
   Future<void> declineFriendRequest(String friendshipId) async {
+    _log.info('declineFriendRequest: $friendshipId');
     _processingActionIds.add(friendshipId);
-    await _service.declineFriendRequest(friendshipId);
-    _processingActionIds.remove(friendshipId);
+    try {
+      await _service.declineFriendRequest(friendshipId);
+    } finally {
+      _processingActionIds.remove(friendshipId);
+    }
     ref.invalidateSelf();
   }
 
   Future<void> cancelFriendRequest(String friendshipId) async {
+    _log.info('cancelFriendRequest: $friendshipId');
     _processingActionIds.add(friendshipId);
-    await _service.declineFriendRequest(friendshipId);
-    _processingActionIds.remove(friendshipId);
+    try {
+      await _service.declineFriendRequest(friendshipId);
+    } finally {
+      _processingActionIds.remove(friendshipId);
+    }
     ref.invalidateSelf();
   }
 
   Future<void> removeFriend(String friendshipId) async {
+    _log.info('removeFriend: $friendshipId');
     await _service.removeFriend(friendshipId);
     ref.invalidateSelf();
   }
 
   Future<void> blockUser(String userId) async {
+    _log.info('blockUser: $userId');
     await _service.blockUser(userId);
     ref.invalidateSelf();
   }
 
   Future<void> unblockUser(String userId) async {
+    _log.info('unblockUser: $userId');
     await _service.unblockUser(userId);
     ref.invalidateSelf();
   }
 
   Future<VGroup> createTeam(String name, String? description) async {
+    _log.info('createTeam: name=$name');
     final group = await _service.createTeam(name: name, description: description);
     ref.invalidateSelf();
     return group;
   }
 
   Future<void> leaveTeam(String groupId) async {
+    _log.info('leaveTeam: $groupId');
     await _service.leaveTeam(groupId);
     ref.invalidateSelf();
   }
 
   Future<void> acceptGroupInvite(String membershipId) async {
+    _log.info('acceptGroupInvite: $membershipId');
     _processingActionIds.add(membershipId);
-    await _service.acceptGroupInvite(membershipId);
-    _processingActionIds.remove(membershipId);
+    try {
+      await _service.acceptGroupInvite(membershipId);
+    } catch (e, st) {
+      _log.error('acceptGroupInvite failed', e, st);
+      rethrow;
+    } finally {
+      _processingActionIds.remove(membershipId);
+    }
     ref.invalidateSelf();
   }
 
   Future<void> declineGroupInvite(String membershipId) async {
+    _log.info('declineGroupInvite: $membershipId');
     _processingActionIds.add(membershipId);
-    await _service.declineGroupInvite(membershipId);
-    _processingActionIds.remove(membershipId);
+    try {
+      await _service.declineGroupInvite(membershipId);
+    } finally {
+      _processingActionIds.remove(membershipId);
+    }
     ref.invalidateSelf();
   }
 
   Future<void> kickMember(String groupId, String userId) async {
+    _log.info('kickMember: group=$groupId userId=$userId');
     await _service.kickMember(groupId, userId);
     ref.invalidateSelf();
   }
 
   Future<void> transferAdmin(String groupId, String newAdminId) async {
+    _log.info('transferAdmin: group=$groupId newAdmin=$newAdminId');
     await _service.transferAdmin(groupId, newAdminId);
     ref.invalidateSelf();
   }

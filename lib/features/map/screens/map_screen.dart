@@ -89,10 +89,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     } catch (_) {}
   }
 
-  /// If [_gpsPosition] is set and the daily seed is available, generates
-  /// prismas.  Awaits the seed if it is still loading.  Designed as a
-  /// reliable catch-all so that prismas appear regardless of the order in
-  /// which position and seed become ready.
+  // [MAPS-003C] _generatePrismasIfReady — catch-all that awaits the daily seed
+  // and generates prismas once both a position and the seed are available.
   Future<void> _generatePrismasIfReady() async {
     if (_gpsPosition == null) return;
     try {
@@ -306,20 +304,20 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final data = ref.read(mapDataProvider).valueOrNull;
     if (data == null) return;
     if (data.prismas.isNotEmpty) {
-      _log.info('_checkProximity — ${data.prismas.length} prismas, ${data.prismaCooldowns.length} cooldowns loaded');
+      _log.debug('_checkProximity — ${data.prismas.length} prismas, ${data.prismaCooldowns.length} cooldowns loaded');
       for (final p in data.prismas) {
         final cd = data.prismaCooldowns[p.id];
         final onCd = cd != null ? 'cooldown(expired=${cd.isExpired}, remaining=${cd.remaining.inMinutes}m)' : 'none';
-        _log.info('  prisma ${p.id.substring(0,8)} ${p.rarity} respawn=${p.respawnHours}h cooldown=$onCd');
+        _log.debug('  prisma ${p.id.substring(0,8)} ${p.rarity} respawn=${p.respawnHours}h cooldown=$onCd');
       }
     }
     for (final prisma in data.prismas) {
       if (data.isPrismaOnCooldown(prisma.id)) {
-        _log.info('  ⏭ skip ${prisma.rarity}: on cooldown');
+        _log.debug('  ⏭ skip ${prisma.rarity}: on cooldown');
         continue;
       }
       if (_collectingPrismaIds.contains(prisma.id)) {
-        _log.info('  ⏭ skip ${prisma.rarity}: already collecting');
+        _log.debug('  ⏭ skip ${prisma.rarity}: already collecting');
         continue;
       }
       final dist = Geolocator.distanceBetween(
@@ -328,7 +326,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         prisma.location.latitude,
         prisma.location.longitude,
       );
-      _log.info('  ${prisma.rarity} dist=${dist.toStringAsFixed(1)}m');
+      _log.debug('  ${prisma.rarity} dist=${dist.toStringAsFixed(1)}m');
       if (dist <= AppConstants.prismaCollectRadiusMeters) {
         _triggerPrismaCollect(prisma.id, prisma.shardValue, prisma.respawnHours, rarity: prisma.rarity);
       }
@@ -439,7 +437,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   void dispose() {
-    debugPrint('[JUEGA][SCREEN]: MapScreen destroyed');
+    _log.info('destroyed');
     _positionSub?.cancel();
     _mapController.dispose();
     super.dispose();

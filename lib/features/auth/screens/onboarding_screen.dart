@@ -13,6 +13,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../../profile/providers/profile_provider.dart';
 import '../../../core/constants/supabase_schema.dart';
@@ -73,6 +74,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  final _log = AppLogger('OnboardingScreen');
   final PageController _pageController = PageController();
   int _currentPage = 0;
   final Map<String, int> _answers = {};
@@ -120,12 +122,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     };
 
     setState(() => _saving = true);
+    _log.info('Saving onboarding: activity=${updates[SupabaseSchema.colActivityType]} theme=${updates[SupabaseSchema.colThemePreference]}');
 
     try {
-      // Ensure the profile provider has finished loading so updateProfile()
-      // can merge the result locally and report success accurately.
       await ref.read(profileProvider.future);
-    } catch (_) {
+    } catch (e, st) {
+      _log.error('Profile provider future failed', e, st);
       if (mounted) {
         setState(() => _saving = false);
         _showSaveError();
@@ -139,14 +141,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     setState(() => _saving = false);
 
     if (success) {
+      _log.info('Onboarding complete — navigating to map');
       context.go(Routes.map);
     } else {
+      _log.warn('Onboarding save returned false');
       _showSaveError();
     }
   }
 
   void _showSaveError() {
     final l10n = AppLocalizations.of(context);
+    _log.error('Onboarding save failed');
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.onboardingSaveError)),
     );

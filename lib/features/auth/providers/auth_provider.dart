@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/extensions/error_mapper.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../../core/constants/supabase_schema.dart';
 
@@ -19,6 +19,8 @@ class AuthState {
 // ── Auth Notifier ─────────────────────────────────────────────────────────────
 // [AUTH-002]
 class AuthNotifier extends AsyncNotifier<AuthState> {
+  final _log = AppLogger('Auth');
+
   bool _suppressAuthEvents = false;
   bool _listenerSetup = false;
 
@@ -47,9 +49,9 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
         password: password,
       );
       state = AsyncData(AuthState(user: res.user));
-    } on AuthException catch (e) {
-      debugPrint('[AUTH] signIn: code=${e.code} msg=${e.message}');
-      state = AsyncError(e.toAppError(), StackTrace.current);
+    } on AuthException catch (e, st) {
+      _log.error('signIn failed: code=${e.code} msg=${e.message}', e, st);
+      state = AsyncError(e.toAppError(), st);
       rethrow;
     }
   }
@@ -67,9 +69,14 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       );
       _suppressAuthEvents = false;
       state = AsyncData(AuthState(user: SupabaseConfig.currentUser));
-    } on AuthException catch (e) {
+    } on AuthException catch (e, st) {
       _suppressAuthEvents = false;
-      state = AsyncError(e.toAppError(), StackTrace.current);
+      state = AsyncError(e.toAppError(), st);
+      rethrow;
+    } catch (e, st) {
+      _suppressAuthEvents = false;
+      _log.error('sendOtp failed', e, st);
+      state = AsyncError(e.toAppError(), st);
       rethrow;
     }
   }
@@ -89,10 +96,10 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       _suppressAuthEvents = false;
       final user = SupabaseConfig.client.auth.currentUser;
       state = AsyncData(AuthState(user: user));
-    } catch (e) {
+    } catch (e, st) {
       _suppressAuthEvents = false;
       await SupabaseConfig.client.auth.signOut();
-      state = AsyncError(e.toAppError(), StackTrace.current);
+      state = AsyncError(e.toAppError(), st);
       rethrow;
     }
   }
@@ -112,8 +119,9 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     try {
       await SupabaseConfig.client.auth.resetPasswordForEmail(email);
       state = AsyncData(AuthState(user: SupabaseConfig.currentUser));
-    } on AuthException catch (e) {
-      state = AsyncError(e.toAppError(), StackTrace.current);
+    } on AuthException catch (e, st) {
+      _log.error('resetPasswordForEmail failed: code=${e.code}', e, st);
+      state = AsyncError(e.toAppError(), st);
       rethrow;
     }
   }
@@ -126,8 +134,9 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
         UserAttributes(password: newPassword),
       );
       state = AsyncData(AuthState(user: SupabaseConfig.currentUser));
-    } on AuthException catch (e) {
-      state = AsyncError(e.toAppError(), StackTrace.current);
+    } on AuthException catch (e, st) {
+      _log.error('updatePassword failed: code=${e.code}', e, st);
+      state = AsyncError(e.toAppError(), st);
       rethrow;
     }
   }

@@ -59,7 +59,8 @@ class SocialService {
           .limit(1)
           .single();
       return Friendship.fromJson(res);
-    } catch (_) {
+    } catch (e, st) {
+      _log.error('getFriendshipDetail failed', e, st);
       return null;
     }
   }
@@ -75,7 +76,8 @@ class SocialService {
           .maybeSingle();
       final row = res;
       return row?[SupabaseSchema.colId] as String?;
-    } catch (_) {
+    } catch (e, st) {
+      _log.error('getFriendshipIdForUser failed', e, st);
       return null;
     }
   }
@@ -158,7 +160,9 @@ class SocialService {
       if (row != null) {
         await SupabaseConfig.client.from(SupabaseSchema.friendships).delete().eq(SupabaseSchema.colId, row[SupabaseSchema.colId] as String);
       }
-    } catch (_) {}
+    } catch (e, st) {
+      _log.error('unblockUser failed', e, st);
+    }
   }
 
   Future<bool> getBlockStatus(String userId) async {
@@ -193,7 +197,8 @@ class SocialService {
           userId: otherId,
         );
       }).toList();
-    } catch (_) {
+    } catch (e, st) {
+      _log.error('getFriends failed', e, st);
       return [];
     }
   }
@@ -256,7 +261,8 @@ class SocialService {
           .eq(SupabaseSchema.colFriendshipStatus, 'blocked');
       final rows = res as List<dynamic>? ?? [];
       return rows.map((r) => UserSearchResult(id: (r as Map)[SupabaseSchema.colAddresseeId] as String, username: '')).toList();
-    } catch (_) {
+    } catch (e, st) {
+      _log.error('getBlockedUsers failed', e, st);
       return [];
     }
   }
@@ -299,7 +305,8 @@ class SocialService {
       final role = members.isNotEmpty ? (members.first as Map)[SupabaseSchema.colRole] as String? : null;
       if (role != null) m['my_role'] = role;
       return VGroup.fromJson(m);
-    } catch (_) {
+    } catch (e, st) {
+      _log.error('getGroup failed', e, st);
       return null;
     }
   }
@@ -357,7 +364,8 @@ class SocialService {
           .eq(SupabaseSchema.colUserId, uid)
           .eq(SupabaseSchema.colRole, 'group_admin');
       return (res as List<dynamic>?)?.length ?? 0;
-    } catch (_) {
+    } catch (e, st) {
+      _log.error('getUserGroupCount failed', e, st);
       return 0;
     }
   }
@@ -370,7 +378,7 @@ class SocialService {
           .eq(SupabaseSchema.colUserId, uid)
           .eq(SupabaseSchema.colMemberStatus, 'invited');
       final rows = _cleanRows(res as List<dynamic>? ?? []);
-      _log.info('getGroupInvites raw: $rows');
+      _log.info('getGroupInvites: ${rows.length} invites');
       return rows.map((m) {
         final group = m[SupabaseSchema.groups] as Map<String, dynamic>?;
         m['group_name'] = group?[SupabaseSchema.colName] as String? ?? '';
@@ -452,7 +460,8 @@ class SocialService {
         );
       }
       return profile;
-    } catch (_) {
+    } catch (e, st) {
+      _log.error('getUserProfile failed: userId=$userId', e, st);
       return null;
     }
   }

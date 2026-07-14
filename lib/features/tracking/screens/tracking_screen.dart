@@ -31,7 +31,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
   @override
   void initState() {
     super.initState();
-    debugPrint('[JUEGA][SCREEN]: TrackingScreen loaded');
+    _log.info('loaded');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final trackingState = ref.read(trackingProvider);
       if (trackingState.whenOrNull(data: (s) => s.status == TrackingStatus.idle) ?? false) {
@@ -63,7 +63,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
 
   @override
   void dispose() {
-    debugPrint('[JUEGA][SCREEN]: TrackingScreen destroyed');
+    _log.info('destroyed');
     super.dispose();
   }
 

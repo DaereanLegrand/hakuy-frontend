@@ -9,6 +9,7 @@ import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import 'verify_email_screen.dart';
@@ -21,6 +22,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _log = AppLogger('LoginScreen');
   final _formKey   = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   final _passCtrl  = TextEditingController();
@@ -60,7 +62,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           );
         }
       }
-    } catch (e) {
+    } catch (e, st) {
+      _log.error('Auth action failed', e, st);
       final l10n = AppLocalizations.of(context);
       if (AuthNotifier.isRateLimitError(e)) {
         setState(() => _error = l10n.rateLimitError);

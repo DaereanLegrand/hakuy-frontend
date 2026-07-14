@@ -11,6 +11,7 @@ import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/widgets/main_shell.dart';
 import '../providers/leaderboard_provider.dart';
 
@@ -22,15 +23,17 @@ class LeaderboardScreen extends ConsumerStatefulWidget {
 }
 
 class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
+  final _log = AppLogger('LeaderboardScreen');
+
   @override
   void initState() {
     super.initState();
-    debugPrint('[JUEGA][SCREEN]: LeaderboardScreen loaded');
+    _log.info('loaded');
   }
 
   @override
   void dispose() {
-    debugPrint('[JUEGA][SCREEN]: LeaderboardScreen destroyed');
+    _log.info('destroyed');
     super.dispose();
   }
 

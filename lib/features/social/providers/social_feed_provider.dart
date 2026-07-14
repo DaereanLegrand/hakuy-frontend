@@ -30,6 +30,7 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
   @override
   Future<SocialFeedState> build() async {
     // [FEED-004]
+    _log.info('build');
     final state = await _fetchPage();
     return state.copyWith(lastFetchedAt: DateTime.now());
   }
@@ -84,14 +85,17 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
         DateTime.now().difference(current.lastFetchedAt!).inSeconds < 15) {
       return current;
     }
+    _log.info('refresh');
     try {
       final newItems = await _fetchNewItems(since: current.lastFetchedAt);
+      _log.info('refresh: ${newItems.length} new items');
       if (newItems.isEmpty) return current;
       final allItems = [...newItems, ...current.items];
       final result = current.copyWith(items: allItems, lastFetchedAt: DateTime.now());
       state = AsyncValue.data(result);
       return result;
-    } catch (e) {
+    } catch (e, st) {
+      _log.error('refresh failed', e, st);
       return current;
     }
   }
@@ -120,7 +124,8 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
         clean[SupabaseSchema.colDisplayName] ??= 'Anónimo';
         return FeedItem.fromJson(clean);
       }).toList();
-    } catch (e) {
+    } catch (e, st) {
+      _log.error('_fetchNewItems failed', e, st);
       return [];
     }
   }
@@ -129,6 +134,7 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
   Future<void> loadMore() async {
     final current = state.valueOrNull;
     if (current == null || !current.hasMore) return;
+    _log.info('loadMore: ${current.items.length} items so far');
     state = AsyncLoading<SocialFeedState>().copyWithPrevious(state);
     state = await AsyncValue.guard(() => _fetchPage(existing: current.items));
   }
@@ -143,6 +149,7 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
     final user = SupabaseConfig.currentUser;
     if (user == null) return;
 
+    _log.info('insertRideFeedEvent: rideId=$rideId isPublic=$isPublic');
     await SupabaseConfig.client.from(SupabaseSchema.socialFeed).insert({
       SupabaseSchema.colUserId: user.id,
       SupabaseSchema.colFeedType: 'ride_complete',
