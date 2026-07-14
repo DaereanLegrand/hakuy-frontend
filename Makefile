@@ -1,6 +1,7 @@
-.PHONY: build dev install clean supabase-start supabase-stop supabase-status supabase-reset test-unit test-backend test-integration test-all
+.PHONY: build dev install clean prepare-ios supabase-start supabase-stop supabase-status supabase-reset test-unit test-backend test-integration test-all
 
-export PATH := /opt/homebrew/opt/ruby/bin:/Users/daerean/.local/share/gem/ruby/4.0.0/bin:$(PATH)
+export PATH := /opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin:/opt/homebrew/opt/ruby/bin:/Users/daerean/.local/share/gem/ruby/4.0.0/bin:$(PATH)
+export JAVA_HOME := /opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home
 
 APP_NAME := juega
 APK := build/app/outputs/flutter-apk/app-release.apk
@@ -111,6 +112,21 @@ build:
 		echo "✅  APK: $(APK)"; \
 	fi
 
+# ── Prepare iOS Device Support ──────────────────────────────────────────────
+
+prepare-ios:
+	@DEVICE=$$(idevice_id -l | head -1); \
+	if [ -z "$$DEVICE" ]; then \
+		echo "❌  No iOS device connected."; \
+		exit 1; \
+	fi; \
+	MODEL=$$(ideviceinfo -k ProductType); \
+	VERSION=$$(ideviceinfo -k ProductVersion | sed 's/\.[0-9]*$$//'); \
+	echo "🔄  Preparing device support for $$MODEL iOS $$VERSION..."; \
+	xcodebuild -prepareDeviceSupport -platform iOS \
+		-osVersion "$$VERSION" -modelCode "$$MODEL" -quiet 2>&1; \
+	echo "✅  Device support ready"
+
 # ── Dev ───────────────────────────────────────────────────────────────────────
 
 dev:
@@ -142,6 +158,7 @@ dev:
 			exit 1; \
 		fi; \
 		echo "📱  Running on device: $$DEVICE"; \
+		$(MAKE) prepare-ios; \
 		flutter run $(PUB_FLAG) -d "$$DEVICE" $(DART_DEFINES); \
 	elif [ "$(TARGET)" = "simulator" ]; then \
 		SIMULATOR=$$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1); \

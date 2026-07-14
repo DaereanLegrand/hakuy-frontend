@@ -5,22 +5,22 @@
     
     
       
-      <testcase classname="fastlane.lanes" name="0: default_platform" time="0.000597">
+      <testcase classname="fastlane.lanes" name="0: default_platform" time="0.000334">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="1: flutter build ipa --export-options-plist /Users/daerean/Codes/apps/Juega/ios/ExportOptions.plist --dart-define=LOCAL=true --dart-define=SUPABASE_URL=https://juega-api.qallariy.lat --dart-define=SUPABASE_ANON_KEY=sb_publishable_q7NDNoV4TCGqCgheg4tcvC_odjEiEdN" time="88.378251">
+      <testcase classname="fastlane.lanes" name="1: flutter build ipa --export-options-plist /Users/daerean/Codes/apps/Juega/ios/ExportOptions.plist --dart-define=LOCAL=true --dart-define=SUPABASE_URL=https://juega-api.qallariy.lat --dart-define=SUPABASE_ANON_KEY=sb_publishable_q7NDNoV4TCGqCgheg4tcvC_odjEiEdN" time="76.888312">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="2: rm /Users/daerean/Codes/apps/Juega/ios/ExportOptions.plist" time="0.16841">
+      <testcase classname="fastlane.lanes" name="2: rm /Users/daerean/Codes/apps/Juega/ios/ExportOptions.plist" time="0.101863">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="3: mv ../build/ios/ipa/juega.ipa ../build/ios/ipa/juega-adhoc.ipa" time="0.007452">
+      <testcase classname="fastlane.lanes" name="3: mv ../build/ios/ipa/juega.ipa ../build/ios/ipa/juega-adhoc.ipa" time="0.005488">
         
       </testcase>
     
