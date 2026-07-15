@@ -78,20 +78,93 @@ LatLng parseGeography(dynamic raw) {
 }
 
 /// [MAPD-001B] parseLineStringGeography — Parses a PostGIS LINESTRING column value.
-/// Handles GeoJSON (`{"type":"LineString","coordinates":[[lng,lat],...]}`).
+/// Handles GeoJSON (`{"type":"LineString","coordinates":[[lng,lat],...]}`)
+/// and EWKB hex strings.
 List<LatLng> parseLineStringGeography(dynamic raw) {
-  if (raw == null) return [];
-  if (raw is! Map<String, dynamic>) return [];
-  if (raw['type'] != 'LineString') return [];
+  if (raw == null) {
+    _log.warn('parseLineStringGeography: raw is null');
+    return [];
+  }
 
-  final coords = raw['coordinates'] as List<dynamic>?;
-  if (coords == null || coords.isEmpty) return [];
+  // GeoJSON format
+  if (raw is Map<String, dynamic>) {
+    if (raw['type'] != 'LineString') {
+      _log.warn('parseLineStringGeography: unexpected GeoJSON type=${raw['type']}');
+      return [];
+    }
+    final coords = raw['coordinates'] as List<dynamic>?;
+    if (coords == null || coords.isEmpty) {
+      _log.warn('parseLineStringGeography: GeoJSON has no coordinates');
+      return [];
+    }
+    final points = coords.map((c) {
+      final lng = (c[0] as num).toDouble();
+      final lat = (c[1] as num).toDouble();
+      return LatLng(lat, lng);
+    }).toList();
+    _log.info('parseLineStringGeography: GeoJSON ${points.length} points');
+    return points;
+  }
 
-  return coords.map((c) {
-    final lng = (c[0] as num).toDouble();
-    final lat = (c[1] as num).toDouble();
-    return LatLng(lat, lng);
-  }).toList();
+  // EWKB hex string format
+  if (raw is String) {
+    try {
+      final hex = raw.trim();
+      if (hex.length < 50) {
+        _log.warn('parseLineStringGeography: EWKB hex too short len=${hex.length}');
+        return [];
+      }
+      if (hex.length % 2 != 0) {
+        _log.warn('parseLineStringGeography: EWKB hex odd length');
+        return [];
+      }
+
+      final bytes = <int>[];
+      for (int i = 0; i < hex.length; i += 2) {
+        bytes.add(int.parse(hex.substring(i, i + 2), radix: 16));
+      }
+
+      final byteData = ByteData.sublistView(Uint8List.fromList(bytes));
+      final littleEndian = byteData.getUint8(0) == 1;
+      final endian = littleEndian ? Endian.little : Endian.big;
+
+      final type = byteData.getUint32(1, endian);
+      final hasSrid = (type & 0x20000000) != 0;
+      final geometryType = type & 0x0FFFFFFF;
+
+      if (geometryType != 2) {
+        _log.warn('parseLineStringGeography: EWKB unsupported type=$geometryType');
+        return [];
+      }
+
+      int offset = 5;
+      if (hasSrid) offset += 4;
+
+      final numPoints = byteData.getUint32(offset, endian);
+      if (numPoints > 100000) {
+        _log.warn('parseLineStringGeography: EWKB suspicious point count=$numPoints');
+        return [];
+      }
+      offset += 4;
+
+      final result = <LatLng>[];
+      for (int i = 0; i < numPoints; i++) {
+        final x = byteData.getFloat64(offset, endian);     // longitude
+        final y = byteData.getFloat64(offset + 8, endian); // latitude
+        result.add(LatLng(y, x));
+        offset += 16;
+      }
+
+      _log.info('parseLineStringGeography: EWKB ${result.length} points');
+      return result;
+    } catch (e, st) {
+      _log.warn('parseLineStringGeography: EWKB parse failed', e, st);
+      return [];
+    }
+  }
+
+  _log.warn('parseLineStringGeography: unknown format type=${raw.runtimeType}');
+  return [];
 }
 
 // ── State ─────────────────────────────────────────────────────────────────────

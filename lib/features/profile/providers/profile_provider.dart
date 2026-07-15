@@ -215,16 +215,26 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
   // [PROF-010]
   Future<void> uploadAvatar(String fileName, Uint8List bytes) async {
     final user = ref.read(currentUserProvider);
-    if (user == null) return;
+    if (user == null) {
+      _log.warn('uploadAvatar: no authenticated user');
+      return;
+    }
     final current = state.valueOrNull;
-    if (current == null) return;
+    if (current == null) {
+      _log.warn('uploadAvatar: provider state not loaded yet');
+      return;
+    }
+
+    _log.info('uploadAvatar: start file=$fileName size=${bytes.length}B');
+
     state = AsyncLoading<ProfileScreenData>().copyWithPrevious(state);
-    state = await AsyncValue.guard(() async {
+    try {
       Uint8List processedBytes = bytes;
       final ext = fileName.split('.').last.toLowerCase();
       final needsConvert = ext == 'heic' || bytes.length > 7 * 1024 * 1024;
 
       if (needsConvert) {
+        _log.info('uploadAvatar: converting image ext=$ext size=${bytes.length}B');
         try {
           final codec = await ui.instantiateImageCodec(bytes);
           final frame = await codec.getNextFrame();
@@ -255,12 +265,14 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
                 width: (w * scale).round(),
                 height: (h * scale).round(),
               );
+              _log.info('uploadAvatar: resized ${w}x$h → ${decoded.width}x${decoded.height}');
             }
 
             processedBytes = Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
+            _log.info('uploadAvatar: encoded to ${processedBytes.length}B JPEG');
           }
         } catch (e, st) {
-          _log.warn('Avatar image conversion failed, uploading as-is', e, st);
+          _log.warn('uploadAvatar: image conversion failed, uploading as-is', e, st);
         }
       }
 
@@ -271,16 +283,29 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
             upsert: true,
             contentType: 'image/jpeg',
           ));
+      _log.info('uploadAvatar: storage upload complete path=$path');
+
       final rawUrl = SupabaseConfig.client.storage.from(SupabaseSchema.bucketAvatars).getPublicUrl(path);
       final publicUrl = SupabaseConfig.normalizeStorageUrl(rawUrl);
+
+      // Cache-bust: append timestamp so CachedNetworkImageProvider re-downloads
+      final bustedUrl = '$publicUrl?t=${DateTime.now().millisecondsSinceEpoch}';
+
       await SupabaseConfig.client
           .from(SupabaseSchema.profiles)
-          .update({SupabaseSchema.colAvatarUrl: publicUrl})
+          .update({SupabaseSchema.colAvatarUrl: bustedUrl})
           .eq(SupabaseSchema.colId, user.id);
-      return current.copyWith(
-        profile: current.profile.copyWith(avatarUrl: publicUrl),
-      );
-    });
+      _log.info('uploadAvatar: DB updated with cache-busted URL');
+
+      state = AsyncData(current.copyWith(
+        profile: current.profile.copyWith(avatarUrl: bustedUrl),
+      ));
+      _log.info('uploadAvatar: success');
+    } catch (e, st) {
+      _log.error('uploadAvatar: failed', e, st);
+      state = AsyncError(e.toAppError(), st);
+      rethrow;
+    }
   }
 }
 

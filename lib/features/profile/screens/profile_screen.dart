@@ -59,11 +59,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       final result = await FilePicker.pickFiles(
         type: FileType.image, allowMultiple: false, withData: true,
       );
-      if (result == null || result.files.isEmpty) return;
+      if (result == null || result.files.isEmpty) {
+        _log.info('_pickAvatar: user cancelled file picker');
+        return;
+      }
 
       final file = result.files.first;
       final bytes = file.bytes;
       if (bytes == null || bytes.isEmpty) {
+        _log.warn('_pickAvatar: file has no bytes');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(l10n.imageReadError)),
@@ -71,9 +75,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         }
         return;
       }
+      _log.info('_pickAvatar: selected file=${file.name} size=${bytes.length}B');
       await ref.read(profileProvider.notifier).uploadAvatar(file.name, bytes);
     } catch (e, stack) {
-      _log.error('Avatar picker error', e, stack);
+      _log.error('_pickAvatar: error', e, stack);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.avatarUploadError(e.toAppError().message))),

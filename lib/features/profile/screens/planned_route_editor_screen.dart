@@ -126,14 +126,25 @@ class _PlannedRouteEditorScreenState
 
   void _addPoint(LatLng latLng) {
     setState(() {
-      final label = _points.isEmpty
-          ? 'start'
-          : (_points.last.label == 'end' ? 'end' : 'waypoint');
-      _points.add(RoutePoint(
-        latitude: latLng.latitude,
-        longitude: latLng.longitude,
-        label: label,
-      ));
+      if (_points.isEmpty) {
+        _points.add(RoutePoint(
+          latitude: latLng.latitude,
+          longitude: latLng.longitude,
+          label: 'start',
+        ));
+      } else if (_points.last.label == 'end') {
+        _points.insert(_points.length - 1, RoutePoint(
+          latitude: latLng.latitude,
+          longitude: latLng.longitude,
+          label: 'waypoint',
+        ));
+      } else {
+        _points.add(RoutePoint(
+          latitude: latLng.latitude,
+          longitude: latLng.longitude,
+          label: 'waypoint',
+        ));
+      }
     });
   }
 

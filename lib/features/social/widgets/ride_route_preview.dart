@@ -11,6 +11,7 @@ import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_theme_extension.dart';
 import '../../../core/theme/theme_provider.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../map/providers/map_data_provider.dart';
 
@@ -24,6 +25,7 @@ class RideRoutePreview extends ConsumerStatefulWidget {
 }
 
 class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
+  final _log = AppLogger('RideRoutePreview');
   List<LatLng>? _points;
   bool _loading = true;
   String? _error;
@@ -35,14 +37,21 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
   }
 
   Future<void> _fetchRoute() async {
+    final rideId = widget.rideId;
+    _log.info('_fetchRoute: start rideId=$rideId');
     try {
       final res = await SupabaseConfig.client
           .from(SupabaseSchema.rides)
           .select(SupabaseSchema.colRoute)
-          .eq(SupabaseSchema.colId, widget.rideId)
+          .eq(SupabaseSchema.colId, rideId)
           .single();
 
-      final points = parseLineStringGeography(res[SupabaseSchema.colRoute]);
+      final raw = res[SupabaseSchema.colRoute];
+      _log.info('_fetchRoute: raw type=${raw.runtimeType} rideId=$rideId');
+
+      final points = parseLineStringGeography(raw);
+
+      _log.info('_fetchRoute: parsed ${points.length} points rideId=$rideId');
 
       if (mounted) {
         setState(() {
@@ -50,7 +59,8 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
           _loading = false;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
+      _log.error('_fetchRoute: failed rideId=$rideId', e, st);
       if (mounted) {
         setState(() {
           _error = e.toAppError().message;
