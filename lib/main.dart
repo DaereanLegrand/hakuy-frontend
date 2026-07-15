@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' as foundation;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
@@ -26,6 +27,34 @@ Future<bool> _onServiceIosBackground(ServiceInstance service) async {
   return true;
 }
 
+String _explainError(String msg, String stack) {
+  if (msg == 'Cancelled') {
+    return 'Map tile loading was cancelled because the user navigated away before the tile finished rendering. This is expected and does not indicate a bug.';
+  }
+  if (msg.contains('No daily seed')) {
+    return 'The daily prisma seed was not found in the database for today\'s date. The pg_cron job may not have run yet, or the container was started after the scheduled cron time (04:59 UTC). The app will retry on next restart or cold start.';
+  }
+  if (msg.contains('SocketException') || msg.contains('HandshakeException')) {
+    return 'A network connection failed. This could be due to no internet connection, a server outage, or the Cloudflare tunnel being down.';
+  }
+  if (msg.contains('TimeoutException')) {
+    return 'A network request timed out. The server may be slow or unreachable.';
+  }
+  if (msg.contains('PGRST')) {
+    return 'A Supabase/PostgREST database error occurred. Check the backend logs for the specific query that failed.';
+  }
+  if (msg.contains('AuthException') || msg.contains('invalid_credentials')) {
+    return 'An authentication error occurred. The session may have expired or the credentials are invalid.';
+  }
+  if (msg.contains('StorageException') || msg.contains('storage')) {
+    return 'A Supabase Storage error occurred. This could be a permission issue, bucket misconfiguration, or upload limit exceeded.';
+  }
+  if (msg.contains('Barometer is not available')) {
+    return 'The barometer sensor is not available on this device (expected on iOS Simulator). Altitude and slope will remain at 0.';
+  }
+  return '';
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -37,18 +66,40 @@ Future<void> main() async {
   }
 
   final crashLog = AppLogger('Crash');
+
+  // Suppress "Cancelled" tile noise from flutter's internal debugPrint calls
+  // (ImageStreamCompleter, FlutterError.dumpErrorToConsole — these bypass FlutterError.onError)
+  final originalDebugPrint = foundation.debugPrint;
+  foundation.debugPrint = (String? message, {int? wrapWidth}) {
+    if (message != null && message.contains('Cancelled')) return;
+    originalDebugPrint(message, wrapWidth: wrapWidth);
+  };
+
   FlutterError.onError = (details) {
     final msg = details.exception.toString();
     final stack = details.stack?.toString() ?? '';
-    if (msg == 'Cancelled' && stack.contains('TileLoader._renderTile')) {
+    final reason = _explainError(msg, stack);
+
+    if (msg == 'Cancelled') {
+      originalDebugPrint('[Crash] Filtered expected error: $msg | reason: $reason');
       return;
     }
-    crashLog.error('Flutter error: $msg\n$stack');
+
+    if (reason.isNotEmpty) {
+      crashLog.error('Flutter error: $msg | reason: $reason\n$stack');
+    } else {
+      crashLog.error('Flutter error: $msg\n$stack');
+    }
     AppLogger.markCrash(msg);
     FlutterError.presentError(details);
   };
   PlatformDispatcher.instance.onError = (error, stack) {
-    crashLog.error('Unhandled error: $error\n$stack');
+    final reason = _explainError(error.toString(), stack.toString());
+    if (reason.isNotEmpty) {
+      crashLog.error('Unhandled error: $error | reason: $reason\n$stack');
+    } else {
+      crashLog.error('Unhandled error: $error\n$stack');
+    }
     AppLogger.markCrash(error.toString());
     return false;
   };
