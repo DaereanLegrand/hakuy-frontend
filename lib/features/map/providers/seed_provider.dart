@@ -22,8 +22,8 @@ final dailySeedProvider = FutureProvider<String?>((ref) async {
         .single();
 
     return res['seed'] as String;
-  } catch (e) {
-    _log.error('No daily seed for $dateStr: $e');
+  } catch (e, st) {
+    _log.warn('No daily seed for $dateStr', e, st);
     return null;
   }
 });

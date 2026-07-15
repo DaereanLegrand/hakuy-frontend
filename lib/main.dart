@@ -38,8 +38,13 @@ Future<void> main() async {
 
   final crashLog = AppLogger('Crash');
   FlutterError.onError = (details) {
-    crashLog.error('Flutter error: ${details.exception}\n${details.stack}');
-    AppLogger.markCrash(details.exception.toString());
+    final msg = details.exception.toString();
+    final stack = details.stack?.toString() ?? '';
+    if (msg == 'Cancelled' && stack.contains('TileLoader._renderTile')) {
+      return;
+    }
+    crashLog.error('Flutter error: $msg\n$stack');
+    AppLogger.markCrash(msg);
     FlutterError.presentError(details);
   };
   PlatformDispatcher.instance.onError = (error, stack) {

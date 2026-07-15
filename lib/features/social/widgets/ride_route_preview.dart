@@ -12,6 +12,7 @@ import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_theme_extension.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../shared/services/retry_vector_tile_provider.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../map/providers/map_data_provider.dart';
 
@@ -96,9 +97,11 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
     final isDark = context.isDark;
     final mapTheme = isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
     final resolvedTheme = mapTheme.copyWith(id: isDark ? 'dark_v4' : 'light_v4');
-    final tileProvider = NetworkVectorTileProvider(
-      urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
-      maximumZoom: 15,
+    final tileProvider = RetryVectorTileProvider(
+      delegate: NetworkVectorTileProvider(
+        urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
+        maximumZoom: 15,
+      ),
     );
 
     return FlutterMap(

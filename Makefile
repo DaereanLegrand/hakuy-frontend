@@ -253,7 +253,8 @@ clean:
 
 # ── Supabase (Docker Compose) ────────────────────────────────────────────────
 supabase-start:
-	cd supabase && SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d --wait
+	cd supabase && SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d --wait && \
+	docker compose exec -T db psql -U postgres -c "SELECT public.update_daily_prisma_seed();" -q
 
 supabase-stop:
 	cd supabase && docker compose down

@@ -37,6 +37,7 @@ import '../painters/trail_painter.dart';
 import '../providers/map_data_provider.dart';
 import '../providers/seed_provider.dart';
 import '../../../shared/services/location_permission_service.dart';
+import '../../../shared/services/retry_vector_tile_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/juega_alert_dialog.dart';
 import '../../../shared/widgets/juega_bottom_sheet.dart';
@@ -565,9 +566,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
     final mapTheme = isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
     final resolvedTheme = mapTheme.copyWith(id: isDark ? 'dark_v4' : 'light_v4');
-    final tileProvider = NetworkVectorTileProvider(
-      urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
-      maximumZoom: 15,
+    final tileProvider = RetryVectorTileProvider(
+      delegate: NetworkVectorTileProvider(
+        urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
+        maximumZoom: 15,
+      ),
     );
 
     final mapCenter = realUserLatLng ?? const LatLng(AppConstants.defaultLatitude, AppConstants.defaultLongitude);
