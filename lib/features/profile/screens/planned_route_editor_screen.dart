@@ -350,23 +350,53 @@ class _PlannedRouteEditorScreenState
                       },
                       itemBuilder: (context, index) {
                         final speed = index + 1;
-                        final isSelected = speed == localSpeed;
+                        final distance = (speed - localSpeed).abs();
+
+                        double opacity;
+                        double fontSize;
+                        FontWeight fontWeight;
+                        if (distance == 0) {
+                          opacity = 1.0;
+                          fontSize = 24;
+                          fontWeight = FontWeight.bold;
+                        } else if (distance == 1) {
+                          opacity = 0.8;
+                          fontSize = 19;
+                          fontWeight = FontWeight.w600;
+                        } else if (distance == 2) {
+                          opacity = 0.6;
+                          fontSize = 17;
+                          fontWeight = FontWeight.normal;
+                        } else {
+                          opacity = 0.3;
+                          fontSize = 15;
+                          fontWeight = FontWeight.normal;
+                        }
+
                         return AnimatedContainer(
                           duration: const Duration(milliseconds: 150),
                           margin: const EdgeInsets.symmetric(horizontal: 2),
                           alignment: Alignment.center,
-                          decoration: isSelected
-                              ? BoxDecoration(
-                                  color: colors.accent.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(10),
-                                )
-                              : null,
                           child: Text(
                             '$speed',
                             style: TextStyle(
-                              fontSize: isSelected ? 24 : 17,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                              color: isSelected ? colors.primary : colors.textMuted,
+                              fontSize: fontSize,
+                              fontWeight: fontWeight,
+                              color: colors.primary.withValues(alpha: opacity),
+                              shadows: distance == 0
+                                  ? [
+                                      const Shadow(
+                                        color: JuegaColors.error,
+                                        blurRadius: 28,
+                                        offset: Offset.zero,
+                                      ),
+                                      const Shadow(
+                                        color: JuegaColors.error,
+                                        blurRadius: 56,
+                                        offset: Offset.zero,
+                                      ),
+                                    ]
+                                  : null,
                             ),
                           ),
                         );
