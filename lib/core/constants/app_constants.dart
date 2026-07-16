@@ -5,6 +5,7 @@ class AppConstants {
 
   // [CONST-001] App identity
   static const String appName = 'Juega!';
+  static const String appVersion = '1.1.1+4';
   // Tagline is now in l10n (app_localizations) — see appTagline in arb
   static const String appLocale = 'es_PE';
 

@@ -41,7 +41,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
         _content = '${l10n.noLogs}\n';
       }
     } catch (e) {
-      _content = 'Error al leer el registro: $e';
+      _content = l10n.errorReadingLog('$e');
     }
     if (mounted) setState(() => _loading = false);
   }

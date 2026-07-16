@@ -12,6 +12,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import 'debug_log_screen.dart';
@@ -168,7 +169,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 40),
 
               Center(
-                child: Text(l10n.versionFooter,
+                child: Text(l10n.versionFooter(AppConstants.appVersion),
                     style: AppTypography.bodySmall(colors.textMuted)),
               ).animate(delay: 200.ms).fadeIn(),
 

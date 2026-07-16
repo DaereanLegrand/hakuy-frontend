@@ -1,0 +1,1505 @@
+{
+  "@@locale": "fr",
+  "@@context": "Juega! — Français",
+  "appName": "Juega!",
+  "@appName": {
+    "description": "Application name"
+  },
+  "appTagline": "Brûle ta trace.",
+  "@appTagline": {
+    "description": "App tagline shown on splash screen"
+  },
+  "serviceNotificationTitle": "Juega",
+  "@serviceNotificationTitle": {
+    "description": "Foreground service notification title"
+  },
+  "serviceNotificationContent": "Enregistrement de ta route...",
+  "@serviceNotificationContent": {
+    "description": "Foreground service notification content while tracking"
+  },
+  "welcomeBack": "Bon retour.",
+  "@welcomeBack": {
+    "description": "Login screen greeting in login mode"
+  },
+  "createAccount": "Crée ton compte.",
+  "@createAccount": {
+    "description": "Login screen subtitle in signup mode"
+  },
+  "emailLabel": "E-mail",
+  "@emailLabel": {
+    "description": "Email field label"
+  },
+  "emailInvalid": "E-mail invalide",
+  "@emailInvalid": {
+    "description": "Email validation error"
+  },
+  "passwordLabel": "Mot de passe",
+  "@passwordLabel": {
+    "description": "Password field label"
+  },
+  "passwordMinLength": "6 caractères minimum",
+  "@passwordMinLength": {
+    "description": "Password minimum length validation error"
+  },
+  "confirmPasswordLabel": "Répète le mot de passe",
+  "@confirmPasswordLabel": {
+    "description": "Password confirmation field label"
+  },
+  "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",
+  "@passwordsDoNotMatch": {
+    "description": "Password mismatch validation error"
+  },
+  "rateLimitError": "Tu as tenté de t''inscrire récemment. Réessaie dans quelques minutes.",
+  "@rateLimitError": {
+    "description": "Rate limit error on signup"
+  },
+  "invalidCredentials": "Identifiants invalides.",
+  "@invalidCredentials": {
+    "description": "Invalid credentials error on login"
+  },
+  "signIn": "Se connecter",
+  "@signIn": {
+    "description": "Submit button in login mode"
+  },
+  "signUp": "S''inscrire",
+  "@signUp": {
+    "description": "Submit button in signup mode"
+  },
+  "toggleSignUp": "Pas de compte ? Inscris-toi",
+  "@toggleSignUp": {
+    "description": "Toggle text to switch to signup mode"
+  },
+  "toggleSignIn": "Déjà un compte ? Connecte-toi",
+  "@toggleSignIn": {
+    "description": "Toggle text to switch to login mode"
+  },
+  "orDivider": "ou",
+  "@orDivider": {
+    "description": "Divider text between email form and social buttons"
+  },
+  "continueWithGoogle": "Continuer avec Google",
+  "@continueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+  "continueWithApple": "Continuer avec Apple",
+  "@continueWithApple": {
+    "description": "Apple sign-in button"
+  },
+  "verifyEmailTitle": "Vérifie ton e-mail",
+  "@verifyEmailTitle": {
+    "description": "OTP verification screen title"
+  },
+  "otpSentMessage": "Nous avons envoyé un code à 6 chiffres à",
+  "@otpSentMessage": {
+    "description": "OTP sent message — email appended after this"
+  },
+  "otpExpiresIn": "Le code expire dans 1 heure",
+  "@otpExpiresIn": {
+    "description": "OTP expiration note"
+  },
+  "verify": "Vérifier",
+  "@verify": {
+    "description": "Verify OTP button"
+  },
+  "resendCode": "Renvoyer le code",
+  "@resendCode": {
+    "description": "Resend OTP button"
+  },
+  "backToLogin": "Retour à la connexion",
+  "@backToLogin": {
+    "description": "Back to login button on OTP screen"
+  },
+  "otpRequired": "Entre le code à 6 chiffres",
+  "@otpRequired": {
+    "description": "Validation error when OTP is not 6 digits"
+  },
+  "otpIncorrect": "Code incorrect.",
+  "@otpIncorrect": {
+    "description": "Error shown when OTP is wrong"
+  },
+  "otpResent": "Nouveau code envoyé à ton e-mail",
+  "@otpResent": {
+    "description": "Snackbar after successful resend"
+  },
+  "otpResendLimit": "Limite de renvoi atteinte.\nAttends {cooldown} et réessaie.",
+  "@otpResendLimit": {
+    "description": "Warning when resend cooldown is active",
+    "placeholders": {
+      "cooldown": {
+        "type": "String"
+      }
+    }
+  },
+  "otpTooManyAttempts": "Trop de tentatives. Réessaie dans {time}.",
+  "@otpTooManyAttempts": {
+    "description": "Warning when blocked due to too many wrong attempts",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "otpAttemptsRemaining": "{count} tentative restante",
+  "@otpAttemptsRemaining": {
+    "description": "Remaining OTP attempts — {count} is the number, singular assumed",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingStep1Title": "Quelle est ton activité principale ?",
+  "@onboardingStep1Title": {
+    "description": "Onboarding step 1 title — activity type"
+  },
+  "onboardingStep1Desc": "Ton activité principale nous aide à personnaliser ton expérience.",
+  "@onboardingStep1Desc": {
+    "description": "Onboarding step 1 description"
+  },
+  "activityCyclist": "Cycliste",
+  "@activityCyclist": {
+    "description": "Activity type option — cyclist"
+  },
+  "activityRunner": "Coureur",
+  "@activityRunner": {
+    "description": "Activity type option — runner"
+  },
+  "activityBoth": "Les deux",
+  "@activityBoth": {
+    "description": "Activity type option — both"
+  },
+  "onboardingStep2Title": "Quel est ton style visuel ?",
+  "@onboardingStep2Title": {
+    "description": "Onboarding step 2 title — theme preference"
+  },
+  "onboardingStep2Desc": "Tu peux le changer à tout moment dans les paramètres.",
+  "@onboardingStep2Desc": {
+    "description": "Onboarding step 2 description"
+  },
+  "themeAuto": "Auto (jour/nuit)",
+  "@themeAuto": {
+    "description": "Theme option — auto"
+  },
+  "themeLight": "Classique (clair)",
+  "@themeLight": {
+    "description": "Theme option — light mode"
+  },
+  "themeDark": "Sombre (Dracula)",
+  "@themeDark": {
+    "description": "Theme option — dark mode"
+  },
+  "onboardingStep3Title": "Veux-tu que tes routes soient publiques ?",
+  "@onboardingStep3Title": {
+    "description": "Onboarding step 3 title — privacy default"
+  },
+  "onboardingStep3Desc": "Tu es invisible par défaut. Toi seul vois tes trails.",
+  "@onboardingStep3Desc": {
+    "description": "Onboarding step 3 description"
+  },
+  "privacyAlwaysPrivate": "Toujours privé",
+  "@privacyAlwaysPrivate": {
+    "description": "Privacy option — always private"
+  },
+  "privacyAskEveryTime": "Demander à chaque fois",
+  "@privacyAskEveryTime": {
+    "description": "Privacy option — ask every time"
+  },
+  "privacyPublicByDefault": "Public par défaut",
+  "@privacyPublicByDefault": {
+    "description": "Privacy option — public by default"
+  },
+  "onboardingStep4Title": "À quel point masquer tes temps ?",
+  "@onboardingStep4Title": {
+    "description": "Onboarding step 4 title — time obfuscation"
+  },
+  "onboardingStep4Desc": "Protège ta vie privée en affichant des temps approximatifs.",
+  "@onboardingStep4Desc": {
+    "description": "Onboarding step 4 description"
+  },
+  "obfuscation15min": "±15 minutes",
+  "@obfuscation15min": {
+    "description": "Time obfuscation option — 15 minutes"
+  },
+  "obfuscation30min": "±30 minutes",
+  "@obfuscation30min": {
+    "description": "Time obfuscation option — 30 minutes"
+  },
+  "obfuscation1hour": "±1 heure",
+  "@obfuscation1hour": {
+    "description": "Time obfuscation option — 1 hour"
+  },
+  "next": "Suivant",
+  "@next": {
+    "description": "Next button on onboarding"
+  },
+  "startPlaying": "Commencer à Jouer !",
+  "@startPlaying": {
+    "description": "Finish button on last onboarding step"
+  },
+  "onboardingSaveError": "Impossible de sauvegarder ton profil. Réessaie.",
+  "@onboardingSaveError": {
+    "description": "Error shown when onboarding profile update fails"
+  },
+  "settingsTitle": "Paramètres",
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
+  "sectionVisual": "Visuel",
+  "@sectionVisual": {
+    "description": "Settings section — visual"
+  },
+  "themeSetting": "Thème",
+  "@themeSetting": {
+    "description": "Theme setting label"
+  },
+  "themeAutoShort": "Auto",
+  "@themeAutoShort": {
+    "description": "Theme value — auto (for settings screen)"
+  },
+  "themeLightShort": "Toujours Classique",
+  "@themeLightShort": {
+    "description": "Theme preference label for light mode (settings)"
+  },
+  "themeDarkShort": "Toujours Sombre",
+  "@themeDarkShort": {
+    "description": "Theme preference label for dark mode (settings)"
+  },
+  "sectionPrivacy": "Confidentialité",
+  "@sectionPrivacy": {
+    "description": "Settings section — privacy"
+  },
+  "publicRoutesDefault": "Routes publiques par défaut",
+  "@publicRoutesDefault": {
+    "description": "Public routes default setting label"
+  },
+  "disabled": "Désactivé",
+  "@disabled": {
+    "description": "Disabled state value"
+  },
+  "timeObfuscation": "Masquer les temps",
+  "@timeObfuscation": {
+    "description": "Time obfuscation setting label"
+  },
+  "timeObfuscationValue": "±30 min",
+  "@timeObfuscationValue": {
+    "description": "Time obfuscation display value"
+  },
+  "privacyZones": "Zones de confidentialité",
+  "@privacyZones": {
+    "description": "Privacy zones setting label"
+  },
+  "manage": "Gérer",
+  "@manage": {
+    "description": "Manage button label"
+  },
+  "sectionAccount": "Compte",
+  "@sectionAccount": {
+    "description": "Settings section — account"
+  },
+  "team": "Équipe",
+  "@team": {
+    "description": "Team setting label"
+  },
+  "noTeam": "Aucune équipe",
+  "@noTeam": {
+    "description": "No team value"
+  },
+  "signOut": "Se déconnecter",
+  "@signOut": {
+    "description": "Sign out button"
+  },
+  "sectionLegal": "Juridique",
+  "@sectionLegal": {
+    "description": "Settings section — legal"
+  },
+  "termsOfUse": "Conditions d''utilisation",
+  "@termsOfUse": {
+    "description": "Terms of use link"
+  },
+  "privacyPolicy": "Politique de confidentialité",
+  "@privacyPolicy": {
+    "description": "Privacy policy link"
+  },
+  "sectionDebug": "Débogage",
+  "@sectionDebug": {
+    "description": "Settings section — debug"
+  },
+  "debugLog": "Journal de débogage",
+  "@debugLog": {
+    "description": "Debug log setting label"
+  },
+  "view": "Voir",
+  "@view": {
+    "description": "View action label"
+  },
+    "versionFooter": "Juega! {version} 🦅",
+    "@versionFooter": {
+      "description": "Version and location footer",
+      "placeholders": {
+        "version": { "type": "String" }
+      }
+    },
+  "profileDefaultName": "Joueur",
+  "@profileDefaultName": {
+    "description": "Default display name fallback"
+  },
+  "activityBike": "Cycliste",
+  "@activityBike": {
+    "description": "Activity type label — bike"
+  },
+  "activityRun": "Coureur",
+  "@activityRun": {
+    "description": "Activity type label — run"
+  },
+  "activityMulti": "Multisport",
+  "@activityMulti": {
+    "description": "Activity type label — both sports"
+  },
+  "statsKmPerMonth": "km / mois",
+  "@statsKmPerMonth": {
+    "description": "Stat card label — monthly distance"
+  },
+  "statsShards": "Shards",
+  "@statsShards": {
+    "description": "Stat card label — prisma shards"
+  },
+  "statsRides": "Sorties",
+  "@statsRides": {
+    "description": "Stat card label — total rides"
+  },
+  "prismaCollection": "Collection de Prismes",
+  "@prismaCollection": {
+    "description": "Section title for prisma gallery"
+  },
+  "prismaProgress": "0 / 24",
+  "@prismaProgress": {
+    "description": "Prisma collection progress text"
+  },
+  "noPrismasYet": "Pas encore de prismes",
+  "@noPrismasYet": {
+    "description": "Empty state — no prismas collected"
+  },
+  "noPrismasHint": "Effectue des sorties pour les découvrir sur la carte.",
+  "@noPrismasHint": {
+    "description": "Empty state hint — how to get prismas"
+  },
+  "plannedRoutes": "Routes planifiées",
+  "@plannedRoutes": {
+    "description": "Section title for planned routes"
+  },
+  "noPlannedRoutes": "Aucune route planifiée",
+  "@noPlannedRoutes": {
+    "description": "Empty state — no planned routes"
+  },
+  "noPlannedRoutesHint": "Planifie tes routes à l''avance\npour les avoir toujours à portée de main.",
+  "@noPlannedRoutesHint": {
+    "description": "Empty state hint — how to create routes"
+  },
+  "recentActivity": "Activité récente",
+  "@recentActivity": {
+    "description": "Section title for recent rides"
+  },
+  "noRecentActivity": "Aucune activité récente",
+  "@noRecentActivity": {
+    "description": "Empty state — no recent rides"
+  },
+  "noRecentActivityHint": "Tes prochaines sorties apparaîtront ici.",
+  "@noRecentActivityHint": {
+    "description": "Empty state hint for recent activity"
+  },
+  "editName": "Modifier le nom",
+  "@editName": {
+    "description": "Edit display name dialog title"
+  },
+  "yourPlayerName": "Ton nom de joueur",
+  "@yourPlayerName": {
+    "description": "Hint text for display name input"
+  },
+  "cancel": "Annuler",
+  "@cancel": {
+    "description": "Cancel button text"
+  },
+  "save": "Enregistrer",
+  "@save": {
+    "description": "Save button text"
+  },
+  "imageReadError": "Impossible de lire l''image.",
+  "@imageReadError": {
+    "description": "Error when avatar image can't be read"
+  },
+  "avatarUploadError": "Erreur lors du changement d''avatar : {error}",
+  "@avatarUploadError": {
+    "description": "Error when avatar upload fails",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteRoute": "Supprimer la route",
+  "@deleteRoute": {
+    "description": "Delete planned route dialog title"
+  },
+  "confirmDeleteRoute": "Supprimer \"{name}\" ?",
+  "@confirmDeleteRoute": {
+    "description": "Delete confirmation — {name} is route name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routeDeleted": "Route supprimée",
+  "@routeDeleted": {
+    "description": "Success snackbar after deleting route"
+  },
+  "routeDeleteError": "Erreur lors de la suppression de la route",
+  "@routeDeleteError": {
+    "description": "Error when route deletion fails"
+  },
+  "profileRank": "{activityLabel} • Rang V",
+  "@profileRank": {
+    "description": "Profile subtitle with activity and rank",
+    "placeholders": {
+      "activityLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "newRoute": "Nouvelle route",
+  "@newRoute": {
+    "description": "Screen title — creating new route"
+  },
+  "editRoute": "Modifier la route",
+  "@editRoute": {
+    "description": "Screen title — editing route"
+  },
+  "routeNeedsStartEnd": "Tu as besoin d''au moins un point de départ et d''arrivée",
+  "@routeNeedsStartEnd": {
+    "description": "Validation error when saving route with insufficient points"
+  },
+  "unnamedRoute": "Route sans nom",
+  "@unnamedRoute": {
+    "description": "Default route name when empty"
+  },
+  "routeSaved": "Route enregistrée",
+  "@routeSaved": {
+    "description": "Success snackbar after saving route"
+  },
+  "routeSaveError": "Erreur lors de l''enregistrement de la route",
+  "@routeSaveError": {
+    "description": "Error when saving route fails"
+  },
+  "saveRoute": "Enregistrer la route",
+  "@saveRoute": {
+    "description": "Save dialog title when creating route"
+  },
+  "routeName": "Nom de la route",
+  "@routeName": {
+    "description": "Hint for route name field"
+  },
+  "descriptionOptional": "Description (facultative)",
+  "@descriptionOptional": {
+    "description": "Hint for description field"
+  },
+  "tapMapToAddPoints": "Appuie sur la carte pour ajouter des points",
+  "@tapMapToAddPoints": {
+    "description": "Instruction title when no points placed"
+  },
+  "routeInstructions": "Premier appui = point de départ\nAppuis suivants = waypoints\nAppuie sur \"Fin\" pour le point d''arrivée",
+  "@routeInstructions": {
+    "description": "Instructions for route editor"
+  },
+  "undo": "Annuler",
+  "@undo": {
+    "description": "Undo button"
+  },
+  "setEnd": "Fin",
+  "@setEnd": {
+    "description": "Set end point button (when not end)"
+  },
+  "endPoint": "Fin",
+  "@endPoint": {
+    "description": "End point marker label"
+  },
+  "editRouteTitle": "Modifier la route",
+  "@editRouteTitle": {
+    "description": "Save dialog title when editing existing route"
+  },
+  "unnamedRide": "Sortie sans nom",
+  "@unnamedRide": {
+    "description": "Default ride name when missing in detail sheet"
+  },
+  "statDistance": "Distance",
+  "@statDistance": {
+    "description": "Stat label — distance"
+  },
+  "statDuration": "Durée",
+  "@statDuration": {
+    "description": "Stat label — duration"
+  },
+  "statAvgSpeed": "Vit. moyenne",
+  "@statAvgSpeed": {
+    "description": "Stat label — average speed"
+  },
+  "statMaxSpeed": "Vit. max",
+  "@statMaxSpeed": {
+    "description": "Stat label — maximum speed"
+  },
+  "statElevation": "Dénivelé",
+  "@statElevation": {
+    "description": "Stat label — elevation gain"
+  },
+  "statBeastMode": "Mode beast",
+  "@statBeastMode": {
+    "description": "Stat label — beast mode"
+  },
+  "yes": "Oui",
+  "@yes": {
+    "description": "Yes (beast mode triggered)"
+  },
+  "no": "Non",
+  "@no": {
+    "description": "No (beast mode not triggered)"
+  },
+  "edit": "Modifier",
+  "@edit": {
+    "description": "Edit button"
+  },
+  "delete": "Supprimer",
+  "@delete": {
+    "description": "Delete button"
+  },
+  "confirmDeleteRide": "Supprimer la sortie ?",
+  "@confirmDeleteRide": {
+    "description": "Delete ride confirmation dialog title"
+  },
+  "deletePermanentWarning": "Elle sera définitivement supprimée.",
+  "@deletePermanentWarning": {
+    "description": "Delete permanent warning text"
+  },
+  "close": "Fermer",
+  "@close": {
+    "description": "Close button"
+  },
+  "retry": "Réessayer",
+  "@retry": {
+    "description": "Retry button"
+  },
+  "rideNotFound": "Sortie introuvable",
+  "@rideNotFound": {
+    "description": "Not found message when ride data is null"
+  },
+  "editRideTitle": "Modifier la sortie",
+  "@editRideTitle": {
+    "description": "Dialog title for editing ride name/description"
+  },
+  "rideName": "Nom",
+  "@rideName": {
+    "description": "Hint for ride name in edit dialog"
+  },
+  "rideDescription": "Description",
+  "@rideDescription": {
+    "description": "Hint for ride description in edit dialog"
+  },
+  "altitude": "ALTITUDE",
+  "@altitude": {
+    "description": "Altitude stat label in tracking HUD"
+  },
+  "speedUnit": "KM/H",
+  "@speedUnit": {
+    "description": "Speed unit label"
+  },
+  "distance": "DISTANCE",
+  "@distance": {
+    "description": "Distance stat label in tracking HUD"
+  },
+  "slope": "PENTE",
+  "@slope": {
+    "description": "Slope stat label in tracking HUD"
+  },
+  "intensity": "INTENSITÉ",
+  "@intensity": {
+    "description": "Intensity stat label in tracking HUD"
+  },
+  "finishing": "TERMINAISON...",
+  "@finishing": {
+    "description": "Stop button text while ride is saving"
+  },
+  "finishRoute": "TERMINER LA SORTIE",
+  "@finishRoute": {
+    "description": "Finish ride button text"
+  },
+  "retryLabel": "RÉESSAYER",
+  "@retryLabel": {
+    "description": "Retry button in caps"
+  },
+  "noRideToShow": "Aucune sortie à afficher",
+  "@noRideToShow": {
+    "description": "Empty state when no ride data"
+  },
+  "goBack": "Retour",
+  "@goBack": {
+    "description": "Go back button"
+  },
+  "rideCompleted": "SORTIE TERMINÉE !",
+  "@rideCompleted": {
+    "description": "Ride summary screen title"
+  },
+  "rideNameOptional": "Nom de la sortie (facultatif)",
+  "@rideNameOptional": {
+    "description": "Hint for ride name field"
+  },
+  "rideDescOptional": "Description (facultative)",
+  "@rideDescOptional": {
+    "description": "Hint for ride description field"
+  },
+  "photos": "Photos",
+  "@photos": {
+    "description": "Photos section title"
+  },
+  "add": "Ajouter",
+  "@add": {
+    "description": "Add photos button"
+  },
+  "uploadingPhotos": "Téléchargement des photos...",
+  "@uploadingPhotos": {
+    "description": "Uploading indicator text"
+  },
+  "publish": "Publier",
+  "@publish": {
+    "description": "Publish ride button (public)"
+  },
+  "saveForMe": "Enregistrer pour moi",
+  "@saveForMe": {
+    "description": "Save ride privately button"
+  },
+  "discard": "Ignorer",
+  "@discard": {
+    "description": "Discard ride button"
+  },
+  "confirmDiscardRide": "Ignorer la sortie ?",
+  "@confirmDiscardRide": {
+    "description": "Discard confirmation dialog title"
+  },
+  "discardWarning": "La sortie sera définitivement supprimée et ne pourra pas être récupérée.",
+  "@discardWarning": {
+    "description": "Discard permanent warning"
+  },
+  "gpsError": "Erreur GPS : {error}",
+  "@gpsError": {
+    "description": "GPS stream error",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingStartError": "Impossible de démarrer le suivi : {error}",
+  "@trackingStartError": {
+    "description": "Error when tracking fails to start",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "ridePublishError": "Impossible de publier la sortie : {error}",
+  "@ridePublishError": {
+    "description": "Error when publishing ride fails",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "rideSaveError": "Impossible d''enregistrer la sortie : {error}",
+  "@rideSaveError": {
+    "description": "Error when saving private ride fails",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyZonesTitle": "Zones de confidentialité",
+  "@privacyZonesTitle": {
+    "description": "Privacy zones screen title"
+  },
+  "locationRequired": "Accès à la localisation requis",
+  "@locationRequired": {
+    "description": "Snackbar when location permission denied"
+  },
+  "locationFetchError": "Impossible d''obtenir la localisation",
+  "@locationFetchError": {
+    "description": "Snackbar when GPS fails"
+  },
+  "defaultZoneName": "Ma zone",
+  "@defaultZoneName": {
+    "description": "Default name for new privacy zone"
+  },
+  "newZoneTitle": "Nouvelle zone de confidentialité",
+  "@newZoneTitle": {
+    "description": "Dialog title for creating zone"
+  },
+  "zoneName": "Nom",
+  "@zoneName": {
+    "description": "Zone name field label"
+  },
+  "radiusMeters": "Rayon (mètres)",
+  "@radiusMeters": {
+    "description": "Zone radius field label"
+  },
+  "meterSuffix": "m",
+  "@meterSuffix": {
+    "description": "Meter abbreviation"
+  },
+  "zoneCreated": "Zone de confidentialité créée",
+  "@zoneCreated": {
+    "description": "Success snackbar after creating zone"
+  },
+  "zoneCreateError": "Erreur lors de la création de la zone",
+  "@zoneCreateError": {
+    "description": "Error when zone creation fails"
+  },
+  "noZones": "Aucune zone de confidentialité",
+  "@noZones": {
+    "description": "Empty state title for privacy zones"
+  },
+  "noZonesHint": "Ajoute des zones autour de chez toi, du travail\nou de tout lieu sensible pour masquer\ntes routes de la carte publique.",
+  "@noZonesHint": {
+    "description": "Empty state description for privacy zones"
+  },
+  "addZone": "Ajouter une zone",
+  "@addZone": {
+    "description": "Floating action button"
+  },
+  "deleteZone": "Supprimer la zone",
+  "@deleteZone": {
+    "description": "Delete zone confirmation dialog title"
+  },
+  "confirmDeleteZone": "Supprimer \"{name}\" ?\nLes segments de route dans cette zone redeviendront visibles sur la carte publique.",
+  "@confirmDeleteZone": {
+    "description": "Delete zone confirmation — {name} is zone name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "zoneDeleted": "Zone supprimée",
+  "@zoneDeleted": {
+    "description": "Success snackbar after deleting zone"
+  },
+  "zoneDeleteError": "Erreur lors de la suppression de la zone",
+  "@zoneDeleteError": {
+    "description": "Error when zone deletion fails"
+  },
+  "noLogs": "Aucun journal pour le moment.",
+  "@noLogs": {
+    "description": "Empty state for debug log"
+  },
+  "logCopied": "Journal copié dans le presse-papiers",
+  "@logCopied": {
+    "description": "Snackbar after copying log"
+  },
+  "logExportError": "Erreur d''exportation : {error}",
+  "@logExportError": {
+    "description": "Export error",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "clearLog": "Effacer le journal",
+  "@clearLog": {
+    "description": "Clear log dialog title"
+  },
+  "confirmClearLog": "Supprimer tout l''historique de débogage ?",
+  "@confirmClearLog": {
+    "description": "Clear log confirmation text"
+  },
+  "logCleared": "Journal effacé.",
+  "@logCleared": {
+    "description": "Text shown after log cleared"
+  },
+  "logClearError": "Erreur d''effacement : {error}",
+  "@logClearError": {
+    "description": "Error when clearing log fails",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "debugLogTitle": "Journal de débogage",
+  "@debugLogTitle": {
+    "description": "Debug log screen title"
+  },
+  "exportLog": "Exporter",
+  "@exportLog": {
+    "description": "Export button tooltip"
+  },
+  "clear": "Effacer",
+  "@clear": {
+    "description": "Clear button tooltip"
+  },
+  "eulaTitle": "Conditions d''Utilisation",
+  "@eulaTitle": {
+    "description": "EULA screen title"
+  },
+  "eulaLoadError": "Impossible de charger les conditions d''utilisation.",
+  "@eulaLoadError": {
+    "description": "Error when EULA fails to load"
+  },
+  "privacyPolicyTitle": "Politique de Confidentialité",
+  "@privacyPolicyTitle": {
+    "description": "Privacy policy screen title"
+  },
+  "privacyPolicyLoadError": "Impossible de charger la politique de confidentialité.",
+  "@privacyPolicyLoadError": {
+    "description": "Error when privacy policy fails to load"
+  },
+  "feedTitle": "Juega!",
+  "@feedTitle": {
+    "description": "Feed screen header title"
+  },
+  "feedSubtitle": "Activité de la communauté",
+  "@feedSubtitle": {
+    "description": "Feed screen subtitle"
+  },
+  "tabFeed": "Feed",
+  "@tabFeed": {
+    "description": "Feed tab label"
+  },
+  "tabFriends": "Amis",
+  "@tabFriends": {
+    "description": "Friends tab label"
+  },
+  "tabGroups": "Équipes",
+  "@tabGroups": {
+    "description": "Groups tab label"
+  },
+  "noActivity": "Aucune activité pour le moment",
+  "@noActivity": {
+    "description": "Empty state for feed"
+  },
+  "feedError": "Erreur : {error}",
+  "@feedError": {
+    "description": "Feed error state",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "anonymous": "Anonyme",
+  "@anonymous": {
+    "description": "Fallback display name"
+  },
+  "timeAgoDays": "Il y a {d} j",
+  "@timeAgoDays": {
+    "description": "Time ago format — days",
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "timeAgoHours": "Il y a {h} h",
+  "@timeAgoHours": {
+    "description": "Time ago format — hours",
+    "placeholders": {
+      "h": {
+        "type": "String"
+      }
+    }
+  },
+  "timeAgoMinutes": "Il y a {m} min",
+  "@timeAgoMinutes": {
+    "description": "Time ago format — minutes",
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "timeAgoNow": "À l''instant",
+  "@timeAgoNow": {
+    "description": "Time ago format — just now"
+  },
+  "viewPrisma": "Voir le Prisme",
+  "@viewPrisma": {
+    "description": "Button on prisma earned feed item"
+  },
+  "search": "Rechercher",
+  "@search": {
+    "description": "Action tile — search users"
+  },
+  "requests": "Demandes",
+  "@requests": {
+    "description": "Action tile — friend requests"
+  },
+  "blocked": "Bloqués",
+  "@blocked": {
+    "description": "Action tile — blocked users"
+  },
+  "noFriends": "Pas encore d''amis",
+  "@noFriends": {
+    "description": "Empty state for friends list"
+  },
+  "noFriendsHint": "Cherche par nom d''utilisateur et envoie une demande",
+  "@noFriendsHint": {
+    "description": "Hint to find friends"
+  },
+  "user": "Utilisateur",
+  "@user": {
+    "description": "Default user display name fallback"
+  },
+  "removeFriend": "Supprimer l''ami",
+  "@removeFriend": {
+    "description": "Remove friend action"
+  },
+  "noGroups": "Tu n''es encore dans aucune équipe.",
+  "@noGroups": {
+    "description": "Empty state for groups"
+  },
+  "noGroupsHint": "Crée ou rejoins une équipe et jouez ensemble.",
+  "@noGroupsHint": {
+    "description": "Hint to create/join group"
+  },
+  "createTeam": "Créer une équipe",
+  "@createTeam": {
+    "description": "Create team button"
+  },
+  "roleAdmin": "Admin",
+  "@roleAdmin": {
+    "description": "Group admin role label"
+  },
+  "roleCoAdmin": "Co-Admin",
+  "@roleCoAdmin": {
+    "description": "Co-admin role label"
+  },
+  "roleMember": "Membre",
+  "@roleMember": {
+    "description": "Member role label (English in current codebase)"
+  },
+  "searchFriends": "Chercher des amis",
+  "@searchFriends": {
+    "description": "Search screen title"
+  },
+  "searchHint": "Entre le nom d''utilisateur...",
+  "@searchHint": {
+    "description": "Search field hint"
+  },
+  "noUsersFound": "Aucun utilisateur trouvé",
+  "@noUsersFound": {
+    "description": "Empty search results"
+  },
+  "addFriend": "Ajouter",
+  "@addFriend": {
+    "description": "Send friend request button"
+  },
+  "pendingStatus": "En attente",
+  "@pendingStatus": {
+    "description": "Pending friend request status"
+  },
+  "friendsStatus": "Amis",
+  "@friendsStatus": {
+    "description": "Accepted friend status"
+  },
+  "blockedStatus": "Bloqué",
+  "@blockedStatus": {
+    "description": "Blocked user status"
+  },
+  "inviteMembers": "Inviter des membres",
+  "@inviteMembers": {
+    "description": "Invite screen title"
+  },
+  "inviteButton": "Inviter ({count})",
+  "@inviteButton": {
+    "description": "Invite button with selected count",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "requestsTitle": "Demandes",
+  "@requestsTitle": {
+    "description": "Requests screen title"
+  },
+  "tabReceived": "Reçues",
+  "@tabReceived": {
+    "description": "Received friend requests tab"
+  },
+  "tabSent": "Envoyées",
+  "@tabSent": {
+    "description": "Sent friend requests tab"
+  },
+  "tabInvitations": "Invitations",
+  "@tabInvitations": {
+    "description": "Group invitations tab"
+  },
+  "noPendingRequests": "Aucune demande en attente",
+  "@noPendingRequests": {
+    "description": "Empty state for received requests"
+  },
+  "noSentRequests": "Aucune demande envoyée",
+  "@noSentRequests": {
+    "description": "Empty state for sent requests"
+  },
+  "noInvitations": "Aucune invitation",
+  "@noInvitations": {
+    "description": "Empty state for group invites"
+  },
+  "pendingDot": "En attente...",
+  "@pendingDot": {
+    "description": "Pending status label with ellipsis"
+  },
+  "blockedUsersTitle": "Utilisateurs bloqués",
+  "@blockedUsersTitle": {
+    "description": "Blocked users screen title"
+  },
+  "noBlockedUsers": "Aucun utilisateur bloqué",
+  "@noBlockedUsers": {
+    "description": "Empty state for blocked users"
+  },
+  "unblock": "Débloquer",
+  "@unblock": {
+    "description": "Unblock user button"
+  },
+  "alreadyFriends": "Déjà amis",
+  "@alreadyFriends": {
+    "description": "Label when users are already friends"
+  },
+  "blockUser": "Bloquer",
+  "@blockUser": {
+    "description": "Block user action in menu"
+  },
+  "addFriendLabel": "Ajouter un ami",
+  "@addFriendLabel": {
+    "description": "Send friend request on public profile"
+  },
+  "userNotFound": "Utilisateur introuvable",
+  "@userNotFound": {
+    "description": "User not found on public profile"
+  },
+  "confirmLeaveTeam": "Quitter l''équipe ?",
+  "@confirmLeaveTeam": {
+    "description": "Leave team confirmation dialog title"
+  },
+  "confirmLeaveTeamMsg": "Es-tu sûr de vouloir quitter l''équipe {name} ?",
+  "@confirmLeaveTeamMsg": {
+    "description": "Leave team confirmation — {name} is team name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveTeam": "Quitter l''équipe",
+  "@leaveTeam": {
+    "description": "Leave team action"
+  },
+  "leave": "Quitter",
+  "@leave": {
+    "description": "Leave button"
+  },
+  "invitedStatus": "Invité",
+  "@invitedStatus": {
+    "description": "Status for invited group members"
+  },
+  "kickMember": "Expulser",
+  "@kickMember": {
+    "description": "Kick member action"
+  },
+  "demoteToMember": "Rétrograder en membre",
+  "@demoteToMember": {
+    "description": "Demote co-admin to member"
+  },
+  "promoteToCoAdmin": "Promouvoir co-admin",
+  "@promoteToCoAdmin": {
+    "description": "Promote member to co-admin"
+  },
+  "transferAdmin": "Transférer l''admin",
+  "@transferAdmin": {
+    "description": "Transfer admin role action"
+  },
+  "teamName": "Nom de l''équipe",
+  "@teamName": {
+    "description": "Team name field label"
+  },
+  "leaderboardTitle": "Classements",
+  "@leaderboardTitle": {
+    "description": "Leaderboard screen title"
+  },
+  "categorySpeed": "Vitesse",
+  "@categorySpeed": {
+    "description": "Leaderboard speed category"
+  },
+  "categoryDistance": "Distance",
+  "@categoryDistance": {
+    "description": "Leaderboard distance category"
+  },
+  "categoryScore": "Score",
+  "@categoryScore": {
+    "description": "Leaderboard score category"
+  },
+  "noRankings": "Pas encore de classements ce mois-ci",
+  "@noRankings": {
+    "description": "Empty leaderboard state"
+  },
+  "leaderboardError": "Erreur : {error}",
+  "@leaderboardError": {
+    "description": "Leaderboard error state",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "unitSpeed": "km/h",
+  "@unitSpeed": {
+    "description": "Speed unit in leaderboard"
+  },
+  "unitDistance": "km",
+  "@unitDistance": {
+    "description": "Distance unit in leaderboard"
+  },
+  "unitScore": "pts",
+  "@unitScore": {
+    "description": "Score unit in leaderboard"
+  },
+  "monthJanuary": "Janvier",
+  "@monthJanuary": {
+    "description": "Month name"
+  },
+  "monthFebruary": "Février",
+  "@monthFebruary": {
+    "description": "Month name"
+  },
+  "monthMarch": "Mars",
+  "@monthMarch": {
+    "description": "Month name"
+  },
+  "monthApril": "Avril",
+  "@monthApril": {
+    "description": "Month name"
+  },
+  "monthMay": "Mai",
+  "@monthMay": {
+    "description": "Month name"
+  },
+  "monthJune": "Juin",
+  "@monthJune": {
+    "description": "Month name"
+  },
+  "monthJuly": "Juillet",
+  "@monthJuly": {
+    "description": "Month name"
+  },
+  "monthAugust": "Août",
+  "@monthAugust": {
+    "description": "Month name"
+  },
+  "monthSeptember": "Septembre",
+  "@monthSeptember": {
+    "description": "Month name"
+  },
+  "monthOctober": "Octobre",
+  "@monthOctober": {
+    "description": "Month name"
+  },
+  "monthNovember": "Novembre",
+  "@monthNovember": {
+    "description": "Month name"
+  },
+  "monthDecember": "Décembre",
+  "@monthDecember": {
+    "description": "Month name"
+  },
+  "seedErrorTitle": "Erreur",
+  "@seedErrorTitle": {
+    "description": "Dialog title for seed loading error"
+  },
+  "seedErrorMessage": "Impossible de charger les shards. Erreur interne.",
+  "@seedErrorMessage": {
+    "description": "Dialog content for seed error"
+  },
+  "understood": "Compris",
+  "@understood": {
+    "description": "Acknowledge button"
+  },
+  "recoveryPaused": "Sortie en pause",
+  "@recoveryPaused": {
+    "description": "Recovery dialog title — paused ride"
+  },
+  "recoveryInProgress": "Sortie en cours",
+  "@recoveryInProgress": {
+    "description": "Recovery dialog title — in-progress ride"
+  },
+  "recoveryPausedMsg": "Tu as une sortie en pause. Veux-tu continuer ?",
+  "@recoveryPausedMsg": {
+    "description": "Recovery dialog content — paused"
+  },
+  "recoveryInProgressMsg": "Tu as une sortie non terminée. Veux-tu continuer ?",
+  "@recoveryInProgressMsg": {
+    "description": "Recovery dialog content — not finished"
+  },
+  "continueAction": "Continuer",
+  "@continueAction": {
+    "description": "Continue button"
+  },
+  "locationRequiredTitle": "Accès à la localisation requis",
+  "@locationRequiredTitle": {
+    "description": "Dialog title — location denied"
+  },
+  "locationRequiredMsg": "Pour enregistrer des routes, nous avons besoin d''accéder à ta localisation. Va dans Paramètres pour l''activer.",
+  "@locationRequiredMsg": {
+    "description": "Dialog content — location denied"
+  },
+  "openSettings": "Aller dans Paramètres",
+  "@openSettings": {
+    "description": "Open settings button"
+  },
+  "backgroundLocationTitle": "Localisation en arrière-plan",
+  "@backgroundLocationTitle": {
+    "description": "Dialog title — background location"
+  },
+  "backgroundLocationMsg": "Pour enregistrer des routes quand l''app est en arrière-plan, nous avons besoin d''un accès permanent à la localisation. Va dans Paramètres pour le modifier.",
+  "@backgroundLocationMsg": {
+    "description": "Dialog content — background location"
+  },
+  "beastBadge": "⚡ BEAST",
+  "@beastBadge": {
+    "description": "Beast mode badge indicator"
+  },
+  "prismaGold": "Or",
+  "@prismaGold": {
+    "description": "Prisma rarity — gold"
+  },
+  "prismaSilver": "Argent",
+  "@prismaSilver": {
+    "description": "Prisma rarity — silver"
+  },
+  "prismaBronze": "Bronze",
+  "@prismaBronze": {
+    "description": "Prisma rarity — bronze"
+  },
+  "prismaCollected": "Déjà récolté",
+  "@prismaCollected": {
+    "description": "Prisma status — on cooldown/collected"
+  },
+  "prismaAvailable": "Disponible à la récolte",
+  "@prismaAvailable": {
+    "description": "Prisma status — available"
+  },
+  "distanceLabel": "Distance :",
+  "@distanceLabel": {
+    "description": "Distance label in prisma sheet"
+  },
+  "availableIn": "Disponible dans :",
+  "@availableIn": {
+    "description": "Cooldown remaining label"
+  },
+  "pitStopCompetitive": "Pit Stop Compétitif",
+  "@pitStopCompetitive": {
+    "description": "Ranked pit stop label"
+  },
+  "pitStopCasual": "Pit Stop Détente",
+  "@pitStopCasual": {
+    "description": "Casual pit stop label"
+  },
+  "challengeLabel": "Défi :",
+  "@challengeLabel": {
+    "description": "Challenge description label in pit stop sheet"
+  },
+  "radiusLabel": "Rayon : {radius} m",
+  "@radiusLabel": {
+    "description": "Pit stop radius — {radius} is dynamic integer",
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "mapHudTitle": "Juega!",
+  "@mapHudTitle": {
+    "description": "Map screen HUD header"
+  },
+  "rideTitleShort": "Petite",
+  "@rideTitleShort": {
+    "description": "Auto-generated ride title prefix — short ride (<5km)"
+  },
+  "rideTitleMedium": "Sortie",
+  "@rideTitleMedium": {
+    "description": "Auto-generated ride title prefix — medium ride (5-20km)"
+  },
+  "rideTitleLong": "Épique",
+  "@rideTitleLong": {
+    "description": "Auto-generated ride title prefix — long ride (>20km)"
+  },
+  "timeMidnight": "à minuit",
+  "@timeMidnight": {
+    "description": "Time phrase — midnight (00:00-00:59)"
+  },
+  "timeEarlyMorning": "à l''aube",
+  "@timeEarlyMorning": {
+    "description": "Time phrase — early morning (01:00-05:59)"
+  },
+  "timeMorning": "le matin",
+  "@timeMorning": {
+    "description": "Time phrase — morning (06:00-11:59)"
+  },
+  "timeNoon": "à midi",
+  "@timeNoon": {
+    "description": "Time phrase — noon (12:00-13:59)"
+  },
+  "timeAfternoon": "l''après-midi",
+  "@timeAfternoon": {
+    "description": "Time phrase — afternoon (14:00-16:59)"
+  },
+  "timeEvening": "au crépuscule",
+  "@timeEvening": {
+    "description": "Time phrase — evening / sunset (17:00-18:59)"
+  },
+  "timeNight": "le soir",
+  "@timeNight": {
+    "description": "Time phrase — night (19:00-23:59)"
+  },
+  "autoRideTitle": "{distancePrefix} {timePhrase} à {place}",
+  "@autoRideTitle": {
+    "description": "Auto-generated ride title",
+    "placeholders": {
+      "distancePrefix": {
+        "type": "String"
+      },
+      "timePhrase": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "placeEarth": "le monde",
+  "@placeEarth": {
+    "description": "Fallback place name when reverse geocoding fails"
+  },
+  "forgotPassword": "Mot de passe oublié ?",
+  "@forgotPassword": {
+    "description": "Forgot password link on login screen"
+  },
+  "forgotPasswordTitle": "Réinitialiser le mot de passe",
+  "@forgotPasswordTitle": {
+    "description": "Forgot password screen title"
+  },
+  "forgotPasswordMessage": "Entre ton e-mail et nous t''enverrons un lien pour réinitialiser ton mot de passe.",
+  "@forgotPasswordMessage": {
+    "description": "Forgot password screen description"
+  },
+  "sendResetLink": "Envoyer le lien",
+  "@sendResetLink": {
+    "description": "Send reset link button text"
+  },
+  "resetLinkSent": "Nous avons envoyé un lien de récupération à ton e-mail.",
+  "@resetLinkSent": {
+    "description": "Snackbar after reset link email is sent"
+  },
+  "resetPasswordTitle": "Nouveau mot de passe",
+  "@resetPasswordTitle": {
+    "description": "Reset password screen title"
+  },
+  "newPasswordLabel": "Nouveau mot de passe",
+  "@newPasswordLabel": {
+    "description": "New password field label"
+  },
+  "confirmNewPasswordLabel": "Répète le nouveau mot de passe",
+  "@confirmNewPasswordLabel": {
+    "description": "Confirm new password field label"
+  },
+  "passwordUpdated": "Mot de passe mis à jour avec succès.",
+  "@passwordUpdated": {
+    "description": "Snackbar after password is successfully updated"
+  },
+  "updatePassword": "Mettre à jour le mot de passe",
+  "@updatePassword": {
+    "description": "Update password button text"
+  },
+  "passwordResetSuccess": "Ton mot de passe a été mis à jour.",
+  "@passwordResetSuccess": {
+    "description": "Success message after password reset"
+  },
+  "routeDistance": "Distance : {distance} km",
+  "@routeDistance": {
+    "description": "Route distance in save dialog — {distance} is the formatted number",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "estimatedTime": "Temps estimé : {time}",
+  "@estimatedTime": {
+    "description": "Estimated time to complete route — {time} is formatted duration",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "speedLabel": "Vitesse",
+  "@speedLabel": {
+    "description": "Speed label in route save dialog"
+  },
+  "unitKmh": "km/h",
+  "@unitKmh": {
+    "description": "Kilometers per hour unit"
+  },
+  "feedCompletedRoute": "a terminé {distance} km de sortie",
+  "@feedCompletedRoute": {
+    "description": "Feed post text — ride completion",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "feedFoundPrisma": "a trouvé un Prisme {rarity}",
+  "@feedFoundPrisma": {
+    "description": "Feed post text — prisma discovery",
+    "placeholders": {
+      "rarity": { "type": "String" }
+    }
+  },
+  "memberCount": "{count} membres",
+  "@memberCount": {
+    "description": "Group detail — number of members",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "saving": "Enregistrement...",
+  "@saving": {
+    "description": "Loading text while ride is auto-saving"
+  },
+  "errorSavingRide": "Erreur lors de l''enregistrement",
+  "@errorSavingRide": {
+    "description": "Error shown when saving a ride fails"
+  },
+  "ridePublished": "Sortie publiée",
+  "@ridePublished": {
+    "description": "Snackbar when ride is published"
+  },
+  "rideSavedPrivate": "Sortie enregistrée comme privée",
+  "@rideSavedPrivate": {
+    "description": "Snackbar when ride is saved privately"
+  },
+  "errorReadingLog": "Erreur de lecture du journal : {error}",
+  "@errorReadingLog": {
+    "description": "Error when debug log cannot be read",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  }
+}

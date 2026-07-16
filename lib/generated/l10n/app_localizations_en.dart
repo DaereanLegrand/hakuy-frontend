@@ -1,0 +1,1101 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'Juega!';
+
+  @override
+  String get appTagline => 'Burn your trail.';
+
+  @override
+  String get serviceNotificationTitle => 'Juega';
+
+  @override
+  String get serviceNotificationContent => 'Recording your route...';
+
+  @override
+  String get welcomeBack => 'Welcome back.';
+
+  @override
+  String get createAccount => 'Create your account.';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get emailInvalid => 'Invalid email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get passwordMinLength => 'Minimum 6 characters';
+
+  @override
+  String get confirmPasswordLabel => 'Repeat password';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get rateLimitError =>
+      'You recently tried to sign up. Try again in a couple of minutes.';
+
+  @override
+  String get invalidCredentials => 'Invalid credentials.';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signUp => 'Sign up';
+
+  @override
+  String get toggleSignUp => 'No account? Sign up';
+
+  @override
+  String get toggleSignIn => 'Already have an account? Sign in';
+
+  @override
+  String get orDivider => 'or';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get continueWithApple => 'Continue with Apple';
+
+  @override
+  String get verifyEmailTitle => 'Verify your email';
+
+  @override
+  String get otpSentMessage => 'We sent a 6-digit code to';
+
+  @override
+  String get otpExpiresIn => 'Code expires in 1 hour';
+
+  @override
+  String get verify => 'Verify';
+
+  @override
+  String get resendCode => 'Resend code';
+
+  @override
+  String get backToLogin => 'Back to login';
+
+  @override
+  String get otpRequired => 'Enter the 6-digit code';
+
+  @override
+  String get otpIncorrect => 'Incorrect code.';
+
+  @override
+  String get otpResent => 'New code sent to your email';
+
+  @override
+  String otpResendLimit(String cooldown) {
+    return 'Resend limit reached.\nWait $cooldown and try again.';
+  }
+
+  @override
+  String otpTooManyAttempts(String time) {
+    return 'Too many attempts. Try again in $time.';
+  }
+
+  @override
+  String otpAttemptsRemaining(String count) {
+    return '$count attempt remaining';
+  }
+
+  @override
+  String get onboardingStep1Title => 'What\'s your main activity?';
+
+  @override
+  String get onboardingStep1Desc =>
+      'Your main activity helps us personalize your experience.';
+
+  @override
+  String get activityCyclist => 'Cyclist';
+
+  @override
+  String get activityRunner => 'Runner';
+
+  @override
+  String get activityBoth => 'Both';
+
+  @override
+  String get onboardingStep2Title => 'What\'s your visual style?';
+
+  @override
+  String get onboardingStep2Desc => 'You can change it anytime in settings.';
+
+  @override
+  String get themeAuto => 'Auto (day/night)';
+
+  @override
+  String get themeLight => 'Classic (light)';
+
+  @override
+  String get themeDark => 'Dark (Dracula)';
+
+  @override
+  String get onboardingStep3Title => 'Do you want your routes to be public?';
+
+  @override
+  String get onboardingStep3Desc =>
+      'You\'re invisible by default. Only you see your trails.';
+
+  @override
+  String get privacyAlwaysPrivate => 'Always private';
+
+  @override
+  String get privacyAskEveryTime => 'Ask every time';
+
+  @override
+  String get privacyPublicByDefault => 'Public by default';
+
+  @override
+  String get onboardingStep4Title => 'How much to blur your times?';
+
+  @override
+  String get onboardingStep4Desc =>
+      'Protect your privacy by showing approximate times.';
+
+  @override
+  String get obfuscation15min => '±15 minutes';
+
+  @override
+  String get obfuscation30min => '±30 minutes';
+
+  @override
+  String get obfuscation1hour => '±1 hour';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get startPlaying => 'Start Playing!';
+
+  @override
+  String get onboardingSaveError => 'Couldn\'t save your profile. Try again.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get sectionVisual => 'Visual';
+
+  @override
+  String get themeSetting => 'Theme';
+
+  @override
+  String get themeAutoShort => 'Auto';
+
+  @override
+  String get themeLightShort => 'Always Classic';
+
+  @override
+  String get themeDarkShort => 'Always Dark';
+
+  @override
+  String get sectionPrivacy => 'Privacy';
+
+  @override
+  String get publicRoutesDefault => 'Public routes by default';
+
+  @override
+  String get disabled => 'Disabled';
+
+  @override
+  String get timeObfuscation => 'Blur times';
+
+  @override
+  String get timeObfuscationValue => '±30 min';
+
+  @override
+  String get privacyZones => 'Privacy zones';
+
+  @override
+  String get manage => 'Manage';
+
+  @override
+  String get sectionAccount => 'Account';
+
+  @override
+  String get team => 'Team';
+
+  @override
+  String get noTeam => 'No team';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get sectionLegal => 'Legal';
+
+  @override
+  String get termsOfUse => 'Terms of Use';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get sectionDebug => 'Debug';
+
+  @override
+  String get debugLog => 'Debug log';
+
+  @override
+  String get view => 'View';
+
+  @override
+  String versionFooter(String version) {
+    return 'Juega! $version 🦅';
+  }
+
+  @override
+  String get profileDefaultName => 'Player';
+
+  @override
+  String get activityBike => 'Cyclist';
+
+  @override
+  String get activityRun => 'Runner';
+
+  @override
+  String get activityMulti => 'Multisport';
+
+  @override
+  String get statsKmPerMonth => 'km / month';
+
+  @override
+  String get statsShards => 'Shards';
+
+  @override
+  String get statsRides => 'Rides';
+
+  @override
+  String get prismaCollection => 'Prisma Collection';
+
+  @override
+  String get prismaProgress => '0 / 24';
+
+  @override
+  String get noPrismasYet => 'No prismas yet';
+
+  @override
+  String get noPrismasHint => 'Complete rides to discover them on the map.';
+
+  @override
+  String get plannedRoutes => 'Planned routes';
+
+  @override
+  String get noPlannedRoutes => 'No planned routes';
+
+  @override
+  String get noPlannedRoutesHint =>
+      'Plan your routes ahead of time\nto always have them ready.';
+
+  @override
+  String get recentActivity => 'Recent activity';
+
+  @override
+  String get noRecentActivity => 'No recent activity';
+
+  @override
+  String get noRecentActivityHint => 'Your upcoming rides will show up here.';
+
+  @override
+  String get editName => 'Edit name';
+
+  @override
+  String get yourPlayerName => 'Your player name';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get imageReadError => 'Could not read the image.';
+
+  @override
+  String avatarUploadError(String error) {
+    return 'Error changing avatar: $error';
+  }
+
+  @override
+  String get deleteRoute => 'Delete route';
+
+  @override
+  String confirmDeleteRoute(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get routeDeleted => 'Route deleted';
+
+  @override
+  String get routeDeleteError => 'Error deleting route';
+
+  @override
+  String profileRank(String activityLabel) {
+    return '$activityLabel • Rank V';
+  }
+
+  @override
+  String get newRoute => 'New route';
+
+  @override
+  String get editRoute => 'Edit route';
+
+  @override
+  String get routeNeedsStartEnd => 'You need at least a start and end point';
+
+  @override
+  String get unnamedRoute => 'Unnamed route';
+
+  @override
+  String get routeSaved => 'Route saved';
+
+  @override
+  String get routeSaveError => 'Error saving route';
+
+  @override
+  String get saveRoute => 'Save route';
+
+  @override
+  String get routeName => 'Route name';
+
+  @override
+  String get descriptionOptional => 'Description (optional)';
+
+  @override
+  String get tapMapToAddPoints => 'Tap the map to add points';
+
+  @override
+  String get routeInstructions =>
+      'First tap = start point\nNext taps = waypoints\nPress \"Set End\" for the finish point';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get setEnd => 'Set End';
+
+  @override
+  String get endPoint => 'End';
+
+  @override
+  String get editRouteTitle => 'Edit route';
+
+  @override
+  String get unnamedRide => 'Unnamed ride';
+
+  @override
+  String get statDistance => 'Distance';
+
+  @override
+  String get statDuration => 'Duration';
+
+  @override
+  String get statAvgSpeed => 'Avg speed';
+
+  @override
+  String get statMaxSpeed => 'Max speed';
+
+  @override
+  String get statElevation => 'Elevation';
+
+  @override
+  String get statBeastMode => 'Beast mode';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get confirmDeleteRide => 'Delete ride?';
+
+  @override
+  String get deletePermanentWarning => 'It will be permanently deleted.';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get rideNotFound => 'Ride not found';
+
+  @override
+  String get editRideTitle => 'Edit ride';
+
+  @override
+  String get rideName => 'Name';
+
+  @override
+  String get rideDescription => 'Description';
+
+  @override
+  String get altitude => 'ALTITUDE';
+
+  @override
+  String get speedUnit => 'KM/H';
+
+  @override
+  String get distance => 'DISTANCE';
+
+  @override
+  String get slope => 'SLOPE';
+
+  @override
+  String get intensity => 'INTENSITY';
+
+  @override
+  String get finishing => 'FINISHING...';
+
+  @override
+  String get finishRoute => 'FINISH RIDE';
+
+  @override
+  String get retryLabel => 'RETRY';
+
+  @override
+  String get noRideToShow => 'No ride to show';
+
+  @override
+  String get goBack => 'Go back';
+
+  @override
+  String get rideCompleted => 'RIDE COMPLETE!';
+
+  @override
+  String get rideNameOptional => 'Ride name (optional)';
+
+  @override
+  String get rideDescOptional => 'Description (optional)';
+
+  @override
+  String get photos => 'Photos';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get uploadingPhotos => 'Uploading photos...';
+
+  @override
+  String get publish => 'Publish';
+
+  @override
+  String get saveForMe => 'Save for me';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get confirmDiscardRide => 'Discard ride?';
+
+  @override
+  String get discardWarning =>
+      'The ride will be permanently deleted and cannot be recovered.';
+
+  @override
+  String gpsError(String error) {
+    return 'GPS error: $error';
+  }
+
+  @override
+  String trackingStartError(String error) {
+    return 'Could not start tracking: $error';
+  }
+
+  @override
+  String ridePublishError(String error) {
+    return 'Could not publish ride: $error';
+  }
+
+  @override
+  String rideSaveError(String error) {
+    return 'Could not save ride: $error';
+  }
+
+  @override
+  String get privacyZonesTitle => 'Privacy zones';
+
+  @override
+  String get locationRequired => 'Location access required';
+
+  @override
+  String get locationFetchError => 'Could not get location';
+
+  @override
+  String get defaultZoneName => 'My zone';
+
+  @override
+  String get newZoneTitle => 'New privacy zone';
+
+  @override
+  String get zoneName => 'Name';
+
+  @override
+  String get radiusMeters => 'Radius (meters)';
+
+  @override
+  String get meterSuffix => 'm';
+
+  @override
+  String get zoneCreated => 'Privacy zone created';
+
+  @override
+  String get zoneCreateError => 'Error creating zone';
+
+  @override
+  String get noZones => 'No privacy zones';
+
+  @override
+  String get noZonesHint =>
+      'Add zones around your home, work,\nor any sensitive place to hide\nyour routes from the public map.';
+
+  @override
+  String get addZone => 'Add zone';
+
+  @override
+  String get deleteZone => 'Delete zone';
+
+  @override
+  String confirmDeleteZone(String name) {
+    return 'Delete \"$name\"?\nRoute segments in this zone will become visible on the public map again.';
+  }
+
+  @override
+  String get zoneDeleted => 'Zone deleted';
+
+  @override
+  String get zoneDeleteError => 'Error deleting zone';
+
+  @override
+  String get noLogs => 'No logs yet.';
+
+  @override
+  String get logCopied => 'Log copied to clipboard';
+
+  @override
+  String logExportError(String error) {
+    return 'Export error: $error';
+  }
+
+  @override
+  String get clearLog => 'Clear log';
+
+  @override
+  String get confirmClearLog => 'Delete all debug history?';
+
+  @override
+  String get logCleared => 'Log cleared.';
+
+  @override
+  String logClearError(String error) {
+    return 'Clear error: $error';
+  }
+
+  @override
+  String get debugLogTitle => 'Debug log';
+
+  @override
+  String get exportLog => 'Export';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get eulaTitle => 'Terms of Use';
+
+  @override
+  String get eulaLoadError => 'Could not load terms of use.';
+
+  @override
+  String get privacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String get privacyPolicyLoadError => 'Could not load privacy policy.';
+
+  @override
+  String get feedTitle => 'Juega!';
+
+  @override
+  String get feedSubtitle => 'Community activity';
+
+  @override
+  String get tabFeed => 'Feed';
+
+  @override
+  String get tabFriends => 'Friends';
+
+  @override
+  String get tabGroups => 'Teams';
+
+  @override
+  String get noActivity => 'No activity yet';
+
+  @override
+  String feedError(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String get anonymous => 'Anonymous';
+
+  @override
+  String timeAgoDays(String d) {
+    return '${d}d ago';
+  }
+
+  @override
+  String timeAgoHours(String h) {
+    return '${h}h ago';
+  }
+
+  @override
+  String timeAgoMinutes(String m) {
+    return '${m}m ago';
+  }
+
+  @override
+  String get timeAgoNow => 'Just now';
+
+  @override
+  String get viewPrisma => 'View Prisma';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get requests => 'Requests';
+
+  @override
+  String get blocked => 'Blocked';
+
+  @override
+  String get noFriends => 'No friends yet';
+
+  @override
+  String get noFriendsHint => 'Search by username and send a request';
+
+  @override
+  String get user => 'User';
+
+  @override
+  String get removeFriend => 'Remove friend';
+
+  @override
+  String get noGroups => 'You\'re not in a team yet.';
+
+  @override
+  String get noGroupsHint => 'Create or join a team and play together.';
+
+  @override
+  String get createTeam => 'Create team';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get roleCoAdmin => 'Co-Admin';
+
+  @override
+  String get roleMember => 'Member';
+
+  @override
+  String get searchFriends => 'Search friends';
+
+  @override
+  String get searchHint => 'Enter username...';
+
+  @override
+  String get noUsersFound => 'No users found';
+
+  @override
+  String get addFriend => 'Add';
+
+  @override
+  String get pendingStatus => 'Pending';
+
+  @override
+  String get friendsStatus => 'Friends';
+
+  @override
+  String get blockedStatus => 'Blocked';
+
+  @override
+  String get inviteMembers => 'Invite members';
+
+  @override
+  String inviteButton(String count) {
+    return 'Invite ($count)';
+  }
+
+  @override
+  String get requestsTitle => 'Requests';
+
+  @override
+  String get tabReceived => 'Received';
+
+  @override
+  String get tabSent => 'Sent';
+
+  @override
+  String get tabInvitations => 'Invitations';
+
+  @override
+  String get noPendingRequests => 'No pending requests';
+
+  @override
+  String get noSentRequests => 'No sent requests';
+
+  @override
+  String get noInvitations => 'No invitations';
+
+  @override
+  String get pendingDot => 'Pending...';
+
+  @override
+  String get blockedUsersTitle => 'Blocked users';
+
+  @override
+  String get noBlockedUsers => 'No blocked users';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get alreadyFriends => 'Already friends';
+
+  @override
+  String get blockUser => 'Block';
+
+  @override
+  String get addFriendLabel => 'Add friend';
+
+  @override
+  String get userNotFound => 'User not found';
+
+  @override
+  String get confirmLeaveTeam => 'Leave team?';
+
+  @override
+  String confirmLeaveTeamMsg(String name) {
+    return 'Are you sure you want to leave the team: $name?';
+  }
+
+  @override
+  String get leaveTeam => 'Leave team';
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String get invitedStatus => 'Invited';
+
+  @override
+  String get kickMember => 'Remove';
+
+  @override
+  String get demoteToMember => 'Demote to member';
+
+  @override
+  String get promoteToCoAdmin => 'Promote to co-admin';
+
+  @override
+  String get transferAdmin => 'Transfer admin';
+
+  @override
+  String get teamName => 'Team name';
+
+  @override
+  String get leaderboardTitle => 'Leaderboard';
+
+  @override
+  String get categorySpeed => 'Speed';
+
+  @override
+  String get categoryDistance => 'Distance';
+
+  @override
+  String get categoryScore => 'Score';
+
+  @override
+  String get noRankings => 'No rankings this month yet';
+
+  @override
+  String leaderboardError(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String get unitSpeed => 'km/h';
+
+  @override
+  String get unitDistance => 'km';
+
+  @override
+  String get unitScore => 'pts';
+
+  @override
+  String get monthJanuary => 'January';
+
+  @override
+  String get monthFebruary => 'February';
+
+  @override
+  String get monthMarch => 'March';
+
+  @override
+  String get monthApril => 'April';
+
+  @override
+  String get monthMay => 'May';
+
+  @override
+  String get monthJune => 'June';
+
+  @override
+  String get monthJuly => 'July';
+
+  @override
+  String get monthAugust => 'August';
+
+  @override
+  String get monthSeptember => 'September';
+
+  @override
+  String get monthOctober => 'October';
+
+  @override
+  String get monthNovember => 'November';
+
+  @override
+  String get monthDecember => 'December';
+
+  @override
+  String get seedErrorTitle => 'Error';
+
+  @override
+  String get seedErrorMessage => 'Could not load shards. Internal error.';
+
+  @override
+  String get understood => 'Got it';
+
+  @override
+  String get recoveryPaused => 'Ride paused';
+
+  @override
+  String get recoveryInProgress => 'Ride in progress';
+
+  @override
+  String get recoveryPausedMsg =>
+      'You have a paused ride. Would you like to continue?';
+
+  @override
+  String get recoveryInProgressMsg =>
+      'You have an unfinished ride. Would you like to continue?';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get locationRequiredTitle => 'Location access required';
+
+  @override
+  String get locationRequiredMsg =>
+      'To record routes, we need access to your location. Go to Settings to enable it.';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
+  String get backgroundLocationTitle => 'Background location';
+
+  @override
+  String get backgroundLocationMsg =>
+      'To record routes while the app is in the background, we need location access at all times. Go to Settings to change it.';
+
+  @override
+  String get beastBadge => '⚡ BEAST';
+
+  @override
+  String get prismaGold => 'Gold';
+
+  @override
+  String get prismaSilver => 'Silver';
+
+  @override
+  String get prismaBronze => 'Bronze';
+
+  @override
+  String get prismaCollected => 'Already collected';
+
+  @override
+  String get prismaAvailable => 'Available to collect';
+
+  @override
+  String get distanceLabel => 'Distance:';
+
+  @override
+  String get availableIn => 'Available in:';
+
+  @override
+  String get pitStopCompetitive => 'Competitive Pit Stop';
+
+  @override
+  String get pitStopCasual => 'Casual Pit Stop';
+
+  @override
+  String get challengeLabel => 'Challenge:';
+
+  @override
+  String radiusLabel(String radius) {
+    return 'Radius: $radius m';
+  }
+
+  @override
+  String get mapHudTitle => 'Juega!';
+
+  @override
+  String get rideTitleShort => 'Shortie';
+
+  @override
+  String get rideTitleMedium => 'Ride';
+
+  @override
+  String get rideTitleLong => 'Epic';
+
+  @override
+  String get timeMidnight => 'at midnight';
+
+  @override
+  String get timeEarlyMorning => 'at dawn';
+
+  @override
+  String get timeMorning => 'in the morning';
+
+  @override
+  String get timeNoon => 'at noon';
+
+  @override
+  String get timeAfternoon => 'in the afternoon';
+
+  @override
+  String get timeEvening => 'at dusk';
+
+  @override
+  String get timeNight => 'at night';
+
+  @override
+  String autoRideTitle(String distancePrefix, String timePhrase, String place) {
+    return '$distancePrefix $timePhrase in $place';
+  }
+
+  @override
+  String get placeEarth => 'the world';
+
+  @override
+  String get forgotPassword => 'Forgot your password?';
+
+  @override
+  String get forgotPasswordTitle => 'Reset password';
+
+  @override
+  String get forgotPasswordMessage =>
+      'Enter your email and we\'ll send you a link to reset your password.';
+
+  @override
+  String get sendResetLink => 'Send link';
+
+  @override
+  String get resetLinkSent => 'We\'ve sent a recovery link to your email.';
+
+  @override
+  String get resetPasswordTitle => 'New password';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get confirmNewPasswordLabel => 'Repeat new password';
+
+  @override
+  String get passwordUpdated => 'Password updated successfully.';
+
+  @override
+  String get updatePassword => 'Update password';
+
+  @override
+  String get passwordResetSuccess => 'Your password has been updated.';
+
+  @override
+  String routeDistance(String distance) {
+    return 'Distance: $distance km';
+  }
+
+  @override
+  String estimatedTime(String time) {
+    return 'Estimated time: $time';
+  }
+
+  @override
+  String get speedLabel => 'Speed';
+
+  @override
+  String get unitKmh => 'km/h';
+
+  @override
+  String feedCompletedRoute(String distance) {
+    return 'completed a $distance km ride';
+  }
+
+  @override
+  String feedFoundPrisma(String rarity) {
+    return 'found a $rarity Prisma';
+  }
+
+  @override
+  String memberCount(String count) {
+    return '$count members';
+  }
+
+  @override
+  String get saving => 'Saving...';
+
+  @override
+  String get errorSavingRide => 'Error saving ride';
+
+  @override
+  String get ridePublished => 'Ride published';
+
+  @override
+  String get rideSavedPrivate => 'Ride saved as private';
+
+  @override
+  String errorReadingLog(String error) {
+    return 'Error reading log: $error';
+  }
+}

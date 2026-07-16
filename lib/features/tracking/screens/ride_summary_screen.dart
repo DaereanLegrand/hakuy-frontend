@@ -110,9 +110,10 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
       }
 
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         final msg = privacyDefault == 'public'
-            ? 'Ruta publicada'
-            : 'Ruta guardada como privada';
+            ? l10n.ridePublished
+            : l10n.rideSavedPrivate;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
         context.pop();
       }
@@ -256,7 +257,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
             children: [
               CircularProgressIndicator(color: colors.accent),
               const SizedBox(height: AppSpacing.lg),
-              Text('Guardando...', style: AppTypography.bodyLarge(colors.textMuted)),
+              Text(l10n.saving, style: AppTypography.bodyLarge(colors.textMuted)),
             ],
           ),
         ),
@@ -279,7 +280,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 Icon(Icons.error_outline, size: 48, color: JuegaColors.error),
                 const SizedBox(height: AppSpacing.md),
-                Text('Error al guardar la ruta',
+                Text(l10n.errorSavingRide,
                     style: AppTypography.bodyMedium(colors.textMuted)),
                 const SizedBox(height: AppSpacing.sm),
                 JuegaErrorBanner(message: _autoSaveError!),

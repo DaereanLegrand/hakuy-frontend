@@ -1,0 +1,1750 @@
+{
+  "@@locale": "ru",
+  "@@context": "Juega! — Русский",
+
+  "appName": "Juega!",
+  "@appName": {
+    "description": "Application name"
+  },
+
+  "appTagline": "Сожги свой след.",
+  "@appTagline": {
+    "description": "App tagline shown on splash screen"
+  },
+
+  "serviceNotificationTitle": "Juega",
+  "@serviceNotificationTitle": {
+    "description": "Foreground service notification title"
+  },
+
+  "serviceNotificationContent": "Записываем твой маршрут...",
+  "@serviceNotificationContent": {
+    "description": "Foreground service notification content while tracking"
+  },
+
+  "welcomeBack": "С возвращением.",
+  "@welcomeBack": {
+    "description": "Login screen greeting in login mode"
+  },
+
+  "createAccount": "Создай аккаунт.",
+  "@createAccount": {
+    "description": "Login screen subtitle in signup mode"
+  },
+
+  "emailLabel": "Email",
+  "@emailLabel": {
+    "description": "Email field label"
+  },
+
+  "emailInvalid": "Неверный email",
+  "@emailInvalid": {
+    "description": "Email validation error"
+  },
+
+  "passwordLabel": "Пароль",
+  "@passwordLabel": {
+    "description": "Password field label"
+  },
+
+  "passwordMinLength": "Минимум 6 символов",
+  "@passwordMinLength": {
+    "description": "Password minimum length validation error"
+  },
+
+  "confirmPasswordLabel": "Повтори пароль",
+  "@confirmPasswordLabel": {
+    "description": "Password confirmation field label"
+  },
+
+  "passwordsDoNotMatch": "Пароли не совпадают",
+  "@passwordsDoNotMatch": {
+    "description": "Password mismatch validation error"
+  },
+
+  "rateLimitError": "Ты недавно пытался зарегистрироваться. Попробуй через пару минут.",
+  "@rateLimitError": {
+    "description": "Rate limit error on signup"
+  },
+
+  "invalidCredentials": "Неверные данные для входа.",
+  "@invalidCredentials": {
+    "description": "Invalid credentials error on login"
+  },
+
+  "signIn": "Войти",
+  "@signIn": {
+    "description": "Submit button in login mode"
+  },
+
+  "signUp": "Зарегистрироваться",
+  "@signUp": {
+    "description": "Submit button in signup mode"
+  },
+
+  "toggleSignUp": "Нет аккаунта? Зарегистрируйся",
+  "@toggleSignUp": {
+    "description": "Toggle text to switch to signup mode"
+  },
+
+  "toggleSignIn": "Уже есть аккаунт? Войти",
+  "@toggleSignIn": {
+    "description": "Toggle text to switch to login mode"
+  },
+
+  "orDivider": "или",
+  "@orDivider": {
+    "description": "Divider text between email form and social buttons"
+  },
+
+  "continueWithGoogle": "Продолжить с Google",
+  "@continueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+
+  "continueWithApple": "Продолжить с Apple",
+  "@continueWithApple": {
+    "description": "Apple sign-in button"
+  },
+
+  "verifyEmailTitle": "Подтверди email",
+  "@verifyEmailTitle": {
+    "description": "OTP verification screen title"
+  },
+
+  "otpSentMessage": "Мы отправили 6-значный код на",
+  "@otpSentMessage": {
+    "description": "OTP sent message — email appended after this"
+  },
+
+  "otpExpiresIn": "Код истекает через 1 час",
+  "@otpExpiresIn": {
+    "description": "OTP expiration note"
+  },
+
+  "verify": "Подтвердить",
+  "@verify": {
+    "description": "Verify OTP button"
+  },
+
+  "resendCode": "Отправить код заново",
+  "@resendCode": {
+    "description": "Resend OTP button"
+  },
+
+  "backToLogin": "Назад ко входу",
+  "@backToLogin": {
+    "description": "Back to login button on OTP screen"
+  },
+
+  "otpRequired": "Введи 6-значный код",
+  "@otpRequired": {
+    "description": "Validation error when OTP is not 6 digits"
+  },
+
+  "otpIncorrect": "Неверный код.",
+  "@otpIncorrect": {
+    "description": "Error shown when OTP is wrong"
+  },
+
+  "otpResent": "Новый код отправлен на твой email",
+  "@otpResent": {
+    "description": "Snackbar after successful resend"
+  },
+
+  "otpResendLimit": "Лимит отправок исчерпан.\nПодожди {cooldown} и попробуй снова.",
+  "@otpResendLimit": {
+    "description": "Warning when resend cooldown is active",
+    "placeholders": {
+      "cooldown": { "type": "String" }
+    }
+  },
+
+  "otpTooManyAttempts": "Слишком много попыток. Попробуй снова через {time}.",
+  "@otpTooManyAttempts": {
+    "description": "Warning when blocked due to too many wrong attempts",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+
+  "otpAttemptsRemaining": "Осталось {count} попытка",
+  "@otpAttemptsRemaining": {
+    "description": "Remaining OTP attempts — {count} is the number, singular assumed",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "onboardingStep1Title": "Какое у тебя основное занятие?",
+  "@onboardingStep1Title": {
+    "description": "Onboarding step 1 title — activity type"
+  },
+
+  "onboardingStep1Desc": "Твоё основное занятие помогает нам персонализировать твой опыт.",
+  "@onboardingStep1Desc": {
+    "description": "Onboarding step 1 description"
+  },
+
+  "activityCyclist": "Велосипедист",
+  "@activityCyclist": {
+    "description": "Activity type option — cyclist"
+  },
+
+  "activityRunner": "Бегун",
+  "@activityRunner": {
+    "description": "Activity type option — runner"
+  },
+
+  "activityBoth": "Оба",
+  "@activityBoth": {
+    "description": "Activity type option — both"
+  },
+
+  "onboardingStep2Title": "Какой у тебя визуальный стиль?",
+  "@onboardingStep2Title": {
+    "description": "Onboarding step 2 title — theme preference"
+  },
+
+  "onboardingStep2Desc": "Ты всегда сможешь изменить это в настройках.",
+  "@onboardingStep2Desc": {
+    "description": "Onboarding step 2 description"
+  },
+
+  "themeAuto": "Авто (день/ночь)",
+  "@themeAuto": {
+    "description": "Theme option — auto"
+  },
+
+  "themeLight": "Классика (светлая)",
+  "@themeLight": {
+    "description": "Theme option — light mode"
+  },
+
+  "themeDark": "Тёмная (Dracula)",
+  "@themeDark": {
+    "description": "Theme option — dark mode"
+  },
+
+  "onboardingStep3Title": "Хочешь, чтобы твои маршруты были публичными?",
+  "@onboardingStep3Title": {
+    "description": "Onboarding step 3 title — privacy default"
+  },
+
+  "onboardingStep3Desc": "По умолчанию ты невидим. Только ты видишь свои trail''ы.",
+  "@onboardingStep3Desc": {
+    "description": "Onboarding step 3 description"
+  },
+
+  "privacyAlwaysPrivate": "Всегда приватно",
+  "@privacyAlwaysPrivate": {
+    "description": "Privacy option — always private"
+  },
+
+  "privacyAskEveryTime": "Спрашивать каждый раз",
+  "@privacyAskEveryTime": {
+    "description": "Privacy option — ask every time"
+  },
+
+  "privacyPublicByDefault": "Публично по умолчанию",
+  "@privacyPublicByDefault": {
+    "description": "Privacy option — public by default"
+  },
+
+  "onboardingStep4Title": "Насколько размывать твоё время?",
+  "@onboardingStep4Title": {
+    "description": "Onboarding step 4 title — time obfuscation"
+  },
+
+  "onboardingStep4Desc": "Защити свою приватность, показывая примерное время.",
+  "@onboardingStep4Desc": {
+    "description": "Onboarding step 4 description"
+  },
+
+  "obfuscation15min": "±15 минут",
+  "@obfuscation15min": {
+    "description": "Time obfuscation option — 15 minutes"
+  },
+
+  "obfuscation30min": "±30 минут",
+  "@obfuscation30min": {
+    "description": "Time obfuscation option — 30 minutes"
+  },
+
+  "obfuscation1hour": "±1 час",
+  "@obfuscation1hour": {
+    "description": "Time obfuscation option — 1 hour"
+  },
+
+  "next": "Далее",
+  "@next": {
+    "description": "Next button on onboarding"
+  },
+
+  "startPlaying": "Начать игру!",
+  "@startPlaying": {
+    "description": "Finish button on last onboarding step"
+  },
+
+  "onboardingSaveError": "Не удалось сохранить профиль. Попробуй снова.",
+  "@onboardingSaveError": {
+    "description": "Error shown when onboarding profile update fails"
+  },
+
+  "settingsTitle": "Настройки",
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
+
+  "sectionVisual": "Оформление",
+  "@sectionVisual": {
+    "description": "Settings section — visual"
+  },
+
+  "themeSetting": "Тема",
+  "@themeSetting": {
+    "description": "Theme setting label"
+  },
+
+  "themeAutoShort": "Авто",
+  "@themeAutoShort": {
+    "description": "Theme value — auto (for settings screen)"
+  },
+
+  "themeLightShort": "Всегда Классика",
+  "@themeLightShort": {
+    "description": "Theme preference label for light mode (settings)"
+  },
+
+  "themeDarkShort": "Всегда Тёмная",
+  "@themeDarkShort": {
+    "description": "Theme preference label for dark mode (settings)"
+  },
+
+  "sectionPrivacy": "Приватность",
+  "@sectionPrivacy": {
+    "description": "Settings section — privacy"
+  },
+
+  "publicRoutesDefault": "Публичные маршруты по умолчанию",
+  "@publicRoutesDefault": {
+    "description": "Public routes default setting label"
+  },
+
+  "disabled": "Отключено",
+  "@disabled": {
+    "description": "Disabled state value"
+  },
+
+  "timeObfuscation": "Размытие времени",
+  "@timeObfuscation": {
+    "description": "Time obfuscation setting label"
+  },
+
+  "timeObfuscationValue": "±30 мин",
+  "@timeObfuscationValue": {
+    "description": "Time obfuscation display value"
+  },
+
+  "privacyZones": "Приватные зоны",
+  "@privacyZones": {
+    "description": "Privacy zones setting label"
+  },
+
+  "manage": "Управлять",
+  "@manage": {
+    "description": "Manage button label"
+  },
+
+  "sectionAccount": "Аккаунт",
+  "@sectionAccount": {
+    "description": "Settings section — account"
+  },
+
+  "team": "Команда",
+  "@team": {
+    "description": "Team setting label"
+  },
+
+  "noTeam": "Нет команды",
+  "@noTeam": {
+    "description": "No team value"
+  },
+
+  "signOut": "Выйти",
+  "@signOut": {
+    "description": "Sign out button"
+  },
+
+  "sectionLegal": "Правовая информация",
+  "@sectionLegal": {
+    "description": "Settings section — legal"
+  },
+
+  "termsOfUse": "Условия использования",
+  "@termsOfUse": {
+    "description": "Terms of use link"
+  },
+
+  "privacyPolicy": "Политика конфиденциальности",
+  "@privacyPolicy": {
+    "description": "Privacy policy link"
+  },
+
+  "sectionDebug": "Отладка",
+  "@sectionDebug": {
+    "description": "Settings section — debug"
+  },
+
+  "debugLog": "Лог отладки",
+  "@debugLog": {
+    "description": "Debug log setting label"
+  },
+
+  "view": "Просмотр",
+  "@view": {
+    "description": "View action label"
+  },
+
+    "versionFooter": "Juega! {version} 🦅",
+    "@versionFooter": {
+      "description": "Version and location footer",
+      "placeholders": {
+        "version": { "type": "String" }
+      }
+    },
+
+  "profileDefaultName": "Игрок",
+  "@profileDefaultName": {
+    "description": "Default display name fallback"
+  },
+
+  "activityBike": "Велосипедист",
+  "@activityBike": {
+    "description": "Activity type label — bike"
+  },
+
+  "activityRun": "Бегун",
+  "@activityRun": {
+    "description": "Activity type label — run"
+  },
+
+  "activityMulti": "Мультиспорт",
+  "@activityMulti": {
+    "description": "Activity type label — both sports"
+  },
+
+  "statsKmPerMonth": "км / месяц",
+  "@statsKmPerMonth": {
+    "description": "Stat card label — monthly distance"
+  },
+
+  "statsShards": "Осколки",
+  "@statsShards": {
+    "description": "Stat card label — prisma shards"
+  },
+
+  "statsRides": "Заезды",
+  "@statsRides": {
+    "description": "Stat card label — total rides"
+  },
+
+  "prismaCollection": "Коллекция Призм",
+  "@prismaCollection": {
+    "description": "Section title for prisma gallery"
+  },
+
+  "prismaProgress": "0 / 24",
+  "@prismaProgress": {
+    "description": "Prisma collection progress text"
+  },
+
+  "noPrismasYet": "Пока нет призм",
+  "@noPrismasYet": {
+    "description": "Empty state — no prismas collected"
+  },
+
+  "noPrismasHint": "Завершай заезды, чтобы находить их на карте.",
+  "@noPrismasHint": {
+    "description": "Empty state hint — how to get prismas"
+  },
+
+  "plannedRoutes": "Запланированные маршруты",
+  "@plannedRoutes": {
+    "description": "Section title for planned routes"
+  },
+
+  "noPlannedRoutes": "Нет запланированных маршрутов",
+  "@noPlannedRoutes": {
+    "description": "Empty state — no planned routes"
+  },
+
+  "noPlannedRoutesHint": "Планируй маршруты заранее,\nчтобы они всегда были под рукой.",
+  "@noPlannedRoutesHint": {
+    "description": "Empty state hint — how to create routes"
+  },
+
+  "recentActivity": "Недавняя активность",
+  "@recentActivity": {
+    "description": "Section title for recent rides"
+  },
+
+  "noRecentActivity": "Нет недавней активности",
+  "@noRecentActivity": {
+    "description": "Empty state — no recent rides"
+  },
+
+  "noRecentActivityHint": "Твои будущие заезды появятся здесь.",
+  "@noRecentActivityHint": {
+    "description": "Empty state hint for recent activity"
+  },
+
+  "editName": "Редактировать имя",
+  "@editName": {
+    "description": "Edit display name dialog title"
+  },
+
+  "yourPlayerName": "Твоё игровое имя",
+  "@yourPlayerName": {
+    "description": "Hint text for display name input"
+  },
+
+  "cancel": "Отмена",
+  "@cancel": {
+    "description": "Cancel button text"
+  },
+
+  "save": "Сохранить",
+  "@save": {
+    "description": "Save button text"
+  },
+
+  "imageReadError": "Не удалось прочитать изображение.",
+  "@imageReadError": {
+    "description": "Error when avatar image can't be read"
+  },
+
+  "avatarUploadError": "Ошибка при смене аватара: {error}",
+  "@avatarUploadError": {
+    "description": "Error when avatar upload fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "deleteRoute": "Удалить маршрут",
+  "@deleteRoute": {
+    "description": "Delete planned route dialog title"
+  },
+
+  "confirmDeleteRoute": "Удалить \"{name}\"?",
+  "@confirmDeleteRoute": {
+    "description": "Delete confirmation — {name} is route name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "routeDeleted": "Маршрут удалён",
+  "@routeDeleted": {
+    "description": "Success snackbar after deleting route"
+  },
+
+  "routeDeleteError": "Ошибка при удалении маршрута",
+  "@routeDeleteError": {
+    "description": "Error when route deletion fails"
+  },
+
+  "profileRank": "{activityLabel} • Ранг V",
+  "@profileRank": {
+    "description": "Profile subtitle with activity and rank",
+    "placeholders": {
+      "activityLabel": { "type": "String" }
+    }
+  },
+
+  "newRoute": "Новый маршрут",
+  "@newRoute": {
+    "description": "Screen title — creating new route"
+  },
+
+  "editRoute": "Редактировать маршрут",
+  "@editRoute": {
+    "description": "Screen title — editing route"
+  },
+
+  "routeNeedsStartEnd": "Нужна хотя бы начальная и конечная точка",
+  "@routeNeedsStartEnd": {
+    "description": "Validation error when saving route with insufficient points"
+  },
+
+  "unnamedRoute": "Маршрут без названия",
+  "@unnamedRoute": {
+    "description": "Default route name when empty"
+  },
+
+  "routeSaved": "Маршрут сохранён",
+  "@routeSaved": {
+    "description": "Success snackbar after saving route"
+  },
+
+  "routeSaveError": "Ошибка при сохранении маршрута",
+  "@routeSaveError": {
+    "description": "Error when saving route fails"
+  },
+
+  "saveRoute": "Сохранить маршрут",
+  "@saveRoute": {
+    "description": "Save dialog title when creating route"
+  },
+
+  "routeName": "Название маршрута",
+  "@routeName": {
+    "description": "Hint for route name field"
+  },
+
+  "descriptionOptional": "Описание (опционально)",
+  "@descriptionOptional": {
+    "description": "Hint for description field"
+  },
+
+  "tapMapToAddPoints": "Нажми на карту, чтобы добавить точки",
+  "@tapMapToAddPoints": {
+    "description": "Instruction title when no points placed"
+  },
+
+  "routeInstructions": "Первый тап = начальная точка\nСледующие тапы = промежуточные точки\nНажми «Завершить» для конечной точки",
+  "@routeInstructions": {
+    "description": "Instructions for route editor"
+  },
+
+  "undo": "Отменить",
+  "@undo": {
+    "description": "Undo button"
+  },
+
+  "setEnd": "Завершить",
+  "@setEnd": {
+    "description": "Set end point button (when not end)"
+  },
+
+  "endPoint": "Конец",
+  "@endPoint": {
+    "description": "End point marker label"
+  },
+
+  "editRouteTitle": "Редактировать маршрут",
+  "@editRouteTitle": {
+    "description": "Save dialog title when editing existing route"
+  },
+
+  "unnamedRide": "Заезд без названия",
+  "@unnamedRide": {
+    "description": "Default ride name when missing in detail sheet"
+  },
+
+  "statDistance": "Дистанция",
+  "@statDistance": {
+    "description": "Stat label — distance"
+  },
+
+  "statDuration": "Длительность",
+  "@statDuration": {
+    "description": "Stat label — duration"
+  },
+
+  "statAvgSpeed": "Ср. скорость",
+  "@statAvgSpeed": {
+    "description": "Stat label — average speed"
+  },
+
+  "statMaxSpeed": "Макс. скорость",
+  "@statMaxSpeed": {
+    "description": "Stat label — maximum speed"
+  },
+
+  "statElevation": "Набор высоты",
+  "@statElevation": {
+    "description": "Stat label — elevation gain"
+  },
+
+  "statBeastMode": "Звериный режим",
+  "@statBeastMode": {
+    "description": "Stat label — beast mode"
+  },
+
+  "yes": "Да",
+  "@yes": {
+    "description": "Yes (beast mode triggered)"
+  },
+
+  "no": "Нет",
+  "@no": {
+    "description": "No (beast mode not triggered)"
+  },
+
+  "edit": "Редактировать",
+  "@edit": {
+    "description": "Edit button"
+  },
+
+  "delete": "Удалить",
+  "@delete": {
+    "description": "Delete button"
+  },
+
+  "confirmDeleteRide": "Удалить заезд?",
+  "@confirmDeleteRide": {
+    "description": "Delete ride confirmation dialog title"
+  },
+
+  "deletePermanentWarning": "Он будет удалён навсегда.",
+  "@deletePermanentWarning": {
+    "description": "Delete permanent warning text"
+  },
+
+  "close": "Закрыть",
+  "@close": {
+    "description": "Close button"
+  },
+
+  "retry": "Повторить",
+  "@retry": {
+    "description": "Retry button"
+  },
+
+  "rideNotFound": "Заезд не найден",
+  "@rideNotFound": {
+    "description": "Not found message when ride data is null"
+  },
+
+  "editRideTitle": "Редактировать заезд",
+  "@editRideTitle": {
+    "description": "Dialog title for editing ride name/description"
+  },
+
+  "rideName": "Название",
+  "@rideName": {
+    "description": "Hint for ride name in edit dialog"
+  },
+
+  "rideDescription": "Описание",
+  "@rideDescription": {
+    "description": "Hint for ride description in edit dialog"
+  },
+
+  "altitude": "ВЫСОТА",
+  "@altitude": {
+    "description": "Altitude stat label in tracking HUD"
+  },
+
+  "speedUnit": "КМ/Ч",
+  "@speedUnit": {
+    "description": "Speed unit label"
+  },
+
+  "distance": "ДИСТАНЦИЯ",
+  "@distance": {
+    "description": "Distance stat label in tracking HUD"
+  },
+
+  "slope": "УКЛОН",
+  "@slope": {
+    "description": "Slope stat label in tracking HUD"
+  },
+
+  "intensity": "ИНТЕНСИВНОСТЬ",
+  "@intensity": {
+    "description": "Intensity stat label in tracking HUD"
+  },
+
+  "finishing": "ЗАВЕРШЕНИЕ...",
+  "@finishing": {
+    "description": "Stop button text while ride is saving"
+  },
+
+  "finishRoute": "ЗАВЕРШИТЬ",
+  "@finishRoute": {
+    "description": "Finish ride button text"
+  },
+
+  "retryLabel": "ПОВТОРИТЬ",
+  "@retryLabel": {
+    "description": "Retry button in caps"
+  },
+
+  "noRideToShow": "Нет заезда для отображения",
+  "@noRideToShow": {
+    "description": "Empty state when no ride data"
+  },
+
+  "goBack": "Назад",
+  "@goBack": {
+    "description": "Go back button"
+  },
+
+  "rideCompleted": "ЗАЕЗД ЗАВЕРШЁН!",
+  "@rideCompleted": {
+    "description": "Ride summary screen title"
+  },
+
+  "rideNameOptional": "Название заезда (опционально)",
+  "@rideNameOptional": {
+    "description": "Hint for ride name field"
+  },
+
+  "rideDescOptional": "Описание (опционально)",
+  "@rideDescOptional": {
+    "description": "Hint for ride description field"
+  },
+
+  "photos": "Фото",
+  "@photos": {
+    "description": "Photos section title"
+  },
+
+  "add": "Добавить",
+  "@add": {
+    "description": "Add photos button"
+  },
+
+  "uploadingPhotos": "Загрузка фото...",
+  "@uploadingPhotos": {
+    "description": "Uploading indicator text"
+  },
+
+  "publish": "Опубликовать",
+  "@publish": {
+    "description": "Publish ride button (public)"
+  },
+
+  "saveForMe": "Сохранить для себя",
+  "@saveForMe": {
+    "description": "Save ride privately button"
+  },
+
+  "discard": "Отбросить",
+  "@discard": {
+    "description": "Discard ride button"
+  },
+
+  "confirmDiscardRide": "Отбросить заезд?",
+  "@confirmDiscardRide": {
+    "description": "Discard confirmation dialog title"
+  },
+
+  "discardWarning": "Заезд будет безвозвратно удалён и его нельзя будет восстановить.",
+  "@discardWarning": {
+    "description": "Discard permanent warning"
+  },
+
+  "gpsError": "Ошибка GPS: {error}",
+  "@gpsError": {
+    "description": "GPS stream error",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "trackingStartError": "Не удалось начать отслеживание: {error}",
+  "@trackingStartError": {
+    "description": "Error when tracking fails to start",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "ridePublishError": "Не удалось опубликовать заезд: {error}",
+  "@ridePublishError": {
+    "description": "Error when publishing ride fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "rideSaveError": "Не удалось сохранить заезд: {error}",
+  "@rideSaveError": {
+    "description": "Error when saving private ride fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "privacyZonesTitle": "Приватные зоны",
+  "@privacyZonesTitle": {
+    "description": "Privacy zones screen title"
+  },
+
+  "locationRequired": "Требуется доступ к местоположению",
+  "@locationRequired": {
+    "description": "Snackbar when location permission denied"
+  },
+
+  "locationFetchError": "Не удалось получить местоположение",
+  "@locationFetchError": {
+    "description": "Snackbar when GPS fails"
+  },
+
+  "defaultZoneName": "Моя зона",
+  "@defaultZoneName": {
+    "description": "Default name for new privacy zone"
+  },
+
+  "newZoneTitle": "Новая приватная зона",
+  "@newZoneTitle": {
+    "description": "Dialog title for creating zone"
+  },
+
+  "zoneName": "Название",
+  "@zoneName": {
+    "description": "Zone name field label"
+  },
+
+  "radiusMeters": "Радиус (метры)",
+  "@radiusMeters": {
+    "description": "Zone radius field label"
+  },
+
+  "meterSuffix": "м",
+  "@meterSuffix": {
+    "description": "Meter abbreviation"
+  },
+
+  "zoneCreated": "Приватная зона создана",
+  "@zoneCreated": {
+    "description": "Success snackbar after creating zone"
+  },
+
+  "zoneCreateError": "Ошибка при создании зоны",
+  "@zoneCreateError": {
+    "description": "Error when zone creation fails"
+  },
+
+  "noZones": "Нет приватных зон",
+  "@noZones": {
+    "description": "Empty state title for privacy zones"
+  },
+
+  "noZonesHint": "Добавь зоны вокруг дома, работы\nили любого чувствительного места,\nчтобы скрыть маршруты с публичной карты.",
+  "@noZonesHint": {
+    "description": "Empty state description for privacy zones"
+  },
+
+  "addZone": "Добавить зону",
+  "@addZone": {
+    "description": "Floating action button"
+  },
+
+  "deleteZone": "Удалить зону",
+  "@deleteZone": {
+    "description": "Delete zone confirmation dialog title"
+  },
+
+  "confirmDeleteZone": "Удалить \"{name}\"?\nСегменты маршрутов в этой зоне снова станут видны на публичной карте.",
+  "@confirmDeleteZone": {
+    "description": "Delete zone confirmation — {name} is zone name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "zoneDeleted": "Зона удалена",
+  "@zoneDeleted": {
+    "description": "Success snackbar after deleting zone"
+  },
+
+  "zoneDeleteError": "Ошибка при удалении зоны",
+  "@zoneDeleteError": {
+    "description": "Error when zone deletion fails"
+  },
+
+  "noLogs": "Пока нет записей в логе.",
+  "@noLogs": {
+    "description": "Empty state for debug log"
+  },
+
+  "logCopied": "Лог скопирован в буфер обмена",
+  "@logCopied": {
+    "description": "Snackbar after copying log"
+  },
+
+  "logExportError": "Ошибка экспорта: {error}",
+  "@logExportError": {
+    "description": "Export error",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "clearLog": "Очистить лог",
+  "@clearLog": {
+    "description": "Clear log dialog title"
+  },
+
+  "confirmClearLog": "Удалить всю историю отладки?",
+  "@confirmClearLog": {
+    "description": "Clear log confirmation text"
+  },
+
+  "logCleared": "Лог очищен.",
+  "@logCleared": {
+    "description": "Text shown after log cleared"
+  },
+
+  "logClearError": "Ошибка очистки: {error}",
+  "@logClearError": {
+    "description": "Error when clearing log fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "debugLogTitle": "Лог отладки",
+  "@debugLogTitle": {
+    "description": "Debug log screen title"
+  },
+
+  "exportLog": "Экспорт",
+  "@exportLog": {
+    "description": "Export button tooltip"
+  },
+
+  "clear": "Очистить",
+  "@clear": {
+    "description": "Clear button tooltip"
+  },
+
+  "eulaTitle": "Условия использования",
+  "@eulaTitle": {
+    "description": "EULA screen title"
+  },
+
+  "eulaLoadError": "Не удалось загрузить условия использования.",
+  "@eulaLoadError": {
+    "description": "Error when EULA fails to load"
+  },
+
+  "privacyPolicyTitle": "Политика конфиденциальности",
+  "@privacyPolicyTitle": {
+    "description": "Privacy policy screen title"
+  },
+
+  "privacyPolicyLoadError": "Не удалось загрузить политику конфиденциальности.",
+  "@privacyPolicyLoadError": {
+    "description": "Error when privacy policy fails to load"
+  },
+
+  "feedTitle": "Juega!",
+  "@feedTitle": {
+    "description": "Feed screen header title"
+  },
+
+  "feedSubtitle": "Активность сообщества",
+  "@feedSubtitle": {
+    "description": "Feed screen subtitle"
+  },
+
+  "tabFeed": "Лента",
+  "@tabFeed": {
+    "description": "Feed tab label"
+  },
+
+  "tabFriends": "Друзья",
+  "@tabFriends": {
+    "description": "Friends tab label"
+  },
+
+  "tabGroups": "Команды",
+  "@tabGroups": {
+    "description": "Groups tab label"
+  },
+
+  "noActivity": "Пока нет активности",
+  "@noActivity": {
+    "description": "Empty state for feed"
+  },
+
+  "feedError": "Ошибка: {error}",
+  "@feedError": {
+    "description": "Feed error state",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "anonymous": "Аноним",
+  "@anonymous": {
+    "description": "Fallback display name"
+  },
+
+  "timeAgoDays": "{d} дн. назад",
+  "@timeAgoDays": {
+    "description": "Time ago format — days",
+    "placeholders": {
+      "d": { "type": "String" }
+    }
+  },
+
+  "timeAgoHours": "{h} ч назад",
+  "@timeAgoHours": {
+    "description": "Time ago format — hours",
+    "placeholders": {
+      "h": { "type": "String" }
+    }
+  },
+
+  "timeAgoMinutes": "{m} мин назад",
+  "@timeAgoMinutes": {
+    "description": "Time ago format — minutes",
+    "placeholders": {
+      "m": { "type": "String" }
+    }
+  },
+
+  "timeAgoNow": "Только что",
+  "@timeAgoNow": {
+    "description": "Time ago format — just now"
+  },
+
+  "viewPrisma": "Посмотреть Призму",
+  "@viewPrisma": {
+    "description": "Button on prisma earned feed item"
+  },
+
+  "search": "Поиск",
+  "@search": {
+    "description": "Action tile — search users"
+  },
+
+  "requests": "Запросы",
+  "@requests": {
+    "description": "Action tile — friend requests"
+  },
+
+  "blocked": "Заблокированные",
+  "@blocked": {
+    "description": "Action tile — blocked users"
+  },
+
+  "noFriends": "Пока нет друзей",
+  "@noFriends": {
+    "description": "Empty state for friends list"
+  },
+
+  "noFriendsHint": "Ищи по имени пользователя и отправляй запрос",
+  "@noFriendsHint": {
+    "description": "Hint to find friends"
+  },
+
+  "user": "Пользователь",
+  "@user": {
+    "description": "Default user display name fallback"
+  },
+
+  "removeFriend": "Удалить из друзей",
+  "@removeFriend": {
+    "description": "Remove friend action"
+  },
+
+  "noGroups": "Ты пока не в команде.",
+  "@noGroups": {
+    "description": "Empty state for groups"
+  },
+
+  "noGroupsHint": "Создай или вступи в команду и играйте вместе.",
+  "@noGroupsHint": {
+    "description": "Hint to create/join group"
+  },
+
+  "createTeam": "Создать команду",
+  "@createTeam": {
+    "description": "Create team button"
+  },
+
+  "roleAdmin": "Админ",
+  "@roleAdmin": {
+    "description": "Group admin role label"
+  },
+
+  "roleCoAdmin": "Ко-админ",
+  "@roleCoAdmin": {
+    "description": "Co-admin role label"
+  },
+
+  "roleMember": "Участник",
+  "@roleMember": {
+    "description": "Member role label (English in current codebase)"
+  },
+
+  "searchFriends": "Поиск друзей",
+  "@searchFriends": {
+    "description": "Search screen title"
+  },
+
+  "searchHint": "Введи имя пользователя...",
+  "@searchHint": {
+    "description": "Search field hint"
+  },
+
+  "noUsersFound": "Пользователи не найдены",
+  "@noUsersFound": {
+    "description": "Empty search results"
+  },
+
+  "addFriend": "Добавить",
+  "@addFriend": {
+    "description": "Send friend request button"
+  },
+
+  "pendingStatus": "Ожидание",
+  "@pendingStatus": {
+    "description": "Pending friend request status"
+  },
+
+  "friendsStatus": "Друзья",
+  "@friendsStatus": {
+    "description": "Accepted friend status"
+  },
+
+  "blockedStatus": "Заблокирован",
+  "@blockedStatus": {
+    "description": "Blocked user status"
+  },
+
+  "inviteMembers": "Пригласить участников",
+  "@inviteMembers": {
+    "description": "Invite screen title"
+  },
+
+  "inviteButton": "Пригласить ({count})",
+  "@inviteButton": {
+    "description": "Invite button with selected count",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "requestsTitle": "Запросы",
+  "@requestsTitle": {
+    "description": "Requests screen title"
+  },
+
+  "tabReceived": "Полученные",
+  "@tabReceived": {
+    "description": "Received friend requests tab"
+  },
+
+  "tabSent": "Отправленные",
+  "@tabSent": {
+    "description": "Sent friend requests tab"
+  },
+
+  "tabInvitations": "Приглашения",
+  "@tabInvitations": {
+    "description": "Group invitations tab"
+  },
+
+  "noPendingRequests": "Нет ожидающих запросов",
+  "@noPendingRequests": {
+    "description": "Empty state for received requests"
+  },
+
+  "noSentRequests": "Нет отправленных запросов",
+  "@noSentRequests": {
+    "description": "Empty state for sent requests"
+  },
+
+  "noInvitations": "Нет приглашений",
+  "@noInvitations": {
+    "description": "Empty state for group invites"
+  },
+
+  "pendingDot": "Ожидание...",
+  "@pendingDot": {
+    "description": "Pending status label with ellipsis"
+  },
+
+  "blockedUsersTitle": "Заблокированные пользователи",
+  "@blockedUsersTitle": {
+    "description": "Blocked users screen title"
+  },
+
+  "noBlockedUsers": "Нет заблокированных пользователей",
+  "@noBlockedUsers": {
+    "description": "Empty state for blocked users"
+  },
+
+  "unblock": "Разблокировать",
+  "@unblock": {
+    "description": "Unblock user button"
+  },
+
+  "alreadyFriends": "Уже друзья",
+  "@alreadyFriends": {
+    "description": "Label when users are already friends"
+  },
+
+  "blockUser": "Заблокировать",
+  "@blockUser": {
+    "description": "Block user action in menu"
+  },
+
+  "addFriendLabel": "Добавить в друзья",
+  "@addFriendLabel": {
+    "description": "Send friend request on public profile"
+  },
+
+  "userNotFound": "Пользователь не найден",
+  "@userNotFound": {
+    "description": "User not found on public profile"
+  },
+
+  "confirmLeaveTeam": "Покинуть команду?",
+  "@confirmLeaveTeam": {
+    "description": "Leave team confirmation dialog title"
+  },
+
+  "confirmLeaveTeamMsg": "Ты уверен, что хочешь покинуть команду: {name}?",
+  "@confirmLeaveTeamMsg": {
+    "description": "Leave team confirmation — {name} is team name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "leaveTeam": "Покинуть команду",
+  "@leaveTeam": {
+    "description": "Leave team action"
+  },
+
+  "leave": "Покинуть",
+  "@leave": {
+    "description": "Leave button"
+  },
+
+  "invitedStatus": "Приглашён",
+  "@invitedStatus": {
+    "description": "Status for invited group members"
+  },
+
+  "kickMember": "Удалить",
+  "@kickMember": {
+    "description": "Kick member action"
+  },
+
+  "demoteToMember": "Понизить до участника",
+  "@demoteToMember": {
+    "description": "Demote co-admin to member"
+  },
+
+  "promoteToCoAdmin": "Повысить до ко-админа",
+  "@promoteToCoAdmin": {
+    "description": "Promote member to co-admin"
+  },
+
+  "transferAdmin": "Передать админа",
+  "@transferAdmin": {
+    "description": "Transfer admin role action"
+  },
+
+  "teamName": "Название команды",
+  "@teamName": {
+    "description": "Team name field label"
+  },
+
+  "leaderboardTitle": "Таблица лидеров",
+  "@leaderboardTitle": {
+    "description": "Leaderboard screen title"
+  },
+
+  "categorySpeed": "Скорость",
+  "@categorySpeed": {
+    "description": "Leaderboard speed category"
+  },
+
+  "categoryDistance": "Дистанция",
+  "@categoryDistance": {
+    "description": "Leaderboard distance category"
+  },
+
+  "categoryScore": "Очки",
+  "@categoryScore": {
+    "description": "Leaderboard score category"
+  },
+
+  "noRankings": "В этом месяце пока нет рейтингов",
+  "@noRankings": {
+    "description": "Empty leaderboard state"
+  },
+
+  "leaderboardError": "Ошибка: {error}",
+  "@leaderboardError": {
+    "description": "Leaderboard error state",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "unitSpeed": "км/ч",
+  "@unitSpeed": {
+    "description": "Speed unit in leaderboard"
+  },
+
+  "unitDistance": "км",
+  "@unitDistance": {
+    "description": "Distance unit in leaderboard"
+  },
+
+  "unitScore": "очк",
+  "@unitScore": {
+    "description": "Score unit in leaderboard"
+  },
+
+  "monthJanuary": "Январь",
+  "@monthJanuary": { "description": "Month name" },
+  "monthFebruary": "Февраль",
+  "@monthFebruary": { "description": "Month name" },
+  "monthMarch": "Март",
+  "@monthMarch": { "description": "Month name" },
+  "monthApril": "Апрель",
+  "@monthApril": { "description": "Month name" },
+  "monthMay": "Май",
+  "@monthMay": { "description": "Month name" },
+  "monthJune": "Июнь",
+  "@monthJune": { "description": "Month name" },
+  "monthJuly": "Июль",
+  "@monthJuly": { "description": "Month name" },
+  "monthAugust": "Август",
+  "@monthAugust": { "description": "Month name" },
+  "monthSeptember": "Сентябрь",
+  "@monthSeptember": { "description": "Month name" },
+  "monthOctober": "Октябрь",
+  "@monthOctober": { "description": "Month name" },
+  "monthNovember": "Ноябрь",
+  "@monthNovember": { "description": "Month name" },
+  "monthDecember": "Декабрь",
+  "@monthDecember": { "description": "Month name" },
+
+  "seedErrorTitle": "Ошибка",
+  "@seedErrorTitle": {
+    "description": "Dialog title for seed loading error"
+  },
+
+  "seedErrorMessage": "Не удалось загрузить осколки. Внутренняя ошибка.",
+  "@seedErrorMessage": {
+    "description": "Dialog content for seed error"
+  },
+
+  "understood": "Понял",
+  "@understood": {
+    "description": "Acknowledge button"
+  },
+
+  "recoveryPaused": "Заезд на паузе",
+  "@recoveryPaused": {
+    "description": "Recovery dialog title — paused ride"
+  },
+
+  "recoveryInProgress": "Заезд в процессе",
+  "@recoveryInProgress": {
+    "description": "Recovery dialog title — in-progress ride"
+  },
+
+  "recoveryPausedMsg": "У тебя есть приостановленный заезд. Хочешь продолжить?",
+  "@recoveryPausedMsg": {
+    "description": "Recovery dialog content — paused"
+  },
+
+  "recoveryInProgressMsg": "У тебя есть незавершённый заезд. Хочешь продолжить?",
+  "@recoveryInProgressMsg": {
+    "description": "Recovery dialog content — not finished"
+  },
+
+  "continueAction": "Продолжить",
+  "@continueAction": {
+    "description": "Continue button"
+  },
+
+  "locationRequiredTitle": "Требуется доступ к местоположению",
+  "@locationRequiredTitle": {
+    "description": "Dialog title — location denied"
+  },
+
+  "locationRequiredMsg": "Для записи маршрутов нам нужен доступ к твоему местоположению. Перейди в Настройки, чтобы включить его.",
+  "@locationRequiredMsg": {
+    "description": "Dialog content — location denied"
+  },
+
+  "openSettings": "Открыть настройки",
+  "@openSettings": {
+    "description": "Open settings button"
+  },
+
+  "backgroundLocationTitle": "Фоновое местоположение",
+  "@backgroundLocationTitle": {
+    "description": "Dialog title — background location"
+  },
+
+  "backgroundLocationMsg": "Для записи маршрутов в фоне нам нужен постоянный доступ к местоположению. Перейди в Настройки, чтобы изменить это.",
+  "@backgroundLocationMsg": {
+    "description": "Dialog content — background location"
+  },
+
+  "beastBadge": "⚡ ЗВЕРЬ",
+  "@beastBadge": {
+    "description": "Beast mode badge indicator"
+  },
+
+  "prismaGold": "Золото",
+  "@prismaGold": {
+    "description": "Prisma rarity — gold"
+  },
+
+  "prismaSilver": "Серебро",
+  "@prismaSilver": {
+    "description": "Prisma rarity — silver"
+  },
+
+  "prismaBronze": "Бронза",
+  "@prismaBronze": {
+    "description": "Prisma rarity — bronze"
+  },
+
+  "prismaCollected": "Уже собрано",
+  "@prismaCollected": {
+    "description": "Prisma status — on cooldown/collected"
+  },
+
+  "prismaAvailable": "Доступно для сбора",
+  "@prismaAvailable": {
+    "description": "Prisma status — available"
+  },
+
+  "distanceLabel": "Дистанция:",
+  "@distanceLabel": {
+    "description": "Distance label in prisma sheet"
+  },
+
+  "availableIn": "Будет доступно через:",
+  "@availableIn": {
+    "description": "Cooldown remaining label"
+  },
+
+  "pitStopCompetitive": "Соревновательный Pit Stop",
+  "@pitStopCompetitive": {
+    "description": "Ranked pit stop label"
+  },
+
+  "pitStopCasual": "Обычный Pit Stop",
+  "@pitStopCasual": {
+    "description": "Casual pit stop label"
+  },
+
+  "challengeLabel": "Испытание:",
+  "@challengeLabel": {
+    "description": "Challenge description label in pit stop sheet"
+  },
+
+  "radiusLabel": "Радиус: {radius} м",
+  "@radiusLabel": {
+    "description": "Pit stop radius — {radius} is dynamic integer",
+    "placeholders": {
+      "radius": { "type": "String" }
+    }
+  },
+
+  "mapHudTitle": "Juega!",
+  "@mapHudTitle": {
+    "description": "Map screen HUD header"
+  },
+
+  "rideTitleShort": "Короткий",
+  "@rideTitleShort": {
+    "description": "Auto-generated ride title prefix — short ride (<5km)"
+  },
+
+  "rideTitleMedium": "Заезд",
+  "@rideTitleMedium": {
+    "description": "Auto-generated ride title prefix — medium ride (5-20km)"
+  },
+
+  "rideTitleLong": "Эпик",
+  "@rideTitleLong": {
+    "description": "Auto-generated ride title prefix — long ride (>20km)"
+  },
+
+  "timeMidnight": "в полночь",
+  "@timeMidnight": {
+    "description": "Time phrase — midnight (00:00-00:59)"
+  },
+
+  "timeEarlyMorning": "на рассвете",
+  "@timeEarlyMorning": {
+    "description": "Time phrase — early morning (01:00-05:59)"
+  },
+
+  "timeMorning": "утром",
+  "@timeMorning": {
+    "description": "Time phrase — morning (06:00-11:59)"
+  },
+
+  "timeNoon": "в полдень",
+  "@timeNoon": {
+    "description": "Time phrase — noon (12:00-13:59)"
+  },
+
+  "timeAfternoon": "днём",
+  "@timeAfternoon": {
+    "description": "Time phrase — afternoon (14:00-16:59)"
+  },
+
+  "timeEvening": "в сумерках",
+  "@timeEvening": {
+    "description": "Time phrase — evening / sunset (17:00-18:59)"
+  },
+
+  "timeNight": "ночью",
+  "@timeNight": {
+    "description": "Time phrase — night (19:00-23:59)"
+  },
+
+  "autoRideTitle": "{distancePrefix} {timePhrase} в {place}",
+  "@autoRideTitle": {
+    "description": "Auto-generated ride title",
+    "placeholders": {
+      "distancePrefix": { "type": "String" },
+      "timePhrase": { "type": "String" },
+      "place": { "type": "String" }
+    }
+  },
+
+  "placeEarth": "мире",
+  "@placeEarth": {
+    "description": "Fallback place name when reverse geocoding fails"
+  },
+
+  "forgotPassword": "Забыл пароль?",
+  "@forgotPassword": {
+    "description": "Forgot password link on login screen"
+  },
+
+  "forgotPasswordTitle": "Сброс пароля",
+  "@forgotPasswordTitle": {
+    "description": "Forgot password screen title"
+  },
+
+  "forgotPasswordMessage": "Введи свой email, и мы отправим тебе ссылку для сброса пароля.",
+  "@forgotPasswordMessage": {
+    "description": "Forgot password screen description"
+  },
+
+  "sendResetLink": "Отправить ссылку",
+  "@sendResetLink": {
+    "description": "Send reset link button text"
+  },
+
+  "resetLinkSent": "Мы отправили ссылку для восстановления на твой email.",
+  "@resetLinkSent": {
+    "description": "Snackbar after reset link email is sent"
+  },
+
+  "resetPasswordTitle": "Новый пароль",
+  "@resetPasswordTitle": {
+    "description": "Reset password screen title"
+  },
+
+  "newPasswordLabel": "Новый пароль",
+  "@newPasswordLabel": {
+    "description": "New password field label"
+  },
+
+  "confirmNewPasswordLabel": "Повтори новый пароль",
+  "@confirmNewPasswordLabel": {
+    "description": "Confirm new password field label"
+  },
+
+  "passwordUpdated": "Пароль успешно обновлён.",
+  "@passwordUpdated": {
+    "description": "Snackbar after password is successfully updated"
+  },
+
+  "updatePassword": "Обновить пароль",
+  "@updatePassword": {
+    "description": "Update password button text"
+  },
+
+  "passwordResetSuccess": "Твой пароль был обновлён.",
+  "@passwordResetSuccess": {
+    "description": "Success message after password reset"
+  },
+
+  "routeDistance": "Дистанция: {distance} км",
+  "@routeDistance": {
+    "description": "Route distance in save dialog — {distance} is the formatted number",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+
+  "estimatedTime": "Примерное время: {time}",
+  "@estimatedTime": {
+    "description": "Estimated time to complete route — {time} is formatted duration",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+
+  "speedLabel": "Скорость",
+  "@speedLabel": {
+    "description": "Speed label in route save dialog"
+  },
+
+  "unitKmh": "км/ч",
+  "@unitKmh": {
+    "description": "Kilometers per hour unit"
+  },
+  "feedCompletedRoute": "проехал {distance} км",
+  "@feedCompletedRoute": {
+    "description": "Feed post text — ride completion",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "feedFoundPrisma": "нашёл Призму {rarity}",
+  "@feedFoundPrisma": {
+    "description": "Feed post text — prisma discovery",
+    "placeholders": {
+      "rarity": { "type": "String" }
+    }
+  },
+  "memberCount": "{count} участников",
+  "@memberCount": {
+    "description": "Group detail — number of members",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "saving": "Сохранение...",
+  "@saving": {
+    "description": "Loading text while ride is auto-saving"
+  },
+  "errorSavingRide": "Ошибка сохранения заезда",
+  "@errorSavingRide": {
+    "description": "Error shown when saving a ride fails"
+  },
+  "ridePublished": "Заезд опубликован",
+  "@ridePublished": {
+    "description": "Snackbar when ride is published"
+  },
+  "rideSavedPrivate": "Заезд сохранён как приватный",
+  "@rideSavedPrivate": {
+    "description": "Snackbar when ride is saved privately"
+  },
+  "errorReadingLog": "Ошибка чтения лога: {error}",
+  "@errorReadingLog": {
+    "description": "Error when debug log cannot be read",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  }
+}

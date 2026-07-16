@@ -22,7 +22,7 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 |--------|-------------|
 | `make supabase-start` | Starts local Supabase Docker stack |
 | `make supabase-stop` | Stops local stack |
-| `make supabase-status` | Show Supabase service URLs and keys |
+| `make supabase-status` | Show Supabase Docker container status |
 | `make supabase-reset` | Resets DB and re-applies migrations + seeds |
 | `make dev` | Runs Flutter against local Supabase (reads `.env.local`) |
 | `make dev TARGET=waydroid` | Resolves Waydroid IP and runs on Waydroid Android emulator |
@@ -84,7 +84,7 @@ The tracking engine directly calls `themeProvider.notifier.setBeastMode()` throu
 
 ### Placeholder Data
 - ProfileScreen: prisma gallery section awaits future implementation; "Rutas creadas" (planned routes) section is fully implemented with create/edit/delete + map editor
-- SettingsScreen: routes public default toggle and time obfuscation are placeholder UI; privacy zones are fully implemented with a dedicated screen, provider, and database-backed fog-of-war filtering; legal section has both EULA and privacy policy in-app
+- SettingsScreen: routes public default toggle is fully functional (cycles `always_private`/`ask_every_time`/`public` and persists to DB); time obfuscation is placeholder UI (no-op `onTap`); privacy zones are fully implemented with a dedicated screen, provider, and database-backed fog-of-war filtering; legal section has both EULA and privacy policy in-app
 - **Nation colors** (`lib/core/theme/app_colors.dart`): `nationCondor`, `nationPuma`, `nationSerpiente`, `nationVicuna` defined but never referenced — reserved for V1.5 team/nation feature
 - **Pit stops:** Displayed on map with tappable detail sheets; no GPS proximity check-in logic exists yet (`pitStopCheckInRadiusMeters` is used as default fallback in `PitStop.fromJson`)
 
@@ -92,7 +92,7 @@ The tracking engine directly calls `themeProvider.notifier.setBeastMode()` throu
 `JuegaApp` wraps the child in `MediaQuery` with `textScaler` (`0.85`–`1.15`) to prevent layout breakage on extreme accessibility font sizes.
 
 ### Android Production Configuration
-- **Release signing:** `android/app/build.gradle.kts` reads keystore path/alias from `android/key.properties` (gitignored) and password from `pass show android/juega/keystore-password`. Falls back to debug signing if either is unavailable.
+- **Release signing:** `android/app/build.gradle.kts` reads keystore path/alias from `android/key.properties` (gitignored) and password from `pass show juega/android/keystore-password`. Falls back to debug signing if either is unavailable.
 - **Network security:** `android/app/src/main/res/xml/network_security_config.xml` blocks cleartext traffic globally, allowing it only for `localhost`, `127.0.0.1`, and `10.0.2.2` (emulator). Referenced in `AndroidManifest.xml` via `android:networkSecurityConfig`.
 - **CI:** No Android CI workflow — APK/AAB builds are performed locally via `flutter build apk --release` / `flutter build appbundle --release` with `--dart-define` for Supabase credentials.
 

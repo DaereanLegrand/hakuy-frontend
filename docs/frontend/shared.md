@@ -4,12 +4,12 @@
 
 ## Shared Layer
 
-### Geography Parsing (`lib/features/map/providers/map_data_provider.dart` [MAPD-001])
-`parseGeography(dynamic raw)` [MAPD-001] is the shared utility for decoding PostGIS geography columns. Defined in the map feature layer but used across multiple features. It handles two wire formats returned by Supabase:
+### Geography Parsing (`lib/shared/utils/geography_parser.dart` [MAPD-001])
+`parseGeography(dynamic raw)` [MAPD-001] is the shared utility for decoding PostGIS geography columns. Defined in `lib/shared/utils/geography_parser.dart` and used across all features. It handles two wire formats returned by Supabase:
 - **GeoJSON** — `{"type":"Point","coordinates":[lng,lat]}` (preferred)
 - **EWKB hex** — Little-endian or big-endian hex strings (`0101000020E6100000...`)
 
-Used by `PrismaItem.fromJson()`, `PitStop.fromJson()`, and `PublicTrailSegment.fromJson()` to convert DB geography columns into `LatLng` objects. Returns `LatLng(0, 0)` on parse failure. Note: `PrivacyZone.fromJson()` does NOT use `parseGeography` — it reads plain `double` fields (`latitude`, `longitude`) rather than a geography column.
+Used by `PrismaItem.fromJson()`, `PitStop.fromJson()`, `PublicTrailSegment.fromJson()`, and `PrivacyZoneNotifier._fetchZones()` to convert DB geography columns into `LatLng` objects. Returns `LatLng(0, 0)` on parse failure. Note: `PrivacyZone.fromJson()` does NOT use `parseGeography` — it reads plain `double` fields (`latitude`, `longitude`) rather than a geography column. A companion `parseLineStringGeography()` [MAPD-001B] handles LINESTRING values (GeoJSON and EWKB) and is used by `RideRoutePreview._fetchRoute()`.
 
 ### Supabase Configuration (`lib/shared/services/supabase_config.dart` [SUPA-*])
 `SupabaseConfig` [SUPA-000] is the central initialization and accessor for the Supabase client.
@@ -17,7 +17,7 @@ Used by `PrismaItem.fromJson()`, `PitStop.fromJson()`, and `PublicTrailSegment.f
 - **Initialization:** `initialize()` [SUPA-003] — `Supabase.initialize(url, anonKey, authOptions: pkce + autoRefreshToken, realtimeClientOptions: RealtimeLogLevel.info)`. Runtime check for empty `SUPABASE_ANON_KEY`.
 - **`effectiveUrl`** [SUPA-004] — returns appropriate URL based on environment (local vs production)
 - **Accessors:** `client` [SUPA-005], `currentUser` [SUPA-006], `currentSession` [SUPA-007]
-- `normalizeStorageUrl(rawUrl)` [SUPA-008] — rewrites Supabase storage URLs to the current `effectiveUrl`. Accepts URLs from any previous Supabase instance (local IP, old host) and normalizes the origin while preserving the storage path. Used by `ProfileNotifier.fetchProfile()`, `FeedItem.fromJson()`, and `LeaderboardEntry.fromJson()`.
+- `normalizeStorageUrl(rawUrl)` [SUPA-008] — rewrites Supabase storage URLs to the current `effectiveUrl`. Accepts URLs from any previous Supabase instance (local IP, old host) and normalizes the origin while preserving the storage path. Used by `ProfileNotifier.fetchProfile()`, and upstream in `SocialFeedNotifier` and `LeaderboardNotifier` before calling the respective `.fromJson()` methods.
 
 ### Location Permission Service (`lib/shared/services/location_permission_service.dart`)
 Abstract static class wrapping `Geolocator` permission checks and requests with `SharedPreferences`-persisted "was prompted" flags:
@@ -35,7 +35,7 @@ MethodChannel bridge (`com.qallariy.juega/location`) to the native Swift `Locati
 - `getPositions()` → `List<IosLocationPoint>` — drains buffered positions from the native side (JSON file on disk, flushed every 10 points)
 - `clear()` — clears the native position buffer
 - Only active when `Platform.isIOS`. The native `LocationService` runs as a singleton in `AppDelegate.swift`.
-- **IosLocationPoint** — lat, lng, speed, accuracy, altitude, timestampMs (data class with `fromMap`/`toMap` for MethodChannel serialization)
+- **IosLocationPoint** — lat, lng, speed, accuracy, altitude, timestampMs (data class with `fromMap` factory for MethodChannel deserialization)
 
 ### Retry Vector Tile Provider (`lib/shared/services/retry_vector_tile_provider.dart`)
 Wraps any `VectorTileProvider` (typically `NetworkVectorTileProvider`) with automatic retry logic: 3 retries at 1s intervals per tile, then a 5min cooldown before the tile is attempted again. Tracks per-tile attempt counts and cooldown expiry in memory. Used by `MapScreen`, `PlannedRouteEditorScreen`, and `RideRoutePreview` to replace raw `NetworkVectorTileProvider`.
@@ -43,7 +43,7 @@ Wraps any `VectorTileProvider` (typically `NetworkVectorTileProvider`) with auto
 ### Reverse Geocode Service (`lib/shared/services/reverse_geocode_service.dart`)
 Performs offline reverse geocoding by decoding Protomaps vector tiles (`places` layer) from the self-hosted tile server. Used by `RideSummaryScreen` to generate auto-ride titles (e.g. "Ruta larga de tarde en Arequipa").
 - `getPlace(lat, lng)` → `Future<String?>` — fetches tiles at zoom levels 12 (locality/borough), 7 (region), 3 (country), returns nearest place name in descending admin level priority, or `null` if none found
-- Falls back to `l10n.placeEarth` ("la Tierra") if geocoding fails
+- Returns `null` on failure; caller (`RideSummaryScreen`) falls back to `l10n.placeEarth` ("la Tierra")
 - Tiles fetched via HTTP from `https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt`
 - Circuit-breaks silently on network/tile errors (returns `null`)
 

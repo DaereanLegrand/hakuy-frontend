@@ -406,10 +406,13 @@
     "description": "View action label"
   },
 
-  "versionFooter": "Juega! v1.0.1 🦅",
-  "@versionFooter": {
-    "description": "Version and location footer"
-  },
+    "versionFooter": "Juega! {version} 🦅",
+    "@versionFooter": {
+      "description": "Version and location footer",
+      "placeholders": {
+        "version": { "type": "String" }
+      }
+    },
 
   "profileDefaultName": "Jugador",
   "@profileDefaultName": {
@@ -1699,5 +1702,49 @@
   "unitKmh": "km/h",
   "@unitKmh": {
     "description": "Kilometers per hour unit"
+  },
+  "feedCompletedRoute": "completó {distance} km de ruta",
+  "@feedCompletedRoute": {
+    "description": "Feed post text — ride completion",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "feedFoundPrisma": "encontró un Prisma {rarity}",
+  "@feedFoundPrisma": {
+    "description": "Feed post text — prisma discovery",
+    "placeholders": {
+      "rarity": { "type": "String" }
+    }
+  },
+  "memberCount": "{count} miembros",
+  "@memberCount": {
+    "description": "Group detail — number of members",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "saving": "Guardando...",
+  "@saving": {
+    "description": "Loading text while ride is auto-saving"
+  },
+  "errorSavingRide": "Error al guardar la ruta",
+  "@errorSavingRide": {
+    "description": "Error shown when saving a ride fails"
+  },
+  "ridePublished": "Ruta publicada",
+  "@ridePublished": {
+    "description": "Snackbar when ride is published"
+  },
+  "rideSavedPrivate": "Ruta guardada como privada",
+  "@rideSavedPrivate": {
+    "description": "Snackbar when ride is saved privately"
+  },
+  "errorReadingLog": "Error al leer el registro: {error}",
+  "@errorReadingLog": {
+    "description": "Error when debug log cannot be read",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
   }
 }

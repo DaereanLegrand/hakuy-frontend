@@ -32,7 +32,7 @@ The routing system is built around two key elements:
 - While `error == true`: redirects to `/login` (safety net for auth initialization failure)
 - Unauthenticated users hitting non-auth routes → `/login`
 - Authenticated users are not blocked from auth routes
-- **Email confirmation guard:** The router uses `isUserAuthenticated()` (`lib/core/utils/auth_check.dart:8-15`) which first checks `user.emailConfirmedAt != null`. For OAuth providers (Google, Apple) that don't set `emailConfirmedAt`, it falls back to checking `user.identities` for a non‑email provider. A `User` object without confirmed email and without an OAuth identity is treated as unauthenticated — only OTP‑verified or OAuth users pass through to auth‑only routes.
+- **Email confirmation guard:** The router uses `isUserAuthenticated()` (`lib/core/utils/auth_check.dart:8-15` [OPT-002]) which first checks `user.emailConfirmedAt != null`. For OAuth providers (Google, Apple) that don't set `emailConfirmedAt`, it falls back to checking `user.identities` for a non‑email provider. A `User` object without confirmed email and without an OAuth identity is treated as unauthenticated — only OTP‑verified or OAuth users pass through to auth‑only routes.
 
 ### ShellRoute (`MainShell`)
 Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bottom nav bar).
@@ -44,7 +44,7 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 
 **Light Theme (Clásico/Día):** [COLOR-002] Background `#F5F0E8`, Surface `#FDFBF7`, SurfaceAlt `#EDE8DD`, Primary `#1A1A1A`, Secondary `#3D3D3D`, Accent `#C9A84C`, AccentSoft `#E8D5A3`, Border `#D4CCBB`, Text Muted `#7A7469`
 
-**Dark Theme (Dracula/Noche):** [COLOR-003] Background `#000000`, Surface `#080808`, SurfaceAlt `#111111`, Primary `#FFFFFF`, Secondary `#999999`, Accent `#8B0000` (`darkAccentBright`), AccentBright`#8B0000`, Border `#1A1A1A`, Text Muted `#666666`. Note: `accentGlow` (in `JuegaThemeExtension`) uses `#5C0000` (`darkAccent`).
+**Dark Theme (Dracula/Noche):** [COLOR-003] Background `#000000`, Surface `#080808`, SurfaceAlt `#111111`, Primary `#FFFFFF`, Secondary `#999999`, Accent `#8B0000` (`darkAccentBright`), Border `#1A1A1A`, Text Muted `#666666`. Note: `accentGlow` (in `JuegaThemeExtension`) uses `#5C0000` (`darkAccent`) — a darker variant of accent used for glow effects only.
 
 **Beast Mode (Override):** [COLOR-004] Always dark, Background `#000000`, Surface `#0A0A0A`, Accent `#FF0000`, Glow `#66FF0000`, Edge `#CC0000`
 
@@ -100,6 +100,22 @@ Centralized constants for UI spacing, radius, durations, elevations, and icon si
 | `app_elevation.dart` | `AppElevation` | `none`, `card`, `bottomNav` BoxShadow definitions |
 | `app_icons.dart` | `AppIconSizes` | `xs(12)`, `sm(16)`, `md(20)`, `lg(24)`, `xl(32)`, `xxl(48)`, `avatar(40)`, `avatarLarge(80)` |
 
+### Error Hierarchy (`lib/core/errors/app_error.dart` [OPT-010])
+
+Centralized sealed error hierarchy used by all notifiers and services:
+
+| Error Class | Fields | Usage |
+|-------------|--------|-------|
+| `NetworkError` | `original` | Connectivity failures |
+| `UnauthorizedError` | — | Expired/invalid sessions |
+| `ServerError` | `detail` | Generic server failures |
+| `ValidationError` | `field`, `issue` | Input validation |
+| `PermissionError` | — | RLS/permission denials |
+| `RateLimitError` | `retryAfter` | Rate-limited requests |
+| `NotFoundError` | `resource` | Missing resources |
+
+`error_mapper.dart` converts Supabase `AuthException` and Postgrest errors into the appropriate `AppError` subtype.
+
 ### Theme Context Extension
 
 `JuegaThemeContext` on `BuildContext` provides:
@@ -120,7 +136,7 @@ JuegaColorScheme.dark   // same fields, dark values
 
 | Constant | Value | Description |
 |----------|-------|-------------|
-| App identity (`appName`, `appTagline`, `appLocale`) | — | `Juega!` / see `appTagline` in l10n / `es_PE` [CONST-001] |
+| App identity (`appName`, `appTagline`, `appLocale`) | — | `Juega!` / see `appTagline` in l10n / `es_PE`, `en`, 16 more [CONST-001] |
 | `gpsIntervalSeconds` | `2` | Conceptual GPS sampling [CONST-002] |
 | `minMovingSpeedKmh` | `5.0` | Threshold to consider user moving [CONST-002] |
 | `minDistanceFilterMeters` | `5` | Min GPS distance between points (tracking engine) [CONST-002] |

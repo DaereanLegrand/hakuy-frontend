@@ -66,7 +66,6 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
             profile[SupabaseSchema.colAvatarUrl] as String? ?? m[SupabaseSchema.colAvatarUrl] as String?,
           );
         }
-        clean[SupabaseSchema.colDisplayName] ??= 'Anónimo';
         return FeedItem.fromJson(clean);
       }).toList();
       final allItems = existing != null ? [...existing, ...newItems] : newItems;
@@ -121,7 +120,6 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
             profile[SupabaseSchema.colAvatarUrl] as String? ?? m[SupabaseSchema.colAvatarUrl] as String?,
           );
         }
-        clean[SupabaseSchema.colDisplayName] ??= 'Anónimo';
         return FeedItem.fromJson(clean);
       }).toList();
     } catch (e, st) {

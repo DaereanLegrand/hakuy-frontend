@@ -1,0 +1,1750 @@
+{
+  "@@locale": "ja",
+  "@@context": "Juega! — 日本語",
+
+  "appName": "Juega!",
+  "@appName": {
+    "description": "Application name"
+  },
+
+  "appTagline": "自分だけの道を燃やせ。",
+  "@appTagline": {
+    "description": "App tagline shown on splash screen"
+  },
+
+  "serviceNotificationTitle": "Juega",
+  "@serviceNotificationTitle": {
+    "description": "Foreground service notification title"
+  },
+
+  "serviceNotificationContent": "ルートを記録中...",
+  "@serviceNotificationContent": {
+    "description": "Foreground service notification content while tracking"
+  },
+
+  "welcomeBack": "おかえりなさい。",
+  "@welcomeBack": {
+    "description": "Login screen greeting in login mode"
+  },
+
+  "createAccount": "アカウントを作成。",
+  "@createAccount": {
+    "description": "Login screen subtitle in signup mode"
+  },
+
+  "emailLabel": "メールアドレス",
+  "@emailLabel": {
+    "description": "Email field label"
+  },
+
+  "emailInvalid": "メールアドレスが無効です",
+  "@emailInvalid": {
+    "description": "Email validation error"
+  },
+
+  "passwordLabel": "パスワード",
+  "@passwordLabel": {
+    "description": "Password field label"
+  },
+
+  "passwordMinLength": "6文字以上必要です",
+  "@passwordMinLength": {
+    "description": "Password minimum length validation error"
+  },
+
+  "confirmPasswordLabel": "パスワードを再入力",
+  "@confirmPasswordLabel": {
+    "description": "Password confirmation field label"
+  },
+
+  "passwordsDoNotMatch": "パスワードが一致しません",
+  "@passwordsDoNotMatch": {
+    "description": "Password mismatch validation error"
+  },
+
+  "rateLimitError": "最近登録したようです。数分後に再度お試しください。",
+  "@rateLimitError": {
+    "description": "Rate limit error on signup"
+  },
+
+  "invalidCredentials": "認証情報が正しくありません。",
+  "@invalidCredentials": {
+    "description": "Invalid credentials error on login"
+  },
+
+  "signIn": "ログイン",
+  "@signIn": {
+    "description": "Submit button in login mode"
+  },
+
+  "signUp": "登録",
+  "@signUp": {
+    "description": "Submit button in signup mode"
+  },
+
+  "toggleSignUp": "アカウントがない方は登録",
+  "@toggleSignUp": {
+    "description": "Toggle text to switch to signup mode"
+  },
+
+  "toggleSignIn": "アカウントをお持ちの方はログイン",
+  "@toggleSignIn": {
+    "description": "Toggle text to switch to login mode"
+  },
+
+  "orDivider": "または",
+  "@orDivider": {
+    "description": "Divider text between email form and social buttons"
+  },
+
+  "continueWithGoogle": "Googleで続ける",
+  "@continueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+
+  "continueWithApple": "Appleで続ける",
+  "@continueWithApple": {
+    "description": "Apple sign-in button"
+  },
+
+  "verifyEmailTitle": "メールを確認",
+  "@verifyEmailTitle": {
+    "description": "OTP verification screen title"
+  },
+
+  "otpSentMessage": "6桁のコードを送信しました:",
+  "@otpSentMessage": {
+    "description": "OTP sent message — email appended after this"
+  },
+
+  "otpExpiresIn": "コードの有効期限は1時間です",
+  "@otpExpiresIn": {
+    "description": "OTP expiration note"
+  },
+
+  "verify": "確認",
+  "@verify": {
+    "description": "Verify OTP button"
+  },
+
+  "resendCode": "コードを再送",
+  "@resendCode": {
+    "description": "Resend OTP button"
+  },
+
+  "backToLogin": "ログインに戻る",
+  "@backToLogin": {
+    "description": "Back to login button on OTP screen"
+  },
+
+  "otpRequired": "6桁のコードを入力してください",
+  "@otpRequired": {
+    "description": "Validation error when OTP is not 6 digits"
+  },
+
+  "otpIncorrect": "コードが間違っています。",
+  "@otpIncorrect": {
+    "description": "Error shown when OTP is wrong"
+  },
+
+  "otpResent": "新しいコードをメールに送信しました",
+  "@otpResent": {
+    "description": "Snackbar after successful resend"
+  },
+
+  "otpResendLimit": "再送回数の上限に達しました。\n{cooldown}待ってからもう一度お試しください。",
+  "@otpResendLimit": {
+    "description": "Warning when resend cooldown is active",
+    "placeholders": {
+      "cooldown": { "type": "String" }
+    }
+  },
+
+  "otpTooManyAttempts": "試行回数が多すぎます。{time}後に再度お試しください。",
+  "@otpTooManyAttempts": {
+    "description": "Warning when blocked due to too many wrong attempts",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+
+  "otpAttemptsRemaining": "残り{count}回",
+  "@otpAttemptsRemaining": {
+    "description": "Remaining OTP attempts — {count} is the number, singular assumed",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "onboardingStep1Title": "メインのアクティビティは？",
+  "@onboardingStep1Title": {
+    "description": "Onboarding step 1 title — activity type"
+  },
+
+  "onboardingStep1Desc": "メインアクティビティを教えてください。体験をカスタマイズします。",
+  "@onboardingStep1Desc": {
+    "description": "Onboarding step 1 description"
+  },
+
+  "activityCyclist": "サイクリスト",
+  "@activityCyclist": {
+    "description": "Activity type option — cyclist"
+  },
+
+  "activityRunner": "ランナー",
+  "@activityRunner": {
+    "description": "Activity type option — runner"
+  },
+
+  "activityBoth": "両方",
+  "@activityBoth": {
+    "description": "Activity type option — both"
+  },
+
+  "onboardingStep2Title": "ビジュアルスタイルは？",
+  "@onboardingStep2Title": {
+    "description": "Onboarding step 2 title — theme preference"
+  },
+
+  "onboardingStep2Desc": "設定からいつでも変更できます。",
+  "@onboardingStep2Desc": {
+    "description": "Onboarding step 2 description"
+  },
+
+  "themeAuto": "自動（昼/夜）",
+  "@themeAuto": {
+    "description": "Theme option — auto"
+  },
+
+  "themeLight": "クラシック（ライト）",
+  "@themeLight": {
+    "description": "Theme option — light mode"
+  },
+
+  "themeDark": "ダーク（ドラキュラ）",
+  "@themeDark": {
+    "description": "Theme option — dark mode"
+  },
+
+  "onboardingStep3Title": "ルートを公開しますか？",
+  "@onboardingStep3Title": {
+    "description": "Onboarding step 3 title — privacy default"
+  },
+
+  "onboardingStep3Desc": "デフォルトでは非表示です。あなただけがトレイルを見られます。",
+  "@onboardingStep3Desc": {
+    "description": "Onboarding step 3 description"
+  },
+
+  "privacyAlwaysPrivate": "常に非公開",
+  "@privacyAlwaysPrivate": {
+    "description": "Privacy option — always private"
+  },
+
+  "privacyAskEveryTime": "毎回確認する",
+  "@privacyAskEveryTime": {
+    "description": "Privacy option — ask every time"
+  },
+
+  "privacyPublicByDefault": "デフォルトで公開",
+  "@privacyPublicByDefault": {
+    "description": "Privacy option — public by default"
+  },
+
+  "onboardingStep4Title": "時間のぼかし具合は？",
+  "@onboardingStep4Title": {
+    "description": "Onboarding step 4 title — time obfuscation"
+  },
+
+  "onboardingStep4Desc": "おおよその時間を表示してプライバシーを保護します。",
+  "@onboardingStep4Desc": {
+    "description": "Onboarding step 4 description"
+  },
+
+  "obfuscation15min": "±15分",
+  "@obfuscation15min": {
+    "description": "Time obfuscation option — 15 minutes"
+  },
+
+  "obfuscation30min": "±30分",
+  "@obfuscation30min": {
+    "description": "Time obfuscation option — 30 minutes"
+  },
+
+  "obfuscation1hour": "±1時間",
+  "@obfuscation1hour": {
+    "description": "Time obfuscation option — 1 hour"
+  },
+
+  "next": "次へ",
+  "@next": {
+    "description": "Next button on onboarding"
+  },
+
+  "startPlaying": "プレイ開始！",
+  "@startPlaying": {
+    "description": "Finish button on last onboarding step"
+  },
+
+  "onboardingSaveError": "プロフィールの保存に失敗しました。もう一度お試しください。",
+  "@onboardingSaveError": {
+    "description": "Error shown when onboarding profile update fails"
+  },
+
+  "settingsTitle": "設定",
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
+
+  "sectionVisual": "表示",
+  "@sectionVisual": {
+    "description": "Settings section — visual"
+  },
+
+  "themeSetting": "テーマ",
+  "@themeSetting": {
+    "description": "Theme setting label"
+  },
+
+  "themeAutoShort": "自動",
+  "@themeAutoShort": {
+    "description": "Theme value — auto (for settings screen)"
+  },
+
+  "themeLightShort": "常にクラシック",
+  "@themeLightShort": {
+    "description": "Theme preference label for light mode (settings)"
+  },
+
+  "themeDarkShort": "常にダーク",
+  "@themeDarkShort": {
+    "description": "Theme preference label for dark mode (settings)"
+  },
+
+  "sectionPrivacy": "プライバシー",
+  "@sectionPrivacy": {
+    "description": "Settings section — privacy"
+  },
+
+  "publicRoutesDefault": "デフォルトでルートを公開",
+  "@publicRoutesDefault": {
+    "description": "Public routes default setting label"
+  },
+
+  "disabled": "無効",
+  "@disabled": {
+    "description": "Disabled state value"
+  },
+
+  "timeObfuscation": "時間をぼかす",
+  "@timeObfuscation": {
+    "description": "Time obfuscation setting label"
+  },
+
+  "timeObfuscationValue": "±30分",
+  "@timeObfuscationValue": {
+    "description": "Time obfuscation display value"
+  },
+
+  "privacyZones": "プライバシーゾーン",
+  "@privacyZones": {
+    "description": "Privacy zones setting label"
+  },
+
+  "manage": "管理",
+  "@manage": {
+    "description": "Manage button label"
+  },
+
+  "sectionAccount": "アカウント",
+  "@sectionAccount": {
+    "description": "Settings section — account"
+  },
+
+  "team": "チーム",
+  "@team": {
+    "description": "Team setting label"
+  },
+
+  "noTeam": "チームなし",
+  "@noTeam": {
+    "description": "No team value"
+  },
+
+  "signOut": "ログアウト",
+  "@signOut": {
+    "description": "Sign out button"
+  },
+
+  "sectionLegal": "法的情報",
+  "@sectionLegal": {
+    "description": "Settings section — legal"
+  },
+
+  "termsOfUse": "利用規約",
+  "@termsOfUse": {
+    "description": "Terms of use link"
+  },
+
+  "privacyPolicy": "プライバシーポリシー",
+  "@privacyPolicy": {
+    "description": "Privacy policy link"
+  },
+
+  "sectionDebug": "デバッグ",
+  "@sectionDebug": {
+    "description": "Settings section — debug"
+  },
+
+  "debugLog": "デバッグログ",
+  "@debugLog": {
+    "description": "Debug log setting label"
+  },
+
+  "view": "表示",
+  "@view": {
+    "description": "View action label"
+  },
+
+    "versionFooter": "Juega! {version} 🦅",
+    "@versionFooter": {
+      "description": "Version and location footer",
+      "placeholders": {
+        "version": { "type": "String" }
+      }
+    },
+
+  "profileDefaultName": "プレイヤー",
+  "@profileDefaultName": {
+    "description": "Default display name fallback"
+  },
+
+  "activityBike": "サイクリスト",
+  "@activityBike": {
+    "description": "Activity type label — bike"
+  },
+
+  "activityRun": "ランナー",
+  "@activityRun": {
+    "description": "Activity type label — run"
+  },
+
+  "activityMulti": "マルチスポーツ",
+  "@activityMulti": {
+    "description": "Activity type label — both sports"
+  },
+
+  "statsKmPerMonth": "km / 月",
+  "@statsKmPerMonth": {
+    "description": "Stat card label — monthly distance"
+  },
+
+  "statsShards": "シャード",
+  "@statsShards": {
+    "description": "Stat card label — prisma shards"
+  },
+
+  "statsRides": "ライド数",
+  "@statsRides": {
+    "description": "Stat card label — total rides"
+  },
+
+  "prismaCollection": "プリズマコレクション",
+  "@prismaCollection": {
+    "description": "Section title for prisma gallery"
+  },
+
+  "prismaProgress": "0 / 24",
+  "@prismaProgress": {
+    "description": "Prisma collection progress text"
+  },
+
+  "noPrismasYet": "まだプリズマを持っていません",
+  "@noPrismasYet": {
+    "description": "Empty state — no prismas collected"
+  },
+
+  "noPrismasHint": "ライドを完了してマップで発見しよう。",
+  "@noPrismasHint": {
+    "description": "Empty state hint — how to get prismas"
+  },
+
+  "plannedRoutes": "計画ルート",
+  "@plannedRoutes": {
+    "description": "Section title for planned routes"
+  },
+
+  "noPlannedRoutes": "計画ルートはありません",
+  "@noPlannedRoutes": {
+    "description": "Empty state — no planned routes"
+  },
+
+  "noPlannedRoutesHint": "ルートを事前に計画して\nいつでもすぐに使えるようにしよう。",
+  "@noPlannedRoutesHint": {
+    "description": "Empty state hint — how to create routes"
+  },
+
+  "recentActivity": "最近のアクティビティ",
+  "@recentActivity": {
+    "description": "Section title for recent rides"
+  },
+
+  "noRecentActivity": "最近のアクティビティはありません",
+  "@noRecentActivity": {
+    "description": "Empty state — no recent rides"
+  },
+
+  "noRecentActivityHint": "今後のライドがここに表示されます。",
+  "@noRecentActivityHint": {
+    "description": "Empty state hint for recent activity"
+  },
+
+  "editName": "名前を編集",
+  "@editName": {
+    "description": "Edit display name dialog title"
+  },
+
+  "yourPlayerName": "プレイヤー名",
+  "@yourPlayerName": {
+    "description": "Hint text for display name input"
+  },
+
+  "cancel": "キャンセル",
+  "@cancel": {
+    "description": "Cancel button text"
+  },
+
+  "save": "保存",
+  "@save": {
+    "description": "Save button text"
+  },
+
+  "imageReadError": "画像を読み込めませんでした。",
+  "@imageReadError": {
+    "description": "Error when avatar image can't be read"
+  },
+
+  "avatarUploadError": "アバター変更エラー: {error}",
+  "@avatarUploadError": {
+    "description": "Error when avatar upload fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "deleteRoute": "ルートを削除",
+  "@deleteRoute": {
+    "description": "Delete planned route dialog title"
+  },
+
+  "confirmDeleteRoute": "\"{name}\"を削除しますか？",
+  "@confirmDeleteRoute": {
+    "description": "Delete confirmation — {name} is route name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "routeDeleted": "ルートを削除しました",
+  "@routeDeleted": {
+    "description": "Success snackbar after deleting route"
+  },
+
+  "routeDeleteError": "ルートの削除に失敗しました",
+  "@routeDeleteError": {
+    "description": "Error when route deletion fails"
+  },
+
+  "profileRank": "{activityLabel} • ランクV",
+  "@profileRank": {
+    "description": "Profile subtitle with activity and rank",
+    "placeholders": {
+      "activityLabel": { "type": "String" }
+    }
+  },
+
+  "newRoute": "新規ルート",
+  "@newRoute": {
+    "description": "Screen title — creating new route"
+  },
+
+  "editRoute": "ルートを編集",
+  "@editRoute": {
+    "description": "Screen title — editing route"
+  },
+
+  "routeNeedsStartEnd": "少なくとも開始点と終了点が必要です",
+  "@routeNeedsStartEnd": {
+    "description": "Validation error when saving route with insufficient points"
+  },
+
+  "unnamedRoute": "名称未設定ルート",
+  "@unnamedRoute": {
+    "description": "Default route name when empty"
+  },
+
+  "routeSaved": "ルートを保存しました",
+  "@routeSaved": {
+    "description": "Success snackbar after saving route"
+  },
+
+  "routeSaveError": "ルートの保存に失敗しました",
+  "@routeSaveError": {
+    "description": "Error when saving route fails"
+  },
+
+  "saveRoute": "ルートを保存",
+  "@saveRoute": {
+    "description": "Save dialog title when creating route"
+  },
+
+  "routeName": "ルート名",
+  "@routeName": {
+    "description": "Hint for route name field"
+  },
+
+  "descriptionOptional": "説明（任意）",
+  "@descriptionOptional": {
+    "description": "Hint for description field"
+  },
+
+  "tapMapToAddPoints": "マップをタップしてポイントを追加",
+  "@tapMapToAddPoints": {
+    "description": "Instruction title when no points placed"
+  },
+
+  "routeInstructions": "1回目タップ = 開始点\n続けてタップ = ウェイポイント\n「終了」で最終地点に設定",
+  "@routeInstructions": {
+    "description": "Instructions for route editor"
+  },
+
+  "undo": "元に戻す",
+  "@undo": {
+    "description": "Undo button"
+  },
+
+  "setEnd": "終了",
+  "@setEnd": {
+    "description": "Set end point button (when not end)"
+  },
+
+  "endPoint": "終点",
+  "@endPoint": {
+    "description": "End point marker label"
+  },
+
+  "editRouteTitle": "ルートを編集",
+  "@editRouteTitle": {
+    "description": "Save dialog title when editing existing route"
+  },
+
+  "unnamedRide": "名称未設定ライド",
+  "@unnamedRide": {
+    "description": "Default ride name when missing in detail sheet"
+  },
+
+  "statDistance": "距離",
+  "@statDistance": {
+    "description": "Stat label — distance"
+  },
+
+  "statDuration": "時間",
+  "@statDuration": {
+    "description": "Stat label — duration"
+  },
+
+  "statAvgSpeed": "平均速度",
+  "@statAvgSpeed": {
+    "description": "Stat label — average speed"
+  },
+
+  "statMaxSpeed": "最高速度",
+  "@statMaxSpeed": {
+    "description": "Stat label — maximum speed"
+  },
+
+  "statElevation": "標高",
+  "@statElevation": {
+    "description": "Stat label — elevation gain"
+  },
+
+  "statBeastMode": "ビーストモード",
+  "@statBeastMode": {
+    "description": "Stat label — beast mode"
+  },
+
+  "yes": "はい",
+  "@yes": {
+    "description": "Yes (beast mode triggered)"
+  },
+
+  "no": "いいえ",
+  "@no": {
+    "description": "No (beast mode not triggered)"
+  },
+
+  "edit": "編集",
+  "@edit": {
+    "description": "Edit button"
+  },
+
+  "delete": "削除",
+  "@delete": {
+    "description": "Delete button"
+  },
+
+  "confirmDeleteRide": "ライドを削除しますか？",
+  "@confirmDeleteRide": {
+    "description": "Delete ride confirmation dialog title"
+  },
+
+  "deletePermanentWarning": "完全に削除されます。",
+  "@deletePermanentWarning": {
+    "description": "Delete permanent warning text"
+  },
+
+  "close": "閉じる",
+  "@close": {
+    "description": "Close button"
+  },
+
+  "retry": "再試行",
+  "@retry": {
+    "description": "Retry button"
+  },
+
+  "rideNotFound": "ライドが見つかりません",
+  "@rideNotFound": {
+    "description": "Not found message when ride data is null"
+  },
+
+  "editRideTitle": "ライドを編集",
+  "@editRideTitle": {
+    "description": "Dialog title for editing ride name/description"
+  },
+
+  "rideName": "名前",
+  "@rideName": {
+    "description": "Hint for ride name in edit dialog"
+  },
+
+  "rideDescription": "説明",
+  "@rideDescription": {
+    "description": "Hint for ride description in edit dialog"
+  },
+
+  "altitude": "標高",
+  "@altitude": {
+    "description": "Altitude stat label in tracking HUD"
+  },
+
+  "speedUnit": "km/h",
+  "@speedUnit": {
+    "description": "Speed unit label"
+  },
+
+  "distance": "距離",
+  "@distance": {
+    "description": "Distance stat label in tracking HUD"
+  },
+
+  "slope": "勾配",
+  "@slope": {
+    "description": "Slope stat label in tracking HUD"
+  },
+
+  "intensity": "強度",
+  "@intensity": {
+    "description": "Intensity stat label in tracking HUD"
+  },
+
+  "finishing": "保存中...",
+  "@finishing": {
+    "description": "Stop button text while ride is saving"
+  },
+
+  "finishRoute": "ライド終了",
+  "@finishRoute": {
+    "description": "Finish ride button text"
+  },
+
+  "retryLabel": "再試行",
+  "@retryLabel": {
+    "description": "Retry button in caps"
+  },
+
+  "noRideToShow": "表示するライドがありません",
+  "@noRideToShow": {
+    "description": "Empty state when no ride data"
+  },
+
+  "goBack": "戻る",
+  "@goBack": {
+    "description": "Go back button"
+  },
+
+  "rideCompleted": "ライド完了！",
+  "@rideCompleted": {
+    "description": "Ride summary screen title"
+  },
+
+  "rideNameOptional": "ライド名（任意）",
+  "@rideNameOptional": {
+    "description": "Hint for ride name field"
+  },
+
+  "rideDescOptional": "説明（任意）",
+  "@rideDescOptional": {
+    "description": "Hint for ride description field"
+  },
+
+  "photos": "写真",
+  "@photos": {
+    "description": "Photos section title"
+  },
+
+  "add": "追加",
+  "@add": {
+    "description": "Add photos button"
+  },
+
+  "uploadingPhotos": "写真をアップロード中...",
+  "@uploadingPhotos": {
+    "description": "Uploading indicator text"
+  },
+
+  "publish": "公開",
+  "@publish": {
+    "description": "Publish ride button (public)"
+  },
+
+  "saveForMe": "自分だけ保存",
+  "@saveForMe": {
+    "description": "Save ride privately button"
+  },
+
+  "discard": "破棄",
+  "@discard": {
+    "description": "Discard ride button"
+  },
+
+  "confirmDiscardRide": "ライドを破棄しますか？",
+  "@confirmDiscardRide": {
+    "description": "Discard confirmation dialog title"
+  },
+
+  "discardWarning": "このライドは完全に削除され、復元できません。",
+  "@discardWarning": {
+    "description": "Discard permanent warning"
+  },
+
+  "gpsError": "GPSエラー: {error}",
+  "@gpsError": {
+    "description": "GPS stream error",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "trackingStartError": "トラッキングを開始できませんでした: {error}",
+  "@trackingStartError": {
+    "description": "Error when tracking fails to start",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "ridePublishError": "ライドの公開に失敗しました: {error}",
+  "@ridePublishError": {
+    "description": "Error when publishing ride fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "rideSaveError": "ライドの保存に失敗しました: {error}",
+  "@rideSaveError": {
+    "description": "Error when saving private ride fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "privacyZonesTitle": "プライバシーゾーン",
+  "@privacyZonesTitle": {
+    "description": "Privacy zones screen title"
+  },
+
+  "locationRequired": "位置情報のアクセスが必要です",
+  "@locationRequired": {
+    "description": "Snackbar when location permission denied"
+  },
+
+  "locationFetchError": "位置情報を取得できませんでした",
+  "@locationFetchError": {
+    "description": "Snackbar when GPS fails"
+  },
+
+  "defaultZoneName": "マイゾーン",
+  "@defaultZoneName": {
+    "description": "Default name for new privacy zone"
+  },
+
+  "newZoneTitle": "新規プライバシーゾーン",
+  "@newZoneTitle": {
+    "description": "Dialog title for creating zone"
+  },
+
+  "zoneName": "名前",
+  "@zoneName": {
+    "description": "Zone name field label"
+  },
+
+  "radiusMeters": "半径（メートル）",
+  "@radiusMeters": {
+    "description": "Zone radius field label"
+  },
+
+  "meterSuffix": "m",
+  "@meterSuffix": {
+    "description": "Meter abbreviation"
+  },
+
+  "zoneCreated": "プライバシーゾーンを作成しました",
+  "@zoneCreated": {
+    "description": "Success snackbar after creating zone"
+  },
+
+  "zoneCreateError": "ゾーンの作成に失敗しました",
+  "@zoneCreateError": {
+    "description": "Error when zone creation fails"
+  },
+
+  "noZones": "プライバシーゾーンはありません",
+  "@noZones": {
+    "description": "Empty state title for privacy zones"
+  },
+
+  "noZonesHint": "自宅や職場など、センシティブな場所に\nゾーンを追加して公開マップから\nルートを隠しましょう。",
+  "@noZonesHint": {
+    "description": "Empty state description for privacy zones"
+  },
+
+  "addZone": "ゾーンを追加",
+  "@addZone": {
+    "description": "Floating action button"
+  },
+
+  "deleteZone": "ゾーンを削除",
+  "@deleteZone": {
+    "description": "Delete zone confirmation dialog title"
+  },
+
+  "confirmDeleteZone": "\"{name}\"を削除しますか？\nこのゾーン内のルートセグメントが公開マップに再表示されます。",
+  "@confirmDeleteZone": {
+    "description": "Delete zone confirmation — {name} is zone name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "zoneDeleted": "ゾーンを削除しました",
+  "@zoneDeleted": {
+    "description": "Success snackbar after deleting zone"
+  },
+
+  "zoneDeleteError": "ゾーンの削除に失敗しました",
+  "@zoneDeleteError": {
+    "description": "Error when zone deletion fails"
+  },
+
+  "noLogs": "まだログはありません。",
+  "@noLogs": {
+    "description": "Empty state for debug log"
+  },
+
+  "logCopied": "ログをクリップボードにコピーしました",
+  "@logCopied": {
+    "description": "Snackbar after copying log"
+  },
+
+  "logExportError": "エクスポートエラー: {error}",
+  "@logExportError": {
+    "description": "Export error",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "clearLog": "ログを消去",
+  "@clearLog": {
+    "description": "Clear log dialog title"
+  },
+
+  "confirmClearLog": "デバッグ履歴をすべて削除しますか？",
+  "@confirmClearLog": {
+    "description": "Clear log confirmation text"
+  },
+
+  "logCleared": "ログを消去しました。",
+  "@logCleared": {
+    "description": "Text shown after log cleared"
+  },
+
+  "logClearError": "消去エラー: {error}",
+  "@logClearError": {
+    "description": "Error when clearing log fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "debugLogTitle": "デバッグログ",
+  "@debugLogTitle": {
+    "description": "Debug log screen title"
+  },
+
+  "exportLog": "エクスポート",
+  "@exportLog": {
+    "description": "Export button tooltip"
+  },
+
+  "clear": "消去",
+  "@clear": {
+    "description": "Clear button tooltip"
+  },
+
+  "eulaTitle": "利用規約",
+  "@eulaTitle": {
+    "description": "EULA screen title"
+  },
+
+  "eulaLoadError": "利用規約を読み込めませんでした。",
+  "@eulaLoadError": {
+    "description": "Error when EULA fails to load"
+  },
+
+  "privacyPolicyTitle": "プライバシーポリシー",
+  "@privacyPolicyTitle": {
+    "description": "Privacy policy screen title"
+  },
+
+  "privacyPolicyLoadError": "プライバシーポリシーを読み込めませんでした。",
+  "@privacyPolicyLoadError": {
+    "description": "Error when privacy policy fails to load"
+  },
+
+  "feedTitle": "Juega!",
+  "@feedTitle": {
+    "description": "Feed screen header title"
+  },
+
+  "feedSubtitle": "コミュニティアクティビティ",
+  "@feedSubtitle": {
+    "description": "Feed screen subtitle"
+  },
+
+  "tabFeed": "フィード",
+  "@tabFeed": {
+    "description": "Feed tab label"
+  },
+
+  "tabFriends": "フレンド",
+  "@tabFriends": {
+    "description": "Friends tab label"
+  },
+
+  "tabGroups": "チーム",
+  "@tabGroups": {
+    "description": "Groups tab label"
+  },
+
+  "noActivity": "まだアクティビティはありません",
+  "@noActivity": {
+    "description": "Empty state for feed"
+  },
+
+  "feedError": "エラー: {error}",
+  "@feedError": {
+    "description": "Feed error state",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "anonymous": "匿名",
+  "@anonymous": {
+    "description": "Fallback display name"
+  },
+
+  "timeAgoDays": "{d}日前",
+  "@timeAgoDays": {
+    "description": "Time ago format — days",
+    "placeholders": {
+      "d": { "type": "String" }
+    }
+  },
+
+  "timeAgoHours": "{h}時間前",
+  "@timeAgoHours": {
+    "description": "Time ago format — hours",
+    "placeholders": {
+      "h": { "type": "String" }
+    }
+  },
+
+  "timeAgoMinutes": "{m}分前",
+  "@timeAgoMinutes": {
+    "description": "Time ago format — minutes",
+    "placeholders": {
+      "m": { "type": "String" }
+    }
+  },
+
+  "timeAgoNow": "たった今",
+  "@timeAgoNow": {
+    "description": "Time ago format — just now"
+  },
+
+  "viewPrisma": "プリズマを見る",
+  "@viewPrisma": {
+    "description": "Button on prisma earned feed item"
+  },
+
+  "search": "検索",
+  "@search": {
+    "description": "Action tile — search users"
+  },
+
+  "requests": "リクエスト",
+  "@requests": {
+    "description": "Action tile — friend requests"
+  },
+
+  "blocked": "ブロック",
+  "@blocked": {
+    "description": "Action tile — blocked users"
+  },
+
+  "noFriends": "まだフレンドはいません",
+  "@noFriends": {
+    "description": "Empty state for friends list"
+  },
+
+  "noFriendsHint": "ユーザー名で検索してリクエストを送ろう",
+  "@noFriendsHint": {
+    "description": "Hint to find friends"
+  },
+
+  "user": "ユーザー",
+  "@user": {
+    "description": "Default user display name fallback"
+  },
+
+  "removeFriend": "フレンドを解除",
+  "@removeFriend": {
+    "description": "Remove friend action"
+  },
+
+  "noGroups": "まだチームに所属していません。",
+  "@noGroups": {
+    "description": "Empty state for groups"
+  },
+
+  "noGroupsHint": "チームを作成または参加して一緒にプレイしよう。",
+  "@noGroupsHint": {
+    "description": "Hint to create/join group"
+  },
+
+  "createTeam": "チームを作成",
+  "@createTeam": {
+    "description": "Create team button"
+  },
+
+  "roleAdmin": "管理者",
+  "@roleAdmin": {
+    "description": "Group admin role label"
+  },
+
+  "roleCoAdmin": "副管理者",
+  "@roleCoAdmin": {
+    "description": "Co-admin role label"
+  },
+
+  "roleMember": "メンバー",
+  "@roleMember": {
+    "description": "Member role label (English in current codebase)"
+  },
+
+  "searchFriends": "フレンドを検索",
+  "@searchFriends": {
+    "description": "Search screen title"
+  },
+
+  "searchHint": "ユーザー名を入力...",
+  "@searchHint": {
+    "description": "Search field hint"
+  },
+
+  "noUsersFound": "ユーザーが見つかりません",
+  "@noUsersFound": {
+    "description": "Empty search results"
+  },
+
+  "addFriend": "追加",
+  "@addFriend": {
+    "description": "Send friend request button"
+  },
+
+  "pendingStatus": "保留中",
+  "@pendingStatus": {
+    "description": "Pending friend request status"
+  },
+
+  "friendsStatus": "フレンド",
+  "@friendsStatus": {
+    "description": "Accepted friend status"
+  },
+
+  "blockedStatus": "ブロック中",
+  "@blockedStatus": {
+    "description": "Blocked user status"
+  },
+
+  "inviteMembers": "メンバーを招待",
+  "@inviteMembers": {
+    "description": "Invite screen title"
+  },
+
+  "inviteButton": "招待する（{count}）",
+  "@inviteButton": {
+    "description": "Invite button with selected count",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "requestsTitle": "リクエスト",
+  "@requestsTitle": {
+    "description": "Requests screen title"
+  },
+
+  "tabReceived": "受信",
+  "@tabReceived": {
+    "description": "Received friend requests tab"
+  },
+
+  "tabSent": "送信",
+  "@tabSent": {
+    "description": "Sent friend requests tab"
+  },
+
+  "tabInvitations": "招待",
+  "@tabInvitations": {
+    "description": "Group invitations tab"
+  },
+
+  "noPendingRequests": "保留中のリクエストはありません",
+  "@noPendingRequests": {
+    "description": "Empty state for received requests"
+  },
+
+  "noSentRequests": "送信したリクエストはありません",
+  "@noSentRequests": {
+    "description": "Empty state for sent requests"
+  },
+
+  "noInvitations": "招待はありません",
+  "@noInvitations": {
+    "description": "Empty state for group invites"
+  },
+
+  "pendingDot": "保留中...",
+  "@pendingDot": {
+    "description": "Pending status label with ellipsis"
+  },
+
+  "blockedUsersTitle": "ブロックしたユーザー",
+  "@blockedUsersTitle": {
+    "description": "Blocked users screen title"
+  },
+
+  "noBlockedUsers": "ブロックしたユーザーはいません",
+  "@noBlockedUsers": {
+    "description": "Empty state for blocked users"
+  },
+
+  "unblock": "ブロック解除",
+  "@unblock": {
+    "description": "Unblock user button"
+  },
+
+  "alreadyFriends": "既にフレンドです",
+  "@alreadyFriends": {
+    "description": "Label when users are already friends"
+  },
+
+  "blockUser": "ブロック",
+  "@blockUser": {
+    "description": "Block user action in menu"
+  },
+
+  "addFriendLabel": "フレンド追加",
+  "@addFriendLabel": {
+    "description": "Send friend request on public profile"
+  },
+
+  "userNotFound": "ユーザーが見つかりません",
+  "@userNotFound": {
+    "description": "User not found on public profile"
+  },
+
+  "confirmLeaveTeam": "チームを退出しますか？",
+  "@confirmLeaveTeam": {
+    "description": "Leave team confirmation dialog title"
+  },
+
+  "confirmLeaveTeamMsg": "本当にチーム「{name}」を退出しますか？",
+  "@confirmLeaveTeamMsg": {
+    "description": "Leave team confirmation — {name} is team name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "leaveTeam": "チームを退出",
+  "@leaveTeam": {
+    "description": "Leave team action"
+  },
+
+  "leave": "退出",
+  "@leave": {
+    "description": "Leave button"
+  },
+
+  "invitedStatus": "招待済み",
+  "@invitedStatus": {
+    "description": "Status for invited group members"
+  },
+
+  "kickMember": "追放",
+  "@kickMember": {
+    "description": "Kick member action"
+  },
+
+  "demoteToMember": "メンバーに降格",
+  "@demoteToMember": {
+    "description": "Demote co-admin to member"
+  },
+
+  "promoteToCoAdmin": "副管理者に昇格",
+  "@promoteToCoAdmin": {
+    "description": "Promote member to co-admin"
+  },
+
+  "transferAdmin": "管理者を譲る",
+  "@transferAdmin": {
+    "description": "Transfer admin role action"
+  },
+
+  "teamName": "チーム名",
+  "@teamName": {
+    "description": "Team name field label"
+  },
+
+  "leaderboardTitle": "ランキング",
+  "@leaderboardTitle": {
+    "description": "Leaderboard screen title"
+  },
+
+  "categorySpeed": "速度",
+  "@categorySpeed": {
+    "description": "Leaderboard speed category"
+  },
+
+  "categoryDistance": "距離",
+  "@categoryDistance": {
+    "description": "Leaderboard distance category"
+  },
+
+  "categoryScore": "スコア",
+  "@categoryScore": {
+    "description": "Leaderboard score category"
+  },
+
+  "noRankings": "今月のランキングはまだありません",
+  "@noRankings": {
+    "description": "Empty leaderboard state"
+  },
+
+  "leaderboardError": "エラー: {error}",
+  "@leaderboardError": {
+    "description": "Leaderboard error state",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "unitSpeed": "km/h",
+  "@unitSpeed": {
+    "description": "Speed unit in leaderboard"
+  },
+
+  "unitDistance": "km",
+  "@unitDistance": {
+    "description": "Distance unit in leaderboard"
+  },
+
+  "unitScore": "pts",
+  "@unitScore": {
+    "description": "Score unit in leaderboard"
+  },
+
+  "monthJanuary": "1月",
+  "@monthJanuary": { "description": "Month name" },
+  "monthFebruary": "2月",
+  "@monthFebruary": { "description": "Month name" },
+  "monthMarch": "3月",
+  "@monthMarch": { "description": "Month name" },
+  "monthApril": "4月",
+  "@monthApril": { "description": "Month name" },
+  "monthMay": "5月",
+  "@monthMay": { "description": "Month name" },
+  "monthJune": "6月",
+  "@monthJune": { "description": "Month name" },
+  "monthJuly": "7月",
+  "@monthJuly": { "description": "Month name" },
+  "monthAugust": "8月",
+  "@monthAugust": { "description": "Month name" },
+  "monthSeptember": "9月",
+  "@monthSeptember": { "description": "Month name" },
+  "monthOctober": "10月",
+  "@monthOctober": { "description": "Month name" },
+  "monthNovember": "11月",
+  "@monthNovember": { "description": "Month name" },
+  "monthDecember": "12月",
+  "@monthDecember": { "description": "Month name" },
+
+  "seedErrorTitle": "エラー",
+  "@seedErrorTitle": {
+    "description": "Dialog title for seed loading error"
+  },
+
+  "seedErrorMessage": "シャードを読み込めませんでした。内部エラー。",
+  "@seedErrorMessage": {
+    "description": "Dialog content for seed error"
+  },
+
+  "understood": "了解",
+  "@understood": {
+    "description": "Acknowledge button"
+  },
+
+  "recoveryPaused": "ライド一時停止中",
+  "@recoveryPaused": {
+    "description": "Recovery dialog title — paused ride"
+  },
+
+  "recoveryInProgress": "ライド進行中",
+  "@recoveryInProgress": {
+    "description": "Recovery dialog title — in-progress ride"
+  },
+
+  "recoveryPausedMsg": "一時停止中のライドがあります。続けますか？",
+  "@recoveryPausedMsg": {
+    "description": "Recovery dialog content — paused"
+  },
+
+  "recoveryInProgressMsg": "未完了のライドがあります。続けますか？",
+  "@recoveryInProgressMsg": {
+    "description": "Recovery dialog content — not finished"
+  },
+
+  "continueAction": "続ける",
+  "@continueAction": {
+    "description": "Continue button"
+  },
+
+  "locationRequiredTitle": "位置情報へのアクセスが必要",
+  "@locationRequiredTitle": {
+    "description": "Dialog title — location denied"
+  },
+
+  "locationRequiredMsg": "ルートを記録するには位置情報へのアクセスが必要です。設定で有効にしてください。",
+  "@locationRequiredMsg": {
+    "description": "Dialog content — location denied"
+  },
+
+  "openSettings": "設定を開く",
+  "@openSettings": {
+    "description": "Open settings button"
+  },
+
+  "backgroundLocationTitle": "バックグラウンド位置情報",
+  "@backgroundLocationTitle": {
+    "description": "Dialog title — background location"
+  },
+
+  "backgroundLocationMsg": "アプリがバックグラウンドでもルートを記録するには、常時位置情報へのアクセスが必要です。設定で変更してください。",
+  "@backgroundLocationMsg": {
+    "description": "Dialog content — background location"
+  },
+
+  "beastBadge": "⚡ BEAST",
+  "@beastBadge": {
+    "description": "Beast mode badge indicator"
+  },
+
+  "prismaGold": "ゴールド",
+  "@prismaGold": {
+    "description": "Prisma rarity — gold"
+  },
+
+  "prismaSilver": "シルバー",
+  "@prismaSilver": {
+    "description": "Prisma rarity — silver"
+  },
+
+  "prismaBronze": "ブロンズ",
+  "@prismaBronze": {
+    "description": "Prisma rarity — bronze"
+  },
+
+  "prismaCollected": "回収済み",
+  "@prismaCollected": {
+    "description": "Prisma status — on cooldown/collected"
+  },
+
+  "prismaAvailable": "回収可能",
+  "@prismaAvailable": {
+    "description": "Prisma status — available"
+  },
+
+  "distanceLabel": "距離:",
+  "@distanceLabel": {
+    "description": "Distance label in prisma sheet"
+  },
+
+  "availableIn": "利用可能まで:",
+  "@availableIn": {
+    "description": "Cooldown remaining label"
+  },
+
+  "pitStopCompetitive": "コンペティティブピットストップ",
+  "@pitStopCompetitive": {
+    "description": "Ranked pit stop label"
+  },
+
+  "pitStopCasual": "カジュアルピットストップ",
+  "@pitStopCasual": {
+    "description": "Casual pit stop label"
+  },
+
+  "challengeLabel": "チャレンジ:",
+  "@challengeLabel": {
+    "description": "Challenge description label in pit stop sheet"
+  },
+
+  "radiusLabel": "半径: {radius} m",
+  "@radiusLabel": {
+    "description": "Pit stop radius — {radius} is dynamic integer",
+    "placeholders": {
+      "radius": { "type": "String" }
+    }
+  },
+
+  "mapHudTitle": "Juega!",
+  "@mapHudTitle": {
+    "description": "Map screen HUD header"
+  },
+
+  "rideTitleShort": "ショート",
+  "@rideTitleShort": {
+    "description": "Auto-generated ride title prefix — short ride (<5km)"
+  },
+
+  "rideTitleMedium": "ライド",
+  "@rideTitleMedium": {
+    "description": "Auto-generated ride title prefix — medium ride (5-20km)"
+  },
+
+  "rideTitleLong": "ロング",
+  "@rideTitleLong": {
+    "description": "Auto-generated ride title prefix — long ride (>20km)"
+  },
+
+  "timeMidnight": "真夜中",
+  "@timeMidnight": {
+    "description": "Time phrase — midnight (00:00-00:59)"
+  },
+
+  "timeEarlyMorning": "早朝",
+  "@timeEarlyMorning": {
+    "description": "Time phrase — early morning (01:00-05:59)"
+  },
+
+  "timeMorning": "朝",
+  "@timeMorning": {
+    "description": "Time phrase — morning (06:00-11:59)"
+  },
+
+  "timeNoon": "昼",
+  "@timeNoon": {
+    "description": "Time phrase — noon (12:00-13:59)"
+  },
+
+  "timeAfternoon": "午後",
+  "@timeAfternoon": {
+    "description": "Time phrase — afternoon (14:00-16:59)"
+  },
+
+  "timeEvening": "夕方",
+  "@timeEvening": {
+    "description": "Time phrase — evening / sunset (17:00-18:59)"
+  },
+
+  "timeNight": "夜",
+  "@timeNight": {
+    "description": "Time phrase — night (19:00-23:59)"
+  },
+
+  "autoRideTitle": "{distancePrefix} {timePhrase}に{place}で",
+  "@autoRideTitle": {
+    "description": "Auto-generated ride title",
+    "placeholders": {
+      "distancePrefix": { "type": "String" },
+      "timePhrase": { "type": "String" },
+      "place": { "type": "String" }
+    }
+  },
+
+  "placeEarth": "世界中",
+  "@placeEarth": {
+    "description": "Fallback place name when reverse geocoding fails"
+  },
+
+  "forgotPassword": "パスワードをお忘れですか？",
+  "@forgotPassword": {
+    "description": "Forgot password link on login screen"
+  },
+
+  "forgotPasswordTitle": "パスワードをリセット",
+  "@forgotPasswordTitle": {
+    "description": "Forgot password screen title"
+  },
+
+  "forgotPasswordMessage": "メールアドレスを入力すると、パスワードリセットリンクをお送りします。",
+  "@forgotPasswordMessage": {
+    "description": "Forgot password screen description"
+  },
+
+  "sendResetLink": "リンクを送信",
+  "@sendResetLink": {
+    "description": "Send reset link button text"
+  },
+
+  "resetLinkSent": "復旧リンクをメールに送信しました。",
+  "@resetLinkSent": {
+    "description": "Snackbar after reset link email is sent"
+  },
+
+  "resetPasswordTitle": "新しいパスワード",
+  "@resetPasswordTitle": {
+    "description": "Reset password screen title"
+  },
+
+  "newPasswordLabel": "新しいパスワード",
+  "@newPasswordLabel": {
+    "description": "New password field label"
+  },
+
+  "confirmNewPasswordLabel": "新しいパスワードを再入力",
+  "@confirmNewPasswordLabel": {
+    "description": "Confirm new password field label"
+  },
+
+  "passwordUpdated": "パスワードを更新しました。",
+  "@passwordUpdated": {
+    "description": "Snackbar after password is successfully updated"
+  },
+
+  "updatePassword": "パスワードを更新",
+  "@updatePassword": {
+    "description": "Update password button text"
+  },
+
+  "passwordResetSuccess": "パスワードが更新されました。",
+  "@passwordResetSuccess": {
+    "description": "Success message after password reset"
+  },
+
+  "routeDistance": "距離: {distance} km",
+  "@routeDistance": {
+    "description": "Route distance in save dialog — {distance} is the formatted number",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+
+  "estimatedTime": "推定時間: {time}",
+  "@estimatedTime": {
+    "description": "Estimated time to complete route — {time} is formatted duration",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+
+  "speedLabel": "速度",
+  "@speedLabel": {
+    "description": "Speed label in route save dialog"
+  },
+
+  "unitKmh": "km/h",
+  "@unitKmh": {
+    "description": "Kilometers per hour unit"
+  },
+  "feedCompletedRoute": "{distance}kmのライドを完了",
+  "@feedCompletedRoute": {
+    "description": "Feed post text — ride completion",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "feedFoundPrisma": "{rarity}のプリズマを発見",
+  "@feedFoundPrisma": {
+    "description": "Feed post text — prisma discovery",
+    "placeholders": {
+      "rarity": { "type": "String" }
+    }
+  },
+  "memberCount": "{count}人のメンバー",
+  "@memberCount": {
+    "description": "Group detail — number of members",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "saving": "保存中...",
+  "@saving": {
+    "description": "Loading text while ride is auto-saving"
+  },
+  "errorSavingRide": "ライドの保存に失敗しました",
+  "@errorSavingRide": {
+    "description": "Error shown when saving a ride fails"
+  },
+  "ridePublished": "ライドを公開しました",
+  "@ridePublished": {
+    "description": "Snackbar when ride is published"
+  },
+  "rideSavedPrivate": "ライドを非公開で保存しました",
+  "@rideSavedPrivate": {
+    "description": "Snackbar when ride is saved privately"
+  },
+  "errorReadingLog": "ログの読み取りエラー: {error}",
+  "@errorReadingLog": {
+    "description": "Error when debug log cannot be read",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  }
+}

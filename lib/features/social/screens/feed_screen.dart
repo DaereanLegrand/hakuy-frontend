@@ -308,7 +308,7 @@ class _FeedCard extends StatelessWidget {
                                   text: '${item.displayName ?? l10n.anonymous} ',
                                   style: AppTypography.labelLarge(accent),
                                 ),
-                                TextSpan(text: item.actionText),
+                                TextSpan(text: item.buildActionText(l10n)),
                               ],
                             ),
                           ),

@@ -1,0 +1,1750 @@
+{
+  "@@locale": "ar",
+  "@@context": "Juega! — العربية",
+
+  "appName": "Juega!",
+  "@appName": {
+    "description": "Application name"
+  },
+
+  "appTagline": "احرق أثرك.",
+  "@appTagline": {
+    "description": "App tagline shown on splash screen"
+  },
+
+  "serviceNotificationTitle": "Juega",
+  "@serviceNotificationTitle": {
+    "description": "Foreground service notification title"
+  },
+
+  "serviceNotificationContent": "تسجيل مسارك...",
+  "@serviceNotificationContent": {
+    "description": "Foreground service notification content while tracking"
+  },
+
+  "welcomeBack": "مرحبًا بعودتك.",
+  "@welcomeBack": {
+    "description": "Login screen greeting in login mode"
+  },
+
+  "createAccount": "أنشئ حسابك.",
+  "@createAccount": {
+    "description": "Login screen subtitle in signup mode"
+  },
+
+  "emailLabel": "البريد الإلكتروني",
+  "@emailLabel": {
+    "description": "Email field label"
+  },
+
+  "emailInvalid": "بريد إلكتروني غير صالح",
+  "@emailInvalid": {
+    "description": "Email validation error"
+  },
+
+  "passwordLabel": "كلمة المرور",
+  "@passwordLabel": {
+    "description": "Password field label"
+  },
+
+  "passwordMinLength": "6 أحرف كحد أدنى",
+  "@passwordMinLength": {
+    "description": "Password minimum length validation error"
+  },
+
+  "confirmPasswordLabel": "أعد إدخال كلمة المرور",
+  "@confirmPasswordLabel": {
+    "description": "Password confirmation field label"
+  },
+
+  "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين",
+  "@passwordsDoNotMatch": {
+    "description": "Password mismatch validation error"
+  },
+
+  "rateLimitError": "لقد حاولت التسجيل مؤخرًا. حاول مرة أخرى بعد دقيقتين.",
+  "@rateLimitError": {
+    "description": "Rate limit error on signup"
+  },
+
+  "invalidCredentials": "بيانات الدخول غير صحيحة.",
+  "@invalidCredentials": {
+    "description": "Invalid credentials error on login"
+  },
+
+  "signIn": "تسجيل الدخول",
+  "@signIn": {
+    "description": "Submit button in login mode"
+  },
+
+  "signUp": "إنشاء حساب",
+  "@signUp": {
+    "description": "Submit button in signup mode"
+  },
+
+  "toggleSignUp": "ليس لديك حساب؟ سجّل",
+  "@toggleSignUp": {
+    "description": "Toggle text to switch to signup mode"
+  },
+
+  "toggleSignIn": "لديك حساب بالفعل؟ سجّل الدخول",
+  "@toggleSignIn": {
+    "description": "Toggle text to switch to login mode"
+  },
+
+  "orDivider": "أو",
+  "@orDivider": {
+    "description": "Divider text between email form and social buttons"
+  },
+
+  "continueWithGoogle": "المتابعة مع Google",
+  "@continueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+
+  "continueWithApple": "المتابعة مع Apple",
+  "@continueWithApple": {
+    "description": "Apple sign-in button"
+  },
+
+  "verifyEmailTitle": "تحقق من بريدك الإلكتروني",
+  "@verifyEmailTitle": {
+    "description": "OTP verification screen title"
+  },
+
+  "otpSentMessage": "أرسلنا رمزًا من 6 أرقام إلى",
+  "@otpSentMessage": {
+    "description": "OTP sent message — email appended after this"
+  },
+
+  "otpExpiresIn": "الرمز ينتهي بعد ساعة واحدة",
+  "@otpExpiresIn": {
+    "description": "OTP expiration note"
+  },
+
+  "verify": "تحقق",
+  "@verify": {
+    "description": "Verify OTP button"
+  },
+
+  "resendCode": "إعادة إرسال الرمز",
+  "@resendCode": {
+    "description": "Resend OTP button"
+  },
+
+  "backToLogin": "العودة إلى تسجيل الدخول",
+  "@backToLogin": {
+    "description": "Back to login button on OTP screen"
+  },
+
+  "otpRequired": "أدخل الرمز المكون من 6 أرقام",
+  "@otpRequired": {
+    "description": "Validation error when OTP is not 6 digits"
+  },
+
+  "otpIncorrect": "الرمز غير صحيح.",
+  "@otpIncorrect": {
+    "description": "Error shown when OTP is wrong"
+  },
+
+  "otpResent": "تم إرسال رمز جديد إلى بريدك الإلكتروني",
+  "@otpResent": {
+    "description": "Snackbar after successful resend"
+  },
+
+  "otpResendLimit": "لقد وصلت إلى حد إعادة الإرسال.\nانتظر {cooldown} وحاول مرة أخرى.",
+  "@otpResendLimit": {
+    "description": "Warning when resend cooldown is active",
+    "placeholders": {
+      "cooldown": { "type": "String" }
+    }
+  },
+
+  "otpTooManyAttempts": "محاولات كثيرة جدًا. حاول مرة أخرى بعد {time}.",
+  "@otpTooManyAttempts": {
+    "description": "Warning when blocked due to too many wrong attempts",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+
+  "otpAttemptsRemaining": "متبقي {count} محاولة",
+  "@otpAttemptsRemaining": {
+    "description": "Remaining OTP attempts — {count} is the number, singular assumed",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "onboardingStep1Title": "ما هو نشاطك الرئيسي؟",
+  "@onboardingStep1Title": {
+    "description": "Onboarding step 1 title — activity type"
+  },
+
+  "onboardingStep1Desc": "يساعدنا نشاطك الرئيسي في تخصيص تجربتك.",
+  "@onboardingStep1Desc": {
+    "description": "Onboarding step 1 description"
+  },
+
+  "activityCyclist": "درّاج",
+  "@activityCyclist": {
+    "description": "Activity type option — cyclist"
+  },
+
+  "activityRunner": "عدّاء",
+  "@activityRunner": {
+    "description": "Activity type option — runner"
+  },
+
+  "activityBoth": "كلاهما",
+  "@activityBoth": {
+    "description": "Activity type option — both"
+  },
+
+  "onboardingStep2Title": "ما هو أسلوبك البصري؟",
+  "@onboardingStep2Title": {
+    "description": "Onboarding step 2 title — theme preference"
+  },
+
+  "onboardingStep2Desc": "يمكنك تغييره في أي وقت من الإعدادات.",
+  "@onboardingStep2Desc": {
+    "description": "Onboarding step 2 description"
+  },
+
+  "themeAuto": "تلقائي (نهار/ليل)",
+  "@themeAuto": {
+    "description": "Theme option — auto"
+  },
+
+  "themeLight": "كلاسيكي (فاتح)",
+  "@themeLight": {
+    "description": "Theme option — light mode"
+  },
+
+  "themeDark": "داكن (Dracula)",
+  "@themeDark": {
+    "description": "Theme option — dark mode"
+  },
+
+  "onboardingStep3Title": "هل تريد أن تكون مساراتك عامة؟",
+  "@onboardingStep3Title": {
+    "description": "Onboarding step 3 title — privacy default"
+  },
+
+  "onboardingStep3Desc": "أنت مخفي افتراضيًا. أنت فقط ترى مساراتك.",
+  "@onboardingStep3Desc": {
+    "description": "Onboarding step 3 description"
+  },
+
+  "privacyAlwaysPrivate": "خاص دائمًا",
+  "@privacyAlwaysPrivate": {
+    "description": "Privacy option — always private"
+  },
+
+  "privacyAskEveryTime": "اسأل في كل مرة",
+  "@privacyAskEveryTime": {
+    "description": "Privacy option — ask every time"
+  },
+
+  "privacyPublicByDefault": "عام افتراضيًا",
+  "@privacyPublicByDefault": {
+    "description": "Privacy option — public by default"
+  },
+
+  "onboardingStep4Title": "كم تريد إخفاء أوقاتك؟",
+  "@onboardingStep4Title": {
+    "description": "Onboarding step 4 title — time obfuscation"
+  },
+
+  "onboardingStep4Desc": "احمِ خصوصيتك بعرض أوقات تقريبية.",
+  "@onboardingStep4Desc": {
+    "description": "Onboarding step 4 description"
+  },
+
+  "obfuscation15min": "±15 دقيقة",
+  "@obfuscation15min": {
+    "description": "Time obfuscation option — 15 minutes"
+  },
+
+  "obfuscation30min": "±30 دقيقة",
+  "@obfuscation30min": {
+    "description": "Time obfuscation option — 30 minutes"
+  },
+
+  "obfuscation1hour": "±1 ساعة",
+  "@obfuscation1hour": {
+    "description": "Time obfuscation option — 1 hour"
+  },
+
+  "next": "التالي",
+  "@next": {
+    "description": "Next button on onboarding"
+  },
+
+  "startPlaying": "ابدأ اللعب!",
+  "@startPlaying": {
+    "description": "Finish button on last onboarding step"
+  },
+
+  "onboardingSaveError": "تعذر حفظ ملفك الشخصي. حاول مرة أخرى.",
+  "@onboardingSaveError": {
+    "description": "Error shown when onboarding profile update fails"
+  },
+
+  "settingsTitle": "الإعدادات",
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
+
+  "sectionVisual": "المظهر",
+  "@sectionVisual": {
+    "description": "Settings section — visual"
+  },
+
+  "themeSetting": "السمة",
+  "@themeSetting": {
+    "description": "Theme setting label"
+  },
+
+  "themeAutoShort": "تلقائي",
+  "@themeAutoShort": {
+    "description": "Theme value — auto (for settings screen)"
+  },
+
+  "themeLightShort": "كلاسيكي دائمًا",
+  "@themeLightShort": {
+    "description": "Theme preference label for light mode (settings)"
+  },
+
+  "themeDarkShort": "داكن دائمًا",
+  "@themeDarkShort": {
+    "description": "Theme preference label for dark mode (settings)"
+  },
+
+  "sectionPrivacy": "الخصوصية",
+  "@sectionPrivacy": {
+    "description": "Settings section — privacy"
+  },
+
+  "publicRoutesDefault": "مسارات عامة افتراضيًا",
+  "@publicRoutesDefault": {
+    "description": "Public routes default setting label"
+  },
+
+  "disabled": "معطل",
+  "@disabled": {
+    "description": "Disabled state value"
+  },
+
+  "timeObfuscation": "إخفاء الأوقات",
+  "@timeObfuscation": {
+    "description": "Time obfuscation setting label"
+  },
+
+  "timeObfuscationValue": "±30 دقيقة",
+  "@timeObfuscationValue": {
+    "description": "Time obfuscation display value"
+  },
+
+  "privacyZones": "مناطق الخصوصية",
+  "@privacyZones": {
+    "description": "Privacy zones setting label"
+  },
+
+  "manage": "إدارة",
+  "@manage": {
+    "description": "Manage button label"
+  },
+
+  "sectionAccount": "الحساب",
+  "@sectionAccount": {
+    "description": "Settings section — account"
+  },
+
+  "team": "الفريق",
+  "@team": {
+    "description": "Team setting label"
+  },
+
+  "noTeam": "لا يوجد فريق",
+  "@noTeam": {
+    "description": "No team value"
+  },
+
+  "signOut": "تسجيل الخروج",
+  "@signOut": {
+    "description": "Sign out button"
+  },
+
+  "sectionLegal": "قانوني",
+  "@sectionLegal": {
+    "description": "Settings section — legal"
+  },
+
+  "termsOfUse": "شروط الاستخدام",
+  "@termsOfUse": {
+    "description": "Terms of use link"
+  },
+
+  "privacyPolicy": "سياسة الخصوصية",
+  "@privacyPolicy": {
+    "description": "Privacy policy link"
+  },
+
+  "sectionDebug": "التصحيح",
+  "@sectionDebug": {
+    "description": "Settings section — debug"
+  },
+
+  "debugLog": "سجل التصحيح",
+  "@debugLog": {
+    "description": "Debug log setting label"
+  },
+
+  "view": "عرض",
+  "@view": {
+    "description": "View action label"
+  },
+
+    "versionFooter": "Juega! {version} 🦅",
+    "@versionFooter": {
+      "description": "Version and location footer",
+      "placeholders": {
+        "version": { "type": "String" }
+      }
+    },
+
+  "profileDefaultName": "لاعب",
+  "@profileDefaultName": {
+    "description": "Default display name fallback"
+  },
+
+  "activityBike": "درّاج",
+  "@activityBike": {
+    "description": "Activity type label — bike"
+  },
+
+  "activityRun": "عدّاء",
+  "@activityRun": {
+    "description": "Activity type label — run"
+  },
+
+  "activityMulti": "متعدد الرياضات",
+  "@activityMulti": {
+    "description": "Activity type label — both sports"
+  },
+
+  "statsKmPerMonth": "كم / شهر",
+  "@statsKmPerMonth": {
+    "description": "Stat card label — monthly distance"
+  },
+
+  "statsShards": "الشظايا",
+  "@statsShards": {
+    "description": "Stat card label — prisma shards"
+  },
+
+  "statsRides": "الجولات",
+  "@statsRides": {
+    "description": "Stat card label — total rides"
+  },
+
+  "prismaCollection": "مجموعة الـ Prismas",
+  "@prismaCollection": {
+    "description": "Section title for prisma gallery"
+  },
+
+  "prismaProgress": "0 / 24",
+  "@prismaProgress": {
+    "description": "Prisma collection progress text"
+  },
+
+  "noPrismasYet": "لا توجد Prismas بعد",
+  "@noPrismasYet": {
+    "description": "Empty state — no prismas collected"
+  },
+
+  "noPrismasHint": "أكمل الجولات لاكتشافها على الخريطة.",
+  "@noPrismasHint": {
+    "description": "Empty state hint — how to get prismas"
+  },
+
+  "plannedRoutes": "المسارات المخططة",
+  "@plannedRoutes": {
+    "description": "Section title for planned routes"
+  },
+
+  "noPlannedRoutes": "لا توجد مسارات مخططة",
+  "@noPlannedRoutes": {
+    "description": "Empty state — no planned routes"
+  },
+
+  "noPlannedRoutesHint": "خطط لمساراتك مسبقًا\nلتكون جاهزة دائمًا.",
+  "@noPlannedRoutesHint": {
+    "description": "Empty state hint — how to create routes"
+  },
+
+  "recentActivity": "النشاط الأخير",
+  "@recentActivity": {
+    "description": "Section title for recent rides"
+  },
+
+  "noRecentActivity": "لا يوجد نشاط حديث",
+  "@noRecentActivity": {
+    "description": "Empty state — no recent rides"
+  },
+
+  "noRecentActivityHint": "ستظهر جولاتك القادمة هنا.",
+  "@noRecentActivityHint": {
+    "description": "Empty state hint for recent activity"
+  },
+
+  "editName": "تعديل الاسم",
+  "@editName": {
+    "description": "Edit display name dialog title"
+  },
+
+  "yourPlayerName": "اسم لاعبك",
+  "@yourPlayerName": {
+    "description": "Hint text for display name input"
+  },
+
+  "cancel": "إلغاء",
+  "@cancel": {
+    "description": "Cancel button text"
+  },
+
+  "save": "حفظ",
+  "@save": {
+    "description": "Save button text"
+  },
+
+  "imageReadError": "تعذر قراءة الصورة.",
+  "@imageReadError": {
+    "description": "Error when avatar image can't be read"
+  },
+
+  "avatarUploadError": "خطأ في تغيير الصورة الرمزية: {error}",
+  "@avatarUploadError": {
+    "description": "Error when avatar upload fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "deleteRoute": "حذف المسار",
+  "@deleteRoute": {
+    "description": "Delete planned route dialog title"
+  },
+
+  "confirmDeleteRoute": "حذف \"{name}\"؟",
+  "@confirmDeleteRoute": {
+    "description": "Delete confirmation — {name} is route name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "routeDeleted": "تم حذف المسار",
+  "@routeDeleted": {
+    "description": "Success snackbar after deleting route"
+  },
+
+  "routeDeleteError": "خطأ في حذف المسار",
+  "@routeDeleteError": {
+    "description": "Error when route deletion fails"
+  },
+
+  "profileRank": "{activityLabel} • الرتبة V",
+  "@profileRank": {
+    "description": "Profile subtitle with activity and rank",
+    "placeholders": {
+      "activityLabel": { "type": "String" }
+    }
+  },
+
+  "newRoute": "مسار جديد",
+  "@newRoute": {
+    "description": "Screen title — creating new route"
+  },
+
+  "editRoute": "تعديل المسار",
+  "@editRoute": {
+    "description": "Screen title — editing route"
+  },
+
+  "routeNeedsStartEnd": "تحتاج إلى نقطة بداية ونهاية على الأقل",
+  "@routeNeedsStartEnd": {
+    "description": "Validation error when saving route with insufficient points"
+  },
+
+  "unnamedRoute": "مسار بدون اسم",
+  "@unnamedRoute": {
+    "description": "Default route name when empty"
+  },
+
+  "routeSaved": "تم حفظ المسار",
+  "@routeSaved": {
+    "description": "Success snackbar after saving route"
+  },
+
+  "routeSaveError": "خطأ في حفظ المسار",
+  "@routeSaveError": {
+    "description": "Error when saving route fails"
+  },
+
+  "saveRoute": "حفظ المسار",
+  "@saveRoute": {
+    "description": "Save dialog title when creating route"
+  },
+
+  "routeName": "اسم المسار",
+  "@routeName": {
+    "description": "Hint for route name field"
+  },
+
+  "descriptionOptional": "الوصف (اختياري)",
+  "@descriptionOptional": {
+    "description": "Hint for description field"
+  },
+
+  "tapMapToAddPoints": "اضغط على الخريطة لإضافة نقاط",
+  "@tapMapToAddPoints": {
+    "description": "Instruction title when no points placed"
+  },
+
+  "routeInstructions": "الضغطة الأولى = نقطة البداية\nالضغطات التالية = نقاط مسار\nاضغط \"تعيين النهاية\" لنقطة النهاية",
+  "@routeInstructions": {
+    "description": "Instructions for route editor"
+  },
+
+  "undo": "تراجع",
+  "@undo": {
+    "description": "Undo button"
+  },
+
+  "setEnd": "تعيين النهاية",
+  "@setEnd": {
+    "description": "Set end point button (when not end)"
+  },
+
+  "endPoint": "النهاية",
+  "@endPoint": {
+    "description": "End point marker label"
+  },
+
+  "editRouteTitle": "تعديل المسار",
+  "@editRouteTitle": {
+    "description": "Save dialog title when editing existing route"
+  },
+
+  "unnamedRide": "جولة بدون اسم",
+  "@unnamedRide": {
+    "description": "Default ride name when missing in detail sheet"
+  },
+
+  "statDistance": "المسافة",
+  "@statDistance": {
+    "description": "Stat label — distance"
+  },
+
+  "statDuration": "المدة",
+  "@statDuration": {
+    "description": "Stat label — duration"
+  },
+
+  "statAvgSpeed": "متوسط السرعة",
+  "@statAvgSpeed": {
+    "description": "Stat label — average speed"
+  },
+
+  "statMaxSpeed": "السرعة القصوى",
+  "@statMaxSpeed": {
+    "description": "Stat label — maximum speed"
+  },
+
+  "statElevation": "الارتفاع",
+  "@statElevation": {
+    "description": "Stat label — elevation gain"
+  },
+
+  "statBeastMode": "الووحش",
+  "@statBeastMode": {
+    "description": "Stat label — beast mode"
+  },
+
+  "yes": "نعم",
+  "@yes": {
+    "description": "Yes (beast mode triggered)"
+  },
+
+  "no": "لا",
+  "@no": {
+    "description": "No (beast mode not triggered)"
+  },
+
+  "edit": "تعديل",
+  "@edit": {
+    "description": "Edit button"
+  },
+
+  "delete": "حذف",
+  "@delete": {
+    "description": "Delete button"
+  },
+
+  "confirmDeleteRide": "حذف الجولة؟",
+  "@confirmDeleteRide": {
+    "description": "Delete ride confirmation dialog title"
+  },
+
+  "deletePermanentWarning": "سيتم حذفها نهائيًا.",
+  "@deletePermanentWarning": {
+    "description": "Delete permanent warning text"
+  },
+
+  "close": "إغلاق",
+  "@close": {
+    "description": "Close button"
+  },
+
+  "retry": "إعادة المحاولة",
+  "@retry": {
+    "description": "Retry button"
+  },
+
+  "rideNotFound": "الجولة غير موجودة",
+  "@rideNotFound": {
+    "description": "Not found message when ride data is null"
+  },
+
+  "editRideTitle": "تعديل الجولة",
+  "@editRideTitle": {
+    "description": "Dialog title for editing ride name/description"
+  },
+
+  "rideName": "الاسم",
+  "@rideName": {
+    "description": "Hint for ride name in edit dialog"
+  },
+
+  "rideDescription": "الوصف",
+  "@rideDescription": {
+    "description": "Hint for ride description in edit dialog"
+  },
+
+  "altitude": "الارتفاع",
+  "@altitude": {
+    "description": "Altitude stat label in tracking HUD"
+  },
+
+  "speedUnit": "كم/س",
+  "@speedUnit": {
+    "description": "Speed unit label"
+  },
+
+  "distance": "المسافة",
+  "@distance": {
+    "description": "Distance stat label in tracking HUD"
+  },
+
+  "slope": "الانحدار",
+  "@slope": {
+    "description": "Slope stat label in tracking HUD"
+  },
+
+  "intensity": "الشدة",
+  "@intensity": {
+    "description": "Intensity stat label in tracking HUD"
+  },
+
+  "finishing": "جارٍ الإنهاء...",
+  "@finishing": {
+    "description": "Stop button text while ride is saving"
+  },
+
+  "finishRoute": "إنهاء الجولة",
+  "@finishRoute": {
+    "description": "Finish ride button text"
+  },
+
+  "retryLabel": "إعادة المحاولة",
+  "@retryLabel": {
+    "description": "Retry button in caps"
+  },
+
+  "noRideToShow": "لا توجد جولة لعرضها",
+  "@noRideToShow": {
+    "description": "Empty state when no ride data"
+  },
+
+  "goBack": "العودة",
+  "@goBack": {
+    "description": "Go back button"
+  },
+
+  "rideCompleted": "اكتملت الجولة!",
+  "@rideCompleted": {
+    "description": "Ride summary screen title"
+  },
+
+  "rideNameOptional": "اسم الجولة (اختياري)",
+  "@rideNameOptional": {
+    "description": "Hint for ride name field"
+  },
+
+  "rideDescOptional": "الوصف (اختياري)",
+  "@rideDescOptional": {
+    "description": "Hint for ride description field"
+  },
+
+  "photos": "الصور",
+  "@photos": {
+    "description": "Photos section title"
+  },
+
+  "add": "إضافة",
+  "@add": {
+    "description": "Add photos button"
+  },
+
+  "uploadingPhotos": "جارٍ رفع الصور...",
+  "@uploadingPhotos": {
+    "description": "Uploading indicator text"
+  },
+
+  "publish": "نشر",
+  "@publish": {
+    "description": "Publish ride button (public)"
+  },
+
+  "saveForMe": "احفظ لي",
+  "@saveForMe": {
+    "description": "Save ride privately button"
+  },
+
+  "discard": "تجاهل",
+  "@discard": {
+    "description": "Discard ride button"
+  },
+
+  "confirmDiscardRide": "تجاهل الجولة؟",
+  "@confirmDiscardRide": {
+    "description": "Discard confirmation dialog title"
+  },
+
+  "discardWarning": "سيتم حذف الجولة نهائيًا ولا يمكن استعادتها.",
+  "@discardWarning": {
+    "description": "Discard permanent warning"
+  },
+
+  "gpsError": "خطأ في GPS: {error}",
+  "@gpsError": {
+    "description": "GPS stream error",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "trackingStartError": "تعذر بدء التتبع: {error}",
+  "@trackingStartError": {
+    "description": "Error when tracking fails to start",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "ridePublishError": "تعذر نشر الجولة: {error}",
+  "@ridePublishError": {
+    "description": "Error when publishing ride fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "rideSaveError": "تعذر حفظ الجولة: {error}",
+  "@rideSaveError": {
+    "description": "Error when saving private ride fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "privacyZonesTitle": "مناطق الخصوصية",
+  "@privacyZonesTitle": {
+    "description": "Privacy zones screen title"
+  },
+
+  "locationRequired": "الوصول إلى الموقع مطلوب",
+  "@locationRequired": {
+    "description": "Snackbar when location permission denied"
+  },
+
+  "locationFetchError": "تعذر الحصول على الموقع",
+  "@locationFetchError": {
+    "description": "Snackbar when GPS fails"
+  },
+
+  "defaultZoneName": "منطقتي",
+  "@defaultZoneName": {
+    "description": "Default name for new privacy zone"
+  },
+
+  "newZoneTitle": "منطقة خصوصية جديدة",
+  "@newZoneTitle": {
+    "description": "Dialog title for creating zone"
+  },
+
+  "zoneName": "الاسم",
+  "@zoneName": {
+    "description": "Zone name field label"
+  },
+
+  "radiusMeters": "نصف القطر (متر)",
+  "@radiusMeters": {
+    "description": "Zone radius field label"
+  },
+
+  "meterSuffix": "م",
+  "@meterSuffix": {
+    "description": "Meter abbreviation"
+  },
+
+  "zoneCreated": "تم إنشاء منطقة الخصوصية",
+  "@zoneCreated": {
+    "description": "Success snackbar after creating zone"
+  },
+
+  "zoneCreateError": "خطأ في إنشاء المنطقة",
+  "@zoneCreateError": {
+    "description": "Error when zone creation fails"
+  },
+
+  "noZones": "لا توجد مناطق خصوصية",
+  "@noZones": {
+    "description": "Empty state title for privacy zones"
+  },
+
+  "noZonesHint": "أضف مناطق حول منزلك أو عملك\nأو أي مكان حساس لإخفاء\nمساراتك من الخريطة العامة.",
+  "@noZonesHint": {
+    "description": "Empty state description for privacy zones"
+  },
+
+  "addZone": "إضافة منطقة",
+  "@addZone": {
+    "description": "Floating action button"
+  },
+
+  "deleteZone": "حذف المنطقة",
+  "@deleteZone": {
+    "description": "Delete zone confirmation dialog title"
+  },
+
+  "confirmDeleteZone": "حذف \"{name}\"؟\nستصبح أجزاء المسار في هذه المنطقة مرئية مرة أخرى على الخريطة العامة.",
+  "@confirmDeleteZone": {
+    "description": "Delete zone confirmation — {name} is zone name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "zoneDeleted": "تم حذف المنطقة",
+  "@zoneDeleted": {
+    "description": "Success snackbar after deleting zone"
+  },
+
+  "zoneDeleteError": "خطأ في حذف المنطقة",
+  "@zoneDeleteError": {
+    "description": "Error when zone deletion fails"
+  },
+
+  "noLogs": "لا توجد سجلات بعد.",
+  "@noLogs": {
+    "description": "Empty state for debug log"
+  },
+
+  "logCopied": "تم نسخ السجل إلى الحافظة",
+  "@logCopied": {
+    "description": "Snackbar after copying log"
+  },
+
+  "logExportError": "خطأ في التصدير: {error}",
+  "@logExportError": {
+    "description": "Export error",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "clearLog": "مسح السجل",
+  "@clearLog": {
+    "description": "Clear log dialog title"
+  },
+
+  "confirmClearLog": "هل تريد حذف كل سجل التصحيح؟",
+  "@confirmClearLog": {
+    "description": "Clear log confirmation text"
+  },
+
+  "logCleared": "تم مسح السجل.",
+  "@logCleared": {
+    "description": "Text shown after log cleared"
+  },
+
+  "logClearError": "خطأ في المسح: {error}",
+  "@logClearError": {
+    "description": "Error when clearing log fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "debugLogTitle": "سجل التصحيح",
+  "@debugLogTitle": {
+    "description": "Debug log screen title"
+  },
+
+  "exportLog": "تصدير",
+  "@exportLog": {
+    "description": "Export button tooltip"
+  },
+
+  "clear": "مسح",
+  "@clear": {
+    "description": "Clear button tooltip"
+  },
+
+  "eulaTitle": "شروط الاستخدام",
+  "@eulaTitle": {
+    "description": "EULA screen title"
+  },
+
+  "eulaLoadError": "تعذر تحميل شروط الاستخدام.",
+  "@eulaLoadError": {
+    "description": "Error when EULA fails to load"
+  },
+
+  "privacyPolicyTitle": "سياسة الخصوصية",
+  "@privacyPolicyTitle": {
+    "description": "Privacy policy screen title"
+  },
+
+  "privacyPolicyLoadError": "تعذر تحميل سياسة الخصوصية.",
+  "@privacyPolicyLoadError": {
+    "description": "Error when privacy policy fails to load"
+  },
+
+  "feedTitle": "Juega!",
+  "@feedTitle": {
+    "description": "Feed screen header title"
+  },
+
+  "feedSubtitle": "نشاط المجتمع",
+  "@feedSubtitle": {
+    "description": "Feed screen subtitle"
+  },
+
+  "tabFeed": "التغذية",
+  "@tabFeed": {
+    "description": "Feed tab label"
+  },
+
+  "tabFriends": "الأصدقاء",
+  "@tabFriends": {
+    "description": "Friends tab label"
+  },
+
+  "tabGroups": "الفرق",
+  "@tabGroups": {
+    "description": "Groups tab label"
+  },
+
+  "noActivity": "لا يوجد نشاط بعد",
+  "@noActivity": {
+    "description": "Empty state for feed"
+  },
+
+  "feedError": "خطأ: {error}",
+  "@feedError": {
+    "description": "Feed error state",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "anonymous": "مجهول",
+  "@anonymous": {
+    "description": "Fallback display name"
+  },
+
+  "timeAgoDays": "منذ {d} ي",
+  "@timeAgoDays": {
+    "description": "Time ago format — days",
+    "placeholders": {
+      "d": { "type": "String" }
+    }
+  },
+
+  "timeAgoHours": "منذ {h} س",
+  "@timeAgoHours": {
+    "description": "Time ago format — hours",
+    "placeholders": {
+      "h": { "type": "String" }
+    }
+  },
+
+  "timeAgoMinutes": "منذ {m} د",
+  "@timeAgoMinutes": {
+    "description": "Time ago format — minutes",
+    "placeholders": {
+      "m": { "type": "String" }
+    }
+  },
+
+  "timeAgoNow": "الآن",
+  "@timeAgoNow": {
+    "description": "Time ago format — just now"
+  },
+
+  "viewPrisma": "عرض Prisma",
+  "@viewPrisma": {
+    "description": "Button on prisma earned feed item"
+  },
+
+  "search": "بحث",
+  "@search": {
+    "description": "Action tile — search users"
+  },
+
+  "requests": "الطلبات",
+  "@requests": {
+    "description": "Action tile — friend requests"
+  },
+
+  "blocked": "المحظورون",
+  "@blocked": {
+    "description": "Action tile — blocked users"
+  },
+
+  "noFriends": "لا يوجد أصدقاء بعد",
+  "@noFriends": {
+    "description": "Empty state for friends list"
+  },
+
+  "noFriendsHint": "ابحث باسم المستخدم وأرسل طلبًا",
+  "@noFriendsHint": {
+    "description": "Hint to find friends"
+  },
+
+  "user": "مستخدم",
+  "@user": {
+    "description": "Default user display name fallback"
+  },
+
+  "removeFriend": "إزالة صديق",
+  "@removeFriend": {
+    "description": "Remove friend action"
+  },
+
+  "noGroups": "أنت لست في فريق بعد.",
+  "@noGroups": {
+    "description": "Empty state for groups"
+  },
+
+  "noGroupsHint": "أنشئ أو انضم إلى فريق والعبوا معًا.",
+  "@noGroupsHint": {
+    "description": "Hint to create/join group"
+  },
+
+  "createTeam": "إنشاء فريق",
+  "@createTeam": {
+    "description": "Create team button"
+  },
+
+  "roleAdmin": "مدير",
+  "@roleAdmin": {
+    "description": "Group admin role label"
+  },
+
+  "roleCoAdmin": "مساعد مدير",
+  "@roleCoAdmin": {
+    "description": "Co-admin role label"
+  },
+
+  "roleMember": "عضو",
+  "@roleMember": {
+    "description": "Member role label (English in current codebase)"
+  },
+
+  "searchFriends": "بحث عن أصدقاء",
+  "@searchFriends": {
+    "description": "Search screen title"
+  },
+
+  "searchHint": "أدخل اسم المستخدم...",
+  "@searchHint": {
+    "description": "Search field hint"
+  },
+
+  "noUsersFound": "لم يتم العثور على مستخدمين",
+  "@noUsersFound": {
+    "description": "Empty search results"
+  },
+
+  "addFriend": "إضافة",
+  "@addFriend": {
+    "description": "Send friend request button"
+  },
+
+  "pendingStatus": "قيد الانتظار",
+  "@pendingStatus": {
+    "description": "Pending friend request status"
+  },
+
+  "friendsStatus": "أصدقاء",
+  "@friendsStatus": {
+    "description": "Accepted friend status"
+  },
+
+  "blockedStatus": "محظور",
+  "@blockedStatus": {
+    "description": "Blocked user status"
+  },
+
+  "inviteMembers": "دعوة أعضاء",
+  "@inviteMembers": {
+    "description": "Invite screen title"
+  },
+
+  "inviteButton": "دعوة ({count})",
+  "@inviteButton": {
+    "description": "Invite button with selected count",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "requestsTitle": "الطلبات",
+  "@requestsTitle": {
+    "description": "Requests screen title"
+  },
+
+  "tabReceived": "المستلمة",
+  "@tabReceived": {
+    "description": "Received friend requests tab"
+  },
+
+  "tabSent": "المرسلة",
+  "@tabSent": {
+    "description": "Sent friend requests tab"
+  },
+
+  "tabInvitations": "الدعوات",
+  "@tabInvitations": {
+    "description": "Group invitations tab"
+  },
+
+  "noPendingRequests": "لا توجد طلبات معلقة",
+  "@noPendingRequests": {
+    "description": "Empty state for received requests"
+  },
+
+  "noSentRequests": "لا توجد طلبات مرسلة",
+  "@noSentRequests": {
+    "description": "Empty state for sent requests"
+  },
+
+  "noInvitations": "لا توجد دعوات",
+  "@noInvitations": {
+    "description": "Empty state for group invites"
+  },
+
+  "pendingDot": "قيد الانتظار...",
+  "@pendingDot": {
+    "description": "Pending status label with ellipsis"
+  },
+
+  "blockedUsersTitle": "المستخدمون المحظورون",
+  "@blockedUsersTitle": {
+    "description": "Blocked users screen title"
+  },
+
+  "noBlockedUsers": "لا يوجد مستخدمون محظورون",
+  "@noBlockedUsers": {
+    "description": "Empty state for blocked users"
+  },
+
+  "unblock": "إلغاء الحظر",
+  "@unblock": {
+    "description": "Unblock user button"
+  },
+
+  "alreadyFriends": "أصدقاء بالفعل",
+  "@alreadyFriends": {
+    "description": "Label when users are already friends"
+  },
+
+  "blockUser": "حظر",
+  "@blockUser": {
+    "description": "Block user action in menu"
+  },
+
+  "addFriendLabel": "إضافة صديق",
+  "@addFriendLabel": {
+    "description": "Send friend request on public profile"
+  },
+
+  "userNotFound": "المستخدم غير موجود",
+  "@userNotFound": {
+    "description": "User not found on public profile"
+  },
+
+  "confirmLeaveTeam": "مغادرة الفريق؟",
+  "@confirmLeaveTeam": {
+    "description": "Leave team confirmation dialog title"
+  },
+
+  "confirmLeaveTeamMsg": "هل أنت متأكد من رغبتك في مغادرة الفريق: {name}؟",
+  "@confirmLeaveTeamMsg": {
+    "description": "Leave team confirmation — {name} is team name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "leaveTeam": "مغادرة الفريق",
+  "@leaveTeam": {
+    "description": "Leave team action"
+  },
+
+  "leave": "مغادرة",
+  "@leave": {
+    "description": "Leave button"
+  },
+
+  "invitedStatus": "مدعو",
+  "@invitedStatus": {
+    "description": "Status for invited group members"
+  },
+
+  "kickMember": "إزالة",
+  "@kickMember": {
+    "description": "Kick member action"
+  },
+
+  "demoteToMember": "خفض إلى عضو",
+  "@demoteToMember": {
+    "description": "Demote co-admin to member"
+  },
+
+  "promoteToCoAdmin": "ترقية إلى مساعد مدير",
+  "@promoteToCoAdmin": {
+    "description": "Promote member to co-admin"
+  },
+
+  "transferAdmin": "نقل الإدارة",
+  "@transferAdmin": {
+    "description": "Transfer admin role action"
+  },
+
+  "teamName": "اسم الفريق",
+  "@teamName": {
+    "description": "Team name field label"
+  },
+
+  "leaderboardTitle": "لوحة المتصدرين",
+  "@leaderboardTitle": {
+    "description": "Leaderboard screen title"
+  },
+
+  "categorySpeed": "السرعة",
+  "@categorySpeed": {
+    "description": "Leaderboard speed category"
+  },
+
+  "categoryDistance": "المسافة",
+  "@categoryDistance": {
+    "description": "Leaderboard distance category"
+  },
+
+  "categoryScore": "النقاط",
+  "@categoryScore": {
+    "description": "Leaderboard score category"
+  },
+
+  "noRankings": "لا توجد تصنيفات لهذا الشهر بعد",
+  "@noRankings": {
+    "description": "Empty leaderboard state"
+  },
+
+  "leaderboardError": "خطأ: {error}",
+  "@leaderboardError": {
+    "description": "Leaderboard error state",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "unitSpeed": "كم/س",
+  "@unitSpeed": {
+    "description": "Speed unit in leaderboard"
+  },
+
+  "unitDistance": "كم",
+  "@unitDistance": {
+    "description": "Distance unit in leaderboard"
+  },
+
+  "unitScore": "نقطة",
+  "@unitScore": {
+    "description": "Score unit in leaderboard"
+  },
+
+  "monthJanuary": "يناير",
+  "@monthJanuary": { "description": "Month name" },
+  "monthFebruary": "فبراير",
+  "@monthFebruary": { "description": "Month name" },
+  "monthMarch": "مارس",
+  "@monthMarch": { "description": "Month name" },
+  "monthApril": "أبريل",
+  "@monthApril": { "description": "Month name" },
+  "monthMay": "مايو",
+  "@monthMay": { "description": "Month name" },
+  "monthJune": "يونيو",
+  "@monthJune": { "description": "Month name" },
+  "monthJuly": "يوليو",
+  "@monthJuly": { "description": "Month name" },
+  "monthAugust": "أغسطس",
+  "@monthAugust": { "description": "Month name" },
+  "monthSeptember": "سبتمبر",
+  "@monthSeptember": { "description": "Month name" },
+  "monthOctober": "أكتوبر",
+  "@monthOctober": { "description": "Month name" },
+  "monthNovember": "نوفمبر",
+  "@monthNovember": { "description": "Month name" },
+  "monthDecember": "ديسمبر",
+  "@monthDecember": { "description": "Month name" },
+
+  "seedErrorTitle": "خطأ",
+  "@seedErrorTitle": {
+    "description": "Dialog title for seed loading error"
+  },
+
+  "seedErrorMessage": "تعذر تحميل الشظايا. خطأ داخلي.",
+  "@seedErrorMessage": {
+    "description": "Dialog content for seed error"
+  },
+
+  "understood": "فهمت",
+  "@understood": {
+    "description": "Acknowledge button"
+  },
+
+  "recoveryPaused": "الجولة متوقفة",
+  "@recoveryPaused": {
+    "description": "Recovery dialog title — paused ride"
+  },
+
+  "recoveryInProgress": "الجولة قيد التقدم",
+  "@recoveryInProgress": {
+    "description": "Recovery dialog title — in-progress ride"
+  },
+
+  "recoveryPausedMsg": "لديك جولة متوقفة. هل تريد الاستمرار؟",
+  "@recoveryPausedMsg": {
+    "description": "Recovery dialog content — paused"
+  },
+
+  "recoveryInProgressMsg": "لديك جولة غير مكتملة. هل تريد الاستمرار؟",
+  "@recoveryInProgressMsg": {
+    "description": "Recovery dialog content — not finished"
+  },
+
+  "continueAction": "استمرار",
+  "@continueAction": {
+    "description": "Continue button"
+  },
+
+  "locationRequiredTitle": "الوصول إلى الموقع مطلوب",
+  "@locationRequiredTitle": {
+    "description": "Dialog title — location denied"
+  },
+
+  "locationRequiredMsg": "لتسجيل المسارات، نحتاج إلى الوصول إلى موقعك. اذهب إلى الإعدادات لتفعيله.",
+  "@locationRequiredMsg": {
+    "description": "Dialog content — location denied"
+  },
+
+  "openSettings": "فتح الإعدادات",
+  "@openSettings": {
+    "description": "Open settings button"
+  },
+
+  "backgroundLocationTitle": "الموقع في الخلفية",
+  "@backgroundLocationTitle": {
+    "description": "Dialog title — background location"
+  },
+
+  "backgroundLocationMsg": "لتسجيل المسارات أثناء تشغيل التطبيق في الخلفية، نحتاج إلى الوصول إلى موقعك طوال الوقت. اذهب إلى الإعدادات لتغييره.",
+  "@backgroundLocationMsg": {
+    "description": "Dialog content — background location"
+  },
+
+  "beastBadge": "⚡ الوحش",
+  "@beastBadge": {
+    "description": "Beast mode badge indicator"
+  },
+
+  "prismaGold": "ذهبي",
+  "@prismaGold": {
+    "description": "Prisma rarity — gold"
+  },
+
+  "prismaSilver": "فضي",
+  "@prismaSilver": {
+    "description": "Prisma rarity — silver"
+  },
+
+  "prismaBronze": "برونزي",
+  "@prismaBronze": {
+    "description": "Prisma rarity — bronze"
+  },
+
+  "prismaCollected": "تم جمعه بالفعل",
+  "@prismaCollected": {
+    "description": "Prisma status — on cooldown/collected"
+  },
+
+  "prismaAvailable": "متاح للجمع",
+  "@prismaAvailable": {
+    "description": "Prisma status — available"
+  },
+
+  "distanceLabel": "المسافة:",
+  "@distanceLabel": {
+    "description": "Distance label in prisma sheet"
+  },
+
+  "availableIn": "متاح بعد:",
+  "@availableIn": {
+    "description": "Cooldown remaining label"
+  },
+
+  "pitStopCompetitive": "محطة تنافسية",
+  "@pitStopCompetitive": {
+    "description": "Ranked pit stop label"
+  },
+
+  "pitStopCasual": "محطة عادية",
+  "@pitStopCasual": {
+    "description": "Casual pit stop label"
+  },
+
+  "challengeLabel": "التحدي:",
+  "@challengeLabel": {
+    "description": "Challenge description label in pit stop sheet"
+  },
+
+  "radiusLabel": "نصف القطر: {radius} م",
+  "@radiusLabel": {
+    "description": "Pit stop radius — {radius} is dynamic integer",
+    "placeholders": {
+      "radius": { "type": "String" }
+    }
+  },
+
+  "mapHudTitle": "Juega!",
+  "@mapHudTitle": {
+    "description": "Map screen HUD header"
+  },
+
+  "rideTitleShort": "قصيرة",
+  "@rideTitleShort": {
+    "description": "Auto-generated ride title prefix — short ride (<5km)"
+  },
+
+  "rideTitleMedium": "جولة",
+  "@rideTitleMedium": {
+    "description": "Auto-generated ride title prefix — medium ride (5-20km)"
+  },
+
+  "rideTitleLong": "ملحمية",
+  "@rideTitleLong": {
+    "description": "Auto-generated ride title prefix — long ride (>20km)"
+  },
+
+  "timeMidnight": "في منتصف الليل",
+  "@timeMidnight": {
+    "description": "Time phrase — midnight (00:00-00:59)"
+  },
+
+  "timeEarlyMorning": "عند الفجر",
+  "@timeEarlyMorning": {
+    "description": "Time phrase — early morning (01:00-05:59)"
+  },
+
+  "timeMorning": "في الصباح",
+  "@timeMorning": {
+    "description": "Time phrase — morning (06:00-11:59)"
+  },
+
+  "timeNoon": "عند الظهر",
+  "@timeNoon": {
+    "description": "Time phrase — noon (12:00-13:59)"
+  },
+
+  "timeAfternoon": "في المساء",
+  "@timeAfternoon": {
+    "description": "Time phrase — afternoon (14:00-16:59)"
+  },
+
+  "timeEvening": "عند الغروب",
+  "@timeEvening": {
+    "description": "Time phrase — evening / sunset (17:00-18:59)"
+  },
+
+  "timeNight": "في الليل",
+  "@timeNight": {
+    "description": "Time phrase — night (19:00-23:59)"
+  },
+
+  "autoRideTitle": "{distancePrefix} {timePhrase} في {place}",
+  "@autoRideTitle": {
+    "description": "Auto-generated ride title",
+    "placeholders": {
+      "distancePrefix": { "type": "String" },
+      "timePhrase": { "type": "String" },
+      "place": { "type": "String" }
+    }
+  },
+
+  "placeEarth": "العالم",
+  "@placeEarth": {
+    "description": "Fallback place name when reverse geocoding fails"
+  },
+
+  "forgotPassword": "هل نسيت كلمة المرور؟",
+  "@forgotPassword": {
+    "description": "Forgot password link on login screen"
+  },
+
+  "forgotPasswordTitle": "إعادة تعيين كلمة المرور",
+  "@forgotPasswordTitle": {
+    "description": "Forgot password screen title"
+  },
+
+  "forgotPasswordMessage": "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة المرور.",
+  "@forgotPasswordMessage": {
+    "description": "Forgot password screen description"
+  },
+
+  "sendResetLink": "إرسال الرابط",
+  "@sendResetLink": {
+    "description": "Send reset link button text"
+  },
+
+  "resetLinkSent": "لقد أرسلنا رابط الاستعادة إلى بريدك الإلكتروني.",
+  "@resetLinkSent": {
+    "description": "Snackbar after reset link email is sent"
+  },
+
+  "resetPasswordTitle": "كلمة مرور جديدة",
+  "@resetPasswordTitle": {
+    "description": "Reset password screen title"
+  },
+
+  "newPasswordLabel": "كلمة المرور الجديدة",
+  "@newPasswordLabel": {
+    "description": "New password field label"
+  },
+
+  "confirmNewPasswordLabel": "أعد إدخال كلمة المرور الجديدة",
+  "@confirmNewPasswordLabel": {
+    "description": "Confirm new password field label"
+  },
+
+  "passwordUpdated": "تم تحديث كلمة المرور بنجاح.",
+  "@passwordUpdated": {
+    "description": "Snackbar after password is successfully updated"
+  },
+
+  "updatePassword": "تحديث كلمة المرور",
+  "@updatePassword": {
+    "description": "Update password button text"
+  },
+
+  "passwordResetSuccess": "تم تحديث كلمة المرور الخاصة بك.",
+  "@passwordResetSuccess": {
+    "description": "Success message after password reset"
+  },
+
+  "routeDistance": "المسافة: {distance} كم",
+  "@routeDistance": {
+    "description": "Route distance in save dialog — {distance} is the formatted number",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+
+  "estimatedTime": "الوقت المقدر: {time}",
+  "@estimatedTime": {
+    "description": "Estimated time to complete route — {time} is formatted duration",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+
+  "speedLabel": "السرعة",
+  "@speedLabel": {
+    "description": "Speed label in route save dialog"
+  },
+
+  "unitKmh": "كم/س",
+  "@unitKmh": {
+    "description": "Kilometers per hour unit"
+  },
+  "feedCompletedRoute": "أكمل مسافة {distance} كم",
+  "@feedCompletedRoute": {
+    "description": "Feed post text — ride completion",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "feedFoundPrisma": "عثر على Prisma {rarity}",
+  "@feedFoundPrisma": {
+    "description": "Feed post text — prisma discovery",
+    "placeholders": {
+      "rarity": { "type": "String" }
+    }
+  },
+  "memberCount": "{count} أعضاء",
+  "@memberCount": {
+    "description": "Group detail — number of members",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "saving": "جارٍ الحفظ...",
+  "@saving": {
+    "description": "Loading text while ride is auto-saving"
+  },
+  "errorSavingRide": "خطأ في حفظ الجولة",
+  "@errorSavingRide": {
+    "description": "Error shown when saving a ride fails"
+  },
+  "ridePublished": "تم نشر الجولة",
+  "@ridePublished": {
+    "description": "Snackbar when ride is published"
+  },
+  "rideSavedPrivate": "تم حفظ الجولة كخاصة",
+  "@rideSavedPrivate": {
+    "description": "Snackbar when ride is saved privately"
+  },
+  "errorReadingLog": "خطأ في قراءة السجل: {error}",
+  "@errorReadingLog": {
+    "description": "Error when debug log cannot be read",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  }
+}

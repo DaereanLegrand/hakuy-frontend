@@ -1,0 +1,1750 @@
+{
+  "@@locale": "vi",
+  "@@context": "Juega! — Tiếng Việt",
+
+  "appName": "Juega!",
+  "@appName": {
+    "description": "Application name"
+  },
+
+  "appTagline": "Đốt cháy dấu vết của bạn.",
+  "@appTagline": {
+    "description": "App tagline shown on splash screen"
+  },
+
+  "serviceNotificationTitle": "Juega",
+  "@serviceNotificationTitle": {
+    "description": "Foreground service notification title"
+  },
+
+  "serviceNotificationContent": "Đang ghi lại lộ trình của bạn...",
+  "@serviceNotificationContent": {
+    "description": "Foreground service notification content while tracking"
+  },
+
+  "welcomeBack": "Chào mừng trở lại.",
+  "@welcomeBack": {
+    "description": "Login screen greeting in login mode"
+  },
+
+  "createAccount": "Tạo tài khoản của bạn.",
+  "@createAccount": {
+    "description": "Login screen subtitle in signup mode"
+  },
+
+  "emailLabel": "Email",
+  "@emailLabel": {
+    "description": "Email field label"
+  },
+
+  "emailInvalid": "Email không hợp lệ",
+  "@emailInvalid": {
+    "description": "Email validation error"
+  },
+
+  "passwordLabel": "Mật khẩu",
+  "@passwordLabel": {
+    "description": "Password field label"
+  },
+
+  "passwordMinLength": "Tối thiểu 6 ký tự",
+  "@passwordMinLength": {
+    "description": "Password minimum length validation error"
+  },
+
+  "confirmPasswordLabel": "Nhập lại mật khẩu",
+  "@confirmPasswordLabel": {
+    "description": "Password confirmation field label"
+  },
+
+  "passwordsDoNotMatch": "Mật khẩu không khớp",
+  "@passwordsDoNotMatch": {
+    "description": "Password mismatch validation error"
+  },
+
+  "rateLimitError": "Bạn vừa thử đăng ký. Thử lại sau vài phút.",
+  "@rateLimitError": {
+    "description": "Rate limit error on signup"
+  },
+
+  "invalidCredentials": "Thông tin đăng nhập không hợp lệ.",
+  "@invalidCredentials": {
+    "description": "Invalid credentials error on login"
+  },
+
+  "signIn": "Đăng nhập",
+  "@signIn": {
+    "description": "Submit button in login mode"
+  },
+
+  "signUp": "Đăng ký",
+  "@signUp": {
+    "description": "Submit button in signup mode"
+  },
+
+  "toggleSignUp": "Chưa có tài khoản? Đăng ký",
+  "@toggleSignUp": {
+    "description": "Toggle text to switch to signup mode"
+  },
+
+  "toggleSignIn": "Đã có tài khoản? Đăng nhập",
+  "@toggleSignIn": {
+    "description": "Toggle text to switch to login mode"
+  },
+
+  "orDivider": "hoặc",
+  "@orDivider": {
+    "description": "Divider text between email form and social buttons"
+  },
+
+  "continueWithGoogle": "Tiếp tục với Google",
+  "@continueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+
+  "continueWithApple": "Tiếp tục với Apple",
+  "@continueWithApple": {
+    "description": "Apple sign-in button"
+  },
+
+  "verifyEmailTitle": "Xác thực email của bạn",
+  "@verifyEmailTitle": {
+    "description": "OTP verification screen title"
+  },
+
+  "otpSentMessage": "Chúng tôi đã gửi mã 6 chữ số tới",
+  "@otpSentMessage": {
+    "description": "OTP sent message — email appended after this"
+  },
+
+  "otpExpiresIn": "Mã hết hạn sau 1 giờ",
+  "@otpExpiresIn": {
+    "description": "OTP expiration note"
+  },
+
+  "verify": "Xác thực",
+  "@verify": {
+    "description": "Verify OTP button"
+  },
+
+  "resendCode": "Gửi lại mã",
+  "@resendCode": {
+    "description": "Resend OTP button"
+  },
+
+  "backToLogin": "Quay lại đăng nhập",
+  "@backToLogin": {
+    "description": "Back to login button on OTP screen"
+  },
+
+  "otpRequired": "Nhập mã 6 chữ số",
+  "@otpRequired": {
+    "description": "Validation error when OTP is not 6 digits"
+  },
+
+  "otpIncorrect": "Mã không đúng.",
+  "@otpIncorrect": {
+    "description": "Error shown when OTP is wrong"
+  },
+
+  "otpResent": "Mã mới đã được gửi tới email của bạn",
+  "@otpResent": {
+    "description": "Snackbar after successful resend"
+  },
+
+  "otpResendLimit": "Đã đạt giới hạn gửi lại.\nChờ {cooldown} và thử lại.",
+  "@otpResendLimit": {
+    "description": "Warning when resend cooldown is active",
+    "placeholders": {
+      "cooldown": { "type": "String" }
+    }
+  },
+
+  "otpTooManyAttempts": "Quá nhiều lần thử. Thử lại sau {time}.",
+  "@otpTooManyAttempts": {
+    "description": "Warning when blocked due to too many wrong attempts",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+
+  "otpAttemptsRemaining": "Còn {count} lần thử",
+  "@otpAttemptsRemaining": {
+    "description": "Remaining OTP attempts — {count} is the number, singular assumed",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "onboardingStep1Title": "Hoạt động chính của bạn là gì?",
+  "@onboardingStep1Title": {
+    "description": "Onboarding step 1 title — activity type"
+  },
+
+  "onboardingStep1Desc": "Hoạt động chính giúp chúng tôi cá nhân hóa trải nghiệm của bạn.",
+  "@onboardingStep1Desc": {
+    "description": "Onboarding step 1 description"
+  },
+
+  "activityCyclist": "Đi xe đạp",
+  "@activityCyclist": {
+    "description": "Activity type option — cyclist"
+  },
+
+  "activityRunner": "Chạy bộ",
+  "@activityRunner": {
+    "description": "Activity type option — runner"
+  },
+
+  "activityBoth": "Cả hai",
+  "@activityBoth": {
+    "description": "Activity type option — both"
+  },
+
+  "onboardingStep2Title": "Phong cách hiển thị của bạn là gì?",
+  "@onboardingStep2Title": {
+    "description": "Onboarding step 2 title — theme preference"
+  },
+
+  "onboardingStep2Desc": "Bạn có thể thay đổi bất cứ lúc nào trong cài đặt.",
+  "@onboardingStep2Desc": {
+    "description": "Onboarding step 2 description"
+  },
+
+  "themeAuto": "Tự động (ngày/đêm)",
+  "@themeAuto": {
+    "description": "Theme option — auto"
+  },
+
+  "themeLight": "Cổ điển (sáng)",
+  "@themeLight": {
+    "description": "Theme option — light mode"
+  },
+
+  "themeDark": "Tối (Dracula)",
+  "@themeDark": {
+    "description": "Theme option — dark mode"
+  },
+
+  "onboardingStep3Title": "Bạn có muốn lộ trình của mình được công khai không?",
+  "@onboardingStep3Title": {
+    "description": "Onboarding step 3 title — privacy default"
+  },
+
+  "onboardingStep3Desc": "Mặc định bạn ở chế độ ẩn. Chỉ mình bạn thấy dấu vết của mình.",
+  "@onboardingStep3Desc": {
+    "description": "Onboarding step 3 description"
+  },
+
+  "privacyAlwaysPrivate": "Luôn riêng tư",
+  "@privacyAlwaysPrivate": {
+    "description": "Privacy option — always private"
+  },
+
+  "privacyAskEveryTime": "Hỏi mỗi lần",
+  "@privacyAskEveryTime": {
+    "description": "Privacy option — ask every time"
+  },
+
+  "privacyPublicByDefault": "Công khai mặc định",
+  "@privacyPublicByDefault": {
+    "description": "Privacy option — public by default"
+  },
+
+  "onboardingStep4Title": "Bạn muốn thời gian bị làm mờ bao nhiêu?",
+  "@onboardingStep4Title": {
+    "description": "Onboarding step 4 title — time obfuscation"
+  },
+
+  "onboardingStep4Desc": "Bảo vệ quyền riêng tư bằng cách hiển thị thời gian gần đúng.",
+  "@onboardingStep4Desc": {
+    "description": "Onboarding step 4 description"
+  },
+
+  "obfuscation15min": "±15 phút",
+  "@obfuscation15min": {
+    "description": "Time obfuscation option — 15 minutes"
+  },
+
+  "obfuscation30min": "±30 phút",
+  "@obfuscation30min": {
+    "description": "Time obfuscation option — 30 minutes"
+  },
+
+  "obfuscation1hour": "±1 giờ",
+  "@obfuscation1hour": {
+    "description": "Time obfuscation option — 1 hour"
+  },
+
+  "next": "Tiếp theo",
+  "@next": {
+    "description": "Next button on onboarding"
+  },
+
+  "startPlaying": "Bắt đầu chơi!",
+  "@startPlaying": {
+    "description": "Finish button on last onboarding step"
+  },
+
+  "onboardingSaveError": "Không thể lưu hồ sơ của bạn. Thử lại.",
+  "@onboardingSaveError": {
+    "description": "Error shown when onboarding profile update fails"
+  },
+
+  "settingsTitle": "Cài đặt",
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
+
+  "sectionVisual": "Giao diện",
+  "@sectionVisual": {
+    "description": "Settings section — visual"
+  },
+
+  "themeSetting": "Chủ đề",
+  "@themeSetting": {
+    "description": "Theme setting label"
+  },
+
+  "themeAutoShort": "Tự động",
+  "@themeAutoShort": {
+    "description": "Theme value — auto (for settings screen)"
+  },
+
+  "themeLightShort": "Luôn Cổ điển",
+  "@themeLightShort": {
+    "description": "Theme preference label for light mode (settings)"
+  },
+
+  "themeDarkShort": "Luôn Tối",
+  "@themeDarkShort": {
+    "description": "Theme preference label for dark mode (settings)"
+  },
+
+  "sectionPrivacy": "Quyền riêng tư",
+  "@sectionPrivacy": {
+    "description": "Settings section — privacy"
+  },
+
+  "publicRoutesDefault": "Lộ trình công khai mặc định",
+  "@publicRoutesDefault": {
+    "description": "Public routes default setting label"
+  },
+
+  "disabled": "Đã tắt",
+  "@disabled": {
+    "description": "Disabled state value"
+  },
+
+  "timeObfuscation": "Làm mờ thời gian",
+  "@timeObfuscation": {
+    "description": "Time obfuscation setting label"
+  },
+
+  "timeObfuscationValue": "±30 ph",
+  "@timeObfuscationValue": {
+    "description": "Time obfuscation display value"
+  },
+
+  "privacyZones": "Khu vực riêng tư",
+  "@privacyZones": {
+    "description": "Privacy zones setting label"
+  },
+
+  "manage": "Quản lý",
+  "@manage": {
+    "description": "Manage button label"
+  },
+
+  "sectionAccount": "Tài khoản",
+  "@sectionAccount": {
+    "description": "Settings section — account"
+  },
+
+  "team": "Nhóm",
+  "@team": {
+    "description": "Team setting label"
+  },
+
+  "noTeam": "Không có nhóm",
+  "@noTeam": {
+    "description": "No team value"
+  },
+
+  "signOut": "Đăng xuất",
+  "@signOut": {
+    "description": "Sign out button"
+  },
+
+  "sectionLegal": "Pháp lý",
+  "@sectionLegal": {
+    "description": "Settings section — legal"
+  },
+
+  "termsOfUse": "Điều khoản sử dụng",
+  "@termsOfUse": {
+    "description": "Terms of use link"
+  },
+
+  "privacyPolicy": "Chính sách bảo mật",
+  "@privacyPolicy": {
+    "description": "Privacy policy link"
+  },
+
+  "sectionDebug": "Gỡ lỗi",
+  "@sectionDebug": {
+    "description": "Settings section — debug"
+  },
+
+  "debugLog": "Nhật ký gỡ lỗi",
+  "@debugLog": {
+    "description": "Debug log setting label"
+  },
+
+  "view": "Xem",
+  "@view": {
+    "description": "View action label"
+  },
+
+    "versionFooter": "Juega! {version} 🦅",
+    "@versionFooter": {
+      "description": "Version and location footer",
+      "placeholders": {
+        "version": { "type": "String" }
+      }
+    },
+
+  "profileDefaultName": "Người chơi",
+  "@profileDefaultName": {
+    "description": "Default display name fallback"
+  },
+
+  "activityBike": "Đi xe đạp",
+  "@activityBike": {
+    "description": "Activity type label — bike"
+  },
+
+  "activityRun": "Chạy bộ",
+  "@activityRun": {
+    "description": "Activity type label — run"
+  },
+
+  "activityMulti": "Đa thể thao",
+  "@activityMulti": {
+    "description": "Activity type label — both sports"
+  },
+
+  "statsKmPerMonth": "km / tháng",
+  "@statsKmPerMonth": {
+    "description": "Stat card label — monthly distance"
+  },
+
+  "statsShards": "Mảnh vỡ",
+  "@statsShards": {
+    "description": "Stat card label — prisma shards"
+  },
+
+  "statsRides": "Chuyến đi",
+  "@statsRides": {
+    "description": "Stat card label — total rides"
+  },
+
+  "prismaCollection": "Bộ Sưu Tập Prisma",
+  "@prismaCollection": {
+    "description": "Section title for prisma gallery"
+  },
+
+  "prismaProgress": "0 / 24",
+  "@prismaProgress": {
+    "description": "Prisma collection progress text"
+  },
+
+  "noPrismasYet": "Chưa có prisma nào",
+  "@noPrismasYet": {
+    "description": "Empty state — no prismas collected"
+  },
+
+  "noPrismasHint": "Hoàn thành các chuyến đi để khám phá chúng trên bản đồ.",
+  "@noPrismasHint": {
+    "description": "Empty state hint — how to get prismas"
+  },
+
+  "plannedRoutes": "Lộ trình đã lên kế hoạch",
+  "@plannedRoutes": {
+    "description": "Section title for planned routes"
+  },
+
+  "noPlannedRoutes": "Không có lộ trình đã lên kế hoạch",
+  "@noPlannedRoutes": {
+    "description": "Empty state — no planned routes"
+  },
+
+  "noPlannedRoutesHint": "Lên kế hoạch trước lộ trình của bạn\nđể luôn sẵn sàng khi cần.",
+  "@noPlannedRoutesHint": {
+    "description": "Empty state hint — how to create routes"
+  },
+
+  "recentActivity": "Hoạt động gần đây",
+  "@recentActivity": {
+    "description": "Section title for recent rides"
+  },
+
+  "noRecentActivity": "Không có hoạt động gần đây",
+  "@noRecentActivity": {
+    "description": "Empty state — no recent rides"
+  },
+
+  "noRecentActivityHint": "Các chuyến đi sắp tới của bạn sẽ hiển thị ở đây.",
+  "@noRecentActivityHint": {
+    "description": "Empty state hint for recent activity"
+  },
+
+  "editName": "Chỉnh sửa tên",
+  "@editName": {
+    "description": "Edit display name dialog title"
+  },
+
+  "yourPlayerName": "Tên người chơi của bạn",
+  "@yourPlayerName": {
+    "description": "Hint text for display name input"
+  },
+
+  "cancel": "Hủy",
+  "@cancel": {
+    "description": "Cancel button text"
+  },
+
+  "save": "Lưu",
+  "@save": {
+    "description": "Save button text"
+  },
+
+  "imageReadError": "Không thể đọc được ảnh.",
+  "@imageReadError": {
+    "description": "Error when avatar image can't be read"
+  },
+
+  "avatarUploadError": "Lỗi khi đổi ảnh đại diện: {error}",
+  "@avatarUploadError": {
+    "description": "Error when avatar upload fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "deleteRoute": "Xóa lộ trình",
+  "@deleteRoute": {
+    "description": "Delete planned route dialog title"
+  },
+
+  "confirmDeleteRoute": "Xóa \"{name}\"?",
+  "@confirmDeleteRoute": {
+    "description": "Delete confirmation — {name} is route name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "routeDeleted": "Đã xóa lộ trình",
+  "@routeDeleted": {
+    "description": "Success snackbar after deleting route"
+  },
+
+  "routeDeleteError": "Lỗi khi xóa lộ trình",
+  "@routeDeleteError": {
+    "description": "Error when route deletion fails"
+  },
+
+  "profileRank": "{activityLabel} • Hạng V",
+  "@profileRank": {
+    "description": "Profile subtitle with activity and rank",
+    "placeholders": {
+      "activityLabel": { "type": "String" }
+    }
+  },
+
+  "newRoute": "Lộ trình mới",
+  "@newRoute": {
+    "description": "Screen title — creating new route"
+  },
+
+  "editRoute": "Chỉnh sửa lộ trình",
+  "@editRoute": {
+    "description": "Screen title — editing route"
+  },
+
+  "routeNeedsStartEnd": "Bạn cần ít nhất một điểm bắt đầu và kết thúc",
+  "@routeNeedsStartEnd": {
+    "description": "Validation error when saving route with insufficient points"
+  },
+
+  "unnamedRoute": "Lộ trình chưa đặt tên",
+  "@unnamedRoute": {
+    "description": "Default route name when empty"
+  },
+
+  "routeSaved": "Đã lưu lộ trình",
+  "@routeSaved": {
+    "description": "Success snackbar after saving route"
+  },
+
+  "routeSaveError": "Lỗi khi lưu lộ trình",
+  "@routeSaveError": {
+    "description": "Error when saving route fails"
+  },
+
+  "saveRoute": "Lưu lộ trình",
+  "@saveRoute": {
+    "description": "Save dialog title when creating route"
+  },
+
+  "routeName": "Tên lộ trình",
+  "@routeName": {
+    "description": "Hint for route name field"
+  },
+
+  "descriptionOptional": "Mô tả (không bắt buộc)",
+  "@descriptionOptional": {
+    "description": "Hint for description field"
+  },
+
+  "tapMapToAddPoints": "Chạm vào bản đồ để thêm điểm",
+  "@tapMapToAddPoints": {
+    "description": "Instruction title when no points placed"
+  },
+
+  "routeInstructions": "Chạm đầu = điểm bắt đầu\nChạm tiếp = điểm trung gian\nNhấn \"Kết thúc\" để đặt điểm cuối",
+  "@routeInstructions": {
+    "description": "Instructions for route editor"
+  },
+
+  "undo": "Hoàn tác",
+  "@undo": {
+    "description": "Undo button"
+  },
+
+  "setEnd": "Kết thúc",
+  "@setEnd": {
+    "description": "Set end point button (when not end)"
+  },
+
+  "endPoint": "Điểm cuối",
+  "@endPoint": {
+    "description": "End point marker label"
+  },
+
+  "editRouteTitle": "Chỉnh sửa lộ trình",
+  "@editRouteTitle": {
+    "description": "Save dialog title when editing existing route"
+  },
+
+  "unnamedRide": "Chuyến đi chưa đặt tên",
+  "@unnamedRide": {
+    "description": "Default ride name when missing in detail sheet"
+  },
+
+  "statDistance": "Khoảng cách",
+  "@statDistance": {
+    "description": "Stat label — distance"
+  },
+
+  "statDuration": "Thời gian",
+  "@statDuration": {
+    "description": "Stat label — duration"
+  },
+
+  "statAvgSpeed": "Tốc độ TB",
+  "@statAvgSpeed": {
+    "description": "Stat label — average speed"
+  },
+
+  "statMaxSpeed": "Tốc độ tối đa",
+  "@statMaxSpeed": {
+    "description": "Stat label — maximum speed"
+  },
+
+  "statElevation": "Độ cao",
+  "@statElevation": {
+    "description": "Stat label — elevation gain"
+  },
+
+  "statBeastMode": "Chế độ quái thú",
+  "@statBeastMode": {
+    "description": "Stat label — beast mode"
+  },
+
+  "yes": "Có",
+  "@yes": {
+    "description": "Yes (beast mode triggered)"
+  },
+
+  "no": "Không",
+  "@no": {
+    "description": "No (beast mode not triggered)"
+  },
+
+  "edit": "Chỉnh sửa",
+  "@edit": {
+    "description": "Edit button"
+  },
+
+  "delete": "Xóa",
+  "@delete": {
+    "description": "Delete button"
+  },
+
+  "confirmDeleteRide": "Xóa chuyến đi?",
+  "@confirmDeleteRide": {
+    "description": "Delete ride confirmation dialog title"
+  },
+
+  "deletePermanentWarning": "Nó sẽ bị xóa vĩnh viễn.",
+  "@deletePermanentWarning": {
+    "description": "Delete permanent warning text"
+  },
+
+  "close": "Đóng",
+  "@close": {
+    "description": "Close button"
+  },
+
+  "retry": "Thử lại",
+  "@retry": {
+    "description": "Retry button"
+  },
+
+  "rideNotFound": "Không tìm thấy chuyến đi",
+  "@rideNotFound": {
+    "description": "Not found message when ride data is null"
+  },
+
+  "editRideTitle": "Chỉnh sửa chuyến đi",
+  "@editRideTitle": {
+    "description": "Dialog title for editing ride name/description"
+  },
+
+  "rideName": "Tên",
+  "@rideName": {
+    "description": "Hint for ride name in edit dialog"
+  },
+
+  "rideDescription": "Mô tả",
+  "@rideDescription": {
+    "description": "Hint for ride description in edit dialog"
+  },
+
+  "altitude": "ĐỘ CAO",
+  "@altitude": {
+    "description": "Altitude stat label in tracking HUD"
+  },
+
+  "speedUnit": "KM/H",
+  "@speedUnit": {
+    "description": "Speed unit label"
+  },
+
+  "distance": "KHOẢNG CÁCH",
+  "@distance": {
+    "description": "Distance stat label in tracking HUD"
+  },
+
+  "slope": "ĐỘ DỐC",
+  "@slope": {
+    "description": "Slope stat label in tracking HUD"
+  },
+
+  "intensity": "CƯỜNG ĐỘ",
+  "@intensity": {
+    "description": "Intensity stat label in tracking HUD"
+  },
+
+  "finishing": "ĐANG KẾT THÚC...",
+  "@finishing": {
+    "description": "Stop button text while ride is saving"
+  },
+
+  "finishRoute": "KẾT THÚC CHUYẾN ĐI",
+  "@finishRoute": {
+    "description": "Finish ride button text"
+  },
+
+  "retryLabel": "THỬ LẠI",
+  "@retryLabel": {
+    "description": "Retry button in caps"
+  },
+
+  "noRideToShow": "Không có chuyến đi để hiển thị",
+  "@noRideToShow": {
+    "description": "Empty state when no ride data"
+  },
+
+  "goBack": "Quay lại",
+  "@goBack": {
+    "description": "Go back button"
+  },
+
+  "rideCompleted": "ĐÃ HOÀN THÀNH!",
+  "@rideCompleted": {
+    "description": "Ride summary screen title"
+  },
+
+  "rideNameOptional": "Tên chuyến đi (không bắt buộc)",
+  "@rideNameOptional": {
+    "description": "Hint for ride name field"
+  },
+
+  "rideDescOptional": "Mô tả (không bắt buộc)",
+  "@rideDescOptional": {
+    "description": "Hint for ride description field"
+  },
+
+  "photos": "Ảnh",
+  "@photos": {
+    "description": "Photos section title"
+  },
+
+  "add": "Thêm",
+  "@add": {
+    "description": "Add photos button"
+  },
+
+  "uploadingPhotos": "Đang tải ảnh lên...",
+  "@uploadingPhotos": {
+    "description": "Uploading indicator text"
+  },
+
+  "publish": "Đăng",
+  "@publish": {
+    "description": "Publish ride button (public)"
+  },
+
+  "saveForMe": "Lưu cho riêng tôi",
+  "@saveForMe": {
+    "description": "Save ride privately button"
+  },
+
+  "discard": "Hủy bỏ",
+  "@discard": {
+    "description": "Discard ride button"
+  },
+
+  "confirmDiscardRide": "Hủy bỏ chuyến đi?",
+  "@confirmDiscardRide": {
+    "description": "Discard confirmation dialog title"
+  },
+
+  "discardWarning": "Chuyến đi sẽ bị xóa vĩnh viễn và không thể khôi phục.",
+  "@discardWarning": {
+    "description": "Discard permanent warning"
+  },
+
+  "gpsError": "Lỗi GPS: {error}",
+  "@gpsError": {
+    "description": "GPS stream error",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "trackingStartError": "Không thể bắt đầu theo dõi: {error}",
+  "@trackingStartError": {
+    "description": "Error when tracking fails to start",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "ridePublishError": "Không thể đăng chuyến đi: {error}",
+  "@ridePublishError": {
+    "description": "Error when publishing ride fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "rideSaveError": "Không thể lưu chuyến đi: {error}",
+  "@rideSaveError": {
+    "description": "Error when saving private ride fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "privacyZonesTitle": "Khu vực riêng tư",
+  "@privacyZonesTitle": {
+    "description": "Privacy zones screen title"
+  },
+
+  "locationRequired": "Cần quyền truy cập vị trí",
+  "@locationRequired": {
+    "description": "Snackbar when location permission denied"
+  },
+
+  "locationFetchError": "Không thể lấy vị trí",
+  "@locationFetchError": {
+    "description": "Snackbar when GPS fails"
+  },
+
+  "defaultZoneName": "Khu vực của tôi",
+  "@defaultZoneName": {
+    "description": "Default name for new privacy zone"
+  },
+
+  "newZoneTitle": "Khu vực riêng tư mới",
+  "@newZoneTitle": {
+    "description": "Dialog title for creating zone"
+  },
+
+  "zoneName": "Tên",
+  "@zoneName": {
+    "description": "Zone name field label"
+  },
+
+  "radiusMeters": "Bán kính (mét)",
+  "@radiusMeters": {
+    "description": "Zone radius field label"
+  },
+
+  "meterSuffix": "m",
+  "@meterSuffix": {
+    "description": "Meter abbreviation"
+  },
+
+  "zoneCreated": "Đã tạo khu vực riêng tư",
+  "@zoneCreated": {
+    "description": "Success snackbar after creating zone"
+  },
+
+  "zoneCreateError": "Lỗi khi tạo khu vực",
+  "@zoneCreateError": {
+    "description": "Error when zone creation fails"
+  },
+
+  "noZones": "Không có khu vực riêng tư",
+  "@noZones": {
+    "description": "Empty state title for privacy zones"
+  },
+
+  "noZonesHint": "Thêm khu vực quanh nhà, nơi làm việc\nhoặc bất kỳ nơi nhạy cảm nào để ẩn\nlộ trình của bạn khỏi bản đồ công khai.",
+  "@noZonesHint": {
+    "description": "Empty state description for privacy zones"
+  },
+
+  "addZone": "Thêm khu vực",
+  "@addZone": {
+    "description": "Floating action button"
+  },
+
+  "deleteZone": "Xóa khu vực",
+  "@deleteZone": {
+    "description": "Delete zone confirmation dialog title"
+  },
+
+  "confirmDeleteZone": "Xóa \"{name}\"?\nCác đoạn lộ trình trong khu vực này sẽ hiển thị lại trên bản đồ công khai.",
+  "@confirmDeleteZone": {
+    "description": "Delete zone confirmation — {name} is zone name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "zoneDeleted": "Đã xóa khu vực",
+  "@zoneDeleted": {
+    "description": "Success snackbar after deleting zone"
+  },
+
+  "zoneDeleteError": "Lỗi khi xóa khu vực",
+  "@zoneDeleteError": {
+    "description": "Error when zone deletion fails"
+  },
+
+  "noLogs": "Chưa có nhật ký nào.",
+  "@noLogs": {
+    "description": "Empty state for debug log"
+  },
+
+  "logCopied": "Đã sao chép nhật ký vào bộ nhớ tạm",
+  "@logCopied": {
+    "description": "Snackbar after copying log"
+  },
+
+  "logExportError": "Lỗi xuất: {error}",
+  "@logExportError": {
+    "description": "Export error",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "clearLog": "Xóa nhật ký",
+  "@clearLog": {
+    "description": "Clear log dialog title"
+  },
+
+  "confirmClearLog": "Xóa toàn bộ lịch sử gỡ lỗi?",
+  "@confirmClearLog": {
+    "description": "Clear log confirmation text"
+  },
+
+  "logCleared": "Đã xóa nhật ký.",
+  "@logCleared": {
+    "description": "Text shown after log cleared"
+  },
+
+  "logClearError": "Lỗi xóa: {error}",
+  "@logClearError": {
+    "description": "Error when clearing log fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "debugLogTitle": "Nhật ký gỡ lỗi",
+  "@debugLogTitle": {
+    "description": "Debug log screen title"
+  },
+
+  "exportLog": "Xuất",
+  "@exportLog": {
+    "description": "Export button tooltip"
+  },
+
+  "clear": "Xóa",
+  "@clear": {
+    "description": "Clear button tooltip"
+  },
+
+  "eulaTitle": "Điều Khoản Sử Dụng",
+  "@eulaTitle": {
+    "description": "EULA screen title"
+  },
+
+  "eulaLoadError": "Không thể tải điều khoản sử dụng.",
+  "@eulaLoadError": {
+    "description": "Error when EULA fails to load"
+  },
+
+  "privacyPolicyTitle": "Chính Sách Bảo Mật",
+  "@privacyPolicyTitle": {
+    "description": "Privacy policy screen title"
+  },
+
+  "privacyPolicyLoadError": "Không thể tải chính sách bảo mật.",
+  "@privacyPolicyLoadError": {
+    "description": "Error when privacy policy fails to load"
+  },
+
+  "feedTitle": "Juega!",
+  "@feedTitle": {
+    "description": "Feed screen header title"
+  },
+
+  "feedSubtitle": "Hoạt động cộng đồng",
+  "@feedSubtitle": {
+    "description": "Feed screen subtitle"
+  },
+
+  "tabFeed": "Bảng tin",
+  "@tabFeed": {
+    "description": "Feed tab label"
+  },
+
+  "tabFriends": "Bạn bè",
+  "@tabFriends": {
+    "description": "Friends tab label"
+  },
+
+  "tabGroups": "Nhóm",
+  "@tabGroups": {
+    "description": "Groups tab label"
+  },
+
+  "noActivity": "Chưa có hoạt động nào",
+  "@noActivity": {
+    "description": "Empty state for feed"
+  },
+
+  "feedError": "Lỗi: {error}",
+  "@feedError": {
+    "description": "Feed error state",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "anonymous": "Ẩn danh",
+  "@anonymous": {
+    "description": "Fallback display name"
+  },
+
+  "timeAgoDays": "{d} ngày trước",
+  "@timeAgoDays": {
+    "description": "Time ago format — days",
+    "placeholders": {
+      "d": { "type": "String" }
+    }
+  },
+
+  "timeAgoHours": "{h} giờ trước",
+  "@timeAgoHours": {
+    "description": "Time ago format — hours",
+    "placeholders": {
+      "h": { "type": "String" }
+    }
+  },
+
+  "timeAgoMinutes": "{m} phút trước",
+  "@timeAgoMinutes": {
+    "description": "Time ago format — minutes",
+    "placeholders": {
+      "m": { "type": "String" }
+    }
+  },
+
+  "timeAgoNow": "Vừa xong",
+  "@timeAgoNow": {
+    "description": "Time ago format — just now"
+  },
+
+  "viewPrisma": "Xem Prisma",
+  "@viewPrisma": {
+    "description": "Button on prisma earned feed item"
+  },
+
+  "search": "Tìm kiếm",
+  "@search": {
+    "description": "Action tile — search users"
+  },
+
+  "requests": "Lời mời",
+  "@requests": {
+    "description": "Action tile — friend requests"
+  },
+
+  "blocked": "Đã chặn",
+  "@blocked": {
+    "description": "Action tile — blocked users"
+  },
+
+  "noFriends": "Chưa có bạn bè",
+  "@noFriends": {
+    "description": "Empty state for friends list"
+  },
+
+  "noFriendsHint": "Tìm kiếm theo tên người dùng và gửi lời mời",
+  "@noFriendsHint": {
+    "description": "Hint to find friends"
+  },
+
+  "user": "Người dùng",
+  "@user": {
+    "description": "Default user display name fallback"
+  },
+
+  "removeFriend": "Xóa bạn",
+  "@removeFriend": {
+    "description": "Remove friend action"
+  },
+
+  "noGroups": "Bạn chưa tham gia nhóm nào.",
+  "@noGroups": {
+    "description": "Empty state for groups"
+  },
+
+  "noGroupsHint": "Tạo hoặc tham gia nhóm và chơi cùng nhau.",
+  "@noGroupsHint": {
+    "description": "Hint to create/join group"
+  },
+
+  "createTeam": "Tạo nhóm",
+  "@createTeam": {
+    "description": "Create team button"
+  },
+
+  "roleAdmin": "Quản trị viên",
+  "@roleAdmin": {
+    "description": "Group admin role label"
+  },
+
+  "roleCoAdmin": "Đồng Quản trị",
+  "@roleCoAdmin": {
+    "description": "Co-admin role label"
+  },
+
+  "roleMember": "Thành viên",
+  "@roleMember": {
+    "description": "Member role label (English in current codebase)"
+  },
+
+  "searchFriends": "Tìm bạn bè",
+  "@searchFriends": {
+    "description": "Search screen title"
+  },
+
+  "searchHint": "Nhập tên người dùng...",
+  "@searchHint": {
+    "description": "Search field hint"
+  },
+
+  "noUsersFound": "Không tìm thấy người dùng",
+  "@noUsersFound": {
+    "description": "Empty search results"
+  },
+
+  "addFriend": "Thêm",
+  "@addFriend": {
+    "description": "Send friend request button"
+  },
+
+  "pendingStatus": "Đang chờ",
+  "@pendingStatus": {
+    "description": "Pending friend request status"
+  },
+
+  "friendsStatus": "Bạn bè",
+  "@friendsStatus": {
+    "description": "Accepted friend status"
+  },
+
+  "blockedStatus": "Đã chặn",
+  "@blockedStatus": {
+    "description": "Blocked user status"
+  },
+
+  "inviteMembers": "Mời thành viên",
+  "@inviteMembers": {
+    "description": "Invite screen title"
+  },
+
+  "inviteButton": "Mời ({count})",
+  "@inviteButton": {
+    "description": "Invite button with selected count",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "requestsTitle": "Lời mời",
+  "@requestsTitle": {
+    "description": "Requests screen title"
+  },
+
+  "tabReceived": "Đã nhận",
+  "@tabReceived": {
+    "description": "Received friend requests tab"
+  },
+
+  "tabSent": "Đã gửi",
+  "@tabSent": {
+    "description": "Sent friend requests tab"
+  },
+
+  "tabInvitations": "Lời mời vào nhóm",
+  "@tabInvitations": {
+    "description": "Group invitations tab"
+  },
+
+  "noPendingRequests": "Không có lời mời đang chờ",
+  "@noPendingRequests": {
+    "description": "Empty state for received requests"
+  },
+
+  "noSentRequests": "Không có lời mời đã gửi",
+  "@noSentRequests": {
+    "description": "Empty state for sent requests"
+  },
+
+  "noInvitations": "Không có lời mời",
+  "@noInvitations": {
+    "description": "Empty state for group invites"
+  },
+
+  "pendingDot": "Đang chờ...",
+  "@pendingDot": {
+    "description": "Pending status label with ellipsis"
+  },
+
+  "blockedUsersTitle": "Người dùng đã chặn",
+  "@blockedUsersTitle": {
+    "description": "Blocked users screen title"
+  },
+
+  "noBlockedUsers": "Không có người dùng bị chặn",
+  "@noBlockedUsers": {
+    "description": "Empty state for blocked users"
+  },
+
+  "unblock": "Bỏ chặn",
+  "@unblock": {
+    "description": "Unblock user button"
+  },
+
+  "alreadyFriends": "Đã là bạn bè",
+  "@alreadyFriends": {
+    "description": "Label when users are already friends"
+  },
+
+  "blockUser": "Chặn",
+  "@blockUser": {
+    "description": "Block user action in menu"
+  },
+
+  "addFriendLabel": "Thêm bạn",
+  "@addFriendLabel": {
+    "description": "Send friend request on public profile"
+  },
+
+  "userNotFound": "Không tìm thấy người dùng",
+  "@userNotFound": {
+    "description": "User not found on public profile"
+  },
+
+  "confirmLeaveTeam": "Rời nhóm?",
+  "@confirmLeaveTeam": {
+    "description": "Leave team confirmation dialog title"
+  },
+
+  "confirmLeaveTeamMsg": "Bạn có chắc chắn muốn rời nhóm {name}?",
+  "@confirmLeaveTeamMsg": {
+    "description": "Leave team confirmation — {name} is team name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "leaveTeam": "Rời nhóm",
+  "@leaveTeam": {
+    "description": "Leave team action"
+  },
+
+  "leave": "Rời",
+  "@leave": {
+    "description": "Leave button"
+  },
+
+  "invitedStatus": "Đã mời",
+  "@invitedStatus": {
+    "description": "Status for invited group members"
+  },
+
+  "kickMember": "Loại",
+  "@kickMember": {
+    "description": "Kick member action"
+  },
+
+  "demoteToMember": "Hạ xuống thành viên",
+  "@demoteToMember": {
+    "description": "Demote co-admin to member"
+  },
+
+  "promoteToCoAdmin": "Thăng lên đồng quản trị",
+  "@promoteToCoAdmin": {
+    "description": "Promote member to co-admin"
+  },
+
+  "transferAdmin": "Chuyển quyền quản trị",
+  "@transferAdmin": {
+    "description": "Transfer admin role action"
+  },
+
+  "teamName": "Tên nhóm",
+  "@teamName": {
+    "description": "Team name field label"
+  },
+
+  "leaderboardTitle": "Bảng xếp hạng",
+  "@leaderboardTitle": {
+    "description": "Leaderboard screen title"
+  },
+
+  "categorySpeed": "Tốc độ",
+  "@categorySpeed": {
+    "description": "Leaderboard speed category"
+  },
+
+  "categoryDistance": "Khoảng cách",
+  "@categoryDistance": {
+    "description": "Leaderboard distance category"
+  },
+
+  "categoryScore": "Điểm",
+  "@categoryScore": {
+    "description": "Leaderboard score category"
+  },
+
+  "noRankings": "Chưa có bảng xếp hạng trong tháng này",
+  "@noRankings": {
+    "description": "Empty leaderboard state"
+  },
+
+  "leaderboardError": "Lỗi: {error}",
+  "@leaderboardError": {
+    "description": "Leaderboard error state",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "unitSpeed": "km/h",
+  "@unitSpeed": {
+    "description": "Speed unit in leaderboard"
+  },
+
+  "unitDistance": "km",
+  "@unitDistance": {
+    "description": "Distance unit in leaderboard"
+  },
+
+  "unitScore": "đ",
+  "@unitScore": {
+    "description": "Score unit in leaderboard"
+  },
+
+  "monthJanuary": "Tháng 1",
+  "@monthJanuary": { "description": "Month name" },
+  "monthFebruary": "Tháng 2",
+  "@monthFebruary": { "description": "Month name" },
+  "monthMarch": "Tháng 3",
+  "@monthMarch": { "description": "Month name" },
+  "monthApril": "Tháng 4",
+  "@monthApril": { "description": "Month name" },
+  "monthMay": "Tháng 5",
+  "@monthMay": { "description": "Month name" },
+  "monthJune": "Tháng 6",
+  "@monthJune": { "description": "Month name" },
+  "monthJuly": "Tháng 7",
+  "@monthJuly": { "description": "Month name" },
+  "monthAugust": "Tháng 8",
+  "@monthAugust": { "description": "Month name" },
+  "monthSeptember": "Tháng 9",
+  "@monthSeptember": { "description": "Month name" },
+  "monthOctober": "Tháng 10",
+  "@monthOctober": { "description": "Month name" },
+  "monthNovember": "Tháng 11",
+  "@monthNovember": { "description": "Month name" },
+  "monthDecember": "Tháng 12",
+  "@monthDecember": { "description": "Month name" },
+
+  "seedErrorTitle": "Lỗi",
+  "@seedErrorTitle": {
+    "description": "Dialog title for seed loading error"
+  },
+
+  "seedErrorMessage": "Không thể tải mảnh vỡ. Lỗi nội bộ.",
+  "@seedErrorMessage": {
+    "description": "Dialog content for seed error"
+  },
+
+  "understood": "Đã hiểu",
+  "@understood": {
+    "description": "Acknowledge button"
+  },
+
+  "recoveryPaused": "Đã tạm dừng chuyến đi",
+  "@recoveryPaused": {
+    "description": "Recovery dialog title — paused ride"
+  },
+
+  "recoveryInProgress": "Chuyến đi đang diễn ra",
+  "@recoveryInProgress": {
+    "description": "Recovery dialog title — in-progress ride"
+  },
+
+  "recoveryPausedMsg": "Bạn có một chuyến đi đã tạm dừng. Bạn muốn tiếp tục?",
+  "@recoveryPausedMsg": {
+    "description": "Recovery dialog content — paused"
+  },
+
+  "recoveryInProgressMsg": "Bạn có một chuyến đi chưa hoàn thành. Bạn muốn tiếp tục?",
+  "@recoveryInProgressMsg": {
+    "description": "Recovery dialog content — not finished"
+  },
+
+  "continueAction": "Tiếp tục",
+  "@continueAction": {
+    "description": "Continue button"
+  },
+
+  "locationRequiredTitle": "Cần quyền truy cập vị trí",
+  "@locationRequiredTitle": {
+    "description": "Dialog title — location denied"
+  },
+
+  "locationRequiredMsg": "Để ghi lại lộ trình, chúng tôi cần quyền truy cập vị trí của bạn. Vào Cài đặt để bật.",
+  "@locationRequiredMsg": {
+    "description": "Dialog content — location denied"
+  },
+
+  "openSettings": "Mở Cài đặt",
+  "@openSettings": {
+    "description": "Open settings button"
+  },
+
+  "backgroundLocationTitle": "Vị trí nền",
+  "@backgroundLocationTitle": {
+    "description": "Dialog title — background location"
+  },
+
+  "backgroundLocationMsg": "Để ghi lại lộ trình khi ứng dụng ở chế độ nền, chúng tôi cần quyền truy cập vị trí mọi lúc. Vào Cài đặt để thay đổi.",
+  "@backgroundLocationMsg": {
+    "description": "Dialog content — background location"
+  },
+
+  "beastBadge": "⚡ BEAST",
+  "@beastBadge": {
+    "description": "Beast mode badge indicator"
+  },
+
+  "prismaGold": "Vàng",
+  "@prismaGold": {
+    "description": "Prisma rarity — gold"
+  },
+
+  "prismaSilver": "Bạc",
+  "@prismaSilver": {
+    "description": "Prisma rarity — silver"
+  },
+
+  "prismaBronze": "Đồng",
+  "@prismaBronze": {
+    "description": "Prisma rarity — bronze"
+  },
+
+  "prismaCollected": "Đã thu thập",
+  "@prismaCollected": {
+    "description": "Prisma status — on cooldown/collected"
+  },
+
+  "prismaAvailable": "Sẵn sàng để thu thập",
+  "@prismaAvailable": {
+    "description": "Prisma status — available"
+  },
+
+  "distanceLabel": "Khoảng cách:",
+  "@distanceLabel": {
+    "description": "Distance label in prisma sheet"
+  },
+
+  "availableIn": "Có sẵn sau:",
+  "@availableIn": {
+    "description": "Cooldown remaining label"
+  },
+
+  "pitStopCompetitive": "Pit Stop Cạnh tranh",
+  "@pitStopCompetitive": {
+    "description": "Ranked pit stop label"
+  },
+
+  "pitStopCasual": "Pit Stop Thường",
+  "@pitStopCasual": {
+    "description": "Casual pit stop label"
+  },
+
+  "challengeLabel": "Thử thách:",
+  "@challengeLabel": {
+    "description": "Challenge description label in pit stop sheet"
+  },
+
+  "radiusLabel": "Bán kính: {radius} m",
+  "@radiusLabel": {
+    "description": "Pit stop radius — {radius} is dynamic integer",
+    "placeholders": {
+      "radius": { "type": "String" }
+    }
+  },
+
+  "mapHudTitle": "Juega!",
+  "@mapHudTitle": {
+    "description": "Map screen HUD header"
+  },
+
+  "rideTitleShort": "Ngắn",
+  "@rideTitleShort": {
+    "description": "Auto-generated ride title prefix — short ride (<5km)"
+  },
+
+  "rideTitleMedium": "Chuyến đi",
+  "@rideTitleMedium": {
+    "description": "Auto-generated ride title prefix — medium ride (5-20km)"
+  },
+
+  "rideTitleLong": "Hoành tráng",
+  "@rideTitleLong": {
+    "description": "Auto-generated ride title prefix — long ride (>20km)"
+  },
+
+  "timeMidnight": "lúc nửa đêm",
+  "@timeMidnight": {
+    "description": "Time phrase — midnight (00:00-00:59)"
+  },
+
+  "timeEarlyMorning": "lúc rạng đông",
+  "@timeEarlyMorning": {
+    "description": "Time phrase — early morning (01:00-05:59)"
+  },
+
+  "timeMorning": "vào buổi sáng",
+  "@timeMorning": {
+    "description": "Time phrase — morning (06:00-11:59)"
+  },
+
+  "timeNoon": "vào buổi trưa",
+  "@timeNoon": {
+    "description": "Time phrase — noon (12:00-13:59)"
+  },
+
+  "timeAfternoon": "vào buổi chiều",
+  "@timeAfternoon": {
+    "description": "Time phrase — afternoon (14:00-16:59)"
+  },
+
+  "timeEvening": "lúc hoàng hôn",
+  "@timeEvening": {
+    "description": "Time phrase — evening / sunset (17:00-18:59)"
+  },
+
+  "timeNight": "vào ban đêm",
+  "@timeNight": {
+    "description": "Time phrase — night (19:00-23:59)"
+  },
+
+  "autoRideTitle": "{distancePrefix} {timePhrase} ở {place}",
+  "@autoRideTitle": {
+    "description": "Auto-generated ride title",
+    "placeholders": {
+      "distancePrefix": { "type": "String" },
+      "timePhrase": { "type": "String" },
+      "place": { "type": "String" }
+    }
+  },
+
+  "placeEarth": "thế giới",
+  "@placeEarth": {
+    "description": "Fallback place name when reverse geocoding fails"
+  },
+
+  "forgotPassword": "Quên mật khẩu?",
+  "@forgotPassword": {
+    "description": "Forgot password link on login screen"
+  },
+
+  "forgotPasswordTitle": "Đặt lại mật khẩu",
+  "@forgotPasswordTitle": {
+    "description": "Forgot password screen title"
+  },
+
+  "forgotPasswordMessage": "Nhập email của bạn, chúng tôi sẽ gửi link đặt lại mật khẩu.",
+  "@forgotPasswordMessage": {
+    "description": "Forgot password screen description"
+  },
+
+  "sendResetLink": "Gửi link",
+  "@sendResetLink": {
+    "description": "Send reset link button text"
+  },
+
+  "resetLinkSent": "Chúng tôi đã gửi link khôi phục tới email của bạn.",
+  "@resetLinkSent": {
+    "description": "Snackbar after reset link email is sent"
+  },
+
+  "resetPasswordTitle": "Mật khẩu mới",
+  "@resetPasswordTitle": {
+    "description": "Reset password screen title"
+  },
+
+  "newPasswordLabel": "Mật khẩu mới",
+  "@newPasswordLabel": {
+    "description": "New password field label"
+  },
+
+  "confirmNewPasswordLabel": "Nhập lại mật khẩu mới",
+  "@confirmNewPasswordLabel": {
+    "description": "Confirm new password field label"
+  },
+
+  "passwordUpdated": "Đã cập nhật mật khẩu thành công.",
+  "@passwordUpdated": {
+    "description": "Snackbar after password is successfully updated"
+  },
+
+  "updatePassword": "Cập nhật mật khẩu",
+  "@updatePassword": {
+    "description": "Update password button text"
+  },
+
+  "passwordResetSuccess": "Mật khẩu của bạn đã được cập nhật.",
+  "@passwordResetSuccess": {
+    "description": "Success message after password reset"
+  },
+
+  "routeDistance": "Khoảng cách: {distance} km",
+  "@routeDistance": {
+    "description": "Route distance in save dialog — {distance} is the formatted number",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+
+  "estimatedTime": "Thời gian dự kiến: {time}",
+  "@estimatedTime": {
+    "description": "Estimated time to complete route — {time} is formatted duration",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+
+  "speedLabel": "Tốc độ",
+  "@speedLabel": {
+    "description": "Speed label in route save dialog"
+  },
+
+  "unitKmh": "km/h",
+  "@unitKmh": {
+    "description": "Kilometers per hour unit"
+  },
+  "feedCompletedRoute": "đã hoàn thành {distance} km",
+  "@feedCompletedRoute": {
+    "description": "Feed post text — ride completion",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "feedFoundPrisma": "đã tìm thấy Prisma {rarity}",
+  "@feedFoundPrisma": {
+    "description": "Feed post text — prisma discovery",
+    "placeholders": {
+      "rarity": { "type": "String" }
+    }
+  },
+  "memberCount": "{count} thành viên",
+  "@memberCount": {
+    "description": "Group detail — number of members",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "saving": "Đang lưu...",
+  "@saving": {
+    "description": "Loading text while ride is auto-saving"
+  },
+  "errorSavingRide": "Lỗi khi lưu chuyến đi",
+  "@errorSavingRide": {
+    "description": "Error shown when saving a ride fails"
+  },
+  "ridePublished": "Đã đăng chuyến đi",
+  "@ridePublished": {
+    "description": "Snackbar when ride is published"
+  },
+  "rideSavedPrivate": "Đã lưu chuyến đi ở chế độ riêng tư",
+  "@rideSavedPrivate": {
+    "description": "Snackbar when ride is saved privately"
+  },
+  "errorReadingLog": "Lỗi đọc nhật ký: {error}",
+  "@errorReadingLog": {
+    "description": "Error when debug log cannot be read",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  }
+}

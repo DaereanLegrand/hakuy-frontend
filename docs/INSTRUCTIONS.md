@@ -1,7 +1,7 @@
 # Juega! — Project Navigation Instructions
 
 > **For:** New developers, LLMs, and anyone analyzing this codebase.  
-> **Last Updated:** 2026-06-12
+> **Last Updated:** 2026-07-16
 
 ---
 
@@ -154,7 +154,7 @@ lib/                               # Flutter application source
     │   │   # Other models
     │   ├── feed_item.dart             # FeedItem model [FEED-001]
     │   ├── leaderboard_entry.dart     # LeaderboardEntry model
-    │       ├── planned_route.dart         # PlannedRoute model + RoutePoint
+    │   ├── planned_route.dart         # PlannedRoute model + RoutePoint
     │   ├── privacy_zone.dart          # PrivacyZone model
     │   └── profile.dart               # Profile model
     ├── services/
@@ -210,6 +210,7 @@ supabase/                            # Backend (Docker Compose)
 test/                                # Unit tests
 ├── README.md
 ├── constants/
+├── features/
 ├── core/
 │   └── design_tokens/ (spacing, radius, durations, icons, elevation)
 │   └── errors/ (app_error, error_mapper)
@@ -291,7 +292,7 @@ To understand how prisma collection works, follow these code references in order
    → `[CONST-006]`, `[CONST-007]`
 
 2. **Database tables** — `prismas` and `user_prisma_collections`
-   → `supabase/migrations/20260428000000_initial_schema.sql` (line 177)
+    → `supabase/migrations/20260428000000_initial_schema.sql` (line 180)
    → `supabase/migrations/20260503000000_prisma_collections_respawn.sql` (line 20)
 
 3. **Data models** — `PrismaItem`, `PrismaCooldown`, `MapDataState`

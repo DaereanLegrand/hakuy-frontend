@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../generated/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 
 part 'feed_item.freezed.dart';
@@ -26,16 +27,16 @@ class FeedItem with _$FeedItem {
   factory FeedItem.fromJson(Map<String, dynamic> json) =>
       _$FeedItemFromJson(json);
 
-  String get actionText {
+  String buildActionText(AppLocalizations l10n) {
     switch (type) {
       case 'prisma_earned':
         final rarity = payload['rarity'] as String? ?? 'common';
-        return 'encontró un Prisma ${rarity.toUpperCase()}';
+        return l10n.feedFoundPrisma(rarity.toUpperCase());
       case 'ride_complete':
       default:
         final distanceM = (payload['distance_m'] as num?)?.toDouble() ?? 0;
         final distanceKm = distanceM / 1000;
-        return 'completó una ruta de ${distanceKm.toStringAsFixed(1)} km';
+        return l10n.feedCompletedRoute(distanceKm.toStringAsFixed(1));
     }
   }
 

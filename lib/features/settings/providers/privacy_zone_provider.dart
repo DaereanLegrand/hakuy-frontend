@@ -5,7 +5,7 @@ import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/privacy_zone.dart'; // [PRIV-001]
 import '../../../shared/services/supabase_config.dart';
-import '../../map/providers/map_data_provider.dart';
+import '../../../shared/utils/geography_parser.dart';
 
 final _log = AppLogger('PrivacyZones');
 

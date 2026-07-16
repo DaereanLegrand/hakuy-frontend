@@ -3,6 +3,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../utils/geography_parser.dart';
+
 part 'prisma_item.freezed.dart';
 
 @freezed
@@ -29,14 +31,4 @@ class PrismaItem with _$PrismaItem {
   }
 }
 
-LatLng _parseGeography(dynamic raw) {
-  if (raw == null) return const LatLng(0, 0);
-  if (raw is Map<String, dynamic>) {
-    final coords = raw['coordinates'] as List<dynamic>?;
-    if (coords != null && coords.length >= 2) {
-      return LatLng((coords[1] as num).toDouble(), (coords[0] as num).toDouble());
-    }
-    return const LatLng(0, 0);
-  }
-  return const LatLng(0, 0);
-}
+LatLng _parseGeography(dynamic raw) => parseGeography(raw);

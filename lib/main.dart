@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart' as foundation;
@@ -15,6 +16,31 @@ import 'core/theme/theme_provider.dart';
 import 'core/utils/app_logger.dart';
 import 'generated/l10n/app_localizations.dart';
 import 'shared/services/supabase_config.dart';
+
+String _notificationStringForLocale(String localeName) {
+  const notifications = {
+    'es': 'Registrando tu ruta...',
+    'en': 'Recording your route...',
+    'fr': 'Enregistrement de votre parcours...',
+    'pt': 'Gravando sua rota...',
+    'ja': 'ルートを記録中...',
+    'zh': '正在记录路线...',
+    'de': 'Route wird aufgezeichnet...',
+    'it': 'Registrazione del percorso...',
+    'ko': '경로 기록 중...',
+    'ru': 'Запись маршрута...',
+    'ar': 'جارٍ تسجيل المسار...',
+    'hi': 'रूट रिकॉर्ड किया जा रहा है...',
+    'nl': 'Route wordt opgenomen...',
+    'tr': 'Rota kaydediliyor...',
+    'vi': 'Đang ghi lại lộ trình...',
+    'th': 'กำลังบันทึกเส้นทาง...',
+    'pl': 'Nagrywanie trasy...',
+    'sv': 'Spelar in din rutt...',
+  };
+  final code = localeName.split('_').first;
+  return notifications[code] ?? notifications['en']!;
+}
 
 @pragma('vm:entry-point')
 void _onServiceStart(ServiceInstance service) {
@@ -104,10 +130,12 @@ Future<void> main() async {
     return false;
   };
 
-  try {
-    await initializeDateFormatting('es');
-  } catch (_) {
-    crashLog.info('Date formatting init failed — continuing');
+  for (final locale in ['es', 'en', 'fr', 'pt', 'ja', 'zh', 'de', 'it', 'ko', 'ru', 'ar', 'hi', 'nl', 'tr', 'vi', 'th', 'pl', 'sv']) {
+    try {
+      await initializeDateFormatting(locale);
+    } catch (_) {
+      crashLog.info('Date formatting init ($locale) failed — continuing');
+    }
   }
 
   try {
@@ -154,7 +182,7 @@ Future<void> main() async {
       isForegroundMode: true,
       foregroundServiceNotificationId: 888,
       initialNotificationTitle: 'Juega',
-      initialNotificationContent: 'Registrando tu ruta...',
+      initialNotificationContent: _notificationStringForLocale(Platform.localeName),
       foregroundServiceTypes: [AndroidForegroundType.location],
     ),
     iosConfiguration: IosConfiguration(
@@ -191,9 +219,11 @@ class JuegaApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [
-        Locale('es'),
+        Locale('en'), Locale('es'), Locale('fr'), Locale('pt'), Locale('ja'),
+        Locale('zh'), Locale('de'), Locale('it'), Locale('ko'), Locale('ru'),
+        Locale('ar'), Locale('hi'), Locale('nl'), Locale('tr'), Locale('vi'),
+        Locale('th'), Locale('pl'), Locale('sv'),
       ],
-      locale: const Locale('es'),
       builder: (context, child) {
         // Enforce text scale factor for consistent UI across devices
         return MediaQuery(

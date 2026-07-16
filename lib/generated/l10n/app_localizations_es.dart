@@ -259,7 +259,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get view => 'Ver';
 
   @override
-  String get versionFooter => 'Juega! v1.0.1 🦅';
+  String versionFooter(String version) {
+    return 'Juega! $version 🦅';
+  }
 
   @override
   String get profileDefaultName => 'Jugador';
@@ -1071,4 +1073,36 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get unitKmh => 'km/h';
+
+  @override
+  String feedCompletedRoute(String distance) {
+    return 'completó $distance km de ruta';
+  }
+
+  @override
+  String feedFoundPrisma(String rarity) {
+    return 'encontró un Prisma $rarity';
+  }
+
+  @override
+  String memberCount(String count) {
+    return '$count miembros';
+  }
+
+  @override
+  String get saving => 'Guardando...';
+
+  @override
+  String get errorSavingRide => 'Error al guardar la ruta';
+
+  @override
+  String get ridePublished => 'Ruta publicada';
+
+  @override
+  String get rideSavedPrivate => 'Ruta guardada como privada';
+
+  @override
+  String errorReadingLog(String error) {
+    return 'Error al leer el registro: $error';
+  }
 }

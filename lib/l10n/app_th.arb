@@ -1,0 +1,1750 @@
+{
+  "@@locale": "th",
+  "@@context": "Juega! — ไทย",
+
+  "appName": "Juega!",
+  "@appName": {
+    "description": "Application name"
+  },
+
+  "appTagline": "เผาเส้นทางของคุณ",
+  "@appTagline": {
+    "description": "App tagline shown on splash screen"
+  },
+
+  "serviceNotificationTitle": "Juega",
+  "@serviceNotificationTitle": {
+    "description": "Foreground service notification title"
+  },
+
+  "serviceNotificationContent": "กำลังบันทึกเส้นทางของคุณ...",
+  "@serviceNotificationContent": {
+    "description": "Foreground service notification content while tracking"
+  },
+
+  "welcomeBack": "ยินดีต้อนรับกลับ",
+  "@welcomeBack": {
+    "description": "Login screen greeting in login mode"
+  },
+
+  "createAccount": "สร้างบัญชีของคุณ",
+  "@createAccount": {
+    "description": "Login screen subtitle in signup mode"
+  },
+
+  "emailLabel": "อีเมล",
+  "@emailLabel": {
+    "description": "Email field label"
+  },
+
+  "emailInvalid": "อีเมลไม่ถูกต้อง",
+  "@emailInvalid": {
+    "description": "Email validation error"
+  },
+
+  "passwordLabel": "รหัสผ่าน",
+  "@passwordLabel": {
+    "description": "Password field label"
+  },
+
+  "passwordMinLength": "อย่างน้อย 6 ตัวอักษร",
+  "@passwordMinLength": {
+    "description": "Password minimum length validation error"
+  },
+
+  "confirmPasswordLabel": "ยืนยันรหัสผ่าน",
+  "@confirmPasswordLabel": {
+    "description": "Password confirmation field label"
+  },
+
+  "passwordsDoNotMatch": "รหัสผ่านไม่ตรงกัน",
+  "@passwordsDoNotMatch": {
+    "description": "Password mismatch validation error"
+  },
+
+  "rateLimitError": "คุณเพิ่งลงทะเบียนไป ลองอีกครั้งในอีกสักครู่",
+  "@rateLimitError": {
+    "description": "Rate limit error on signup"
+  },
+
+  "invalidCredentials": "ข้อมูลเข้าสู่ระบบไม่ถูกต้อง",
+  "@invalidCredentials": {
+    "description": "Invalid credentials error on login"
+  },
+
+  "signIn": "เข้าสู่ระบบ",
+  "@signIn": {
+    "description": "Submit button in login mode"
+  },
+
+  "signUp": "ลงทะเบียน",
+  "@signUp": {
+    "description": "Submit button in signup mode"
+  },
+
+  "toggleSignUp": "ยังไม่มีบัญชี? ลงทะเบียน",
+  "@toggleSignUp": {
+    "description": "Toggle text to switch to signup mode"
+  },
+
+  "toggleSignIn": "มีบัญชีอยู่แล้ว? เข้าสู่ระบบ",
+  "@toggleSignIn": {
+    "description": "Toggle text to switch to login mode"
+  },
+
+  "orDivider": "หรือ",
+  "@orDivider": {
+    "description": "Divider text between email form and social buttons"
+  },
+
+  "continueWithGoogle": "ดำเนินการต่อด้วย Google",
+  "@continueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+
+  "continueWithApple": "ดำเนินการต่อด้วย Apple",
+  "@continueWithApple": {
+    "description": "Apple sign-in button"
+  },
+
+  "verifyEmailTitle": "ยืนยันอีเมลของคุณ",
+  "@verifyEmailTitle": {
+    "description": "OTP verification screen title"
+  },
+
+  "otpSentMessage": "เรา sending รหัส 6 หลักไปที่",
+  "@otpSentMessage": {
+    "description": "OTP sent message — email appended after this"
+  },
+
+  "otpExpiresIn": "รหัสหมดอายุใน 1 ชั่วโมง",
+  "@otpExpiresIn": {
+    "description": "OTP expiration note"
+  },
+
+  "verify": "ยืนยัน",
+  "@verify": {
+    "description": "Verify OTP button"
+  },
+
+  "resendCode": "ส่งรหัสอีกครั้ง",
+  "@resendCode": {
+    "description": "Resend OTP button"
+  },
+
+  "backToLogin": "กลับไปหน้าเข้าสู่ระบบ",
+  "@backToLogin": {
+    "description": "Back to login button on OTP screen"
+  },
+
+  "otpRequired": "กรุณากรอกรหัส 6 หลัก",
+  "@otpRequired": {
+    "description": "Validation error when OTP is not 6 digits"
+  },
+
+  "otpIncorrect": "รหัสไม่ถูกต้อง",
+  "@otpIncorrect": {
+    "description": "Error shown when OTP is wrong"
+  },
+
+  "otpResent": "ส่งรหัสใหม่ไปยังอีเมลของคุณแล้ว",
+  "@otpResent": {
+    "description": "Snackbar after successful resend"
+  },
+
+  "otpResendLimit": "ถึงขีดจำกัดการส่งแล้ว\nรอ {cooldown} แล้วลองอีกครั้ง",
+  "@otpResendLimit": {
+    "description": "Warning when resend cooldown is active",
+    "placeholders": {
+      "cooldown": { "type": "String" }
+    }
+  },
+
+  "otpTooManyAttempts": "พยายามมากเกินไป ลองอีกครั้งใน {time}",
+  "@otpTooManyAttempts": {
+    "description": "Warning when blocked due to too many wrong attempts",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+
+  "otpAttemptsRemaining": "เหลือ {count} ครั้ง",
+  "@otpAttemptsRemaining": {
+    "description": "Remaining OTP attempts — {count} is the number, singular assumed",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "onboardingStep1Title": "กิจกรรมหลักของคุณคืออะไร?",
+  "@onboardingStep1Title": {
+    "description": "Onboarding step 1 title — activity type"
+  },
+
+  "onboardingStep1Desc": "กิจกรรมหลักของคุณช่วยให้เราปรับแต่งประสบการณ์ให้เหมาะกับคุณ",
+  "@onboardingStep1Desc": {
+    "description": "Onboarding step 1 description"
+  },
+
+  "activityCyclist": "นักปั่น",
+  "@activityCyclist": {
+    "description": "Activity type option — cyclist"
+  },
+
+  "activityRunner": "นักวิ่ง",
+  "@activityRunner": {
+    "description": "Activity type option — runner"
+  },
+
+  "activityBoth": "ทั้งสอง",
+  "@activityBoth": {
+    "description": "Activity type option — both"
+  },
+
+  "onboardingStep2Title": "สไตล์ visual ของคุณคือแบบไหน?",
+  "@onboardingStep2Title": {
+    "description": "Onboarding step 2 title — theme preference"
+  },
+
+  "onboardingStep2Desc": "คุณสามารถเปลี่ยนได้ทุกเมื่อในการตั้งค่า",
+  "@onboardingStep2Desc": {
+    "description": "Onboarding step 2 description"
+  },
+
+  "themeAuto": "อัตโนมัติ (กลางวัน/กลางคืน)",
+  "@themeAuto": {
+    "description": "Theme option — auto"
+  },
+
+  "themeLight": "คลาสสิก (สว่าง)",
+  "@themeLight": {
+    "description": "Theme option — light mode"
+  },
+
+  "themeDark": "มืด (Dracula)",
+  "@themeDark": {
+    "description": "Theme option — dark mode"
+  },
+
+  "onboardingStep3Title": "คุณต้องการให้เส้นทางของคุณเป็นสาธารณะหรือไม่?",
+  "@onboardingStep3Title": {
+    "description": "Onboarding step 3 title — privacy default"
+  },
+
+  "onboardingStep3Desc": "โดยค่าเริ่มต้นคุณจะมองไม่เห็น มีแค่คุณที่เห็นเส้นทางของคุณ",
+  "@onboardingStep3Desc": {
+    "description": "Onboarding step 3 description"
+  },
+
+  "privacyAlwaysPrivate": "ส่วนตัวเสมอ",
+  "@privacyAlwaysPrivate": {
+    "description": "Privacy option — always private"
+  },
+
+  "privacyAskEveryTime": "ถามทุกครั้ง",
+  "@privacyAskEveryTime": {
+    "description": "Privacy option — ask every time"
+  },
+
+  "privacyPublicByDefault": "สาธารณะโดยค่าเริ่มต้น",
+  "@privacyPublicByDefault": {
+    "description": "Privacy option — public by default"
+  },
+
+  "onboardingStep4Title": "ต้องการเบลอเวลาของคุณมากแค่ไหน?",
+  "@onboardingStep4Title": {
+    "description": "Onboarding step 4 title — time obfuscation"
+  },
+
+  "onboardingStep4Desc": "ปกป้องความเป็นส่วนตัวของคุณโดยแสดงเวลาโดยประมาณ",
+  "@onboardingStep4Desc": {
+    "description": "Onboarding step 4 description"
+  },
+
+  "obfuscation15min": "±15 นาที",
+  "@obfuscation15min": {
+    "description": "Time obfuscation option — 15 minutes"
+  },
+
+  "obfuscation30min": "±30 นาที",
+  "@obfuscation30min": {
+    "description": "Time obfuscation option — 30 minutes"
+  },
+
+  "obfuscation1hour": "±1 ชั่วโมง",
+  "@obfuscation1hour": {
+    "description": "Time obfuscation option — 1 hour"
+  },
+
+  "next": "ถัดไป",
+  "@next": {
+    "description": "Next button on onboarding"
+  },
+
+  "startPlaying": "เริ่มเล่น!",
+  "@startPlaying": {
+    "description": "Finish button on last onboarding step"
+  },
+
+  "onboardingSaveError": "ไม่สามารถบันทึกโปรไฟล์ของคุณได้ ลองอีกครั้ง",
+  "@onboardingSaveError": {
+    "description": "Error shown when onboarding profile update fails"
+  },
+
+  "settingsTitle": "การตั้งค่า",
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
+
+  "sectionVisual": "ภาพ",
+  "@sectionVisual": {
+    "description": "Settings section — visual"
+  },
+
+  "themeSetting": "ธีม",
+  "@themeSetting": {
+    "description": "Theme setting label"
+  },
+
+  "themeAutoShort": "อัตโนมัติ",
+  "@themeAutoShort": {
+    "description": "Theme value — auto (for settings screen)"
+  },
+
+  "themeLightShort": "คลาสสิกเสมอ",
+  "@themeLightShort": {
+    "description": "Theme preference label for light mode (settings)"
+  },
+
+  "themeDarkShort": "มืดเสมอ",
+  "@themeDarkShort": {
+    "description": "Theme preference label for dark mode (settings)"
+  },
+
+  "sectionPrivacy": "ความเป็นส่วนตัว",
+  "@sectionPrivacy": {
+    "description": "Settings section — privacy"
+  },
+
+  "publicRoutesDefault": "เส้นทางสาธารณะโดยค่าเริ่มต้น",
+  "@publicRoutesDefault": {
+    "description": "Public routes default setting label"
+  },
+
+  "disabled": "ปิดอยู่",
+  "@disabled": {
+    "description": "Disabled state value"
+  },
+
+  "timeObfuscation": "เบลอเวลา",
+  "@timeObfuscation": {
+    "description": "Time obfuscation setting label"
+  },
+
+  "timeObfuscationValue": "±30 นาที",
+  "@timeObfuscationValue": {
+    "description": "Time obfuscation display value"
+  },
+
+  "privacyZones": "โซนความเป็นส่วนตัว",
+  "@privacyZones": {
+    "description": "Privacy zones setting label"
+  },
+
+  "manage": "จัดการ",
+  "@manage": {
+    "description": "Manage button label"
+  },
+
+  "sectionAccount": "บัญชี",
+  "@sectionAccount": {
+    "description": "Settings section — account"
+  },
+
+  "team": "ทีม",
+  "@team": {
+    "description": "Team setting label"
+  },
+
+  "noTeam": "ไม่มีทีม",
+  "@noTeam": {
+    "description": "No team value"
+  },
+
+  "signOut": "ออกจากระบบ",
+  "@signOut": {
+    "description": "Sign out button"
+  },
+
+  "sectionLegal": "กฎหมาย",
+  "@sectionLegal": {
+    "description": "Settings section — legal"
+  },
+
+  "termsOfUse": "ข้อกำหนดการใช้งาน",
+  "@termsOfUse": {
+    "description": "Terms of use link"
+  },
+
+  "privacyPolicy": "นโยบายความเป็นส่วนตัว",
+  "@privacyPolicy": {
+    "description": "Privacy policy link"
+  },
+
+  "sectionDebug": "ดีบัก",
+  "@sectionDebug": {
+    "description": "Settings section — debug"
+  },
+
+  "debugLog": "บันทึกดีบัก",
+  "@debugLog": {
+    "description": "Debug log setting label"
+  },
+
+  "view": "ดู",
+  "@view": {
+    "description": "View action label"
+  },
+
+    "versionFooter": "Juega! {version} 🦅",
+    "@versionFooter": {
+      "description": "Version and location footer",
+      "placeholders": {
+        "version": { "type": "String" }
+      }
+    },
+
+  "profileDefaultName": "ผู้เล่น",
+  "@profileDefaultName": {
+    "description": "Default display name fallback"
+  },
+
+  "activityBike": "นักปั่น",
+  "@activityBike": {
+    "description": "Activity type label — bike"
+  },
+
+  "activityRun": "นักวิ่ง",
+  "@activityRun": {
+    "description": "Activity type label — run"
+  },
+
+  "activityMulti": "กีฬาหลายประเภท",
+  "@activityMulti": {
+    "description": "Activity type label — both sports"
+  },
+
+  "statsKmPerMonth": "กม. / เดือน",
+  "@statsKmPerMonth": {
+    "description": "Stat card label — monthly distance"
+  },
+
+  "statsShards": "เศษชาร์ด",
+  "@statsShards": {
+    "description": "Stat card label — prisma shards"
+  },
+
+  "statsRides": "การเดินทาง",
+  "@statsRides": {
+    "description": "Stat card label — total rides"
+  },
+
+  "prismaCollection": "คอลเลกชัน Prisma",
+  "@prismaCollection": {
+    "description": "Section title for prisma gallery"
+  },
+
+  "prismaProgress": "0 / 24",
+  "@prismaProgress": {
+    "description": "Prisma collection progress text"
+  },
+
+  "noPrismasYet": "ยังไม่มี prismas",
+  "@noPrismasYet": {
+    "description": "Empty state — no prismas collected"
+  },
+
+  "noPrismasHint": "ปั่นหรือวิ่งให้ครบเพื่อค้นหาบนแผนที่",
+  "@noPrismasHint": {
+    "description": "Empty state hint — how to get prismas"
+  },
+
+  "plannedRoutes": "เส้นทางที่วางแผนไว้",
+  "@plannedRoutes": {
+    "description": "Section title for planned routes"
+  },
+
+  "noPlannedRoutes": "ไม่มีเส้นทางที่วางแผนไว้",
+  "@noPlannedRoutes": {
+    "description": "Empty state — no planned routes"
+  },
+
+  "noPlannedRoutesHint": "วางแผนเส้นทางล่วงหน้า\nเพื่อให้พร้อมใช้งานเสมอ",
+  "@noPlannedRoutesHint": {
+    "description": "Empty state hint — how to create routes"
+  },
+
+  "recentActivity": "กิจกรรมล่าสุด",
+  "@recentActivity": {
+    "description": "Section title for recent rides"
+  },
+
+  "noRecentActivity": "ไม่มีกิจกรรมล่าสุด",
+  "@noRecentActivity": {
+    "description": "Empty state — no recent rides"
+  },
+
+  "noRecentActivityHint": "การเดินทางครั้งต่อไปของคุณจะแสดงที่นี่",
+  "@noRecentActivityHint": {
+    "description": "Empty state hint for recent activity"
+  },
+
+  "editName": "แก้ไขชื่อ",
+  "@editName": {
+    "description": "Edit display name dialog title"
+  },
+
+  "yourPlayerName": "ชื่อผู้เล่นของคุณ",
+  "@yourPlayerName": {
+    "description": "Hint text for display name input"
+  },
+
+  "cancel": "ยกเลิก",
+  "@cancel": {
+    "description": "Cancel button text"
+  },
+
+  "save": "บันทึก",
+  "@save": {
+    "description": "Save button text"
+  },
+
+  "imageReadError": "ไม่สามารถอ่านรูปภาพได้",
+  "@imageReadError": {
+    "description": "Error when avatar image can't be read"
+  },
+
+  "avatarUploadError": "เกิดข้อผิดพลาดในการเปลี่ยนรูป: {error}",
+  "@avatarUploadError": {
+    "description": "Error when avatar upload fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "deleteRoute": "ลบเส้นทาง",
+  "@deleteRoute": {
+    "description": "Delete planned route dialog title"
+  },
+
+  "confirmDeleteRoute": "ลบ \"{name}\"?",
+  "@confirmDeleteRoute": {
+    "description": "Delete confirmation — {name} is route name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "routeDeleted": "ลบเส้นทางแล้ว",
+  "@routeDeleted": {
+    "description": "Success snackbar after deleting route"
+  },
+
+  "routeDeleteError": "เกิดข้อผิดพลาดในการลบเส้นทาง",
+  "@routeDeleteError": {
+    "description": "Error when route deletion fails"
+  },
+
+  "profileRank": "{activityLabel} • Rank V",
+  "@profileRank": {
+    "description": "Profile subtitle with activity and rank",
+    "placeholders": {
+      "activityLabel": { "type": "String" }
+    }
+  },
+
+  "newRoute": "เส้นทางใหม่",
+  "@newRoute": {
+    "description": "Screen title — creating new route"
+  },
+
+  "editRoute": "แก้ไขเส้นทาง",
+  "@editRoute": {
+    "description": "Screen title — editing route"
+  },
+
+  "routeNeedsStartEnd": "คุณต้องมีจุดเริ่มต้นและจุดสิ้นสุดอย่างน้อยหนึ่งจุด",
+  "@routeNeedsStartEnd": {
+    "description": "Validation error when saving route with insufficient points"
+  },
+
+  "unnamedRoute": "เส้นทางที่ไม่มีชื่อ",
+  "@unnamedRoute": {
+    "description": "Default route name when empty"
+  },
+
+  "routeSaved": "บันทึกเส้นทางแล้ว",
+  "@routeSaved": {
+    "description": "Success snackbar after saving route"
+  },
+
+  "routeSaveError": "เกิดข้อผิดพลาดในการบันทึกเส้นทาง",
+  "@routeSaveError": {
+    "description": "Error when saving route fails"
+  },
+
+  "saveRoute": "บันทึกเส้นทาง",
+  "@saveRoute": {
+    "description": "Save dialog title when creating route"
+  },
+
+  "routeName": "ชื่อเส้นทาง",
+  "@routeName": {
+    "description": "Hint for route name field"
+  },
+
+  "descriptionOptional": "คำอธิบาย (ไม่บังคับ)",
+  "@descriptionOptional": {
+    "description": "Hint for description field"
+  },
+
+  "tapMapToAddPoints": "แตะแผนที่เพื่อเพิ่มจุด",
+  "@tapMapToAddPoints": {
+    "description": "Instruction title when no points placed"
+  },
+
+  "routeInstructions": "แตะครั้งแรก = จุดเริ่มต้น\nแตะต่อไป = จุดทางผ่าน\nกด \"ตั้งค่าจุดสิ้นสุด\" เพื่อจุดสุดท้าย",
+  "@routeInstructions": {
+    "description": "Instructions for route editor"
+  },
+
+  "undo": "เลิกทำ",
+  "@undo": {
+    "description": "Undo button"
+  },
+
+  "setEnd": "ตั้งค่าจุดสิ้นสุด",
+  "@setEnd": {
+    "description": "Set end point button (when not end)"
+  },
+
+  "endPoint": "สิ้นสุด",
+  "@endPoint": {
+    "description": "End point marker label"
+  },
+
+  "editRouteTitle": "แก้ไขเส้นทาง",
+  "@editRouteTitle": {
+    "description": "Save dialog title when editing existing route"
+  },
+
+  "unnamedRide": "การเดินทางที่ไม่มีชื่อ",
+  "@unnamedRide": {
+    "description": "Default ride name when missing in detail sheet"
+  },
+
+  "statDistance": "ระยะทาง",
+  "@statDistance": {
+    "description": "Stat label — distance"
+  },
+
+  "statDuration": "ระยะเวลา",
+  "@statDuration": {
+    "description": "Stat label — duration"
+  },
+
+  "statAvgSpeed": "ความเร็วเฉลี่ย",
+  "@statAvgSpeed": {
+    "description": "Stat label — average speed"
+  },
+
+  "statMaxSpeed": "ความเร็วสูงสุด",
+  "@statMaxSpeed": {
+    "description": "Stat label — maximum speed"
+  },
+
+  "statElevation": "ระดับความสูง",
+  "@statElevation": {
+    "description": "Stat label — elevation gain"
+  },
+
+  "statBeastMode": "โหมด Beast",
+  "@statBeastMode": {
+    "description": "Stat label — beast mode"
+  },
+
+  "yes": "ใช่",
+  "@yes": {
+    "description": "Yes (beast mode triggered)"
+  },
+
+  "no": "ไม่",
+  "@no": {
+    "description": "No (beast mode not triggered)"
+  },
+
+  "edit": "แก้ไข",
+  "@edit": {
+    "description": "Edit button"
+  },
+
+  "delete": "ลบ",
+  "@delete": {
+    "description": "Delete button"
+  },
+
+  "confirmDeleteRide": "ลบการเดินทาง?",
+  "@confirmDeleteRide": {
+    "description": "Delete ride confirmation dialog title"
+  },
+
+  "deletePermanentWarning": "มันจะถูกลบอย่างถาวร",
+  "@deletePermanentWarning": {
+    "description": "Delete permanent warning text"
+  },
+
+  "close": "ปิด",
+  "@close": {
+    "description": "Close button"
+  },
+
+  "retry": "ลองอีกครั้ง",
+  "@retry": {
+    "description": "Retry button"
+  },
+
+  "rideNotFound": "ไม่พบการเดินทาง",
+  "@rideNotFound": {
+    "description": "Not found message when ride data is null"
+  },
+
+  "editRideTitle": "แก้ไขการเดินทาง",
+  "@editRideTitle": {
+    "description": "Dialog title for editing ride name/description"
+  },
+
+  "rideName": "ชื่อ",
+  "@rideName": {
+    "description": "Hint for ride name in edit dialog"
+  },
+
+  "rideDescription": "คำอธิบาย",
+  "@rideDescription": {
+    "description": "Hint for ride description in edit dialog"
+  },
+
+  "altitude": "ระดับความสูง",
+  "@altitude": {
+    "description": "Altitude stat label in tracking HUD"
+  },
+
+  "speedUnit": "กม./ชม.",
+  "@speedUnit": {
+    "description": "Speed unit label"
+  },
+
+  "distance": "ระยะทาง",
+  "@distance": {
+    "description": "Distance stat label in tracking HUD"
+  },
+
+  "slope": "ความชัน",
+  "@slope": {
+    "description": "Slope stat label in tracking HUD"
+  },
+
+  "intensity": "ความเข้มข้น",
+  "@intensity": {
+    "description": "Intensity stat label in tracking HUD"
+  },
+
+  "finishing": "กำลังเสร็จสิ้น...",
+  "@finishing": {
+    "description": "Stop button text while ride is saving"
+  },
+
+  "finishRoute": "เสร็จสิ้นการเดินทาง",
+  "@finishRoute": {
+    "description": "Finish ride button text"
+  },
+
+  "retryLabel": "ลองอีกครั้ง",
+  "@retryLabel": {
+    "description": "Retry button in caps"
+  },
+
+  "noRideToShow": "ไม่มีการเดินทางที่จะแสดง",
+  "@noRideToShow": {
+    "description": "Empty state when no ride data"
+  },
+
+  "goBack": "กลับ",
+  "@goBack": {
+    "description": "Go back button"
+  },
+
+  "rideCompleted": "การเดินทางเสร็จสมบูรณ์!",
+  "@rideCompleted": {
+    "description": "Ride summary screen title"
+  },
+
+  "rideNameOptional": "ชื่อการเดินทาง (ไม่บังคับ)",
+  "@rideNameOptional": {
+    "description": "Hint for ride name field"
+  },
+
+  "rideDescOptional": "คำอธิบาย (ไม่บังคับ)",
+  "@rideDescOptional": {
+    "description": "Hint for ride description field"
+  },
+
+  "photos": "รูปภาพ",
+  "@photos": {
+    "description": "Photos section title"
+  },
+
+  "add": "เพิ่ม",
+  "@add": {
+    "description": "Add photos button"
+  },
+
+  "uploadingPhotos": "กำลังอัปโหลดรูปภาพ...",
+  "@uploadingPhotos": {
+    "description": "Uploading indicator text"
+  },
+
+  "publish": "เผยแพร่",
+  "@publish": {
+    "description": "Publish ride button (public)"
+  },
+
+  "saveForMe": "บันทึกไว้สำหรับฉัน",
+  "@saveForMe": {
+    "description": "Save ride privately button"
+  },
+
+  "discard": "ละทิ้ง",
+  "@discard": {
+    "description": "Discard ride button"
+  },
+
+  "confirmDiscardRide": "ละทิ้งการเดินทาง?",
+  "@confirmDiscardRide": {
+    "description": "Discard confirmation dialog title"
+  },
+
+  "discardWarning": "การเดินทางจะถูกลบอย่างถาวรและไม่สามารถกู้คืนได้",
+  "@discardWarning": {
+    "description": "Discard permanent warning"
+  },
+
+  "gpsError": "ข้อผิดพลาด GPS: {error}",
+  "@gpsError": {
+    "description": "GPS stream error",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "trackingStartError": "ไม่สามารถเริ่มการติดตามได้: {error}",
+  "@trackingStartError": {
+    "description": "Error when tracking fails to start",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "ridePublishError": "ไม่สามารถเผยแพร่การเดินทางได้: {error}",
+  "@ridePublishError": {
+    "description": "Error when publishing ride fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "rideSaveError": "ไม่สามารถบันทึกการเดินทางได้: {error}",
+  "@rideSaveError": {
+    "description": "Error when saving private ride fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "privacyZonesTitle": "โซนความเป็นส่วนตัว",
+  "@privacyZonesTitle": {
+    "description": "Privacy zones screen title"
+  },
+
+  "locationRequired": "จำเป็นต้องเข้าถึงตำแหน่งที่ตั้ง",
+  "@locationRequired": {
+    "description": "Snackbar when location permission denied"
+  },
+
+  "locationFetchError": "ไม่สามารถรับตำแหน่งที่ตั้งได้",
+  "@locationFetchError": {
+    "description": "Snackbar when GPS fails"
+  },
+
+  "defaultZoneName": "โซนของฉัน",
+  "@defaultZoneName": {
+    "description": "Default name for new privacy zone"
+  },
+
+  "newZoneTitle": "โซนความเป็นส่วนตัวใหม่",
+  "@newZoneTitle": {
+    "description": "Dialog title for creating zone"
+  },
+
+  "zoneName": "ชื่อ",
+  "@zoneName": {
+    "description": "Zone name field label"
+  },
+
+  "radiusMeters": "รัศมี (เมตร)",
+  "@radiusMeters": {
+    "description": "Zone radius field label"
+  },
+
+  "meterSuffix": "ม.",
+  "@meterSuffix": {
+    "description": "Meter abbreviation"
+  },
+
+  "zoneCreated": "สร้างโซนความเป็นส่วนตัวแล้ว",
+  "@zoneCreated": {
+    "description": "Success snackbar after creating zone"
+  },
+
+  "zoneCreateError": "เกิดข้อผิดพลาดในการสร้างโซน",
+  "@zoneCreateError": {
+    "description": "Error when zone creation fails"
+  },
+
+  "noZones": "ไม่มีโซนความเป็นส่วนตัว",
+  "@noZones": {
+    "description": "Empty state title for privacy zones"
+  },
+
+  "noZonesHint": "เพิ่มโซนรอบบ้าน ที่ทำงาน\nหรือสถานที่ที่ละเอียดอ่อนเพื่อซ่อน\nเส้นทางของคุณจากแผนที่สาธารณะ",
+  "@noZonesHint": {
+    "description": "Empty state description for privacy zones"
+  },
+
+  "addZone": "เพิ่มโซน",
+  "@addZone": {
+    "description": "Floating action button"
+  },
+
+  "deleteZone": "ลบโซน",
+  "@deleteZone": {
+    "description": "Delete zone confirmation dialog title"
+  },
+
+  "confirmDeleteZone": "ลบ \"{name}\"?\nส่วนของเส้นทางในโซนนี้จะมองเห็นได้อีกครั้งบนแผนที่สาธารณะ",
+  "@confirmDeleteZone": {
+    "description": "Delete zone confirmation — {name} is zone name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "zoneDeleted": "ลบโซนแล้ว",
+  "@zoneDeleted": {
+    "description": "Success snackbar after deleting zone"
+  },
+
+  "zoneDeleteError": "เกิดข้อผิดพลาดในการลบโซน",
+  "@zoneDeleteError": {
+    "description": "Error when zone deletion fails"
+  },
+
+  "noLogs": "ยังไม่มีบันทึก",
+  "@noLogs": {
+    "description": "Empty state for debug log"
+  },
+
+  "logCopied": "คัดลอกบันทึกไปยังคลิปบอร์ดแล้ว",
+  "@logCopied": {
+    "description": "Snackbar after copying log"
+  },
+
+  "logExportError": "ข้อผิดพลาดในการส่งออก: {error}",
+  "@logExportError": {
+    "description": "Export error",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "clearLog": "ล้างบันทึก",
+  "@clearLog": {
+    "description": "Clear log dialog title"
+  },
+
+  "confirmClearLog": "ลบประวัติดีบักทั้งหมด?",
+  "@confirmClearLog": {
+    "description": "Clear log confirmation text"
+  },
+
+  "logCleared": "ล้างบันทึกแล้ว",
+  "@logCleared": {
+    "description": "Text shown after log cleared"
+  },
+
+  "logClearError": "ข้อผิดพลาดในการล้าง: {error}",
+  "@logClearError": {
+    "description": "Error when clearing log fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "debugLogTitle": "บันทึกดีบัก",
+  "@debugLogTitle": {
+    "description": "Debug log screen title"
+  },
+
+  "exportLog": "ส่งออก",
+  "@exportLog": {
+    "description": "Export button tooltip"
+  },
+
+  "clear": "ล้าง",
+  "@clear": {
+    "description": "Clear button tooltip"
+  },
+
+  "eulaTitle": "ข้อกำหนดการใช้งาน",
+  "@eulaTitle": {
+    "description": "EULA screen title"
+  },
+
+  "eulaLoadError": "ไม่สามารถโหลดข้อกำหนดการใช้งานได้",
+  "@eulaLoadError": {
+    "description": "Error when EULA fails to load"
+  },
+
+  "privacyPolicyTitle": "นโยบายความเป็นส่วนตัว",
+  "@privacyPolicyTitle": {
+    "description": "Privacy policy screen title"
+  },
+
+  "privacyPolicyLoadError": "ไม่สามารถโหลดนโยบายความเป็นส่วนตัวได้",
+  "@privacyPolicyLoadError": {
+    "description": "Error when privacy policy fails to load"
+  },
+
+  "feedTitle": "Juega!",
+  "@feedTitle": {
+    "description": "Feed screen header title"
+  },
+
+  "feedSubtitle": "กิจกรรมของชุมชน",
+  "@feedSubtitle": {
+    "description": "Feed screen subtitle"
+  },
+
+  "tabFeed": "ฟีด",
+  "@tabFeed": {
+    "description": "Feed tab label"
+  },
+
+  "tabFriends": "เพื่อน",
+  "@tabFriends": {
+    "description": "Friends tab label"
+  },
+
+  "tabGroups": "ทีม",
+  "@tabGroups": {
+    "description": "Groups tab label"
+  },
+
+  "noActivity": "ยังไม่มีกิจกรรม",
+  "@noActivity": {
+    "description": "Empty state for feed"
+  },
+
+  "feedError": "ข้อผิดพลาด: {error}",
+  "@feedError": {
+    "description": "Feed error state",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "anonymous": "ไม่ระบุชื่อ",
+  "@anonymous": {
+    "description": "Fallback display name"
+  },
+
+  "timeAgoDays": "{d} วันที่แล้ว",
+  "@timeAgoDays": {
+    "description": "Time ago format — days",
+    "placeholders": {
+      "d": { "type": "String" }
+    }
+  },
+
+  "timeAgoHours": "{h} ชม.ที่แล้ว",
+  "@timeAgoHours": {
+    "description": "Time ago format — hours",
+    "placeholders": {
+      "h": { "type": "String" }
+    }
+  },
+
+  "timeAgoMinutes": "{m} นาทีที่แล้ว",
+  "@timeAgoMinutes": {
+    "description": "Time ago format — minutes",
+    "placeholders": {
+      "m": { "type": "String" }
+    }
+  },
+
+  "timeAgoNow": "เมื่อสักครู่",
+  "@timeAgoNow": {
+    "description": "Time ago format — just now"
+  },
+
+  "viewPrisma": "ดู Prisma",
+  "@viewPrisma": {
+    "description": "Button on prisma earned feed item"
+  },
+
+  "search": "ค้นหา",
+  "@search": {
+    "description": "Action tile — search users"
+  },
+
+  "requests": "คำขอ",
+  "@requests": {
+    "description": "Action tile — friend requests"
+  },
+
+  "blocked": "ถูกบล็อก",
+  "@blocked": {
+    "description": "Action tile — blocked users"
+  },
+
+  "noFriends": "ยังไม่มีเพื่อน",
+  "@noFriends": {
+    "description": "Empty state for friends list"
+  },
+
+  "noFriendsHint": "ค้นหาด้วยชื่อผู้ใช้และส่งคำขอ",
+  "@noFriendsHint": {
+    "description": "Hint to find friends"
+  },
+
+  "user": "ผู้ใช้",
+  "@user": {
+    "description": "Default user display name fallback"
+  },
+
+  "removeFriend": "ลบเพื่อน",
+  "@removeFriend": {
+    "description": "Remove friend action"
+  },
+
+  "noGroups": "คุณยังไม่ได้อยู่ในทีม",
+  "@noGroups": {
+    "description": "Empty state for groups"
+  },
+
+  "noGroupsHint": "สร้างหรือเข้าร่วมทีมแล้วเล่นไปด้วยกัน",
+  "@noGroupsHint": {
+    "description": "Hint to create/join group"
+  },
+
+  "createTeam": "สร้างทีม",
+  "@createTeam": {
+    "description": "Create team button"
+  },
+
+  "roleAdmin": "ผู้ดูแล",
+  "@roleAdmin": {
+    "description": "Group admin role label"
+  },
+
+  "roleCoAdmin": "ผู้ดูแลร่วม",
+  "@roleCoAdmin": {
+    "description": "Co-admin role label"
+  },
+
+  "roleMember": "สมาชิก",
+  "@roleMember": {
+    "description": "Member role label (English in current codebase)"
+  },
+
+  "searchFriends": "ค้นหาเพื่อน",
+  "@searchFriends": {
+    "description": "Search screen title"
+  },
+
+  "searchHint": "ป้อนชื่อผู้ใช้...",
+  "@searchHint": {
+    "description": "Search field hint"
+  },
+
+  "noUsersFound": "ไม่พบผู้ใช้",
+  "@noUsersFound": {
+    "description": "Empty search results"
+  },
+
+  "addFriend": "เพิ่ม",
+  "@addFriend": {
+    "description": "Send friend request button"
+  },
+
+  "pendingStatus": "รอดำเนินการ",
+  "@pendingStatus": {
+    "description": "Pending friend request status"
+  },
+
+  "friendsStatus": "เพื่อน",
+  "@friendsStatus": {
+    "description": "Accepted friend status"
+  },
+
+  "blockedStatus": "ถูกบล็อก",
+  "@blockedStatus": {
+    "description": "Blocked user status"
+  },
+
+  "inviteMembers": "เชิญสมาชิก",
+  "@inviteMembers": {
+    "description": "Invite screen title"
+  },
+
+  "inviteButton": "เชิญ ({count})",
+  "@inviteButton": {
+    "description": "Invite button with selected count",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "requestsTitle": "คำขอ",
+  "@requestsTitle": {
+    "description": "Requests screen title"
+  },
+
+  "tabReceived": "ที่ได้รับ",
+  "@tabReceived": {
+    "description": "Received friend requests tab"
+  },
+
+  "tabSent": "ที่ส่ง",
+  "@tabSent": {
+    "description": "Sent friend requests tab"
+  },
+
+  "tabInvitations": "คำเชิญ",
+  "@tabInvitations": {
+    "description": "Group invitations tab"
+  },
+
+  "noPendingRequests": "ไม่มีคำขอที่รอดำเนินการ",
+  "@noPendingRequests": {
+    "description": "Empty state for received requests"
+  },
+
+  "noSentRequests": "ไม่มีคำขอที่ส่ง",
+  "@noSentRequests": {
+    "description": "Empty state for sent requests"
+  },
+
+  "noInvitations": "ไม่มีคำเชิญ",
+  "@noInvitations": {
+    "description": "Empty state for group invites"
+  },
+
+  "pendingDot": "รอดำเนินการ...",
+  "@pendingDot": {
+    "description": "Pending status label with ellipsis"
+  },
+
+  "blockedUsersTitle": "ผู้ใช้ที่ถูกบล็อก",
+  "@blockedUsersTitle": {
+    "description": "Blocked users screen title"
+  },
+
+  "noBlockedUsers": "ไม่มีผู้ใช้ที่ถูกบล็อก",
+  "@noBlockedUsers": {
+    "description": "Empty state for blocked users"
+  },
+
+  "unblock": "ปลดบล็อก",
+  "@unblock": {
+    "description": "Unblock user button"
+  },
+
+  "alreadyFriends": "เป็นเพื่อนกันแล้ว",
+  "@alreadyFriends": {
+    "description": "Label when users are already friends"
+  },
+
+  "blockUser": "บล็อก",
+  "@blockUser": {
+    "description": "Block user action in menu"
+  },
+
+  "addFriendLabel": "เพิ่มเพื่อน",
+  "@addFriendLabel": {
+    "description": "Send friend request on public profile"
+  },
+
+  "userNotFound": "ไม่พบผู้ใช้",
+  "@userNotFound": {
+    "description": "User not found on public profile"
+  },
+
+  "confirmLeaveTeam": "ออกจากทีม?",
+  "@confirmLeaveTeam": {
+    "description": "Leave team confirmation dialog title"
+  },
+
+  "confirmLeaveTeamMsg": "คุณแน่ใจหรือไม่ว่าต้องการออกจากทีม: {name}?",
+  "@confirmLeaveTeamMsg": {
+    "description": "Leave team confirmation — {name} is team name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "leaveTeam": "ออกจากทีม",
+  "@leaveTeam": {
+    "description": "Leave team action"
+  },
+
+  "leave": "ออก",
+  "@leave": {
+    "description": "Leave button"
+  },
+
+  "invitedStatus": "ถูกเชิญ",
+  "@invitedStatus": {
+    "description": "Status for invited group members"
+  },
+
+  "kickMember": "นำออก",
+  "@kickMember": {
+    "description": "Kick member action"
+  },
+
+  "demoteToMember": "ลดระดับเป็นสมาชิก",
+  "@demoteToMember": {
+    "description": "Demote co-admin to member"
+  },
+
+  "promoteToCoAdmin": "เลื่อนเป็นผู้ดูแลร่วม",
+  "@promoteToCoAdmin": {
+    "description": "Promote member to co-admin"
+  },
+
+  "transferAdmin": "โอนผู้ดูแล",
+  "@transferAdmin": {
+    "description": "Transfer admin role action"
+  },
+
+  "teamName": "ชื่อทีม",
+  "@teamName": {
+    "description": "Team name field label"
+  },
+
+  "leaderboardTitle": "อันดับ",
+  "@leaderboardTitle": {
+    "description": "Leaderboard screen title"
+  },
+
+  "categorySpeed": "ความเร็ว",
+  "@categorySpeed": {
+    "description": "Leaderboard speed category"
+  },
+
+  "categoryDistance": "ระยะทาง",
+  "@categoryDistance": {
+    "description": "Leaderboard distance category"
+  },
+
+  "categoryScore": "คะแนน",
+  "@categoryScore": {
+    "description": "Leaderboard score category"
+  },
+
+  "noRankings": "ยังไม่มีอันดับในเดือนนี้",
+  "@noRankings": {
+    "description": "Empty leaderboard state"
+  },
+
+  "leaderboardError": "ข้อผิดพลาด: {error}",
+  "@leaderboardError": {
+    "description": "Leaderboard error state",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "unitSpeed": "กม./ชม.",
+  "@unitSpeed": {
+    "description": "Speed unit in leaderboard"
+  },
+
+  "unitDistance": "กม.",
+  "@unitDistance": {
+    "description": "Distance unit in leaderboard"
+  },
+
+  "unitScore": "คะแนน",
+  "@unitScore": {
+    "description": "Score unit in leaderboard"
+  },
+
+  "monthJanuary": "มกราคม",
+  "@monthJanuary": { "description": "Month name" },
+  "monthFebruary": "กุมภาพันธ์",
+  "@monthFebruary": { "description": "Month name" },
+  "monthMarch": "มีนาคม",
+  "@monthMarch": { "description": "Month name" },
+  "monthApril": "เมษายน",
+  "@monthApril": { "description": "Month name" },
+  "monthMay": "พฤษภาคม",
+  "@monthMay": { "description": "Month name" },
+  "monthJune": "มิถุนายน",
+  "@monthJune": { "description": "Month name" },
+  "monthJuly": "กรกฎาคม",
+  "@monthJuly": { "description": "Month name" },
+  "monthAugust": "สิงหาคม",
+  "@monthAugust": { "description": "Month name" },
+  "monthSeptember": "กันยายน",
+  "@monthSeptember": { "description": "Month name" },
+  "monthOctober": "ตุลาคม",
+  "@monthOctober": { "description": "Month name" },
+  "monthNovember": "พฤศจิกายน",
+  "@monthNovember": { "description": "Month name" },
+  "monthDecember": "ธันวาคม",
+  "@monthDecember": { "description": "Month name" },
+
+  "seedErrorTitle": "ข้อผิดพลาด",
+  "@seedErrorTitle": {
+    "description": "Dialog title for seed loading error"
+  },
+
+  "seedErrorMessage": "ไม่สามารถโหลดชาร์ดได้ ข้อผิดพลาดภายใน",
+  "@seedErrorMessage": {
+    "description": "Dialog content for seed error"
+  },
+
+  "understood": "เข้าใจแล้ว",
+  "@understood": {
+    "description": "Acknowledge button"
+  },
+
+  "recoveryPaused": "หยุดการเดินทางชั่วคราว",
+  "@recoveryPaused": {
+    "description": "Recovery dialog title — paused ride"
+  },
+
+  "recoveryInProgress": "การเดินทางกำลังดำเนินอยู่",
+  "@recoveryInProgress": {
+    "description": "Recovery dialog title — in-progress ride"
+  },
+
+  "recoveryPausedMsg": "คุณมีการเดินทางที่หยุดชั่วคราว ต้องการดำเนินต่อหรือไม่?",
+  "@recoveryPausedMsg": {
+    "description": "Recovery dialog content — paused"
+  },
+
+  "recoveryInProgressMsg": "คุณมีการเดินทางที่ยังไม่เสร็จ ต้องการดำเนินต่อหรือไม่?",
+  "@recoveryInProgressMsg": {
+    "description": "Recovery dialog content — not finished"
+  },
+
+  "continueAction": "ดำเนินต่อ",
+  "@continueAction": {
+    "description": "Continue button"
+  },
+
+  "locationRequiredTitle": "ต้องการสิทธิ์เข้าถึงตำแหน่งที่ตั้ง",
+  "@locationRequiredTitle": {
+    "description": "Dialog title — location denied"
+  },
+
+  "locationRequiredMsg": "ในการบันทึกเส้นทาง เราจำเป็นต้องเข้าถึงตำแหน่งที่ตั้งของคุณ ไปที่การตั้งค่าเพื่อเปิดใช้งาน",
+  "@locationRequiredMsg": {
+    "description": "Dialog content — location denied"
+  },
+
+  "openSettings": "เปิดการตั้งค่า",
+  "@openSettings": {
+    "description": "Open settings button"
+  },
+
+  "backgroundLocationTitle": "ตำแหน่งพื้นหลัง",
+  "@backgroundLocationTitle": {
+    "description": "Dialog title — background location"
+  },
+
+  "backgroundLocationMsg": "ในการบันทึกเส้นทางขณะแอปทำงานในพื้นหลัง เราจำเป็นต้องเข้าถึงตำแหน่งที่ตั้งตลอดเวลา ไปที่การตั้งค่าเพื่อเปลี่ยน",
+  "@backgroundLocationMsg": {
+    "description": "Dialog content — background location"
+  },
+
+  "beastBadge": "⚡ BEAST",
+  "@beastBadge": {
+    "description": "Beast mode badge indicator"
+  },
+
+  "prismaGold": "ทอง",
+  "@prismaGold": {
+    "description": "Prisma rarity — gold"
+  },
+
+  "prismaSilver": "เงิน",
+  "@prismaSilver": {
+    "description": "Prisma rarity — silver"
+  },
+
+  "prismaBronze": "ทองแดง",
+  "@prismaBronze": {
+    "description": "Prisma rarity — bronze"
+  },
+
+  "prismaCollected": "เก็บแล้ว",
+  "@prismaCollected": {
+    "description": "Prisma status — on cooldown/collected"
+  },
+
+  "prismaAvailable": "พร้อมให้เก็บ",
+  "@prismaAvailable": {
+    "description": "Prisma status — available"
+  },
+
+  "distanceLabel": "ระยะทาง:",
+  "@distanceLabel": {
+    "description": "Distance label in prisma sheet"
+  },
+
+  "availableIn": "พร้อมใน:",
+  "@availableIn": {
+    "description": "Cooldown remaining label"
+  },
+
+  "pitStopCompetitive": "Pit Stop แข่งขัน",
+  "@pitStopCompetitive": {
+    "description": "Ranked pit stop label"
+  },
+
+  "pitStopCasual": "Pit Stop ทั่วไป",
+  "@pitStopCasual": {
+    "description": "Casual pit stop label"
+  },
+
+  "challengeLabel": "ความท้าทาย:",
+  "@challengeLabel": {
+    "description": "Challenge description label in pit stop sheet"
+  },
+
+  "radiusLabel": "รัศมี: {radius} ม.",
+  "@radiusLabel": {
+    "description": "Pit stop radius — {radius} is dynamic integer",
+    "placeholders": {
+      "radius": { "type": "String" }
+    }
+  },
+
+  "mapHudTitle": "Juega!",
+  "@mapHudTitle": {
+    "description": "Map screen HUD header"
+  },
+
+  "rideTitleShort": "สั้น",
+  "@rideTitleShort": {
+    "description": "Auto-generated ride title prefix — short ride (<5km)"
+  },
+
+  "rideTitleMedium": "ปานกลาง",
+  "@rideTitleMedium": {
+    "description": "Auto-generated ride title prefix — medium ride (5-20km)"
+  },
+
+  "rideTitleLong": "ยิ่งใหญ่",
+  "@rideTitleLong": {
+    "description": "Auto-generated ride title prefix — long ride (>20km)"
+  },
+
+  "timeMidnight": "เที่ยงคืน",
+  "@timeMidnight": {
+    "description": "Time phrase — midnight (00:00-00:59)"
+  },
+
+  "timeEarlyMorning": "รุ่งสาง",
+  "@timeEarlyMorning": {
+    "description": "Time phrase — early morning (01:00-05:59)"
+  },
+
+  "timeMorning": "ตอนเช้า",
+  "@timeMorning": {
+    "description": "Time phrase — morning (06:00-11:59)"
+  },
+
+  "timeNoon": "ตอนเที่ยง",
+  "@timeNoon": {
+    "description": "Time phrase — noon (12:00-13:59)"
+  },
+
+  "timeAfternoon": "ตอนบ่าย",
+  "@timeAfternoon": {
+    "description": "Time phrase — afternoon (14:00-16:59)"
+  },
+
+  "timeEvening": "ตอนพลบค่ำ",
+  "@timeEvening": {
+    "description": "Time phrase — evening / sunset (17:00-18:59)"
+  },
+
+  "timeNight": "ตอนกลางคืน",
+  "@timeNight": {
+    "description": "Time phrase — night (19:00-23:59)"
+  },
+
+  "autoRideTitle": "{distancePrefix} {timePhrase} ที่ {place}",
+  "@autoRideTitle": {
+    "description": "Auto-generated ride title",
+    "placeholders": {
+      "distancePrefix": { "type": "String" },
+      "timePhrase": { "type": "String" },
+      "place": { "type": "String" }
+    }
+  },
+
+  "placeEarth": "โลก",
+  "@placeEarth": {
+    "description": "Fallback place name when reverse geocoding fails"
+  },
+
+  "forgotPassword": "ลืมรหัสผ่าน?",
+  "@forgotPassword": {
+    "description": "Forgot password link on login screen"
+  },
+
+  "forgotPasswordTitle": "รีเซ็ตรหัสผ่าน",
+  "@forgotPasswordTitle": {
+    "description": "Forgot password screen title"
+  },
+
+  "forgotPasswordMessage": "ป้อนอีเมลของคุณ แล้วเราจะส่งลิงก์รีเซ็ตรหัสผ่านให้คุณ",
+  "@forgotPasswordMessage": {
+    "description": "Forgot password screen description"
+  },
+
+  "sendResetLink": "ส่งลิงก์",
+  "@sendResetLink": {
+    "description": "Send reset link button text"
+  },
+
+  "resetLinkSent": "เราได้ส่งลิงก์กู้คืนไปยังอีเมลของคุณแล้ว",
+  "@resetLinkSent": {
+    "description": "Snackbar after reset link email is sent"
+  },
+
+  "resetPasswordTitle": "รหัสผ่านใหม่",
+  "@resetPasswordTitle": {
+    "description": "Reset password screen title"
+  },
+
+  "newPasswordLabel": "รหัสผ่านใหม่",
+  "@newPasswordLabel": {
+    "description": "New password field label"
+  },
+
+  "confirmNewPasswordLabel": "ยืนยันรหัสผ่านใหม่",
+  "@confirmNewPasswordLabel": {
+    "description": "Confirm new password field label"
+  },
+
+  "passwordUpdated": "อัปเดตรหัสผ่านเรียบร้อยแล้ว",
+  "@passwordUpdated": {
+    "description": "Snackbar after password is successfully updated"
+  },
+
+  "updatePassword": "อัปเดตรหัสผ่าน",
+  "@updatePassword": {
+    "description": "Update password button text"
+  },
+
+  "passwordResetSuccess": "รหัสผ่านของคุณได้รับการอัปเดตแล้ว",
+  "@passwordResetSuccess": {
+    "description": "Success message after password reset"
+  },
+
+  "routeDistance": "ระยะทาง: {distance} กม.",
+  "@routeDistance": {
+    "description": "Route distance in save dialog — {distance} is the formatted number",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+
+  "estimatedTime": "เวลาโดยประมาณ: {time}",
+  "@estimatedTime": {
+    "description": "Estimated time to complete route — {time} is formatted duration",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+
+  "speedLabel": "ความเร็ว",
+  "@speedLabel": {
+    "description": "Speed label in route save dialog"
+  },
+
+  "unitKmh": "กม./ชม.",
+  "@unitKmh": {
+    "description": "Kilometers per hour unit"
+  },
+  "feedCompletedRoute": "ปั่นครบ {distance} กม. แล้ว",
+  "@feedCompletedRoute": {
+    "description": "Feed post text — ride completion",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "feedFoundPrisma": "พบ Prisma {rarity}",
+  "@feedFoundPrisma": {
+    "description": "Feed post text — prisma discovery",
+    "placeholders": {
+      "rarity": { "type": "String" }
+    }
+  },
+  "memberCount": "{count} สมาชิก",
+  "@memberCount": {
+    "description": "Group detail — number of members",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "saving": "กำลังบันทึก...",
+  "@saving": {
+    "description": "Loading text while ride is auto-saving"
+  },
+  "errorSavingRide": "ข้อผิดพลาดในการบันทึกการเดินทาง",
+  "@errorSavingRide": {
+    "description": "Error shown when saving a ride fails"
+  },
+  "ridePublished": "เผยแพร่การเดินทางแล้ว",
+  "@ridePublished": {
+    "description": "Snackbar when ride is published"
+  },
+  "rideSavedPrivate": "บันทึกการเดินทางเป็นส่วนตัวแล้ว",
+  "@rideSavedPrivate": {
+    "description": "Snackbar when ride is saved privately"
+  },
+  "errorReadingLog": "ข้อผิดพลาดในการอ่านบันทึก: {error}",
+  "@errorReadingLog": {
+    "description": "Error when debug log cannot be read",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  }
+}

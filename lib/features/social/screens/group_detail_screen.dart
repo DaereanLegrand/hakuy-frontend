@@ -157,7 +157,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4),
                   child: Row(
                     children: [
-                      Text('${_members.length} miembros', style: AppTypography.headlineSmall(text)),
+                      Text(l10n.memberCount('${_members.length}'), style: AppTypography.headlineSmall(text)),
                       const Spacer(),
                       TextButton.icon(
                         onPressed: () async {

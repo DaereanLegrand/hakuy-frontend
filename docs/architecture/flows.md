@@ -6,7 +6,7 @@
 
 ```
 User → SplashScreen (2200ms) → SupabaseConfig.currentUser == null → LoginScreen
-    → Sign In    → AuthNotifier.signInWithEmail → Supabase Auth
+    → Sign In    → signOut() (defensive clear) → AuthNotifier.signInWithEmail → Supabase Auth
                     → routeAfterAuth → onboarding? → OnboardingScreen → MapScreen
                     → routeAfterAuth → done → MapScreen (Main Shell)
     → Sign Up    → AuthNotifier.sendOtp(email) → Supabase sends 6-digit OTP via email
@@ -16,8 +16,8 @@ User → SplashScreen (2200ms) → SupabaseConfig.currentUser == null → LoginS
     → user exists → onboarding_complete?
                       → false → OnboardingScreen (4-step wizard) → UPDATE profiles → MapScreen
                        → true → check TrackingNotifier.hasActiveRide()
-                               → recovery? → set pendingRecoveryRideIdProvider.state = 'recovery'
-                                                               → MapScreen (Main Shell)
+                                → recovery? → set pendingRecoveryRideIdProvider.state = 'recovery' or 'recovery_paused'
+                                                                → MapScreen (Main Shell)
 ```
 
 **Note:** The recovery check (`hasActiveRide()`) only runs in `SplashScreen._navigate()`. If a user signs in after a crash (rather than cold-starting the app), recovery is NOT triggered. The `isUserAuthenticated()` utility is defined in `lib/core/utils/auth_check.dart` [OPT-002].
@@ -86,8 +86,8 @@ User clicks recovery link in email → /reset-password (type=recovery, GoTrue au
 If the app is killed mid-ride (native iOS kill, crash, force-close):
 1. `TrackingNotifier.startTracking()` writes `tracking_in_progress = true` and `trackingStartedAt` timestamp to `SharedPreferences`
 2. On next launch, `SplashScreen._navigate()` calls `TrackingNotifier.hasActiveRide()` to check the flag
-3. If an active ride is found, sets `pendingRecoveryRideIdProvider.state = 'recovery'`
-4. `MapScreen._checkRecovery()` [MAPS-022] detects the pending recovery and shows a dialog offering "Continue" or "Discard"
+3. If an active ride is found, sets `pendingRecoveryRideIdProvider.state = 'recovery'` (or `'recovery_paused'` if the ride was paused)
+4. `MapScreen._checkRecovery()` [MAPS-022] detects the pending recovery and shows a dialog offering "Continue" or "Discard". The `'recovery_paused'` variant shows a different dialog title and message.
 5. Discard clears the `tracking_in_progress` pref; Continue navigates to `/tracking`
 6. `TrackingNotifier.stopTracking()` clears the pref. `discardRide()` only clears `lastRide` from in-memory state (pref is already cleared by `stopTracking()`).
 
@@ -382,13 +382,13 @@ App startup → MapScreen._initLocation()
         → No → Geolocator.requestPermission() → persist wasForegroundPrompted=true
 
 MapScreen._handleStartTracking() → "Start" button tapped
-  → LocationPermissionService.currentPermission
-    → Denied → _showLocationDeniedDialog (Go to Settings)
+  → Geolocator.checkPermission()
+    → Denied → _showLocationDeniedDialog (Go to Settings) — no `wasForegroundPrompted` check here
     → WhenInUse → LocationPermissionService.ensureBackgroundPermission()
-      → upgraded == false → _showBackgroundUpgradeDialog
-        → wasBackgroundPrompted? → skip to Permissions
-        → Geolocator.requestPermission() → persist wasBackgroundPrompted=true
+      → checks permission → if already prompted returns false → then show _showBackgroundUpgradeDialog
+      → if not prompted: sets wasBackgroundPrompted=true, calls Geolocator.requestPermission()
       → upgraded == true → navigate to /tracking
+      → upgraded == false → _showBackgroundUpgradeDialog
     → Always → navigate to /tracking
 
 PrivacyZonesScreen._addZone() → FAB

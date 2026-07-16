@@ -37,7 +37,7 @@
 - **RideStats** [PROF-001] — aggregated ride statistics (totalRides, totalDistanceM)
 - **ProfileScreenData** [PROF-002] — profile, rideStats, rides fields (loading/error come from `AsyncValue` wrapper)
 - **ProfileNotifier** [PROF-003]
-- `fetchProfile()` [PROF-004] — `SELECT * FROM profiles WHERE id = user.id`
+ - `_fetchProfile()` (private) [PROF-004] — `SELECT * FROM profiles WHERE id = user.id`
 - `incrementLocalShards(amount)` [PROF-005] — optimistically adds shards to local profile state after prisma collection, avoiding a full DB re-fetch
 - `updateProfile(updates)` [PROF-006] — `UPDATE profiles ...` then merges locally. Returns `Future<bool>` and performs the DB write even when the provider state is still loading, preventing silent no-ops.
 - `fetchRideStats()` [PROF-007] — aggregates `rides` for the current user (count, distance) and fetches recent ride list (20 max)
@@ -66,7 +66,7 @@
 
 ### Widgets
 - **RideDetailSheet** (`lib/features/profile/widgets/ride_detail_sheet.dart`) — modal dialog showing ride details (route info, photos, stats, embedded `RideRoutePreview` mini-map). Supports owner edit/delete actions via `showRideDetail(context, ref, rideId, isOwner:)`.
-- **RideRoutePreview** (`lib/features/social/widgets/ride_route_preview.dart`) — reusable `FlutterMap` widget that renders a ride's trail segments from `trail_segments` table. Used in both `RideDetailSheet` and `FeedScreen` cards.
+- **RideRoutePreview** (`lib/features/social/widgets/ride_route_preview.dart`) — reusable `FlutterMap` widget that renders a ride's route geometry from the `rides` table (`route` column, parsed via `parseLineStringGeography`). Used in both `RideDetailSheet` and `FeedScreen` cards.
 - **RideStatsDisplay** (`ride_detail_sheet.dart`) — reusable stats grid showing distance, duration, avg/max speed, elevation, beast mode
 - **RideListTile** (`lib/features/profile/widgets/ride_list_tile.dart`) — list tile for a ride in the user's ride history
 - **PlannedRouteListTile** (`lib/features/profile/widgets/planned_route_list_tile.dart`) — styled list tile showing planned route summary (name, point count, distance in km via `PlannedRoute.calculateTotalDistanceKm`, date) with delete icon and chevron. Fade-in animation. Used in ProfileScreen's "Rutas creadas" section.
@@ -126,7 +126,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
   - `_fetchPrismaCooldowns()` [MAPD-014] — loads user's collection history from `user_prisma_collections`
   - `fetchCooldowns()` — public wrapper for `_fetchPrismaCooldowns`
   - `_fetchPublicTrails()` [MAPD-015] — loads public trail segments from `public_trails` view
-  - `collectPrisma(prismaId, shardValue, respawnHours)` [MAPD-016] — optimistic UI → upsert `user_prisma_collections` → RPC increment → revert on failure
+   - `collectPrisma(prismaId, shardValue, respawnHours, {rarity = 'bronce'})` [MAPD-016] — optimistic UI → upsert `user_prisma_collections` → RPC increment → revert on failure
 - **mapDataProvider** [MAPD-017] — `AsyncNotifierProvider<MapDataNotifier, MapDataState>`
 
 ### Map Screen (`map_screen.dart` [MAPS-*])
@@ -161,11 +161,12 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
 
 ### SocialFeedNotifier (`social_feed_provider.dart` [FEED-*])
 - **FeedItem** model [FEED-001] — `id`, `userId`, `displayName`, `avatarUrl`, `type`, `payload`, `isPublic`, `createdAt`. Derived: `actionText`, `emoji`, `accentColor`.
-- **SocialFeedState** [FEED-002] — items list, loading, error, hasMore, lastFetchedAt
+- **SocialFeedState** [FEED-002] — items list, hasMore, lastFetchedAt (loading/error states come from the `AsyncValue` wrapper)
 - **SocialFeedNotifier** [FEED-003]:
-  - `build()` — initial fetch via `_fetchPage()` on notifier creation; queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated (20 per page). Only returns items with `is_public = true` (RLS). [FEED-004]
-  - `loadMore()` [FEED-005] — compound cursor pagination (timestamp + id)
-  - `insertRideFeedEvent()` [FEED-006] — writes `ride_complete` type with `ride_id`, `distance_m`, `duration_s`
+   - `build()` — initial fetch via `_fetchPage()` on notifier creation; queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated (20 per page), filtered to `is_public = true`. [FEED-004]
+   - `loadMore()` [FEED-005] — compound cursor pagination (timestamp + id)
+   - `refresh()` — re-fetches the first page (used by pull-to-refresh)
+   - `insertRideFeedEvent()` [FEED-006] — writes `ride_complete` type with `ride_id`, `distance_m`, `duration_s`
 - (FEED-007 retired, do not reuse)
 - **socialFeedProvider** [FEED-008] — `AsyncNotifierProvider<SocialFeedNotifier, SocialFeedState>`
 - **FeedScreen (ConsumerStatefulWidget)** — Contains a `TabController` with 3 tabs:
@@ -242,7 +243,7 @@ Data-access layer abstracting Supabase queries for friendships, groups, and user
 ## Leaderboard (`features/leaderboard/`)
 
 ### LeaderboardNotifier (`leaderboard_provider.dart` [LEAD-*])
-- **Models:** `LeaderboardEntry` [LEAD-001] with dynamic `score` getter, `LeaderboardState` [LEAD-002] (includes `selectedCategory`), `LeaderboardNotifier` [LEAD-003], `LeaderboardCategory` enum (`speed`, `distance`, `score`)
+- **Models:** `LeaderboardEntry` [LEAD-001] with `double` `score` getter, `LeaderboardState` [LEAD-002] (includes `selectedCategory`), `LeaderboardNotifier` [LEAD-003], `LeaderboardCategory` enum (`speed`, `distance`, `score`)
 - **Scoring formula:** `(maxSpeedKmh * 0.25) + (totalDistanceM / 1000 * 0.25) + (totalElevationM * 0.20) + (prismaCount * 10 * 0.15) + (shardTotal * 0.15)` — distance normalized to km before weighting.
 - `_fetchEntries()` (private) [LEAD-004] — calls `get_monthly_leaderboard(currentYearMonth)` RPC which aggregates live from `rides` + `user_prisma_collections`. Sorts by selected category.
 - `setCategory(category)` — re-sorts entries by `maxSpeedKmh` (Velocidad), `totalDistanceM` (Distancia), or `score` (Puntaje), re-assigns ranks
@@ -255,7 +256,7 @@ Data-access layer abstracting Supabase queries for friendships, groups, and user
 
 ### SettingsScreen
 - **Visual Section:** Theme toggle (cycles auto/light/dark — Beast Mode is activated only by the tracking engine)
-- **Privacy Section:** Route public default (placeholder), time obfuscation (placeholder), privacy zones (`PrivacyZonesScreen`)
+- **Privacy Section:** Route public default (cycles `always_private`/`ask_every_time`/`public`, persists to DB), time obfuscation (placeholder — no-op `onTap`), privacy zones (`PrivacyZonesScreen`)
 - **Account Section:** Team assignment (placeholder), Sign Out → `/login`
 - **Legal Section:** "Términos de uso" → pushes `EulaScreen`, "Política de privacidad" → pushes `PrivacyPolicyScreen`
 - **Depuración Section:** Link to `DebugLogScreen` — reads `juega_debug.log`, supports copy-to-clipboard and clearing
@@ -275,17 +276,17 @@ Thin `StatelessWidget` wrapper around `LegalTextScreen` with title "Política de
 - Each zone displayed as a card (`_PrivacyZoneCard` [PRIV-009]) with name, radius, and coordinates
 - Swipe-to-refresh and pull-to-refresh support
 - Empty state with explanation when no zones exist
-- **Add Zone (screen `_addZone`):** `LocationPermissionService.ensureForegroundPermission()` → gets current location → dialog for name/radius → calls `privacyZoneProvider.notifier.addZone(name, lat, lng, radius)`
+- **Add Zone (screen `_addZone`):** `LocationPermissionService.ensureForegroundPermission()` → gets current location → dialog for name/radius → calls `privacyZoneProvider.notifier.addZone(name: name, latitude: lat, longitude: lng, radiusM: radius)`
 - **Delete Zone:** Delete icon per card → confirmation dialog → removes via `privacyZoneProvider`
 - Uses `LocationPermissionService` (persistent "was prompted" flags) instead of inline permission checks
 
 ### Privacy Zone Provider (`providers/privacy_zone_provider.dart` [PRIV-*])
-- **PrivacyZone** model [PRIV-001] [PRIV-002] — id, name, latitude, longitude, radiusM, isActive (separate `double` fields, no LatLng type)
+- **PrivacyZone** model — id, name, latitude, longitude, radiusM, isActive (separate `double` fields, no LatLng type). Annotations `[PRIV-001]` and `[PRIV-002]` are in the provider file (`privacy_zone_provider.dart`), not on the model.
 - **PrivacyZoneState** — not a separate class; `AsyncNotifier<List<PrivacyZone>>` uses `AsyncValue` for loading/error/data
 - **PrivacyZoneNotifier** [PRIV-003]:
   - `fetchZones()` [PRIV-004] — loads user's zones from `privacy_zones` table (filtered by `user_id`)
-  - `addZone(name, latitude, longitude, radiusM)` [PRIV-005] — inserts a new zone with WKT point format
-  - `deleteZone()` [PRIV-006] — deletes a zone by id (with user_id guard)
+   - `addZone({required name, required latitude, required longitude, radiusM = 100.0})` [PRIV-005] — inserts a new zone with WKT point format
+   - `deleteZone(String id)` [PRIV-006] — deletes a zone by id (with user_id guard)
 - **privacyZoneProvider** [PRIV-007] — `AsyncNotifierProvider<PrivacyZoneNotifier, List<PrivacyZone>>`
 
 ## Minigames (`features/minigames/`)

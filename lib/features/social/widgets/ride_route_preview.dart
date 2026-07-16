@@ -14,7 +14,7 @@ import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/retry_vector_tile_provider.dart';
 import '../../../shared/services/supabase_config.dart';
-import '../../map/providers/map_data_provider.dart';
+import '../../../shared/utils/geography_parser.dart';
 
 class RideRoutePreview extends ConsumerStatefulWidget {
   final String rideId;

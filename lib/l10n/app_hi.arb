@@ -1,0 +1,1750 @@
+{
+  "@@locale": "hi",
+  "@@context": "Juega! — हिन्दी",
+
+  "appName": "Juega!",
+  "@appName": {
+    "description": "Application name"
+  },
+
+  "appTagline": "अपनी छाप जलाओ।",
+  "@appTagline": {
+    "description": "App tagline shown on splash screen"
+  },
+
+  "serviceNotificationTitle": "Juega",
+  "@serviceNotificationTitle": {
+    "description": "Foreground service notification title"
+  },
+
+  "serviceNotificationContent": "तुम्हारा रूट रिकॉर्ड हो रहा है...",
+  "@serviceNotificationContent": {
+    "description": "Foreground service notification content while tracking"
+  },
+
+  "welcomeBack": "वापस स्वागत है।",
+  "@welcomeBack": {
+    "description": "Login screen greeting in login mode"
+  },
+
+  "createAccount": "अपना खाता बनाओ।",
+  "@createAccount": {
+    "description": "Login screen subtitle in signup mode"
+  },
+
+  "emailLabel": "ईमेल",
+  "@emailLabel": {
+    "description": "Email field label"
+  },
+
+  "emailInvalid": "अमान्य ईमेल",
+  "@emailInvalid": {
+    "description": "Email validation error"
+  },
+
+  "passwordLabel": "पासवर्ड",
+  "@passwordLabel": {
+    "description": "Password field label"
+  },
+
+  "passwordMinLength": "कम से कम 6 अक्षर",
+  "@passwordMinLength": {
+    "description": "Password minimum length validation error"
+  },
+
+  "confirmPasswordLabel": "पासवर्ड दोबारा डालो",
+  "@confirmPasswordLabel": {
+    "description": "Password confirmation field label"
+  },
+
+  "passwordsDoNotMatch": "पासवर्ड मेल नहीं खाते",
+  "@passwordsDoNotMatch": {
+    "description": "Password mismatch validation error"
+  },
+
+  "rateLimitError": "हाल ही में रजिस्टर करने का प्रयास किया था। कुछ मिनट में फिर से कोशिश करो।",
+  "@rateLimitError": {
+    "description": "Rate limit error on signup"
+  },
+
+  "invalidCredentials": "दिए गए क्रेडेंशियल सही नहीं हैं।",
+  "@invalidCredentials": {
+    "description": "Invalid credentials error on login"
+  },
+
+  "signIn": "साइन इन",
+  "@signIn": {
+    "description": "Submit button in login mode"
+  },
+
+  "signUp": "रजिस्टर करें",
+  "@signUp": {
+    "description": "Submit button in signup mode"
+  },
+
+  "toggleSignUp": "खाता नहीं है? रजिस्टर करो",
+  "@toggleSignUp": {
+    "description": "Toggle text to switch to signup mode"
+  },
+
+  "toggleSignIn": "पहले से खाता है? साइन इन करो",
+  "@toggleSignIn": {
+    "description": "Toggle text to switch to login mode"
+  },
+
+  "orDivider": "या",
+  "@orDivider": {
+    "description": "Divider text between email form and social buttons"
+  },
+
+  "continueWithGoogle": "Google से जारी रखें",
+  "@continueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+
+  "continueWithApple": "Apple से जारी रखें",
+  "@continueWithApple": {
+    "description": "Apple sign-in button"
+  },
+
+  "verifyEmailTitle": "अपना ईमेल वेरिफाई करो",
+  "@verifyEmailTitle": {
+    "description": "OTP verification screen title"
+  },
+
+  "otpSentMessage": "हमने 6 अंकों का कोड भेजा है",
+  "@otpSentMessage": {
+    "description": "OTP sent message — email appended after this"
+  },
+
+  "otpExpiresIn": "कोड 1 घंटे में एक्सपायर हो जाएगा",
+  "@otpExpiresIn": {
+    "description": "OTP expiration note"
+  },
+
+  "verify": "वेरिफाई करें",
+  "@verify": {
+    "description": "Verify OTP button"
+  },
+
+  "resendCode": "कोड पुनः भेजें",
+  "@resendCode": {
+    "description": "Resend OTP button"
+  },
+
+  "backToLogin": "लॉगिन पर वापस जाएँ",
+  "@backToLogin": {
+    "description": "Back to login button on OTP screen"
+  },
+
+  "otpRequired": "6 अंकों का कोड डालो",
+  "@otpRequired": {
+    "description": "Validation error when OTP is not 6 digits"
+  },
+
+  "otpIncorrect": "कोड गलत है।",
+  "@otpIncorrect": {
+    "description": "Error shown when OTP is wrong"
+  },
+
+  "otpResent": "नया कोड तुम्हारे ईमेल पर भेज दिया गया है",
+  "@otpResent": {
+    "description": "Snackbar after successful resend"
+  },
+
+  "otpResendLimit": "रीसेंड सीमा समाप्त।\n{cooldown} रुको और फिर से कोशिश करो।",
+  "@otpResendLimit": {
+    "description": "Warning when resend cooldown is active",
+    "placeholders": {
+      "cooldown": { "type": "String" }
+    }
+  },
+
+  "otpTooManyAttempts": "बहुत अधिक प्रयास। {time} में फिर से कोशिश करो।",
+  "@otpTooManyAttempts": {
+    "description": "Warning when blocked due to too many wrong attempts",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+
+  "otpAttemptsRemaining": "{count} प्रयास बाकी",
+  "@otpAttemptsRemaining": {
+    "description": "Remaining OTP attempts — {count} is the number, singular assumed",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "onboardingStep1Title": "तुम्हारी मुख्य गतिविधि क्या है?",
+  "@onboardingStep1Title": {
+    "description": "Onboarding step 1 title — activity type"
+  },
+
+  "onboardingStep1Desc": "तुम्हारी मुख्य गतिविधि हमें तुम्हारा अनुभव वैयक्तिकृत करने में मदद करती है।",
+  "@onboardingStep1Desc": {
+    "description": "Onboarding step 1 description"
+  },
+
+  "activityCyclist": "साइकिलिस्ट",
+  "@activityCyclist": {
+    "description": "Activity type option — cyclist"
+  },
+
+  "activityRunner": "धावक",
+  "@activityRunner": {
+    "description": "Activity type option — runner"
+  },
+
+  "activityBoth": "दोनों",
+  "@activityBoth": {
+    "description": "Activity type option — both"
+  },
+
+  "onboardingStep2Title": "तुम्हारी विज़ुअल शैली क्या है?",
+  "@onboardingStep2Title": {
+    "description": "Onboarding step 2 title — theme preference"
+  },
+
+  "onboardingStep2Desc": "सेटिंग्स में कभी भी बदल सकते हो।",
+  "@onboardingStep2Desc": {
+    "description": "Onboarding step 2 description"
+  },
+
+  "themeAuto": "ऑटो (दिन/रात)",
+  "@themeAuto": {
+    "description": "Theme option — auto"
+  },
+
+  "themeLight": "क्लासिक (लाइट)",
+  "@themeLight": {
+    "description": "Theme option — light mode"
+  },
+
+  "themeDark": "डार्क (ड्रैकुला)",
+  "@themeDark": {
+    "description": "Theme option — dark mode"
+  },
+
+  "onboardingStep3Title": "क्या तुम अपने रूट्स को सार्वजनिक रखना चाहते हो?",
+  "@onboardingStep3Title": {
+    "description": "Onboarding step 3 title — privacy default"
+  },
+
+  "onboardingStep3Desc": "डिफ़ॉल्ट रूप से तुम अदृश्य हो। केवल तुम अपने ट्रेल्स देख सकते हो।",
+  "@onboardingStep3Desc": {
+    "description": "Onboarding step 3 description"
+  },
+
+  "privacyAlwaysPrivate": "हमेशा प्राइवेट",
+  "@privacyAlwaysPrivate": {
+    "description": "Privacy option — always private"
+  },
+
+  "privacyAskEveryTime": "हर बार पूछो",
+  "@privacyAskEveryTime": {
+    "description": "Privacy option — ask every time"
+  },
+
+  "privacyPublicByDefault": "डिफ़ॉल्ट रूप से सार्वजनिक",
+  "@privacyPublicByDefault": {
+    "description": "Privacy option — public by default"
+  },
+
+  "onboardingStep4Title": "अपने समय को कितना धुंधला करना चाहते हो?",
+  "@onboardingStep4Title": {
+    "description": "Onboarding step 4 title — time obfuscation"
+  },
+
+  "onboardingStep4Desc": "अनुमानित समय दिखाकर अपनी प्राइवेसी सुरक्षित रखो।",
+  "@onboardingStep4Desc": {
+    "description": "Onboarding step 4 description"
+  },
+
+  "obfuscation15min": "±15 मिनट",
+  "@obfuscation15min": {
+    "description": "Time obfuscation option — 15 minutes"
+  },
+
+  "obfuscation30min": "±30 मिनट",
+  "@obfuscation30min": {
+    "description": "Time obfuscation option — 30 minutes"
+  },
+
+  "obfuscation1hour": "±1 घंटा",
+  "@obfuscation1hour": {
+    "description": "Time obfuscation option — 1 hour"
+  },
+
+  "next": "अगला",
+  "@next": {
+    "description": "Next button on onboarding"
+  },
+
+  "startPlaying": "खेलना शुरू करो!",
+  "@startPlaying": {
+    "description": "Finish button on last onboarding step"
+  },
+
+  "onboardingSaveError": "तुम्हारा प्रोफ़ाइल सेव नहीं हो सका। फिर से कोशिश करो।",
+  "@onboardingSaveError": {
+    "description": "Error shown when onboarding profile update fails"
+  },
+
+  "settingsTitle": "सेटिंग्स",
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
+
+  "sectionVisual": "विज़ुअल",
+  "@sectionVisual": {
+    "description": "Settings section — visual"
+  },
+
+  "themeSetting": "थीम",
+  "@themeSetting": {
+    "description": "Theme setting label"
+  },
+
+  "themeAutoShort": "ऑटो",
+  "@themeAutoShort": {
+    "description": "Theme value — auto (for settings screen)"
+  },
+
+  "themeLightShort": "हमेशा क्लासिक",
+  "@themeLightShort": {
+    "description": "Theme preference label for light mode (settings)"
+  },
+
+  "themeDarkShort": "हमेशा डार्क",
+  "@themeDarkShort": {
+    "description": "Theme preference label for dark mode (settings)"
+  },
+
+  "sectionPrivacy": "प्राइवेसी",
+  "@sectionPrivacy": {
+    "description": "Settings section — privacy"
+  },
+
+  "publicRoutesDefault": "डिफ़ॉल्ट रूप से सार्वजनिक रूट्स",
+  "@publicRoutesDefault": {
+    "description": "Public routes default setting label"
+  },
+
+  "disabled": "निष्क्रिय",
+  "@disabled": {
+    "description": "Disabled state value"
+  },
+
+  "timeObfuscation": "समय धुंधला करें",
+  "@timeObfuscation": {
+    "description": "Time obfuscation setting label"
+  },
+
+  "timeObfuscationValue": "±30 मिनट",
+  "@timeObfuscationValue": {
+    "description": "Time obfuscation display value"
+  },
+
+  "privacyZones": "प्राइवेसी ज़ोन",
+  "@privacyZones": {
+    "description": "Privacy zones setting label"
+  },
+
+  "manage": "प्रबंधित करें",
+  "@manage": {
+    "description": "Manage button label"
+  },
+
+  "sectionAccount": "खाता",
+  "@sectionAccount": {
+    "description": "Settings section — account"
+  },
+
+  "team": "टीम",
+  "@team": {
+    "description": "Team setting label"
+  },
+
+  "noTeam": "कोई टीम नहीं",
+  "@noTeam": {
+    "description": "No team value"
+  },
+
+  "signOut": "साइन आउट",
+  "@signOut": {
+    "description": "Sign out button"
+  },
+
+  "sectionLegal": "कानूनी",
+  "@sectionLegal": {
+    "description": "Settings section — legal"
+  },
+
+  "termsOfUse": "उपयोग की शर्तें",
+  "@termsOfUse": {
+    "description": "Terms of use link"
+  },
+
+  "privacyPolicy": "गोपनीयता नीति",
+  "@privacyPolicy": {
+    "description": "Privacy policy link"
+  },
+
+  "sectionDebug": "डीबग",
+  "@sectionDebug": {
+    "description": "Settings section — debug"
+  },
+
+  "debugLog": "डीबग लॉग",
+  "@debugLog": {
+    "description": "Debug log setting label"
+  },
+
+  "view": "देखें",
+  "@view": {
+    "description": "View action label"
+  },
+
+    "versionFooter": "Juega! {version} 🦅",
+    "@versionFooter": {
+      "description": "Version and location footer",
+      "placeholders": {
+        "version": { "type": "String" }
+      }
+    },
+
+  "profileDefaultName": "खिलाड़ी",
+  "@profileDefaultName": {
+    "description": "Default display name fallback"
+  },
+
+  "activityBike": "साइकिलिस्ट",
+  "@activityBike": {
+    "description": "Activity type label — bike"
+  },
+
+  "activityRun": "धावक",
+  "@activityRun": {
+    "description": "Activity type label — run"
+  },
+
+  "activityMulti": "मल्टीस्पोर्ट",
+  "@activityMulti": {
+    "description": "Activity type label — both sports"
+  },
+
+  "statsKmPerMonth": "किमी / महीना",
+  "@statsKmPerMonth": {
+    "description": "Stat card label — monthly distance"
+  },
+
+  "statsShards": "शार्ड्स",
+  "@statsShards": {
+    "description": "Stat card label — prisma shards"
+  },
+
+  "statsRides": "राइड्स",
+  "@statsRides": {
+    "description": "Stat card label — total rides"
+  },
+
+  "prismaCollection": "प्रिज़्मा संग्रह",
+  "@prismaCollection": {
+    "description": "Section title for prisma gallery"
+  },
+
+  "prismaProgress": "0 / 24",
+  "@prismaProgress": {
+    "description": "Prisma collection progress text"
+  },
+
+  "noPrismasYet": "अभी तक कोई प्रिज़्मा नहीं",
+  "@noPrismasYet": {
+    "description": "Empty state — no prismas collected"
+  },
+
+  "noPrismasHint": "मैप पर प्रिज़्मा खोजने के लिए राइड पूरी करो।",
+  "@noPrismasHint": {
+    "description": "Empty state hint — how to get prismas"
+  },
+
+  "plannedRoutes": "प्लान की गई रूट्स",
+  "@plannedRoutes": {
+    "description": "Section title for planned routes"
+  },
+
+  "noPlannedRoutes": "कोई प्लान की गई रूट नहीं",
+  "@noPlannedRoutes": {
+    "description": "Empty state — no planned routes"
+  },
+
+  "noPlannedRoutesHint": "अपनी रूट्स पहले से प्लान करो\nताकि वे हमेशा तैयार रहें।",
+  "@noPlannedRoutesHint": {
+    "description": "Empty state hint — how to create routes"
+  },
+
+  "recentActivity": "हाल की गतिविधि",
+  "@recentActivity": {
+    "description": "Section title for recent rides"
+  },
+
+  "noRecentActivity": "कोई हाल की गतिविधि नहीं",
+  "@noRecentActivity": {
+    "description": "Empty state — no recent rides"
+  },
+
+  "noRecentActivityHint": "तुम्हारी आने वाली राइड्स यहाँ दिखेंगी।",
+  "@noRecentActivityHint": {
+    "description": "Empty state hint for recent activity"
+  },
+
+  "editName": "नाम बदलें",
+  "@editName": {
+    "description": "Edit display name dialog title"
+  },
+
+  "yourPlayerName": "तुम्हारा खिलाड़ी नाम",
+  "@yourPlayerName": {
+    "description": "Hint text for display name input"
+  },
+
+  "cancel": "रद्द करें",
+  "@cancel": {
+    "description": "Cancel button text"
+  },
+
+  "save": "सेव करें",
+  "@save": {
+    "description": "Save button text"
+  },
+
+  "imageReadError": "इमेज पढ़ी नहीं जा सकी।",
+  "@imageReadError": {
+    "description": "Error when avatar image can't be read"
+  },
+
+  "avatarUploadError": "अवतार बदलने में त्रुटि: {error}",
+  "@avatarUploadError": {
+    "description": "Error when avatar upload fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "deleteRoute": "रूट हटाएँ",
+  "@deleteRoute": {
+    "description": "Delete planned route dialog title"
+  },
+
+  "confirmDeleteRoute": "\"{name}\" हटाएँ?",
+  "@confirmDeleteRoute": {
+    "description": "Delete confirmation — {name} is route name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "routeDeleted": "रूट हटा दी गई",
+  "@routeDeleted": {
+    "description": "Success snackbar after deleting route"
+  },
+
+  "routeDeleteError": "रूट हटाने में त्रुटि",
+  "@routeDeleteError": {
+    "description": "Error when route deletion fails"
+  },
+
+  "profileRank": "{activityLabel} • रैंक V",
+  "@profileRank": {
+    "description": "Profile subtitle with activity and rank",
+    "placeholders": {
+      "activityLabel": { "type": "String" }
+    }
+  },
+
+  "newRoute": "नई रूट",
+  "@newRoute": {
+    "description": "Screen title — creating new route"
+  },
+
+  "editRoute": "रूट बदलें",
+  "@editRoute": {
+    "description": "Screen title — editing route"
+  },
+
+  "routeNeedsStartEnd": "कम से कम एक शुरुआत और अंत बिंदु चाहिए",
+  "@routeNeedsStartEnd": {
+    "description": "Validation error when saving route with insufficient points"
+  },
+
+  "unnamedRoute": "बिना नाम की रूट",
+  "@unnamedRoute": {
+    "description": "Default route name when empty"
+  },
+
+  "routeSaved": "रूट सेव हो गई",
+  "@routeSaved": {
+    "description": "Success snackbar after saving route"
+  },
+
+  "routeSaveError": "रूट सेव करने में त्रुटि",
+  "@routeSaveError": {
+    "description": "Error when saving route fails"
+  },
+
+  "saveRoute": "रूट सेव करें",
+  "@saveRoute": {
+    "description": "Save dialog title when creating route"
+  },
+
+  "routeName": "रूट का नाम",
+  "@routeName": {
+    "description": "Hint for route name field"
+  },
+
+  "descriptionOptional": "विवरण (वैकल्पिक)",
+  "@descriptionOptional": {
+    "description": "Hint for description field"
+  },
+
+  "tapMapToAddPoints": "पॉइंट जोड़ने के लिए मैप पर टैप करो",
+  "@tapMapToAddPoints": {
+    "description": "Instruction title when no points placed"
+  },
+
+  "routeInstructions": "पहला टैप = शुरुआत पॉइंट\nअगले टैप = वेपॉइंट्स\n\"सेट एंड\" दबाओ फिनिश पॉइंट के लिए",
+  "@routeInstructions": {
+    "description": "Instructions for route editor"
+  },
+
+  "undo": "पूर्ववत करें",
+  "@undo": {
+    "description": "Undo button"
+  },
+
+  "setEnd": "सेट एंड",
+  "@setEnd": {
+    "description": "Set end point button (when not end)"
+  },
+
+  "endPoint": "अंत",
+  "@endPoint": {
+    "description": "End point marker label"
+  },
+
+  "editRouteTitle": "रूट बदलें",
+  "@editRouteTitle": {
+    "description": "Save dialog title when editing existing route"
+  },
+
+  "unnamedRide": "बिना नाम की राइड",
+  "@unnamedRide": {
+    "description": "Default ride name when missing in detail sheet"
+  },
+
+  "statDistance": "दूरी",
+  "@statDistance": {
+    "description": "Stat label — distance"
+  },
+
+  "statDuration": "अवधि",
+  "@statDuration": {
+    "description": "Stat label — duration"
+  },
+
+  "statAvgSpeed": "औसत गति",
+  "@statAvgSpeed": {
+    "description": "Stat label — average speed"
+  },
+
+  "statMaxSpeed": "अधिकतम गति",
+  "@statMaxSpeed": {
+    "description": "Stat label — maximum speed"
+  },
+
+  "statElevation": "ऊँचाई",
+  "@statElevation": {
+    "description": "Stat label — elevation gain"
+  },
+
+  "statBeastMode": "बीस्ट मोड",
+  "@statBeastMode": {
+    "description": "Stat label — beast mode"
+  },
+
+  "yes": "हाँ",
+  "@yes": {
+    "description": "Yes (beast mode triggered)"
+  },
+
+  "no": "नहीं",
+  "@no": {
+    "description": "No (beast mode not triggered)"
+  },
+
+  "edit": "बदलें",
+  "@edit": {
+    "description": "Edit button"
+  },
+
+  "delete": "हटाएँ",
+  "@delete": {
+    "description": "Delete button"
+  },
+
+  "confirmDeleteRide": "राइड हटाएँ?",
+  "@confirmDeleteRide": {
+    "description": "Delete ride confirmation dialog title"
+  },
+
+  "deletePermanentWarning": "यह स्थायी रूप से हटा दी जाएगी।",
+  "@deletePermanentWarning": {
+    "description": "Delete permanent warning text"
+  },
+
+  "close": "बंद करें",
+  "@close": {
+    "description": "Close button"
+  },
+
+  "retry": "पुनः प्रयास करें",
+  "@retry": {
+    "description": "Retry button"
+  },
+
+  "rideNotFound": "राइड नहीं मिली",
+  "@rideNotFound": {
+    "description": "Not found message when ride data is null"
+  },
+
+  "editRideTitle": "राइड बदलें",
+  "@editRideTitle": {
+    "description": "Dialog title for editing ride name/description"
+  },
+
+  "rideName": "नाम",
+  "@rideName": {
+    "description": "Hint for ride name in edit dialog"
+  },
+
+  "rideDescription": "विवरण",
+  "@rideDescription": {
+    "description": "Hint for ride description in edit dialog"
+  },
+
+  "altitude": "ऊँचाई",
+  "@altitude": {
+    "description": "Altitude stat label in tracking HUD"
+  },
+
+  "speedUnit": "किमी/घंटा",
+  "@speedUnit": {
+    "description": "Speed unit label"
+  },
+
+  "distance": "दूरी",
+  "@distance": {
+    "description": "Distance stat label in tracking HUD"
+  },
+
+  "slope": "ढलान",
+  "@slope": {
+    "description": "Slope stat label in tracking HUD"
+  },
+
+  "intensity": "तीव्रता",
+  "@intensity": {
+    "description": "Intensity stat label in tracking HUD"
+  },
+
+  "finishing": "समाप्त हो रहा है...",
+  "@finishing": {
+    "description": "Stop button text while ride is saving"
+  },
+
+  "finishRoute": "राइड समाप्त करें",
+  "@finishRoute": {
+    "description": "Finish ride button text"
+  },
+
+  "retryLabel": "पुनः प्रयास करें",
+  "@retryLabel": {
+    "description": "Retry button in caps"
+  },
+
+  "noRideToShow": "दिखाने के लिए कोई राइड नहीं",
+  "@noRideToShow": {
+    "description": "Empty state when no ride data"
+  },
+
+  "goBack": "वापस जाएँ",
+  "@goBack": {
+    "description": "Go back button"
+  },
+
+  "rideCompleted": "राइड पूरी हुई!",
+  "@rideCompleted": {
+    "description": "Ride summary screen title"
+  },
+
+  "rideNameOptional": "राइड का नाम (वैकल्पिक)",
+  "@rideNameOptional": {
+    "description": "Hint for ride name field"
+  },
+
+  "rideDescOptional": "विवरण (वैकल्पिक)",
+  "@rideDescOptional": {
+    "description": "Hint for ride description field"
+  },
+
+  "photos": "फ़ोटो",
+  "@photos": {
+    "description": "Photos section title"
+  },
+
+  "add": "जोड़ें",
+  "@add": {
+    "description": "Add photos button"
+  },
+
+  "uploadingPhotos": "फ़ोटो अपलोड हो रही हैं...",
+  "@uploadingPhotos": {
+    "description": "Uploading indicator text"
+  },
+
+  "publish": "प्रकाशित करें",
+  "@publish": {
+    "description": "Publish ride button (public)"
+  },
+
+  "saveForMe": "अपने लिए सेव करें",
+  "@saveForMe": {
+    "description": "Save ride privately button"
+  },
+
+  "discard": "खारिज करें",
+  "@discard": {
+    "description": "Discard ride button"
+  },
+
+  "confirmDiscardRide": "राइड खारिज करें?",
+  "@confirmDiscardRide": {
+    "description": "Discard confirmation dialog title"
+  },
+
+  "discardWarning": "राइड स्थायी रूप से हटा दी जाएगी और पुनर्प्राप्त नहीं की जा सकेगी।",
+  "@discardWarning": {
+    "description": "Discard permanent warning"
+  },
+
+  "gpsError": "GPS त्रुटि: {error}",
+  "@gpsError": {
+    "description": "GPS stream error",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "trackingStartError": "ट्रैकिंग शुरू नहीं हो सकी: {error}",
+  "@trackingStartError": {
+    "description": "Error when tracking fails to start",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "ridePublishError": "राइड प्रकाशित नहीं हो सकी: {error}",
+  "@ridePublishError": {
+    "description": "Error when publishing ride fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "rideSaveError": "राइड सेव नहीं हो सकी: {error}",
+  "@rideSaveError": {
+    "description": "Error when saving private ride fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "privacyZonesTitle": "प्राइवेसी ज़ोन",
+  "@privacyZonesTitle": {
+    "description": "Privacy zones screen title"
+  },
+
+  "locationRequired": "लोकेशन एक्सेस ज़रूरी है",
+  "@locationRequired": {
+    "description": "Snackbar when location permission denied"
+  },
+
+  "locationFetchError": "लोकेशन प्राप्त नहीं हो सकी",
+  "@locationFetchError": {
+    "description": "Snackbar when GPS fails"
+  },
+
+  "defaultZoneName": "मेरा ज़ोन",
+  "@defaultZoneName": {
+    "description": "Default name for new privacy zone"
+  },
+
+  "newZoneTitle": "नया प्राइवेसी ज़ोन",
+  "@newZoneTitle": {
+    "description": "Dialog title for creating zone"
+  },
+
+  "zoneName": "नाम",
+  "@zoneName": {
+    "description": "Zone name field label"
+  },
+
+  "radiusMeters": "त्रिज्या (मीटर)",
+  "@radiusMeters": {
+    "description": "Zone radius field label"
+  },
+
+  "meterSuffix": "मी",
+  "@meterSuffix": {
+    "description": "Meter abbreviation"
+  },
+
+  "zoneCreated": "प्राइवेसी ज़ोन बन गया",
+  "@zoneCreated": {
+    "description": "Success snackbar after creating zone"
+  },
+
+  "zoneCreateError": "ज़ोन बनाने में त्रुटि",
+  "@zoneCreateError": {
+    "description": "Error when zone creation fails"
+  },
+
+  "noZones": "कोई प्राइवेसी ज़ोन नहीं",
+  "@noZones": {
+    "description": "Empty state title for privacy zones"
+  },
+
+  "noZonesHint": "अपने घर, कार्यालय,\nया किसी संवेदनशील स्थान के आसपास ज़ोन जोड़ो\nताकि तुम्हारे रूट्स सार्वजनिक मैप से छिप जाएँ।",
+  "@noZonesHint": {
+    "description": "Empty state description for privacy zones"
+  },
+
+  "addZone": "ज़ोन जोड़ें",
+  "@addZone": {
+    "description": "Floating action button"
+  },
+
+  "deleteZone": "ज़ोन हटाएँ",
+  "@deleteZone": {
+    "description": "Delete zone confirmation dialog title"
+  },
+
+  "confirmDeleteZone": "\"{name}\" हटाएँ?\nइस ज़ोन के रूट सेगमेंट सार्वजनिक मैप पर फिर से दिखाई देंगे।",
+  "@confirmDeleteZone": {
+    "description": "Delete zone confirmation — {name} is zone name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "zoneDeleted": "ज़ोन हटा दिया गया",
+  "@zoneDeleted": {
+    "description": "Success snackbar after deleting zone"
+  },
+
+  "zoneDeleteError": "ज़ोन हटाने में त्रुटि",
+  "@zoneDeleteError": {
+    "description": "Error when zone deletion fails"
+  },
+
+  "noLogs": "अभी तक कोई लॉग नहीं।",
+  "@noLogs": {
+    "description": "Empty state for debug log"
+  },
+
+  "logCopied": "लॉग क्लिपबोर्ड पर कॉपी हो गया",
+  "@logCopied": {
+    "description": "Snackbar after copying log"
+  },
+
+  "logExportError": "एक्सपोर्ट त्रुटि: {error}",
+  "@logExportError": {
+    "description": "Export error",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "clearLog": "लॉग साफ़ करें",
+  "@clearLog": {
+    "description": "Clear log dialog title"
+  },
+
+  "confirmClearLog": "सभी डीबग हिस्ट्री हटाएँ?",
+  "@confirmClearLog": {
+    "description": "Clear log confirmation text"
+  },
+
+  "logCleared": "लॉग साफ़ हो गया।",
+  "@logCleared": {
+    "description": "Text shown after log cleared"
+  },
+
+  "logClearError": "साफ़ करने में त्रुटि: {error}",
+  "@logClearError": {
+    "description": "Error when clearing log fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "debugLogTitle": "डीबग लॉग",
+  "@debugLogTitle": {
+    "description": "Debug log screen title"
+  },
+
+  "exportLog": "एक्सपोर्ट",
+  "@exportLog": {
+    "description": "Export button tooltip"
+  },
+
+  "clear": "साफ़ करें",
+  "@clear": {
+    "description": "Clear button tooltip"
+  },
+
+  "eulaTitle": "उपयोग की शर्तें",
+  "@eulaTitle": {
+    "description": "EULA screen title"
+  },
+
+  "eulaLoadError": "उपयोग की शर्तें लोड नहीं हो सकीं।",
+  "@eulaLoadError": {
+    "description": "Error when EULA fails to load"
+  },
+
+  "privacyPolicyTitle": "गोपनीयता नीति",
+  "@privacyPolicyTitle": {
+    "description": "Privacy policy screen title"
+  },
+
+  "privacyPolicyLoadError": "गोपनीयता नीति लोड नहीं हो सकी।",
+  "@privacyPolicyLoadError": {
+    "description": "Error when privacy policy fails to load"
+  },
+
+  "feedTitle": "Juega!",
+  "@feedTitle": {
+    "description": "Feed screen header title"
+  },
+
+  "feedSubtitle": "समुदाय की गतिविधि",
+  "@feedSubtitle": {
+    "description": "Feed screen subtitle"
+  },
+
+  "tabFeed": "फ़ीड",
+  "@tabFeed": {
+    "description": "Feed tab label"
+  },
+
+  "tabFriends": "मित्र",
+  "@tabFriends": {
+    "description": "Friends tab label"
+  },
+
+  "tabGroups": "टीमें",
+  "@tabGroups": {
+    "description": "Groups tab label"
+  },
+
+  "noActivity": "अभी तक कोई गतिविधि नहीं",
+  "@noActivity": {
+    "description": "Empty state for feed"
+  },
+
+  "feedError": "त्रुटि: {error}",
+  "@feedError": {
+    "description": "Feed error state",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "anonymous": "अनाम",
+  "@anonymous": {
+    "description": "Fallback display name"
+  },
+
+  "timeAgoDays": "{d} दिन पहले",
+  "@timeAgoDays": {
+    "description": "Time ago format — days",
+    "placeholders": {
+      "d": { "type": "String" }
+    }
+  },
+
+  "timeAgoHours": "{h} घंटे पहले",
+  "@timeAgoHours": {
+    "description": "Time ago format — hours",
+    "placeholders": {
+      "h": { "type": "String" }
+    }
+  },
+
+  "timeAgoMinutes": "{m} मिनट पहले",
+  "@timeAgoMinutes": {
+    "description": "Time ago format — minutes",
+    "placeholders": {
+      "m": { "type": "String" }
+    }
+  },
+
+  "timeAgoNow": "अभी",
+  "@timeAgoNow": {
+    "description": "Time ago format — just now"
+  },
+
+  "viewPrisma": "प्रिज़्मा देखें",
+  "@viewPrisma": {
+    "description": "Button on prisma earned feed item"
+  },
+
+  "search": "खोजें",
+  "@search": {
+    "description": "Action tile — search users"
+  },
+
+  "requests": "अनुरोध",
+  "@requests": {
+    "description": "Action tile — friend requests"
+  },
+
+  "blocked": "अवरुद्ध",
+  "@blocked": {
+    "description": "Action tile — blocked users"
+  },
+
+  "noFriends": "अभी तक कोई मित्र नहीं",
+  "@noFriends": {
+    "description": "Empty state for friends list"
+  },
+
+  "noFriendsHint": "उपयोगकर्ता नाम से खोजो और अनुरोध भेजो",
+  "@noFriendsHint": {
+    "description": "Hint to find friends"
+  },
+
+  "user": "उपयोगकर्ता",
+  "@user": {
+    "description": "Default user display name fallback"
+  },
+
+  "removeFriend": "मित्र हटाएँ",
+  "@removeFriend": {
+    "description": "Remove friend action"
+  },
+
+  "noGroups": "तुम अभी किसी टीम में नहीं हो।",
+  "@noGroups": {
+    "description": "Empty state for groups"
+  },
+
+  "noGroupsHint": "एक टीम बनाओ या जुड़ो और साथ में खेलो।",
+  "@noGroupsHint": {
+    "description": "Hint to create/join group"
+  },
+
+  "createTeam": "टीम बनाएँ",
+  "@createTeam": {
+    "description": "Create team button"
+  },
+
+  "roleAdmin": "एडमिन",
+  "@roleAdmin": {
+    "description": "Group admin role label"
+  },
+
+  "roleCoAdmin": "को-एडमिन",
+  "@roleCoAdmin": {
+    "description": "Co-admin role label"
+  },
+
+  "roleMember": "सदस्य",
+  "@roleMember": {
+    "description": "Member role label (English in current codebase)"
+  },
+
+  "searchFriends": "मित्र खोजें",
+  "@searchFriends": {
+    "description": "Search screen title"
+  },
+
+  "searchHint": "उपयोगकर्ता नाम डालो...",
+  "@searchHint": {
+    "description": "Search field hint"
+  },
+
+  "noUsersFound": "कोई उपयोगकर्ता नहीं मिला",
+  "@noUsersFound": {
+    "description": "Empty search results"
+  },
+
+  "addFriend": "जोड़ें",
+  "@addFriend": {
+    "description": "Send friend request button"
+  },
+
+  "pendingStatus": "लंबित",
+  "@pendingStatus": {
+    "description": "Pending friend request status"
+  },
+
+  "friendsStatus": "मित्र",
+  "@friendsStatus": {
+    "description": "Accepted friend status"
+  },
+
+  "blockedStatus": "अवरुद्ध",
+  "@blockedStatus": {
+    "description": "Blocked user status"
+  },
+
+  "inviteMembers": "सदस्यों को आमंत्रित करें",
+  "@inviteMembers": {
+    "description": "Invite screen title"
+  },
+
+  "inviteButton": "आमंत्रित करें ({count})",
+  "@inviteButton": {
+    "description": "Invite button with selected count",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "requestsTitle": "अनुरोध",
+  "@requestsTitle": {
+    "description": "Requests screen title"
+  },
+
+  "tabReceived": "प्राप्त",
+  "@tabReceived": {
+    "description": "Received friend requests tab"
+  },
+
+  "tabSent": "भेजे गए",
+  "@tabSent": {
+    "description": "Sent friend requests tab"
+  },
+
+  "tabInvitations": "आमंत्रण",
+  "@tabInvitations": {
+    "description": "Group invitations tab"
+  },
+
+  "noPendingRequests": "कोई लंबित अनुरोध नहीं",
+  "@noPendingRequests": {
+    "description": "Empty state for received requests"
+  },
+
+  "noSentRequests": "कोई भेजा गया अनुरोध नहीं",
+  "@noSentRequests": {
+    "description": "Empty state for sent requests"
+  },
+
+  "noInvitations": "कोई आमंत्रण नहीं",
+  "@noInvitations": {
+    "description": "Empty state for group invites"
+  },
+
+  "pendingDot": "लंबित...",
+  "@pendingDot": {
+    "description": "Pending status label with ellipsis"
+  },
+
+  "blockedUsersTitle": "अवरुद्ध उपयोगकर्ता",
+  "@blockedUsersTitle": {
+    "description": "Blocked users screen title"
+  },
+
+  "noBlockedUsers": "कोई अवरुद्ध उपयोगकर्ता नहीं",
+  "@noBlockedUsers": {
+    "description": "Empty state for blocked users"
+  },
+
+  "unblock": "अनब्लॉक करें",
+  "@unblock": {
+    "description": "Unblock user button"
+  },
+
+  "alreadyFriends": "पहले से मित्र हैं",
+  "@alreadyFriends": {
+    "description": "Label when users are already friends"
+  },
+
+  "blockUser": "ब्लॉक करें",
+  "@blockUser": {
+    "description": "Block user action in menu"
+  },
+
+  "addFriendLabel": "मित्र जोड़ें",
+  "@addFriendLabel": {
+    "description": "Send friend request on public profile"
+  },
+
+  "userNotFound": "उपयोगकर्ता नहीं मिला",
+  "@userNotFound": {
+    "description": "User not found on public profile"
+  },
+
+  "confirmLeaveTeam": "टीम छोड़ें?",
+  "@confirmLeaveTeam": {
+    "description": "Leave team confirmation dialog title"
+  },
+
+  "confirmLeaveTeamMsg": "क्या तुम सच में टीम: {name} छोड़ना चाहते हो?",
+  "@confirmLeaveTeamMsg": {
+    "description": "Leave team confirmation — {name} is team name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "leaveTeam": "टीम छोड़ें",
+  "@leaveTeam": {
+    "description": "Leave team action"
+  },
+
+  "leave": "छोड़ें",
+  "@leave": {
+    "description": "Leave button"
+  },
+
+  "invitedStatus": "आमंत्रित",
+  "@invitedStatus": {
+    "description": "Status for invited group members"
+  },
+
+  "kickMember": "हटाएँ",
+  "@kickMember": {
+    "description": "Kick member action"
+  },
+
+  "demoteToMember": "सदस्य बनाएँ",
+  "@demoteToMember": {
+    "description": "Demote co-admin to member"
+  },
+
+  "promoteToCoAdmin": "को-एडमिन बनाएँ",
+  "@promoteToCoAdmin": {
+    "description": "Promote member to co-admin"
+  },
+
+  "transferAdmin": "एडमिन ट्रांसफर करें",
+  "@transferAdmin": {
+    "description": "Transfer admin role action"
+  },
+
+  "teamName": "टीम का नाम",
+  "@teamName": {
+    "description": "Team name field label"
+  },
+
+  "leaderboardTitle": "लीडरबोर्ड",
+  "@leaderboardTitle": {
+    "description": "Leaderboard screen title"
+  },
+
+  "categorySpeed": "गति",
+  "@categorySpeed": {
+    "description": "Leaderboard speed category"
+  },
+
+  "categoryDistance": "दूरी",
+  "@categoryDistance": {
+    "description": "Leaderboard distance category"
+  },
+
+  "categoryScore": "स्कोर",
+  "@categoryScore": {
+    "description": "Leaderboard score category"
+  },
+
+  "noRankings": "इस महीने अभी तक कोई रैंकिंग नहीं",
+  "@noRankings": {
+    "description": "Empty leaderboard state"
+  },
+
+  "leaderboardError": "त्रुटि: {error}",
+  "@leaderboardError": {
+    "description": "Leaderboard error state",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "unitSpeed": "किमी/घंटा",
+  "@unitSpeed": {
+    "description": "Speed unit in leaderboard"
+  },
+
+  "unitDistance": "किमी",
+  "@unitDistance": {
+    "description": "Distance unit in leaderboard"
+  },
+
+  "unitScore": "अंक",
+  "@unitScore": {
+    "description": "Score unit in leaderboard"
+  },
+
+  "monthJanuary": "जनवरी",
+  "@monthJanuary": { "description": "Month name" },
+  "monthFebruary": "फ़रवरी",
+  "@monthFebruary": { "description": "Month name" },
+  "monthMarch": "मार्च",
+  "@monthMarch": { "description": "Month name" },
+  "monthApril": "अप्रैल",
+  "@monthApril": { "description": "Month name" },
+  "monthMay": "मई",
+  "@monthMay": { "description": "Month name" },
+  "monthJune": "जून",
+  "@monthJune": { "description": "Month name" },
+  "monthJuly": "जुलाई",
+  "@monthJuly": { "description": "Month name" },
+  "monthAugust": "अगस्त",
+  "@monthAugust": { "description": "Month name" },
+  "monthSeptember": "सितंबर",
+  "@monthSeptember": { "description": "Month name" },
+  "monthOctober": "अक्टूबर",
+  "@monthOctober": { "description": "Month name" },
+  "monthNovember": "नवंबर",
+  "@monthNovember": { "description": "Month name" },
+  "monthDecember": "दिसंबर",
+  "@monthDecember": { "description": "Month name" },
+
+  "seedErrorTitle": "त्रुटि",
+  "@seedErrorTitle": {
+    "description": "Dialog title for seed loading error"
+  },
+
+  "seedErrorMessage": "शार्ड्स लोड नहीं हो सके। आंतरिक त्रुटि।",
+  "@seedErrorMessage": {
+    "description": "Dialog content for seed error"
+  },
+
+  "understood": "समझ गया",
+  "@understood": {
+    "description": "Acknowledge button"
+  },
+
+  "recoveryPaused": "राइड रुकी हुई है",
+  "@recoveryPaused": {
+    "description": "Recovery dialog title — paused ride"
+  },
+
+  "recoveryInProgress": "राइड जारी है",
+  "@recoveryInProgress": {
+    "description": "Recovery dialog title — in-progress ride"
+  },
+
+  "recoveryPausedMsg": "तुम्हारी एक रुकी हुई राइड है। क्या जारी रखना चाहते हो?",
+  "@recoveryPausedMsg": {
+    "description": "Recovery dialog content — paused"
+  },
+
+  "recoveryInProgressMsg": "तुम्हारी एक अधूरी राइड है। क्या जारी रखना चाहते हो?",
+  "@recoveryInProgressMsg": {
+    "description": "Recovery dialog content — not finished"
+  },
+
+  "continueAction": "जारी रखें",
+  "@continueAction": {
+    "description": "Continue button"
+  },
+
+  "locationRequiredTitle": "लोकेशन एक्सेस आवश्यक",
+  "@locationRequiredTitle": {
+    "description": "Dialog title — location denied"
+  },
+
+  "locationRequiredMsg": "रूट रिकॉर्ड करने के लिए हमें तुम्हारी लोकेशन चाहिए। सेटिंग्स में जाकर इसे सक्षम करो।",
+  "@locationRequiredMsg": {
+    "description": "Dialog content — location denied"
+  },
+
+  "openSettings": "सेटिंग्स खोलें",
+  "@openSettings": {
+    "description": "Open settings button"
+  },
+
+  "backgroundLocationTitle": "बैकग्राउंड लोकेशन",
+  "@backgroundLocationTitle": {
+    "description": "Dialog title — background location"
+  },
+
+  "backgroundLocationMsg": "जब ऐप बैकग्राउंड में हो तब रूट रिकॉर्ड करने के लिए हमें हर समय लोकेशन एक्सेस चाहिए। सेटिंग्स में जाकर बदलो।",
+  "@backgroundLocationMsg": {
+    "description": "Dialog content — background location"
+  },
+
+  "beastBadge": "⚡ बीस्ट",
+  "@beastBadge": {
+    "description": "Beast mode badge indicator"
+  },
+
+  "prismaGold": "गोल्ड",
+  "@prismaGold": {
+    "description": "Prisma rarity — gold"
+  },
+
+  "prismaSilver": "सिल्वर",
+  "@prismaSilver": {
+    "description": "Prisma rarity — silver"
+  },
+
+  "prismaBronze": "ब्रॉन्ज़",
+  "@prismaBronze": {
+    "description": "Prisma rarity — bronze"
+  },
+
+  "prismaCollected": "पहले ही एकत्रित",
+  "@prismaCollected": {
+    "description": "Prisma status — on cooldown/collected"
+  },
+
+  "prismaAvailable": "एकत्रित करने के लिए उपलब्ध",
+  "@prismaAvailable": {
+    "description": "Prisma status — available"
+  },
+
+  "distanceLabel": "दूरी:",
+  "@distanceLabel": {
+    "description": "Distance label in prisma sheet"
+  },
+
+  "availableIn": "उपलब्ध होगा:",
+  "@availableIn": {
+    "description": "Cooldown remaining label"
+  },
+
+  "pitStopCompetitive": "प्रतिस्पर्धी पिट स्टॉप",
+  "@pitStopCompetitive": {
+    "description": "Ranked pit stop label"
+  },
+
+  "pitStopCasual": "कैज़ुअल पिट स्टॉप",
+  "@pitStopCasual": {
+    "description": "Casual pit stop label"
+  },
+
+  "challengeLabel": "चुनौती:",
+  "@challengeLabel": {
+    "description": "Challenge description label in pit stop sheet"
+  },
+
+  "radiusLabel": "त्रिज्या: {radius} मी",
+  "@radiusLabel": {
+    "description": "Pit stop radius — {radius} is dynamic integer",
+    "placeholders": {
+      "radius": { "type": "String" }
+    }
+  },
+
+  "mapHudTitle": "Juega!",
+  "@mapHudTitle": {
+    "description": "Map screen HUD header"
+  },
+
+  "rideTitleShort": "छोटी राइड",
+  "@rideTitleShort": {
+    "description": "Auto-generated ride title prefix — short ride (<5km)"
+  },
+
+  "rideTitleMedium": "राइड",
+  "@rideTitleMedium": {
+    "description": "Auto-generated ride title prefix — medium ride (5-20km)"
+  },
+
+  "rideTitleLong": "महाकाय राइड",
+  "@rideTitleLong": {
+    "description": "Auto-generated ride title prefix — long ride (>20km)"
+  },
+
+  "timeMidnight": "आधी रात को",
+  "@timeMidnight": {
+    "description": "Time phrase — midnight (00:00-00:59)"
+  },
+
+  "timeEarlyMorning": "सुबह-सुबह",
+  "@timeEarlyMorning": {
+    "description": "Time phrase — early morning (01:00-05:59)"
+  },
+
+  "timeMorning": "सुबह में",
+  "@timeMorning": {
+    "description": "Time phrase — morning (06:00-11:59)"
+  },
+
+  "timeNoon": "दोपहर में",
+  "@timeNoon": {
+    "description": "Time phrase — noon (12:00-13:59)"
+  },
+
+  "timeAfternoon": "दोपहर बाद",
+  "@timeAfternoon": {
+    "description": "Time phrase — afternoon (14:00-16:59)"
+  },
+
+  "timeEvening": "शाम को",
+  "@timeEvening": {
+    "description": "Time phrase — evening / sunset (17:00-18:59)"
+  },
+
+  "timeNight": "रात में",
+  "@timeNight": {
+    "description": "Time phrase — night (19:00-23:59)"
+  },
+
+  "autoRideTitle": "{distancePrefix} {timePhrase} {place} में",
+  "@autoRideTitle": {
+    "description": "Auto-generated ride title",
+    "placeholders": {
+      "distancePrefix": { "type": "String" },
+      "timePhrase": { "type": "String" },
+      "place": { "type": "String" }
+    }
+  },
+
+  "placeEarth": "दुनिया",
+  "@placeEarth": {
+    "description": "Fallback place name when reverse geocoding fails"
+  },
+
+  "forgotPassword": "पासवर्ड भूल गए?",
+  "@forgotPassword": {
+    "description": "Forgot password link on login screen"
+  },
+
+  "forgotPasswordTitle": "पासवर्ड रीसेट करें",
+  "@forgotPasswordTitle": {
+    "description": "Forgot password screen title"
+  },
+
+  "forgotPasswordMessage": "अपना ईमेल डालो और हम तुम्हें पासवर्ड रीसेट करने का लिंक भेजेंगे।",
+  "@forgotPasswordMessage": {
+    "description": "Forgot password screen description"
+  },
+
+  "sendResetLink": "लिंक भेजें",
+  "@sendResetLink": {
+    "description": "Send reset link button text"
+  },
+
+  "resetLinkSent": "हमने तुम्हारे ईमेल पर एक रिकवरी लिंक भेज दिया है।",
+  "@resetLinkSent": {
+    "description": "Snackbar after reset link email is sent"
+  },
+
+  "resetPasswordTitle": "नया पासवर्ड",
+  "@resetPasswordTitle": {
+    "description": "Reset password screen title"
+  },
+
+  "newPasswordLabel": "नया पासवर्ड",
+  "@newPasswordLabel": {
+    "description": "New password field label"
+  },
+
+  "confirmNewPasswordLabel": "नया पासवर्ड दोबारा डालो",
+  "@confirmNewPasswordLabel": {
+    "description": "Confirm new password field label"
+  },
+
+  "passwordUpdated": "पासवर्ड सफलतापूर्वक अपडेट हो गया।",
+  "@passwordUpdated": {
+    "description": "Snackbar after password is successfully updated"
+  },
+
+  "updatePassword": "पासवर्ड अपडेट करें",
+  "@updatePassword": {
+    "description": "Update password button text"
+  },
+
+  "passwordResetSuccess": "तुम्हारा पासवर्ड अपडेट हो गया है।",
+  "@passwordResetSuccess": {
+    "description": "Success message after password reset"
+  },
+
+  "routeDistance": "दूरी: {distance} किमी",
+  "@routeDistance": {
+    "description": "Route distance in save dialog — {distance} is the formatted number",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+
+  "estimatedTime": "अनुमानित समय: {time}",
+  "@estimatedTime": {
+    "description": "Estimated time to complete route — {time} is formatted duration",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+
+  "speedLabel": "गति",
+  "@speedLabel": {
+    "description": "Speed label in route save dialog"
+  },
+
+  "unitKmh": "किमी/घंटा",
+  "@unitKmh": {
+    "description": "Kilometers per hour unit"
+  },
+  "feedCompletedRoute": "{distance} किमी की राइड पूरी की",
+  "@feedCompletedRoute": {
+    "description": "Feed post text — ride completion",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "feedFoundPrisma": "एक {rarity} प्रिज़्मा मिला",
+  "@feedFoundPrisma": {
+    "description": "Feed post text — prisma discovery",
+    "placeholders": {
+      "rarity": { "type": "String" }
+    }
+  },
+  "memberCount": "{count} सदस्य",
+  "@memberCount": {
+    "description": "Group detail — number of members",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "saving": "सेव हो रहा है...",
+  "@saving": {
+    "description": "Loading text while ride is auto-saving"
+  },
+  "errorSavingRide": "राइड सेव करने में त्रुटि",
+  "@errorSavingRide": {
+    "description": "Error shown when saving a ride fails"
+  },
+  "ridePublished": "राइड प्रकाशित हुई",
+  "@ridePublished": {
+    "description": "Snackbar when ride is published"
+  },
+  "rideSavedPrivate": "राइड प्राइवेट सेव हुई",
+  "@rideSavedPrivate": {
+    "description": "Snackbar when ride is saved privately"
+  },
+  "errorReadingLog": "लॉग पढ़ने में त्रुटि: {error}",
+  "@errorReadingLog": {
+    "description": "Error when debug log cannot be read",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  }
+}
