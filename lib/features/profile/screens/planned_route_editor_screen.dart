@@ -89,9 +89,11 @@ class _PlannedRouteEditorScreenState
     if (lat != null && lng != null && mounted) {
       final cached = LatLng(lat, lng);
       setState(() => _userPosition = cached);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _mapController.move(cached, AppConstants.defaultMapZoom);
-      });
+      if (!_isEditing) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _mapController.move(cached, AppConstants.defaultMapZoom);
+        });
+      }
     }
   }
 
@@ -104,9 +106,11 @@ class _PlannedRouteEditorScreenState
         final latLng = LatLng(pos.latitude, pos.longitude);
         setState(() => _userPosition = latLng);
         _saveCachedPosition(latLng);
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _mapController.move(latLng, AppConstants.defaultMapZoom);
-        });
+        if (!_isEditing) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _mapController.move(latLng, AppConstants.defaultMapZoom);
+          });
+        }
       }
     } catch (_) {}
   }
@@ -644,6 +648,25 @@ class _PlannedRouteEditorScreenState
                   ],
                 ),
               ).animate().fadeIn(),
+            ),
+
+          // ── Recenter Button ──────────────────────────────────
+          if (_userPosition != null)
+            Positioned(
+              bottom: _points.isNotEmpty
+                  ? MediaQuery.of(context).padding.bottom + 88
+                  : MediaQuery.of(context).padding.bottom + 32,
+              left: AppSpacing.md,
+              child: GestureDetector(
+                onTap: () => _mapController.move(
+                  _userPosition!, AppConstants.defaultMapZoom,
+                ),
+                child: PremiumCard(
+                  padding: const EdgeInsets.all(AppSpacing.sm + 4),
+                  borderRadius: AppRadius.card,
+                  child: Icon(Icons.my_location, color: text, size: AppIconSizes.lg),
+                ),
+              ).animate().scale().fadeIn(),
             ),
 
           // ── Bottom Controls ──────────────────────────────────
