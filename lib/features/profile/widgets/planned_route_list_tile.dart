@@ -63,7 +63,7 @@ class PlannedRouteListTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${route.points.length} puntos \u2022 $dateStr',
+                      '${route.points.length} puntos \u2022 ${PlannedRoute.calculateTotalDistanceKm(route.points).toStringAsFixed(2)} km \u2022 $dateStr',
                       style: AppTypography.labelSmall(muted),
                     ),
                   ],

@@ -2061,6 +2061,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu contraseña ha sido actualizada.'**
   String get passwordResetSuccess;
+
+  /// Route distance in save dialog — {distance} is the formatted number
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia: {distance} km'**
+  String routeDistance(String distance);
+
+  /// Estimated time to complete route — {time} is formatted duration
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo estimado: {time}'**
+  String estimatedTime(String time);
+
+  /// Speed label in route save dialog
+  ///
+  /// In es, this message translates to:
+  /// **'Velocidad'**
+  String get speedLabel;
+
+  /// Kilometers per hour unit
+  ///
+  /// In es, this message translates to:
+  /// **'km/h'**
+  String get unitKmh;
 }
 
 class _AppLocalizationsDelegate

@@ -1055,4 +1055,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get passwordResetSuccess => 'Tu contraseña ha sido actualizada.';
+
+  @override
+  String routeDistance(String distance) {
+    return 'Distancia: $distance km';
+  }
+
+  @override
+  String estimatedTime(String time) {
+    return 'Tiempo estimado: $time';
+  }
+
+  @override
+  String get speedLabel => 'Velocidad';
+
+  @override
+  String get unitKmh => 'km/h';
 }

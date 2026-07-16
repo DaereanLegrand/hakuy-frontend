@@ -1,6 +1,7 @@
 // ignore_for_file: invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:geolocator/geolocator.dart';
 
 part 'planned_route.freezed.dart';
 part 'planned_route.g.dart';
@@ -17,6 +18,20 @@ class PlannedRoute with _$PlannedRoute {
   }) = _PlannedRoute;
 
   factory PlannedRoute.fromJson(Map<String, dynamic> json) => _$PlannedRouteFromJson(json);
+
+  static double calculateTotalDistanceKm(List<RoutePoint> points) {
+    if (points.length < 2) return 0;
+    double totalM = 0;
+    for (int i = 0; i < points.length - 1; i++) {
+      totalM += Geolocator.distanceBetween(
+        points[i].latitude,
+        points[i].longitude,
+        points[i + 1].latitude,
+        points[i + 1].longitude,
+      );
+    }
+    return totalM / 1000;
+  }
 }
 
 @freezed

@@ -1673,5 +1673,31 @@
   "passwordResetSuccess": "Tu contraseña ha sido actualizada.",
   "@passwordResetSuccess": {
     "description": "Success message after password reset"
+  },
+
+  "routeDistance": "Distancia: {distance} km",
+  "@routeDistance": {
+    "description": "Route distance in save dialog — {distance} is the formatted number",
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+
+  "estimatedTime": "Tiempo estimado: {time}",
+  "@estimatedTime": {
+    "description": "Estimated time to complete route — {time} is formatted duration",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+
+  "speedLabel": "Velocidad",
+  "@speedLabel": {
+    "description": "Speed label in route save dialog"
+  },
+
+  "unitKmh": "km/h",
+  "@unitKmh": {
+    "description": "Kilometers per hour unit"
   }
 }

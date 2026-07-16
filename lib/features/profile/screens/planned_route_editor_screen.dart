@@ -20,7 +20,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
-import '../../../shared/widgets/juega_alert_dialog.dart';
 import '../providers/planned_route_provider.dart';
 import '../../../shared/models/planned_route.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
@@ -48,6 +47,7 @@ class _PlannedRouteEditorScreenState
   String? _existingName;
   String? _existingDesc;
   LatLng? _userPosition;
+  int _selectedSpeed = 15;
 
   @override
   void initState() {
@@ -221,6 +221,15 @@ class _PlannedRouteEditorScreenState
     }
   }
 
+  static String _formatTime(double totalMinutes) {
+    if (totalMinutes < 1) return '<1 min';
+    final hours = totalMinutes ~/ 60;
+    final mins = totalMinutes.round() % 60;
+    if (hours > 0 && mins > 0) return '${hours}h ${mins}min';
+    if (hours > 0) return '${hours}h';
+    return '${mins}min';
+  }
+
   Future<bool?> _showNameDialog() async {
     if (_isEditing && _nameController.text.isEmpty) {
       _nameController.text = _existingName ?? '';
@@ -229,45 +238,171 @@ class _PlannedRouteEditorScreenState
 
     final colors = context.juegaColors;
     final l10n = AppLocalizations.of(context);
+    final distanceKm = PlannedRoute.calculateTotalDistanceKm(_points);
+    final distanceStr = distanceKm.toStringAsFixed(2);
 
-    return JuegaAlertDialog.show(
-      context,
-      title: _isEditing ? l10n.editRouteTitle : l10n.saveRoute,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _nameController,
-            maxLength: 100,
-            style: AppTypography.bodyLarge(colors.primary),
-            decoration: InputDecoration(
-              hintText: l10n.routeName,
-              hintStyle: AppTypography.bodyMedium(colors.textMuted),
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4),
+    var localSpeed = _selectedSpeed;
+
+    final screenWidth = MediaQuery.of(context).size.width;
+    final dialogWidth = (screenWidth * 0.92).clamp(340.0, 520.0);
+
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final timeStr = _formatTime(distanceKm / localSpeed * 60);
+          return Dialog(
+            backgroundColor: colors.surface,
+            insetPadding: EdgeInsets.symmetric(
+              horizontal: (screenWidth - dialogWidth) / 2,
+              vertical: 24,
             ),
-          ),
-          const SizedBox(height: AppSpacing.sm + 4),
-          TextField(
-            controller: _descController,
-            maxLines: 3,
-            maxLength: 250,
-            style: AppTypography.bodyMedium(colors.primary),
-            decoration: InputDecoration(
-              hintText: l10n.descriptionOptional,
-              hintStyle: AppTypography.bodyMedium(colors.textMuted),
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.xl),
             ),
-          ),
-        ],
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    _isEditing ? l10n.editRouteTitle : l10n.saveRoute,
+                    style: AppTypography.headlineSmall(colors.primary),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    controller: _nameController,
+                    maxLength: 100,
+                    style: AppTypography.bodyLarge(colors.primary),
+                    decoration: InputDecoration(
+                      hintText: l10n.routeName,
+                      hintStyle: AppTypography.bodyMedium(colors.textMuted),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm + 4),
+                  TextField(
+                    controller: _descController,
+                    maxLines: 3,
+                    maxLength: 250,
+                    style: AppTypography.bodyMedium(colors.primary),
+                    decoration: InputDecoration(
+                      hintText: l10n.descriptionOptional,
+                      hintStyle: AppTypography.bodyMedium(colors.textMuted),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.sm + 6)),
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm + 4),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Icon(Icons.timer_outlined, size: 16, color: colors.accent),
+                      const SizedBox(width: 6),
+                      Text(
+                        l10n.estimatedTime(timeStr),
+                        style: AppTypography.bodyMedium(colors.primary),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(Icons.route, size: 16, color: colors.accent),
+                      const SizedBox(width: 6),
+                      Text(
+                        l10n.routeDistance(distanceStr),
+                        style: AppTypography.bodyMedium(colors.primary),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Text(
+                        l10n.speedLabel,
+                        style: AppTypography.labelMedium(colors.textMuted),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '${localSpeed} ${l10n.unitKmh}',
+                        style: AppTypography.labelLarge(colors.accent),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  SizedBox(
+                    height: 60,
+                    child: PageView.builder(
+                      controller: PageController(
+                        initialPage: localSpeed - 1,
+                        viewportFraction: 0.18,
+                      ),
+                      itemCount: 80,
+                      onPageChanged: (index) {
+                        localSpeed = index + 1;
+                        setDialogState(() {});
+                      },
+                      itemBuilder: (context, index) {
+                        final speed = index + 1;
+                        final isSelected = speed == localSpeed;
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 150),
+                          margin: const EdgeInsets.symmetric(horizontal: 2),
+                          alignment: Alignment.center,
+                          decoration: isSelected
+                              ? BoxDecoration(
+                                  color: colors.accent.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(10),
+                                )
+                              : null,
+                          child: Text(
+                            '$speed',
+                            style: TextStyle(
+                              fontSize: isSelected ? 24 : 17,
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                              color: isSelected ? colors.primary : colors.textMuted,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: Text(
+                          l10n.cancel,
+                          style: AppTypography.labelMedium(colors.textMuted),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      TextButton(
+                        onPressed: () {
+                          _selectedSpeed = localSpeed;
+                          Navigator.pop(ctx, true);
+                        },
+                        child: Text(
+                          l10n.save,
+                          style: AppTypography.labelMedium(colors.accent),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
-      confirmText: l10n.save,
-      cancelText: l10n.cancel,
     );
   }
 

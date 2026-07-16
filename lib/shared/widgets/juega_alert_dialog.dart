@@ -15,6 +15,8 @@ class JuegaAlertDialog extends StatelessWidget {
   final bool isDestructive;
   final VoidCallback? onConfirm;
   final VoidCallback? onCancel;
+  final BoxConstraints? constraints;
+  final EdgeInsets? insetPadding;
 
   const JuegaAlertDialog({
     super.key,
@@ -26,6 +28,8 @@ class JuegaAlertDialog extends StatelessWidget {
     this.isDestructive = false,
     this.onConfirm,
     this.onCancel,
+    this.constraints,
+    this.insetPadding,
   });
 
   static Future<bool?> show(
@@ -38,6 +42,8 @@ class JuegaAlertDialog extends StatelessWidget {
     bool isDestructive = false,
     bool barrierDismissible = true,
     VoidCallback? onConfirmAction,
+    BoxConstraints? constraints,
+    EdgeInsets? insetPadding,
   }) {
     return showDialog<bool>(
       context: context,
@@ -49,6 +55,8 @@ class JuegaAlertDialog extends StatelessWidget {
         confirmText: confirmText,
         cancelText: cancelText,
         isDestructive: isDestructive,
+        constraints: constraints,
+        insetPadding: insetPadding,
         onConfirm: () {
           Navigator.pop(ctx, true);
           onConfirmAction?.call();
@@ -63,6 +71,8 @@ class JuegaAlertDialog extends StatelessWidget {
     final colors = context.juegaColors;
     return AlertDialog(
       backgroundColor: colors.surface,
+      constraints: constraints,
+      insetPadding: insetPadding,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
