@@ -37,7 +37,8 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   final _log = AppLogger('RideSummaryScreen');
   final _nameController = TextEditingController();
   final _descController = TextEditingController();
-  bool _saving = false;
+  bool _savingPublish = false;
+  bool _savingPrivate = false;
   String? _error;
   List<({String name, Uint8List bytes})> _photos = [];
   bool _uploadingPhotos = false;
@@ -182,17 +183,19 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     setState(() => _photos.removeAt(index));
   }
 
+  bool get _anySaving => _savingPublish || _savingPrivate;
+
   Future<void> _publish() async {
     final name = _nameController.text.trim();
     final desc = _descController.text.trim();
 
-    setState(() { _saving = true; _uploadingPhotos = _photos.isNotEmpty; _error = null; });
+    setState(() { _savingPublish = true; _uploadingPhotos = _photos.isNotEmpty; _error = null; });
     await ref.read(trackingProvider.notifier).makeRidePublic(name: name, description: desc, photos: _photos);
     if (!mounted) return;
 
     final err = ref.read(trackingProvider).error;
     if (err != null) {
-      setState(() { _saving = false; _uploadingPhotos = false; _error = err.toAppError().message; });
+      setState(() { _savingPublish = false; _uploadingPhotos = false; _error = err.toAppError().message; });
       return;
     }
 
@@ -206,13 +209,13 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     final name = _nameController.text.trim();
     final desc = _descController.text.trim();
 
-    setState(() { _saving = true; _uploadingPhotos = _photos.isNotEmpty; });
+    setState(() { _savingPrivate = true; _uploadingPhotos = _photos.isNotEmpty; });
     await ref.read(trackingProvider.notifier).saveRidePrivate(name: name, description: desc, photos: _photos);
     if (!mounted) return;
 
     final err = ref.read(trackingProvider).error;
     if (err != null) {
-      setState(() { _saving = false; _uploadingPhotos = false; _error = err.toAppError().message; });
+      setState(() { _savingPrivate = false; _uploadingPhotos = false; _error = err.toAppError().message; });
       return;
     }
 
@@ -286,13 +289,13 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                 JuegaErrorBanner(message: _autoSaveError!),
                 const SizedBox(height: AppSpacing.lg),
                 _ActionButton(label: l10n.publish, icon: Icons.public,
-                  color: colors.accent, filled: true, loading: false, onTap: _publish),
+                  color: colors.accent, filled: true, loading: _savingPublish, onTap: _anySaving ? null : _publish),
                 const SizedBox(height: AppSpacing.sm + 4),
                 _ActionButton(label: l10n.saveForMe, icon: Icons.lock_outline,
-                  color: colors.textMuted, filled: false, loading: false, onTap: _savePrivate),
+                  color: colors.textMuted, filled: false, loading: _savingPrivate, onTap: _anySaving ? null : _savePrivate),
                 const SizedBox(height: AppSpacing.sm + 4),
                 _ActionButton(label: l10n.discard, icon: Icons.delete_outline,
-                  color: JuegaColors.error, filled: false, loading: false, onTap: _confirmDiscard),
+                  color: JuegaColors.error, filled: false, loading: false, onTap: _anySaving ? null : _confirmDiscard),
               ],
             ),
           ),
@@ -477,13 +480,13 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
               ],
 
               _ActionButton(label: l10n.publish, icon: Icons.public,
-                color: colors.accent, filled: true, loading: _saving, onTap: _saving ? null : _publish),
+                color: colors.accent, filled: true, loading: _savingPublish, onTap: _anySaving ? null : _publish),
               const SizedBox(height: AppSpacing.sm + 4),
               _ActionButton(label: l10n.saveForMe, icon: Icons.lock_outline,
-                color: colors.textMuted, filled: false, loading: false, onTap: _saving ? null : _savePrivate),
+                color: colors.textMuted, filled: false, loading: _savingPrivate, onTap: _anySaving ? null : _savePrivate),
               const SizedBox(height: AppSpacing.sm + 4),
               _ActionButton(label: l10n.discard, icon: Icons.delete_outline,
-                color: JuegaColors.error, filled: false, loading: false, onTap: _saving ? null : _confirmDiscard),
+                color: JuegaColors.error, filled: false, loading: false, onTap: _anySaving ? null : _confirmDiscard),
             ],
           ),
         ),
