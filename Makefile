@@ -27,8 +27,7 @@ DART_DEFINES = --dart-define=LOCAL=true \
 # ── SSH Tunnel Helpers (macOS → laptop) ─────────────────────────────────
 define tunnel-android
   (trap 'adb disconnect localhost:5555; kill 0' EXIT; \
-   ssh -f -N -L 5555:127.0.0.1:5555 laptop; \
-   for i in 1 2 3 4 5; do lsof -i :5555 >/dev/null 2>&1 && break; sleep 1; done; \
+   ssh -N -L 5555:127.0.0.1:5555 laptop & sleep 1; \
    adb connect localhost:5555; \
    $(1))
 endef
@@ -36,8 +35,7 @@ endef
 define tunnel-waydroid
   WIP=$$(ssh laptop "waydroid status | awk '/IP address/ {print \$$3}'"); \
   (trap 'adb disconnect localhost:5555; kill 0' EXIT; \
-   ssh -f -N -L 5555:$$WIP:5555 laptop; \
-   for i in 1 2 3 4 5; do lsof -i :5555 >/dev/null 2>&1 && break; sleep 1; done; \
+   ssh -N -L 5555:$$WIP:5555 laptop & sleep 1; \
    adb connect localhost:5555; \
    $(1))
 endef
