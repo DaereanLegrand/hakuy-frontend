@@ -19,7 +19,7 @@
 | Leaderboard | Supabase DB (RPC) | `List<LeaderboardEntry>` | `get_monthly_leaderboard()` RPC (aggregation from rides + user_prisma_collections). Note: `monthly_leaderboard` table exists but is unused — RPC aggregates live. | No |
 | Avatar | Supabase Storage | `ProfileScreenData.profile.avatarUrl` | `storage.objects` | No |
 | Theme | Local Prefs | `ThemeState` | — | No |
-| Map Tiles | Self-hosted server | `VectorTileLayer` | `https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt` | No |
+| Map Tiles | Self-hosted server | `VectorTileLayer` via `RetryVectorTileProvider` (3 retries, 5min cooldown) | `https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt` | No |
 | Privacy Zones | Supabase DB | `List<PrivacyZone>` | `privacy_zones` | No |
 | Planned Routes | Supabase DB | `List<PlannedRoute>` | `planned_routes` | No |
 | GPS Position Cache | SharedPreferences | `_gpsPosition` / `_userPosition` | — | No (local only) |

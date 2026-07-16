@@ -1,6 +1,6 @@
 # Juega! — Feature Layers
 
-> **Last Updated:** 2026-06-11 (full codebase audit)
+> **Last Updated:** 2026-07-15 (6 commits: error explanations, tile retry, route editor redesign, avatar cache-busting, EWKB parsing)
 
 ## Authentication (`features/auth/`)
 
@@ -43,12 +43,12 @@
 - `fetchRideStats()` [PROF-007] — aggregates `rides` for the current user (count, distance) and fetches recent ride list (20 max)
 - `deleteRide(rideId)` [PROF-008] — deletes ride and its feed entry, refreshes list
 - `updateRideMetadata(rideId, name, desc)` [PROF-009] — updates ride name/description
-- `uploadAvatar(fileName, bytes)` [PROF-010] — upload to `avatars` bucket, update `profiles.avatar_url`
+- `uploadAvatar(fileName, bytes)` [PROF-010] — upload to `avatars` bucket, update `profiles.avatar_url`. Appends `?t=<timestamp>` cache-busting parameter to avatar URLs so `CachedNetworkImageProvider` re-downloads after changes. Replaced `AsyncValue.guard` with try/catch/rethrow for proper error visibility.
 - **profileProvider** [PROF-011] — `AsyncNotifierProvider<ProfileNotifier, ProfileScreenData>`
 
 ### Planned Routes (`providers/planned_route_provider.dart`)
 - **RoutePoint** — lat/lng pair for a single route waypoint
-- **PlannedRoute** — id, name, description, points (List<RoutePoint>), createdAt, updatedAt (userId is in the DB row but not on the model)
+- **PlannedRoute** — id, name, description, points (List<RoutePoint>), createdAt, updatedAt (userId is in the DB row but not on the model). Includes `PlannedRoute.calculateTotalDistanceKm(points)` static helper using Haversine via Geolocator.
 - **PlannedRouteNotifier**:
   - `build()` — loads user's planned routes via private `_fetchRoutes()`
   - `createRoute(name, description, points)` — inserts new planned route
@@ -58,14 +58,18 @@
 
 ### Screens
 - **ProfileScreen** — SliverAppBar with expanding header, Hero-tagged avatar (tap to pick via `file_picker`), editable display name, stats row (km/mes, shards, carreras), "Rutas creadas" section with planned route list or empty state prompt, "+" button to create new route, prisma gallery (placeholder), recent activity (placeholder)
-- **PlannedRouteEditorScreen** (`screens/planned_route_editor_screen.dart`) — Full-screen map-based route editor. User taps map to add waypoints (start "S", numbered intermediates, end "E"). Supports undo last point, set end point, name route via dialog, and save. Uses `flutter_map` with self-hosted Protomaps vector tiles (`NetworkVectorTileProvider` at `tiles.qallariy.lat`), custom markers, polylines, and PremiumCard top/bottom control bars. Supports both create and edit modes (via optional `routeId` query parameter). Navigated from ProfileScreen "+" button or tapping a planned route.
+- **PlannedRouteEditorScreen** (`screens/planned_route_editor_screen.dart`) — Full-screen map-based route editor. Uses `flutter_map` with self-hosted Protomaps vector tiles wrapped in `RetryVectorTileProvider` (3 retries, 5min cooldown), custom markers, polylines, and PremiumCard top/bottom control bars. Supports both create and edit modes (via optional `routeId` query parameter). Navigated from ProfileScreen "+" button or tapping a planned route.
+  - **Waypoints:** Tap map to add points — first tap creates Start (green "S"), subsequent taps insert numbered waypoints before an existing End marker (red "E") so the end marker is never duplicated. Undo last point and set end point via bottom controls bar.
+  - **Save dialog:** Custom full-width `Dialog` (92% screen width, clamped 340–520px) replacing the previous `JuegaAlertDialog`. Shows route distance (`PlannedRoute.calculateTotalDistanceKm`), estimated time based on selected speed, and a horizontal `PageView` speed picker (1–80 km/h, default 15). The speed selector uses an opacity ladder (selected bold 1.0, adjacent 0.8, further 0.6, rest 0.3) with font size cascade (24→19→17→15) and a red glow `Shadow` effect on the selected item.
+  - **Create mode:** map centers on the user's cached/GPS position, then follows live GPS updates.
+  - **Edit mode:** map centers on the route's first waypoint (`_loadExisting()`), ignoring GPS/cached position movements. A floating `my_location` button in the bottom-left corner allows recentering on the user's GPS position at any time (visible in both modes when `_userPosition` is available).
 
 ### Widgets
 - **RideDetailSheet** (`lib/features/profile/widgets/ride_detail_sheet.dart`) — modal dialog showing ride details (route info, photos, stats, embedded `RideRoutePreview` mini-map). Supports owner edit/delete actions via `showRideDetail(context, ref, rideId, isOwner:)`.
 - **RideRoutePreview** (`lib/features/social/widgets/ride_route_preview.dart`) — reusable `FlutterMap` widget that renders a ride's trail segments from `trail_segments` table. Used in both `RideDetailSheet` and `FeedScreen` cards.
 - **RideStatsDisplay** (`ride_detail_sheet.dart`) — reusable stats grid showing distance, duration, avg/max speed, elevation, beast mode
 - **RideListTile** (`lib/features/profile/widgets/ride_list_tile.dart`) — list tile for a ride in the user's ride history
-- **PlannedRouteListTile** (`lib/features/profile/widgets/planned_route_list_tile.dart`) — styled list tile showing planned route summary (name, point count, date) with delete icon and chevron. Fade-in animation. Used in ProfileScreen's "Rutas creadas" section.
+- **PlannedRouteListTile** (`lib/features/profile/widgets/planned_route_list_tile.dart`) — styled list tile showing planned route summary (name, point count, distance in km via `PlannedRoute.calculateTotalDistanceKm`, date) with delete icon and chevron. Fade-in animation. Used in ProfileScreen's "Rutas creadas" section.
 
 ## Tracking (`features/tracking/`)
 
@@ -109,7 +113,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 ## Map (`features/map/`)
 
 ### Map Data Provider (`map_data_provider.dart` [MAPD-*])
-- **Shared utility:** `parseGeography(raw)` [MAPD-001] — decodes PostGIS geography columns from GeoJSON or EWKB hex
+- **Shared utilities:** `parseGeography(raw)` [MAPD-001] — decodes PostGIS geography columns from GeoJSON or EWKB hex. `parseLineStringGeography(raw)` [MAPD-001B] — decodes PostGIS LINESTRING columns from both GeoJSON (`{"type":"LineString","coordinates":[[lng,lat],...]}`) and EWKB hex strings (`0101000020E6100000...`), with safety guards for null, empty, odd-length hex, and suspicious point counts (>100k).
 - **Shared models:** `PitStop` [MAPD-002], `PrismaItem` [MAPD-003], `PrismaCooldown` [MAPD-004], `PublicTrailSegment` [MAPD-005], `MapDataState` [MAPD-006]
   - `MapDataState.copyWith()` [MAPD-007]
   - `MapDataState.isPrismaOnCooldown(prismaId)` [MAPD-008] — true if prisma has active (non-expired) cooldown
@@ -127,7 +131,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 
 ### Map Screen (`map_screen.dart` [MAPS-*])
 - **MapScreen** [MAPS-001], `_MapScreenState` [MAPS-002]
-- **Basemap:** Self-hosted vector tiles via `VectorTileLayer` (`vector_map_tiles`) using `NetworkVectorTileProvider` pointed at `https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt`. Uses `ProtomapsThemes.darkV4()` / `lightV4()` for styling. Theme keyed to `ref.watch(themeProvider)` via `ValueKey` so tiles re-render on dark/light toggle. Max zoom 15 (data limit) with `maximumZoom: 19` for on-device scaling. Replaces the previous CartoCDN raster `TileLayer`.
+- **Basemap:** Self-hosted vector tiles via `VectorTileLayer` (`vector_map_tiles`) using `RetryVectorTileProvider` wrapping `NetworkVectorTileProvider` pointed at `https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt`. The retry provider adds 3 retries at 1s intervals per tile, then a 5min cooldown before attempting the tile again. Uses `ProtomapsThemes.darkV4()` / `lightV4()` for styling. Theme keyed to `ref.watch(themeProvider)` via `ValueKey` so tiles re-render on dark/light toggle. Max zoom 15 (data limit) with `maximumZoom: 19` for on-device scaling.
 - **Core methods:**
   - `_initializeLocation()` [MAPS-003B] — serialized location initialization: loads cached position first, then requests GPS permission and gets a fix, finally calls `_generatePrismasIfReady()` as a catch-all to guarantee prismas appear once both a position and the daily seed are available.
   - `_generatePrismasIfReady()` [MAPS-003C] — awaits the daily seed (if still loading) and calls `refreshPrismasIfNeeded` with the current `_gpsPosition`. Designed as the reliable final path so prismas appear regardless of the order in which position and seed become ready.

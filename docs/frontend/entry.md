@@ -5,7 +5,7 @@
 ## Initialization Sequence
 1. `WidgetsFlutterBinding.ensureInitialized()`
 2. `AppLogger.init()` — Initializes file-based logging to `<Documents>/juega_debug.log`. Recovers previous crash markers. Wrapped in try-catch.
-3. Global error handlers — `FlutterError.onError` and `PlatformDispatcher.instance.onError` log all unhandled errors to file and preserve the red error screen
+3. Global error handlers — `FlutterError.onError` and `PlatformDispatcher.instance.onError` log all unhandled errors to file, explain them via `_explainError()`, and preserve the red error screen. A `debugPrint` wrapper suppresses "Cancelled" noise from Flutter's internal `ImageStreamCompleter` and `FlutterError.dumpErrorToConsole` calls that bypass the standard handler. `_explainError()` maps 8 error types to human-readable descriptions: Cancelled (tile navigation), No daily seed (cron timing), Socket/HandshakeException (network), TimeoutException, PGRST (database), AuthException (session), StorageException (bucket), Barometer unavailable (simulator).
 4. `initializeDateFormatting('es')` — Spanish locale formatting
 5. **Orientation Lock** — Portrait only
 6. **System UI Overlay** — Transparent status bar for map bleed-through

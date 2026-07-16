@@ -1,6 +1,6 @@
 # Juega! — Assets, Build & Implementation Details
 
-> **Last Updated:** 2026-06-11 (full codebase audit)
+> **Last Updated:** 2026-07-15 (RetryVectorTileProvider, avatar cache-busting, EWKB parsing)
 
 ## Assets
 
@@ -55,11 +55,23 @@ The `Makefile` sources `supabase/.env.local` at build/run time and injects:
 ### GPS Position Caching
 Both `MapScreen` and `PlannedRouteEditorScreen` cache the last known GPS position in `SharedPreferences` under `cached_lat` and `cached_lng` keys. On launch, the cached position loads immediately (sync read after `getInstance()`) and the `FlutterMap` centers on it via `_mapController.move()`. When a real GPS fix arrives, the position updates and re-caches. This eliminates the jump from the default center on subsequent launches. First-time users (no cache) fall back to the default coordinates until GPS resolves.
 
+**Edit mode exception (`PlannedRouteEditorScreen`):** when editing an existing route (`_isEditing == true`), both `_loadCachedPosition()` and `_initUserPosition()` skip `_mapController.move()` so the map stays centered on the route's first waypoint set by `_loadExisting()`. A floating `my_location` button in the bottom-left corner provides explicit recentering on the user's GPS position in both create and edit modes.
+
 Entry points:
   - `MapScreen._loadCachedPosition()` — loads cache on init, moves map
   - `MapScreen._saveCachedPosition()` — called from `_getCurrentPosition()` and each `_startPositionStream` update
-  - `PlannedRouteEditorScreen._loadCachedPosition()` — loads cache and moves map in create mode
+  - `PlannedRouteEditorScreen._loadCachedPosition()` — loads cache and moves map in create mode only (skipped in edit mode)
+  - `PlannedRouteEditorScreen._initUserPosition()` — gets GPS fix, caches it, moves map in create mode only (skipped in edit mode)
   - `PlannedRouteEditorScreen._saveCachedPosition()` — called after successful GPS fix via `_initUserPosition()`
+
+### Retry Vector Tile Provider
+`RetryVectorTileProvider` (`lib/shared/services/retry_vector_tile_provider.dart`) wraps any `VectorTileProvider` with resilience logic. On tile fetch failure, it retries up to 3 times at 1s intervals. If all retries fail, the tile enters a 5min cooldown to avoid hammering a degraded server. Per-tile attempt counts and cooldown expiry are tracked in memory. Used in `MapScreen`, `PlannedRouteEditorScreen`, and `RideRoutePreview` to replace bare `NetworkVectorTileProvider`.
+
+### Avatar Cache-Busting
+`ProfileNotifier.uploadAvatar()` [PROF-010] now appends a cache-busting timestamp parameter (`?t=<epochMs>`) to uploaded avatar URLs. Without this, `CachedNetworkImageProvider` retained the old cached image even after a new upload. The timestamp is generated once per upload, stored in `profiles.avatar_url`, and triggers a fresh network request on next load. The error handling was also refactored from `AsyncValue.guard` to try/catch/rethrow for better error visibility in logs.
+
+### EWKB LINESTRING Parsing
+`parseLineStringGeography()` [MAPD-001B] in `map_data_provider.dart` now handles both GeoJSON and EWKB hex wire formats from PostGIS, matching the existing `parseGeography()` Point parser. Previously GeoJSON-only, the EWKB path parses little/big endian, detects SRID flags, validates point counts (rejects >100k as suspicious), and safely handles odd-length and empty input. Used by `RideRoutePreview._fetchRoute()` to render ride trail segments on the mini-map.
 
 ### Kalman Filter
 The tracking engine implements a **1D Kalman filter** independently for latitude and longitude. Reduces GPS noise without a full geodesic model.

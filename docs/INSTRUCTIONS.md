@@ -161,6 +161,7 @@ lib/                               # Flutter application source
     │   ├── supabase_config.dart [SUPA-*]
     │   ├── location_permission_service.dart # Foreground/background permission logic
     │   ├── ios_location_service.dart       # Native CLLocationManager bridge (iOS)
+    │   ├── retry_vector_tile_provider.dart  # Tile provider with 3 retries + 5min cooldown
     │   └── reverse_geocode_service.dart    # Protomaps-based reverse geocoding
     ├── utils/
     │   └── projection.dart                 # Web Mercator latLng ↔ meters conversion

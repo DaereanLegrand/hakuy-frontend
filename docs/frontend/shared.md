@@ -37,6 +37,9 @@ MethodChannel bridge (`com.qallariy.juega/location`) to the native Swift `Locati
 - Only active when `Platform.isIOS`. The native `LocationService` runs as a singleton in `AppDelegate.swift`.
 - **IosLocationPoint** — lat, lng, speed, accuracy, altitude, timestampMs (data class with `fromMap`/`toMap` for MethodChannel serialization)
 
+### Retry Vector Tile Provider (`lib/shared/services/retry_vector_tile_provider.dart`)
+Wraps any `VectorTileProvider` (typically `NetworkVectorTileProvider`) with automatic retry logic: 3 retries at 1s intervals per tile, then a 5min cooldown before the tile is attempted again. Tracks per-tile attempt counts and cooldown expiry in memory. Used by `MapScreen`, `PlannedRouteEditorScreen`, and `RideRoutePreview` to replace raw `NetworkVectorTileProvider`.
+
 ### Reverse Geocode Service (`lib/shared/services/reverse_geocode_service.dart`)
 Performs offline reverse geocoding by decoding Protomaps vector tiles (`places` layer) from the self-hosted tile server. Used by `RideSummaryScreen` to generate auto-ride titles (e.g. "Ruta larga de tarde en Arequipa").
 - `getPlace(lat, lng)` → `Future<String?>` — fetches tiles at zoom levels 12 (locality/borough), 7 (region), 3 (country), returns nearest place name in descending admin level priority, or `null` if none found

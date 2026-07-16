@@ -1,6 +1,6 @@
 # Juega! — Data Flows
 
-**Last Updated:** 2026-06-11 (full codebase audit)
+**Last Updated:** 2026-07-15 (route editor save dialog, speed selector, distance display, edit mode recenter, waypoint insertion fix)
 
 ## Authentication Flow
 
@@ -398,17 +398,22 @@ PrivacyZonesScreen._addZone() → FAB
 ### GPS Position Caching
 Both `MapScreen` and `PlannedRouteEditorScreen` cache the last GPS position in `SharedPreferences` under `cached_lat`/`cached_lng` for instant map centering on subsequent launches.
 
+**PlannedRouteEditorScreen edit mode:** the map centers on the route's first waypoint via `_loadExisting()` instead. The cached and GPS positions are still loaded into `_userPosition` and `_saveCachedPosition()` still saves live GPS fixes, but `_mapController.move()` is skipped when `_isEditing == true`. A floating `my_location` button in the bottom-left corner allows explicit recentering on the user's GPS position.
+
 ```
 App startup (MapScreen/PlannedRouteEditorScreen initState)
   → _loadCachedPosition()
     → SharedPreferences.getDouble('cached_lat'), getDouble('cached_lng')
-    → If found → setState → _mapController.move() to cached position
+    → If found → setState
+    → If NOT editing (_isEditing == false) → _mapController.move() to cached position
+    → If editing → skip map movement (wait for _loadExisting route data)
 
 GPS fix arrives (async, may be delayed)
   → _getCurrentPosition() / Geolocator.getPositionStream()
     → _saveCachedPosition(latLng)
       → SharedPreferences.setDouble('cached_lat'), setDouble('cached_lng')
-    → _mapController.move() to real position
+    → If NOT editing → _mapController.move() to real position
+    → If editing → skip map movement (user can recenter via floating button)
 
 First launch (no cache):
   → Falls back to AppConstants.defaultLatitude/Longitude (Plaza de Armas)
@@ -426,17 +431,37 @@ Database: public.planned_routes (id, user_id, name, description, points JSONB, c
 ProfileScreen → "Rutas creadas" section
   → build() → plannedRouteProvider.notifier.build() → private _fetchRoutes()
     → SELECT * FROM planned_routes WHERE user_id = auth.uid()
-    → Populates list of PlannedRouteListTiles
+    → Populates list of PlannedRouteListTiles (shows name, point count, distance in km, date)
+
+Common waypoint logic (both modes):
+  → Tap map to add a waypoint:
+      If no points → First tap creates Start (green "S")
+      If last point is End → Insert new waypoint before End (never duplicates End)
+      Otherwise → Append as numbered waypoint
+  → Undo last point → removes last waypoint
+  → Set End point → marks last waypoint as End (red "E")
+  → Polyline (accent-colored, 4px stroke) connects all points in order
+  → Map tiles: RetryVectorTileProvider wrapping NetworkVectorTileProvider (3 retries, 5min cooldown)
+
+Save dialog (create and edit):
+  → Custom full-width Dialog (92% screen, 340–520px clamped)
+  → Name text field (pre-filled in edit mode) + description text field
+  → Shows route distance via PlannedRoute.calculateTotalDistanceKm() (Haversine)
+  → Shows estimated time = distance / selectedSpeed × 60 min
+  → Horizontal PageView speed picker (1–80 km/h, default 15):
+      Selected item: bold 24px, opacity 1.0, red glow Shadow effect
+      Adjacent (±1): 19px, opacity 0.8
+      Further (±2): 17px, opacity 0.6
+      Rest: 15px, opacity 0.3
+  → Save → calls createRoute or updateRoute depending on mode
 
 Create Route:
   → ProfileScreen "+" button → context.push(Routes.plannedRouteEditor)
     → PlannedRouteEditorScreen (create mode, no routeId)
-      → Map with Carto tiles, tap to add waypoints
-      → Points displayed as custom markers: green "S" (start), accent-colored numbered (intermediate), red "E" (end)
-      → Accent-colored polyline connects all points
-      → Bottom bar: undo last point, set end point
+      → Map centers on cached/GPS position; GPS updates move map automatically
+      → Floating my_location button bottom-left to recenter on GPS position
       → PremiumCard top bar: "Crear ruta" title, "Guardar" button
-      → Save → dialog for route name → PlannedRouteNotifier.createRoute(name, desc, points)
+      → Save → PlannedRouteNotifier.createRoute(name, desc, points)
         → INSERT INTO planned_routes (user_id, name, description, points)
         → Pop back to ProfileScreen → fetchRoutes() refreshes list
 
@@ -444,7 +469,9 @@ Edit Route:
   → ProfileScreen tap existing PlannedRouteListTile → context.push('${Routes.plannedRouteEditor}?routeId=${r.id}')
     → PlannedRouteEditorScreen (edit mode)
       → fetchRoutes() → find route by id → pre-populate map with existing waypoints
-      → Same editing UX as create
+      → Map centers on the route's first waypoint, not user's GPS position
+        (_loadCachedPosition and _initUserPosition skip _mapController.move)
+      → Same editing UX as create with all controls
       → Save → PlannedRouteNotifier.updateRoute(id, name, desc, points)
         → UPDATE planned_routes SET ... WHERE id = ?
 
@@ -452,5 +479,5 @@ Delete Route:
   → ProfileScreen tap delete icon on tile → confirmation dialog
     → PlannedRouteNotifier.deleteRoute(id)
       → DELETE FROM planned_routes WHERE id = ? AND user_id = auth.uid()
-    → Remove from local state immediately, refresh list
+      → Remove from local state immediately, refresh list
 ```
