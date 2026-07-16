@@ -1092,4 +1092,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String errorReadingLog(String error) {
     return 'خطأ في قراءة السجل: $error';
   }
+
+  @override
+  String get fatalErrorServerDown =>
+      'الخادم غير متاح.\nيرجى المحاولة مرة أخرى لاحقًا.';
 }

@@ -1087,4 +1087,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String errorReadingLog(String error) {
     return 'ログの読み取りエラー: $error';
   }
+
+  @override
+  String get fatalErrorServerDown => 'サーバーに接続できません。\n後でもう一度お試しください。';
 }

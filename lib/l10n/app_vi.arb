@@ -1746,5 +1746,10 @@
     "placeholders": {
       "error": { "type": "String" }
     }
+  },
+
+  "fatalErrorServerDown": "Máy chủ không khả dụng.\nVui lòng thử lại sau.",
+  "@fatalErrorServerDown": {
+    "description": "Fatal error shown when the server (Supabase) cannot be reached"
   }
 }

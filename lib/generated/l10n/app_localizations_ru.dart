@@ -1104,4 +1104,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String errorReadingLog(String error) {
     return 'Ошибка чтения лога: $error';
   }
+
+  @override
+  String get fatalErrorServerDown =>
+      'Сервер недоступен.\nПожалуйста, попробуйте позже.';
 }

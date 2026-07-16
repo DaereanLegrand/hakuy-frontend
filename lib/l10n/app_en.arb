@@ -1746,5 +1746,10 @@
     "placeholders": {
       "error": { "type": "String" }
     }
+  },
+
+  "fatalErrorServerDown": "Server is down.\nPlease try again later.",
+  "@fatalErrorServerDown": {
+    "description": "Fatal error shown when the server (Supabase) cannot be reached"
   }
 }

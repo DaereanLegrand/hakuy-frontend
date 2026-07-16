@@ -1085,4 +1085,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String errorReadingLog(String error) {
     return '读取日志错误：$error';
   }
+
+  @override
+  String get fatalErrorServerDown => '服务器无法连接。\n请稍后再试。';
 }

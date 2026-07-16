@@ -1,4 +1,4 @@
-import 'dart:io' show Platform;
+import 'dart:io' show Platform, exit;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart' as foundation;
@@ -81,6 +81,60 @@ String _explainError(String msg, String stack) {
   return '';
 }
 
+void _showFatalError() {
+  runApp(
+    MaterialApp(
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en'), Locale('es'), Locale('fr'), Locale('pt'), Locale('ja'),
+        Locale('zh'), Locale('de'), Locale('it'), Locale('ko'), Locale('ru'),
+        Locale('ar'), Locale('hi'), Locale('nl'), Locale('tr'), Locale('vi'),
+        Locale('th'), Locale('pl'), Locale('sv'),
+      ],
+      home: const _FatalErrorScreen(),
+    ),
+  );
+  Future.delayed(const Duration(seconds: 2), () => exit(0));
+}
+
+class _FatalErrorScreen extends StatelessWidget {
+  const _FatalErrorScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: const Color(0xFF000000),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.cloud_off, size: 64, color: Color(0xFFB71C1C)),
+              const SizedBox(height: 24),
+              Text(
+                l10n.fatalErrorServerDown,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Color(0xFFFFFFFF),
+                  fontSize: 18,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -130,12 +184,10 @@ Future<void> main() async {
     return false;
   };
 
-  for (final locale in ['es', 'en', 'fr', 'pt', 'ja', 'zh', 'de', 'it', 'ko', 'ru', 'ar', 'hi', 'nl', 'tr', 'vi', 'th', 'pl', 'sv']) {
-    try {
-      await initializeDateFormatting(locale);
-    } catch (_) {
-      crashLog.info('Date formatting init ($locale) failed — continuing');
-    }
+  try {
+    await initializeDateFormatting(Platform.localeName);
+  } catch (_) {
+    crashLog.info('Date formatting init failed — continuing');
   }
 
   try {
@@ -153,6 +205,8 @@ Future<void> main() async {
     await SupabaseConfig.initialize();
   } catch (e, st) {
     crashLog.error('Supabase init failed: $e\n$st');
+    _showFatalError();
+    return;
   }
 
   // Wait for session recovery to complete before rendering the app.
@@ -167,7 +221,7 @@ Future<void> main() async {
       await Supabase.instance.client.auth.onAuthStateChange
           .where((event) => event.event != AuthChangeEvent.initialSession)
           .first
-          .timeout(const Duration(seconds: 10));
+          .timeout(const Duration(seconds: 2));
     }
   } catch (_) {
     // Supabase not initialized, recovery timed out, or no event fired.

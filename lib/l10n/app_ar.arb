@@ -1746,5 +1746,10 @@
     "placeholders": {
       "error": { "type": "String" }
     }
+  },
+
+  "fatalErrorServerDown": "الخادم غير متاح.\nيرجى المحاولة مرة أخرى لاحقًا.",
+  "@fatalErrorServerDown": {
+    "description": "Fatal error shown when the server (Supabase) cannot be reached"
   }
 }

@@ -1088,4 +1088,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String errorReadingLog(String error) {
     return '로그 읽기 오류: $error';
   }
+
+  @override
+  String get fatalErrorServerDown => '서버를 사용할 수 없습니다.\n나중에 다시 시도해 주세요.';
 }

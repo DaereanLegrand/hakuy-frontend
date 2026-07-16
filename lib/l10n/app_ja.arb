@@ -1746,5 +1746,10 @@
     "placeholders": {
       "error": { "type": "String" }
     }
+  },
+
+  "fatalErrorServerDown": "サーバーに接続できません。\n後でもう一度お試しください。",
+  "@fatalErrorServerDown": {
+    "description": "Fatal error shown when the server (Supabase) cannot be reached"
   }
 }

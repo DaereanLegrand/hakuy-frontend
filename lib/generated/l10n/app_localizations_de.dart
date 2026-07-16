@@ -1109,4 +1109,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String errorReadingLog(String error) {
     return 'Fehler beim Lesen des Logs: $error';
   }
+
+  @override
+  String get fatalErrorServerDown =>
+      'Server nicht erreichbar.\nBitte versuchen Sie es später erneut.';
 }

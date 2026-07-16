@@ -1105,4 +1105,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String errorReadingLog(String error) {
     return 'Erro ao ler o registro: $error';
   }
+
+  @override
+  String get fatalErrorServerDown =>
+      'Servidor indisponível.\nTente novamente mais tarde.';
 }

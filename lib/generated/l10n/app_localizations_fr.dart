@@ -1108,4 +1108,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String errorReadingLog(String error) {
     return 'Erreur de lecture du journal : $error';
   }
+
+  @override
+  String get fatalErrorServerDown =>
+      'Serveur indisponible.\nVeuillez réessayer plus tard.';
 }

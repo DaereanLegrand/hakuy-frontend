@@ -1101,4 +1101,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String errorReadingLog(String error) {
     return 'Günlük okuma hatası: $error';
   }
+
+  @override
+  String get fatalErrorServerDown =>
+      'Sunucu kullanılamıyor.\nLütfen daha sonra tekrar deneyin.';
 }

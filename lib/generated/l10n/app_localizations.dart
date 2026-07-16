@@ -2169,6 +2169,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Error al leer el registro: {error}'**
   String errorReadingLog(String error);
+
+  /// Fatal error shown when the server (Supabase) cannot be reached
+  ///
+  /// In es, this message translates to:
+  /// **'Servidor no disponible.\nIntenta de nuevo más tarde.'**
+  String get fatalErrorServerDown;
 }
 
 class _AppLocalizationsDelegate

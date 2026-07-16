@@ -1100,4 +1100,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String errorReadingLog(String error) {
     return 'ข้อผิดพลาดในการอ่านบันทึก: $error';
   }
+
+  @override
+  String get fatalErrorServerDown =>
+      'เซิร์ฟเวอร์ไม่พร้อมใช้งาน\nกรุณาลองอีกครั้งในภายหลัง';
 }

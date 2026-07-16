@@ -1105,4 +1105,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String errorReadingLog(String error) {
     return 'Błąd odczytu dziennika: $error';
   }
+
+  @override
+  String get fatalErrorServerDown =>
+      'Serwer niedostępny.\nSpróbuj ponownie później.';
 }

@@ -1101,4 +1101,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String errorReadingLog(String error) {
     return 'लॉग पढ़ने में त्रुटि: $error';
   }
+
+  @override
+  String get fatalErrorServerDown =>
+      'सर्वर उपलब्ध नहीं है।\nकृपया बाद में पुनः प्रयास करें।';
 }

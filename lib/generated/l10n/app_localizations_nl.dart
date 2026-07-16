@@ -1104,4 +1104,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String errorReadingLog(String error) {
     return 'Fout bij lezen van logboek: $error';
   }
+
+  @override
+  String get fatalErrorServerDown =>
+      'Server niet beschikbaar.\nProbeer het later opnieuw.';
 }

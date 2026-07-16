@@ -1103,4 +1103,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String errorReadingLog(String error) {
     return 'Lỗi đọc nhật ký: $error';
   }
+
+  @override
+  String get fatalErrorServerDown =>
+      'Máy chủ không khả dụng.\nVui lòng thử lại sau.';
 }

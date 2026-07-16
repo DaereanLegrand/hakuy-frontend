@@ -1098,4 +1098,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String errorReadingLog(String error) {
     return 'Error reading log: $error';
   }
+
+  @override
+  String get fatalErrorServerDown => 'Server is down.\nPlease try again later.';
 }
