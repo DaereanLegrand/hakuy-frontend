@@ -60,8 +60,10 @@
 - **Test**: `test/opt-013-social-nplus1.sh` (15/15 passed, TEST 4 verifies anon rejection)
 
 ### S-DB-008 🟠 `businesses` Table Exposes PII
-- **Status**: PENDING
+- **Status**: ✅ DONE (migration `20260728000001`)
 - **Fix**: Create `businesses_public` security_barrier view; REVOKE SELECT on table from anon/authenticated.
+- **Migration**: `20260728000001_fix_businesses_pii.sql`
+- **Test**: opt-001-rls-security.sh (tests A2-A4)
 
 ### S-DB-009 🟠 `groups` UPDATE Policy No WITH CHECK
 - **Status**: PENDING
