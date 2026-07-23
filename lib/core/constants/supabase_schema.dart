@@ -31,6 +31,7 @@ abstract class SupabaseSchema {
   static const String getMonthlyLeaderboard = 'get_monthly_leaderboard';
   static const String updateDailyPrismaSeed = 'update_daily_prisma_seed';
   static const String incrementPrismaShards = 'increment_prisma_shards';
+  static const String collectPrisma = 'collect_prisma';
   static const String createGroupAtomic = 'create_group_atomic';
   static const String getGroupMembers = 'get_group_members';
   static const String inviteMember = 'invite_member';

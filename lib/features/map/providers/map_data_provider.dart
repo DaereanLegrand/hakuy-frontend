@@ -273,18 +273,14 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
     state = AsyncData(current.copyWith(prismaCooldowns: updatedCooldowns));
 
     try {
-      await SupabaseConfig.client.from(SupabaseSchema.userPrismaCollections).upsert({
-        'user_id': user.id,
-        'prisma_id': prismaId,
-        'collected_at': collectedAt.toIso8601String(),
-        'shard_value': shardValue,
-        'respawn_hours': respawnHours,
-      }, onConflict: 'user_id, prisma_id');
-
-      await SupabaseConfig.client.rpc('increment_prisma_shards', params: {
-        'p_user_id': user.id,
-        'p_amount': shardValue,
-      });
+      await SupabaseConfig.client.rpc(
+        SupabaseSchema.collectPrisma,
+        params: {
+          'p_prisma_id': prismaId,
+          'p_shard_value': shardValue,
+          'p_respawn_hours': respawnHours,
+        },
+      );
 
       _log.info('collected prisma $prismaId (+$shardValue shards)');
       return true;
