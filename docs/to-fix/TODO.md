@@ -28,24 +28,36 @@
 - **Test**: `test/opt-016-collect-prisma.sh`
 
 ### S-DB-003 🔴 `group_members` Self-Promotion to Admin (No WITH CHECK)
-- **Status**: PENDING
-- **Fix**: Add `WITH CHECK (user_id = auth.uid() AND role = (SELECT role FROM group_members gm WHERE gm.id = group_members.id))` to `group_members_update_own`. Add `AND role = 'member'::group_role` to `group_members_insert_self`.
+- **Status**: ✅ DONE (migration `20260723000001`)
+- **Fix**: BEFORE UPDATE trigger + session variable gating blocks direct role/identity column changes. `group_members_insert_self` and `group_members_insert_admin` now require `role = 'member'::group_role`. SECURITY DEFINER RPCs (`set_member_role`, `transfer_admin`, `promote_next_admin`) set `app.allow_role_change` before modifying roles.
+- **Migration**: `20260723000001_fix_group_members_self_promotion.sql`
+- **Test**: `test/opt-017-group-members-rls.sh`
 
 ### S-DB-004 🔴 `friendships` UPDATE No WITH CHECK (Force-Accept Friend Request)
-- **Status**: PENDING
-- **Fix**: Split into two policies (addressee-only accept + either-party block) + trigger for column tampering + constraints.
+- **Status**: ✅ DONE (migration `20260724000001`)
+- **Fix**: Split `friendships_update_own` into two policies (`friendships_update_addressee_accept` + `friendships_update_block`) with WITH CHECK. BEFORE UPDATE trigger prevents identity column changes. CHECK constraint prevents self-friending. UNIQUE INDEX on LEAST/GREATEST prevents direction-agnostic duplicates.
+- **Migration**: `20260724000001_fix_friendships_force_accept.sql`
+- **Test**: `test/opt-018-friendships-force-accept.sh`
 
 ### S-DB-005 🔴 `promote_next_admin()` No Auth Check + Double Promotion Bug
-- **Status**: PENDING
-- **Fix**: Add auth.uid() check, replace RANDOM() with joined_at ASC, remove explicit calls from kick_member/leave_group, rely solely on trigger.
+- **Status**: ✅ DONE (migration `20260725000001`)
+- **Fix**: Added auth.uid() check (co_admin can only exclude self). Replaced RANDOM() with joined_at ASC (deterministic). Removed explicit calls from kick_member/leave_group — rely solely on trigger. Fixed handle_admin_deletion() with cascade-delete guard. Fixed group_members_delete_admin RLS (co_admin cannot delete group_admin). Added REVOKE/GRANT for kick_member, leave_group, promote_next_admin (S-DB-011 partial).
+- **Migration**: `20260725000001_fix_promote_next_admin.sql`
+- **Test**: `test/opt-019-group-promote-rls.sh` (42 tests, all passed)
+- **Regression**: opt-017 (16/16) + opt-018 (15/15) — all passed
 
 ### S-DB-006 🔴 `setMemberRole` Co-Admin Can Promote Self to Admin
-- **Status**: PENDING
-- **Fix**: Full role hierarchy with FOR UPDATE (TOCTOU prevention), co-admin limited to setting `member` only.
+- **Status**: ✅ DONE (migration `20260726000001`)
+- **Fix**: Full role hierarchy with FOR UPDATE (TOCTOU prevention). group_admin can set any role except self-demotion. co-admin limited to setting `member` on regular members only. Self-targeting blocked. Proper REVOKE/GRANT.
+- **Migration**: `20260726000001_fix_set_member_role_hierarchy.sql`
+- **Test**: `test/opt-020-set-member-role-rls.sh` (40 tests, all passed)
+- **Regression**: opt-017 (16/16) + opt-019 (42/42) — all passed
 
 ### S-DB-007 🔴 Anonymous User Enumeration (user_search_view)
-- **Status**: PENDING
-- **Fix**: `REVOKE ALL ON user_search_view FROM anon;`
+- **Status**: ✅ DONE (migration `20260727000001`)
+- **Fix**: `REVOKE ALL ON public.user_search_view FROM anon;` — anon no longer can query user profiles. Dart SocialService.searchUsers() always requires auth token.
+- **Migration**: `20260727000001_revoke_anon_user_search_view.sql`
+- **Test**: `test/opt-013-social-nplus1.sh` (15/15 passed, TEST 4 verifies anon rejection)
 
 ### S-DB-008 🟠 `businesses` Table Exposes PII
 - **Status**: PENDING
@@ -60,8 +72,8 @@
 - **Fix**: Replace WITH CHECK with `TO authenticated` + path ownership check.
 
 ### S-DB-011 🟡 SECURITY DEFINER Functions Executable by PUBLIC
-- **Status**: PENDING
-- **Fix**: REVOKE ALL FROM PUBLIC/anon; GRANT TO authenticated for each function.
+- **Status**: ✅ PARTIAL (S-DB-005 migration covered kick_member, leave_group, promote_next_admin, handle_admin_deletion)
+- **Fix**: REVOKE ALL FROM PUBLIC/anon; GRANT TO authenticated for each function. See also: S-DB-005 migration `20260725000001`.
 
 ### S-DB-012 🟡 Unrestricted Upload Paths (Storage Buckets)
 - **Status**: PENDING
