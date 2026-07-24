@@ -118,16 +118,26 @@
 - **Fix**: Added `foundation.kReleaseMode` guard to existing `foundation.debugPrint` override in `main.dart:156` — suppresses all `[SplashDebug]` prefixed messages in release mode. Catches all 43 debugPrint calls across `main.dart`, `app_router.dart`, `splash_screen.dart`, and `auth_provider.dart` with a single change point.
 
 ### S-APP-002 🔴 Time Obfuscation Advertised but Not Implemented
-- **Status**: PENDING
-- **Fix**: Apply at DISPLAY time (not storage): exact timestamps for owner, rounded for external viewers.
+- **Status**: ✅ DONE
+- **Fix**: Apply at DISPLAY time (not storage): exact timestamps for owner, obfuscated ±N min for external viewers.
+  - `TimeObfuscation._fnv1a32()` — FNV-1a hash replaces unstable `String.hashCode` (S-CQ-013 fix)
+  - `ride_detail_sheet.dart` — `!isOwner` gates `TimeObfuscation.obfuscate()` with ride_id seed, ±30m
+  - `feed_screen.dart` — `TimeObfuscation.obfuscate()` on feed item `createdAt` with item.id seed, ±30m
+  - Owner profile view (`isOwner: true`) retains exact timestamps
+  - Duration/aggregate calculations unaffected (use `duration_s` from DB)
 
 ### S-APP-003 🟠 No Server-Side GPS Validation for Ride Data
-- **Status**: PENDING
-- **Fix**: DB triggers for speed/distance/slope limits + Edge Function for server-authoritative recomputation.
+- **Status**: ✅ DONE (migration `20260803000001`)
+- **Fix**: Added 9 CHECK constraints on `rides` + `trail_segments` with IS NULL guard:
+  - `rides`: distance_m ≤ 600 km, duration_s ≤ 86 400 s, avg_speed_kmh ≤ 70, max_speed_kmh ≤ 120, elevation_gain_m ≤ 10 000 m, max_speed_kmh ≥ avg_speed_kmh
+  - `trail_segments`: speed_kmh [0, 120], slope_pct [-45, 45], intensity [0, 100]
+- **Migration**: `20260803000001_fix_gps_validation_limits.sql`
+- **Test**: `test/opt-023-gps-validation-limits.sh` (17 tests, all passed)
+- **Regression**: opt-001 (39/39) — all passed, flutter unit tests (222/222) — 1 pre-existing env failure unchanged
 
 ### S-APP-004 🟠 OTP Rate Limiting Is Client-Side Only
-- **Status**: PENDING
-- **Fix**: Hash email for SharedPreferences key, but primary defense is Supabase's built-in server-side OTP limits.
+- **Status**: ✅ DONE
+- **Fix**: Hash email with SHA-256 for SharedPreferences key (`_hashedEmail` getter using `sha256.convert(utf8.encode(email))`). Primary defense is Supabase's built-in server-side OTP limits (30 OTPs/hr project-wide, 60s per-user cooldown, 360 verify/hr per IP — all confirmed via official docs). `crypto` package added to `pubspec.yaml`.
 
 ### S-APP-005 🟠 Privacy Zone Radius Has No Upper Bound
 - **Status**: PENDING

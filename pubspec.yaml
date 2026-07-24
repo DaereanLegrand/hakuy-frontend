@@ -48,6 +48,7 @@ dependencies:
 
   # ── Storage & Prefs ───────────────────────────────────────
   shared_preferences: ^2.5.5
+  flutter_secure_storage: ^9.2.4
   path_provider: ^2.1.5
   file_picker: ^11.0.1
 
@@ -62,6 +63,7 @@ dependencies:
   freezed_annotation: ^2.4.4
   json_annotation: ^4.9.0
 
+  crypto: ^3.0.7
   cupertino_icons: ^1.0.8
   flutter_localizations:
     sdk: flutter

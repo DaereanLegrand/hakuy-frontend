@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -55,10 +57,12 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
   Timer? _cooldownTimer;
   bool _hasPressedResend = false;
 
+  String get _hashedEmail => sha256.convert(utf8.encode(widget.email)).toString();
+
   String get _prefAttemptsKey =>
-      '${_prefAttemptsPrefix}${widget.email}';
+      '${_prefAttemptsPrefix}$_hashedEmail';
   String get _prefBlockedKey =>
-      '${_prefBlockedPrefix}${widget.email}';
+      '${_prefBlockedPrefix}$_hashedEmail';
 
   bool get _isBlocked =>
       _blockedUntilEpochMs != null &&
