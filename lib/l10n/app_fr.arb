@@ -1506,5 +1506,29 @@
   "fatalErrorServerDown": "Serveur indisponible.\nVeuillez réessayer plus tard.",
   "@fatalErrorServerDown": {
     "description": "Fatal error shown when the server (Supabase) cannot be reached"
+  },
+
+  "friendRequestMutualTitle": "Demande d''ami trouvée !",
+  "@friendRequestMutualTitle": {
+    "description": "Dialog title when mutual friend request is detected"
+  },
+  "friendRequestMutualMsg": "{name} t''a d\u00e9j\u00e0 envoy\u00e9 une demande. Vous \u00eates maintenant amis !",
+  "@friendRequestMutualMsg": {
+    "description": "Dialog message when mutual friend request auto-accepts — {name} is the other user's name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "friendRequestSent": "Demande d''ami envoy\u00e9e !",
+  "@friendRequestSent": {
+    "description": "Snackbar when friend request is sent successfully"
+  },
+  "friendRequestError": "Impossible d''envoyer la demande d''ami",
+  "@friendRequestError": {
+    "description": "Error message when friend request fails"
+  },
+  "mutualRequestAccept": "Accepter",
+  "@mutualRequestAccept": {
+    "description": "Accept mutual friend request button"
   }
 }

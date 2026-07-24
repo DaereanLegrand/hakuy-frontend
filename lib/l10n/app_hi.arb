@@ -1751,5 +1751,29 @@
   "fatalErrorServerDown": "सर्वर उपलब्ध नहीं है।\nकृपया बाद में पुनः प्रयास करें।",
   "@fatalErrorServerDown": {
     "description": "Fatal error shown when the server (Supabase) cannot be reached"
+  },
+
+  "friendRequestMutualTitle": "मित्र अनुरोध मिल गया!",
+  "@friendRequestMutualTitle": {
+    "description": "Dialog title when mutual friend request is detected"
+  },
+  "friendRequestMutualMsg": "{name} ने पहले ही आपको मित्र अनुरोध भेज दिया था। अब आप मित्र हैं!",
+  "@friendRequestMutualMsg": {
+    "description": "Dialog message when mutual friend request auto-accepts — {name} is the other user's name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "friendRequestSent": "मित्र अनुरोध भेज दिया गया!",
+  "@friendRequestSent": {
+    "description": "Snackbar when friend request is sent successfully"
+  },
+  "friendRequestError": "मित्र अनुरोध भेज नहीं सका",
+  "@friendRequestError": {
+    "description": "Error message when friend request fails"
+  },
+  "mutualRequestAccept": "स्वीकार करें",
+  "@mutualRequestAccept": {
+    "description": "Accept mutual friend request button"
   }
 }

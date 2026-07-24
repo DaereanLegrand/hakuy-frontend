@@ -1096,4 +1096,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get fatalErrorServerDown =>
       'الخادم غير متاح.\nيرجى المحاولة مرة أخرى لاحقًا.';
+
+  @override
+  String get friendRequestMutualTitle => 'تم تطابق طلب الصداقة!';
+
+  @override
+  String friendRequestMutualMsg(String name) {
+    return '$name أرسل لك طلب صداقة بالفعل. أنتم الآن أصدقاء!';
+  }
+
+  @override
+  String get friendRequestSent => 'تم إرسال طلب الصداقة!';
+
+  @override
+  String get friendRequestError => 'تعذر إرسال طلب الصداقة';
+
+  @override
+  String get mutualRequestAccept => 'قبول';
 }

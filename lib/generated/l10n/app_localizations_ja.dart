@@ -1090,4 +1090,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get fatalErrorServerDown => 'サーバーに接続できません。\n後でもう一度お試しください。';
+
+  @override
+  String get friendRequestMutualTitle => 'フレンドリクエストが一致しました！';
+
+  @override
+  String friendRequestMutualMsg(String name) {
+    return '$nameさんから既にリクエストが届いていました。フレンドになりました！';
+  }
+
+  @override
+  String get friendRequestSent => 'フレンドリクエストを送信しました！';
+
+  @override
+  String get friendRequestError => 'フレンドリクエストを送信できませんでした';
+
+  @override
+  String get mutualRequestAccept => '承認';
 }

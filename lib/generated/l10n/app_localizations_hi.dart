@@ -1105,4 +1105,21 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get fatalErrorServerDown =>
       'सर्वर उपलब्ध नहीं है।\nकृपया बाद में पुनः प्रयास करें।';
+
+  @override
+  String get friendRequestMutualTitle => 'मित्र अनुरोध मिल गया!';
+
+  @override
+  String friendRequestMutualMsg(String name) {
+    return '$name ने पहले ही आपको मित्र अनुरोध भेज दिया था। अब आप मित्र हैं!';
+  }
+
+  @override
+  String get friendRequestSent => 'मित्र अनुरोध भेज दिया गया!';
+
+  @override
+  String get friendRequestError => 'मित्र अनुरोध भेज नहीं सका';
+
+  @override
+  String get mutualRequestAccept => 'स्वीकार करें';
 }

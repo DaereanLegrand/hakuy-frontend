@@ -114,14 +114,12 @@ class SocialService {
       u.friendshipStatus == FriendshipStatus.blocked &&
       u.friendshipRequesterId != uid;
 
-  Future<void> sendFriendRequest(String userId) async {
-    final existingId = await getFriendshipIdForUser(userId);
-    if (existingId != null) return;
-    await SupabaseConfig.client.from(SupabaseSchema.friendships).insert({
-      SupabaseSchema.colRequesterId: uid,
-      SupabaseSchema.colAddresseeId: userId,
-      SupabaseSchema.colFriendshipStatus: 'pending',
-    });
+  // [S-SOC-002] Atomic send_friend_request RPC — single call replaces check-then-insert TOCTOU.
+  // Returns one of: 'sent', 'accepted', 'already_friends', 'blocked', 'pending_exists', 'self'.
+  // 'accepted' means a mutual request was detected and auto-accepted.
+  Future<String> sendFriendRequest(String userId) async {
+    final result = await SupabaseConfig.client.rpc('send_friend_request', params: {'p_target_id': userId});
+    return result as String;
   }
 
   Future<void> acceptFriendRequest(String friendshipId) async {

@@ -1751,5 +1751,29 @@
   "fatalErrorServerDown": "الخادم غير متاح.\nيرجى المحاولة مرة أخرى لاحقًا.",
   "@fatalErrorServerDown": {
     "description": "Fatal error shown when the server (Supabase) cannot be reached"
+  },
+
+  "friendRequestMutualTitle": "تم تطابق طلب الصداقة!",
+  "@friendRequestMutualTitle": {
+    "description": "Dialog title when mutual friend request is detected"
+  },
+  "friendRequestMutualMsg": "{name} أرسل لك طلب صداقة بالفعل. أنتم الآن أصدقاء!",
+  "@friendRequestMutualMsg": {
+    "description": "Dialog message when mutual friend request auto-accepts — {name} is the other user's name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "friendRequestSent": "تم إرسال طلب الصداقة!",
+  "@friendRequestSent": {
+    "description": "Snackbar when friend request is sent successfully"
+  },
+  "friendRequestError": "تعذر إرسال طلب الصداقة",
+  "@friendRequestError": {
+    "description": "Error message when friend request fails"
+  },
+  "mutualRequestAccept": "قبول",
+  "@mutualRequestAccept": {
+    "description": "Accept mutual friend request button"
   }
 }

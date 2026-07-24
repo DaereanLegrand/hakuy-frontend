@@ -1113,4 +1113,22 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get fatalErrorServerDown =>
       'Server nicht erreichbar.\nBitte versuchen Sie es später erneut.';
+
+  @override
+  String get friendRequestMutualTitle => 'Freundschaftsanfrage gefunden!';
+
+  @override
+  String friendRequestMutualMsg(String name) {
+    return '$name hat dir bereits eine Anfrage gesendet. Ihr seid jetzt Freunde!';
+  }
+
+  @override
+  String get friendRequestSent => 'Freundschaftsanfrage gesendet!';
+
+  @override
+  String get friendRequestError =>
+      'Freundschaftsanfrage konnte nicht gesendet werden';
+
+  @override
+  String get mutualRequestAccept => 'Akzeptieren';
 }

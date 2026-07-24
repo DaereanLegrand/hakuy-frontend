@@ -1751,5 +1751,29 @@
   "fatalErrorServerDown": "服务器无法连接。\n请稍后再试。",
   "@fatalErrorServerDown": {
     "description": "Fatal error shown when the server (Supabase) cannot be reached"
+  },
+
+  "friendRequestMutualTitle": "好友请求匹配成功！",
+  "@friendRequestMutualTitle": {
+    "description": "Dialog title when mutual friend request is detected"
+  },
+  "friendRequestMutualMsg": "{name}已经向你发送了好友请求。你们现在是好友了！",
+  "@friendRequestMutualMsg": {
+    "description": "Dialog message when mutual friend request auto-accepts — {name} is the other user's name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "friendRequestSent": "好友请求已发送！",
+  "@friendRequestSent": {
+    "description": "Snackbar when friend request is sent successfully"
+  },
+  "friendRequestError": "无法发送好友请求",
+  "@friendRequestError": {
+    "description": "Error message when friend request fails"
+  },
+  "mutualRequestAccept": "接受",
+  "@mutualRequestAccept": {
+    "description": "Accept mutual friend request button"
   }
 }

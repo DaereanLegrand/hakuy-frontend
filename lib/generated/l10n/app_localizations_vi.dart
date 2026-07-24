@@ -1107,4 +1107,21 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get fatalErrorServerDown =>
       'Máy chủ không khả dụng.\nVui lòng thử lại sau.';
+
+  @override
+  String get friendRequestMutualTitle => 'Yêu cầu kết bạn trùng khớp!';
+
+  @override
+  String friendRequestMutualMsg(String name) {
+    return '$name đã gửi lời mời kết bạn cho bạn. Các bạn hiện là bạn bè!';
+  }
+
+  @override
+  String get friendRequestSent => 'Yêu cầu kết bạn đã được gửi!';
+
+  @override
+  String get friendRequestError => 'Không thể gửi yêu cầu kết bạn';
+
+  @override
+  String get mutualRequestAccept => 'Chấp nhận';
 }

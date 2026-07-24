@@ -1751,5 +1751,29 @@
   "fatalErrorServerDown": "เซิร์ฟเวอร์ไม่พร้อมใช้งาน\nกรุณาลองอีกครั้งในภายหลัง",
   "@fatalErrorServerDown": {
     "description": "Fatal error shown when the server (Supabase) cannot be reached"
+  },
+
+  "friendRequestMutualTitle": "คำขอเป็นเพื่อนตรงกัน!",
+  "@friendRequestMutualTitle": {
+    "description": "Dialog title when mutual friend request is detected"
+  },
+  "friendRequestMutualMsg": "{name} ส่งคำขอเป็นเพื่อนถึงคุณแล้ว ตอนนี้คุณเป็นเพื่อนกันแล้ว!",
+  "@friendRequestMutualMsg": {
+    "description": "Dialog message when mutual friend request auto-accepts — {name} is the other user's name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "friendRequestSent": "ส่งคำขอเป็นเพื่อนแล้ว!",
+  "@friendRequestSent": {
+    "description": "Snackbar when friend request is sent successfully"
+  },
+  "friendRequestError": "ไม่สามารถส่งคำขอเป็นเพื่อนได้",
+  "@friendRequestError": {
+    "description": "Error message when friend request fails"
+  },
+  "mutualRequestAccept": "ยอมรับ",
+  "@mutualRequestAccept": {
+    "description": "Accept mutual friend request button"
   }
 }

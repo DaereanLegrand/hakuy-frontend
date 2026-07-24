@@ -1108,4 +1108,21 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get fatalErrorServerDown =>
       'Сервер недоступен.\nПожалуйста, попробуйте позже.';
+
+  @override
+  String get friendRequestMutualTitle => 'Запрос в друзья совпал!';
+
+  @override
+  String friendRequestMutualMsg(String name) {
+    return '$name уже отправил(а) тебе заявку. Теперь вы друзья!';
+  }
+
+  @override
+  String get friendRequestSent => 'Запрос в друзья отправлен!';
+
+  @override
+  String get friendRequestError => 'Не удалось отправить запрос в друзья';
+
+  @override
+  String get mutualRequestAccept => 'Принять';
 }

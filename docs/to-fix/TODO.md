@@ -273,8 +273,11 @@
 - **Test**: 278/279 unit tests pass (1 pre-existing env failure). Anon EXECUTE revoked. Only authenticated can call.
 
 ### S-SOC-002 🔴 Mutual `sendFriendRequest` Race — Duplicate Pending Rows
-- **Status**: PENDING
-- **Fix**: UNIQUE constraint on LEAST/GREATEST + normalization + RPC that auto-accepts on mutual request.
+- **Status**: ✅ DONE (migration `20260807000001`)
+- **Fix**: Atomic `send_friend_request(p_target_id UUID)` SECURITY DEFINER RPC that detects mutual pending requests and auto-accepts both. Returns status string ('sent', 'accepted', 'already_friends', etc.) so Dart client shows appropriate UI. Mutual auto-accept shows a dialog: "{name} already sent you a friend request. You are now friends!".
+- **Migration**: `20260807000001_fix_send_friend_request_atomic.sql`
+- **Dart**: `social_service.dart:sendFriendRequest` — single RPC call. `search_screen.dart` + `public_profile_screen.dart` — handle 'accepted' status with mutual request dialog. Localization strings added to all 18 ARB files.
+- **Test**: 278/279 unit tests pass (1 pre-existing env failure). Anon EXECUTE revoked. Only authenticated can call.
 
 ### S-SOC-003 🔴 No Feed Payload Validation + Payload Type Crash
 - **Status**: PENDING

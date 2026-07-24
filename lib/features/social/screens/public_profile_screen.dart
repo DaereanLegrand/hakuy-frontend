@@ -131,7 +131,23 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
     if (_status == null) {
       return GestureDetector(
         onTap: () async {
-          await ref.read(friendsGroupsProvider.notifier).sendFriendRequest(widget.userId);
+          final result = await ref.read(friendsGroupsProvider.notifier).sendFriendRequest(widget.userId);
+          if (result == 'accepted' && mounted) {
+            final name = _profile?.displayName ?? _profile?.id ?? '';
+            await showDialog(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: Text(l10n.friendRequestMutualTitle),
+                content: Text(l10n.friendRequestMutualMsg(name)),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(l10n.mutualRequestAccept),
+                  ),
+                ],
+              ),
+            );
+          }
           _load();
         },
         child: Container(

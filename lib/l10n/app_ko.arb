@@ -1751,5 +1751,29 @@
   "fatalErrorServerDown": "서버를 사용할 수 없습니다.\n나중에 다시 시도해 주세요.",
   "@fatalErrorServerDown": {
     "description": "Fatal error shown when the server (Supabase) cannot be reached"
+  },
+
+  "friendRequestMutualTitle": "친구 요청이 일치했어요!",
+  "@friendRequestMutualTitle": {
+    "description": "Dialog title when mutual friend request is detected"
+  },
+  "friendRequestMutualMsg": "{name}님이 이미 친구 요청을 보냈어요. 이제 친구가 되었어요!",
+  "@friendRequestMutualMsg": {
+    "description": "Dialog message when mutual friend request auto-accepts — {name} is the other user's name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "friendRequestSent": "친구 요청을 보냈어요!",
+  "@friendRequestSent": {
+    "description": "Snackbar when friend request is sent successfully"
+  },
+  "friendRequestError": "친구 요청을 보낼 수 없었어요",
+  "@friendRequestError": {
+    "description": "Error message when friend request fails"
+  },
+  "mutualRequestAccept": "수락",
+  "@mutualRequestAccept": {
+    "description": "Accept mutual friend request button"
   }
 }

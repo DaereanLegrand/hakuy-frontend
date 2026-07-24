@@ -1088,4 +1088,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fatalErrorServerDown => '服务器无法连接。\n请稍后再试。';
+
+  @override
+  String get friendRequestMutualTitle => '好友请求匹配成功！';
+
+  @override
+  String friendRequestMutualMsg(String name) {
+    return '$name已经向你发送了好友请求。你们现在是好友了！';
+  }
+
+  @override
+  String get friendRequestSent => '好友请求已发送！';
+
+  @override
+  String get friendRequestError => '无法发送好友请求';
+
+  @override
+  String get mutualRequestAccept => '接受';
 }

@@ -2175,6 +2175,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Servidor no disponible.\nIntenta de nuevo más tarde.'**
   String get fatalErrorServerDown;
+
+  /// Dialog title when mutual friend request is detected
+  ///
+  /// In es, this message translates to:
+  /// **'¡Solicitud de amistad coincidida!'**
+  String get friendRequestMutualTitle;
+
+  /// Dialog message when mutual friend request auto-accepts — {name} is the other user's name
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ya te envió una solicitud. ¡Ahora son amigos!'**
+  String friendRequestMutualMsg(String name);
+
+  /// Snackbar when friend request is sent successfully
+  ///
+  /// In es, this message translates to:
+  /// **'¡Solicitud de amistad enviada!'**
+  String get friendRequestSent;
+
+  /// Error message when friend request fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo enviar la solicitud de amistad'**
+  String get friendRequestError;
+
+  /// Accept mutual friend request button
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar'**
+  String get mutualRequestAccept;
 }
 
 class _AppLocalizationsDelegate

@@ -1105,4 +1105,21 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get fatalErrorServerDown =>
       'Servern är inte tillgänglig.\nFörsök igen senare.';
+
+  @override
+  String get friendRequestMutualTitle => 'Vänförfrågan matchade!';
+
+  @override
+  String friendRequestMutualMsg(String name) {
+    return '$name har redan skickat en vänförfrågan till dig. Ni är nu vänner!';
+  }
+
+  @override
+  String get friendRequestSent => 'Vänförfrågan skickad!';
+
+  @override
+  String get friendRequestError => 'Kunde inte skicka vänförfrågan';
+
+  @override
+  String get mutualRequestAccept => 'Acceptera';
 }

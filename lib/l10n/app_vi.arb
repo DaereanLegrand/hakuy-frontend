@@ -1751,5 +1751,29 @@
   "fatalErrorServerDown": "Máy chủ không khả dụng.\nVui lòng thử lại sau.",
   "@fatalErrorServerDown": {
     "description": "Fatal error shown when the server (Supabase) cannot be reached"
+  },
+
+  "friendRequestMutualTitle": "Yêu cầu kết bạn trùng khớp!",
+  "@friendRequestMutualTitle": {
+    "description": "Dialog title when mutual friend request is detected"
+  },
+  "friendRequestMutualMsg": "{name} đã gửi lời mời kết bạn cho bạn. Các bạn hiện là bạn bè!",
+  "@friendRequestMutualMsg": {
+    "description": "Dialog message when mutual friend request auto-accepts — {name} is the other user's name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "friendRequestSent": "Yêu cầu kết bạn đã được gửi!",
+  "@friendRequestSent": {
+    "description": "Snackbar when friend request is sent successfully"
+  },
+  "friendRequestError": "Không thể gửi yêu cầu kết bạn",
+  "@friendRequestError": {
+    "description": "Error message when friend request fails"
+  },
+  "mutualRequestAccept": "Chấp nhận",
+  "@mutualRequestAccept": {
+    "description": "Accept mutual friend request button"
   }
 }

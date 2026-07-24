@@ -1091,4 +1091,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fatalErrorServerDown => '서버를 사용할 수 없습니다.\n나중에 다시 시도해 주세요.';
+
+  @override
+  String get friendRequestMutualTitle => '친구 요청이 일치했어요!';
+
+  @override
+  String friendRequestMutualMsg(String name) {
+    return '$name님이 이미 친구 요청을 보냈어요. 이제 친구가 되었어요!';
+  }
+
+  @override
+  String get friendRequestSent => '친구 요청을 보냈어요!';
+
+  @override
+  String get friendRequestError => '친구 요청을 보낼 수 없었어요';
+
+  @override
+  String get mutualRequestAccept => '수락';
 }

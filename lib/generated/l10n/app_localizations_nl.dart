@@ -1108,4 +1108,21 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get fatalErrorServerDown =>
       'Server niet beschikbaar.\nProbeer het later opnieuw.';
+
+  @override
+  String get friendRequestMutualTitle => 'Vriendschapsverzoek gematcht!';
+
+  @override
+  String friendRequestMutualMsg(String name) {
+    return '$name heeft je al een vriendschapsverzoek gestuurd. Jullie zijn nu vrienden!';
+  }
+
+  @override
+  String get friendRequestSent => 'Vriendschapsverzoek verzonden!';
+
+  @override
+  String get friendRequestError => 'Kon vriendschapsverzoek niet verzenden';
+
+  @override
+  String get mutualRequestAccept => 'Accepteren';
 }

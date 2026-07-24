@@ -1104,4 +1104,21 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get fatalErrorServerDown =>
       'เซิร์ฟเวอร์ไม่พร้อมใช้งาน\nกรุณาลองอีกครั้งในภายหลัง';
+
+  @override
+  String get friendRequestMutualTitle => 'คำขอเป็นเพื่อนตรงกัน!';
+
+  @override
+  String friendRequestMutualMsg(String name) {
+    return '$name ส่งคำขอเป็นเพื่อนถึงคุณแล้ว ตอนนี้คุณเป็นเพื่อนกันแล้ว!';
+  }
+
+  @override
+  String get friendRequestSent => 'ส่งคำขอเป็นเพื่อนแล้ว!';
+
+  @override
+  String get friendRequestError => 'ไม่สามารถส่งคำขอเป็นเพื่อนได้';
+
+  @override
+  String get mutualRequestAccept => 'ยอมรับ';
 }

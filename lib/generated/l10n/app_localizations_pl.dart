@@ -1109,4 +1109,21 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get fatalErrorServerDown =>
       'Serwer niedostępny.\nSpróbuj ponownie później.';
+
+  @override
+  String get friendRequestMutualTitle => 'Zapytanie o znajomość dopasowane!';
+
+  @override
+  String friendRequestMutualMsg(String name) {
+    return '$name już wysłał Ci zaproszenie do znajomych. Teraz jesteście znajomymi!';
+  }
+
+  @override
+  String get friendRequestSent => 'Zaproszenie do znajomych wysłane!';
+
+  @override
+  String get friendRequestError => 'Nie można wysłać zaproszenia do znajomych';
+
+  @override
+  String get mutualRequestAccept => 'Akceptuj';
 }

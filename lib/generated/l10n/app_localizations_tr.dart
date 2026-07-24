@@ -1105,4 +1105,21 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get fatalErrorServerDown =>
       'Sunucu kullanılamıyor.\nLütfen daha sonra tekrar deneyin.';
+
+  @override
+  String get friendRequestMutualTitle => 'Arkadaşlık isteği eşleşti!';
+
+  @override
+  String friendRequestMutualMsg(String name) {
+    return '$name sana zaten bir arkadaşlık isteği göndermiş. Artık arkadaşsınız!';
+  }
+
+  @override
+  String get friendRequestSent => 'Arkadaşlık isteği gönderildi!';
+
+  @override
+  String get friendRequestError => 'Arkadaşlık isteği gönderilemedi';
+
+  @override
+  String get mutualRequestAccept => 'Kabul et';
 }

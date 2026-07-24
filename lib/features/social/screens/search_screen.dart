@@ -204,8 +204,25 @@ class _SearchResultTile extends StatelessWidget {
         label: l10n.addFriend,
         color: accent,
         onTap: () async {
-          await service.sendFriendRequest(user.id);
-          onAction(FriendshipStatus.pending);
+          final result = await service.sendFriendRequest(user.id);
+          if (result == 'accepted' && context.mounted) {
+            await showDialog(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: Text(l10n.friendRequestMutualTitle),
+                content: Text(l10n.friendRequestMutualMsg(user.username)),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(l10n.mutualRequestAccept),
+                  ),
+                ],
+              ),
+            );
+            onAction(FriendshipStatus.accepted);
+          } else {
+            onAction(FriendshipStatus.pending);
+          }
         },
       );
     }

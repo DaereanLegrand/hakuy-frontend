@@ -104,10 +104,13 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
     ref.invalidateSelf();
   }
 
-  Future<void> sendFriendRequest(String userId) async {
+  // [S-SOC-002] Returns status string from the atomic send_friend_request RPC.
+  // Caller screens check for 'accepted' to show the mutual request dialog.
+  Future<String> sendFriendRequest(String userId) async {
     _log.info('sendFriendRequest: userId=$userId');
-    await _service.sendFriendRequest(userId);
+    final result = await _service.sendFriendRequest(userId);
     ref.invalidateSelf();
+    return result;
   }
 
   Future<void> acceptFriendRequest(String friendshipId) async {
