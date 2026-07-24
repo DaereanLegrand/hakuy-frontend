@@ -16,6 +16,7 @@ import 'package:juega/shared/services/tracking_secure_store.dart';
 import 'package:juega/shared/utils/elevation_accumulator.dart';
 import 'package:juega/shared/utils/image_processor.dart';
 import 'package:juega/shared/utils/input_sanitizer.dart';
+import 'package:juega/shared/utils/line_simplifier.dart';
 import 'package:juega/shared/utils/upload_validator.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -714,36 +715,36 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _log.info('Stopped, lastRide=${state.asData?.value?.lastRide != null ? "present" : "null"}');
   }
 
-  // [TRACK-012] _insertAllSegments — batch inserts trail_segments in groups of 20 with WKT point encoding and expires_at.
+  // [TRACK-012] _insertAllSegments — single bulk insert of simplified trail_segments with WKT point encoding and expires_at.
+  // [S-TRK-012] Applies Douglas-Peucker line simplification (3m tolerance) before
+  // insertion to reduce storage and bandwidth. Single bulk insert replaces the old
+  // 20-row batch loop — PostgREST handles arrays of any size efficiently.
   Future<void> _insertAllSegments(String rideId, List<TrackPoint> points) async {
     if (points.isEmpty) return;
+
+    final simplified = LineSimplifier.simplify(points, AppConstants.trailSimplifyEpsilonMeters);
     final expiresAt = DateTime.now().add(Duration(days: AppConstants.trailExpiryDays));
-    const batchSize = 20;
+    final rows = simplified.asMap().entries.map((e) {
+      final p = e.value;
+      return {
+        'ride_id': rideId,
+        'segment_index': e.key,
+        'point': 'POINT(${p.longitude} ${p.latitude})',
+        'speed_kmh': p.speedKmh,
+        'slope_pct': p.slopePct,
+        'intensity': p.intensity,
+        'recorded_at': p.timestamp.toIso8601String(),
+        'expires_at': expiresAt.toIso8601String(),
+      };
+    }).toList();
 
-    for (int i = 0; i < points.length; i += batchSize) {
-      final batch = points.skip(i).take(batchSize);
-      final rows = batch.toList().asMap().entries.map((e) {
-        final p = e.value;
-        return {
-          'ride_id': rideId,
-          'segment_index': i + e.key,
-          'point': 'POINT(${p.longitude} ${p.latitude})',
-          'speed_kmh': p.speedKmh,
-          'slope_pct': p.slopePct,
-          'intensity': p.intensity,
-          'recorded_at': p.timestamp.toIso8601String(),
-          'expires_at': expiresAt.toIso8601String(),
-        };
-      }).toList();
-
-      try {
-        await SupabaseConfig.client.from(SupabaseSchema.trailSegments).insert(rows);
-      } catch (e) {
-        _log.error('Segment batch insert error: $e');
-        throw e; // rethrow so caller knows save failed
-      }
+    try {
+      await SupabaseConfig.client.from(SupabaseSchema.trailSegments).insert(rows);
+      _log.info('Inserted ${simplified.length} segments (simplified from ${points.length}) for ride $rideId');
+    } catch (e) {
+      _log.error('Segment insert error: $e');
+      rethrow;
     }
-    _log.info('Inserted ${points.length} segments for ride $rideId');
   }
 
   // [TRACK-013] makeRidePublic — inserts ride (is_public=true), uploads photos, inserts trail_segments, inserts social_feed ride_complete event, with rollback on failure.
@@ -1000,8 +1001,15 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _log.info('Uploaded ${photos.length} photos for ride $rideId');
   }
 
-  // [TRACK-017] _cleanupRide — rollback helper that deletes the ride row and removes uploaded photos on publish/save failure.
+  // [TRACK-017] _cleanupRide — rollback helper that deletes the ride row, trail segments, and removes uploaded photos on publish/save failure.
+  // [S-TRK-012] Explicit trail_segments deletion closes the orphan window: the
+  // ride DELETE cascades via ON DELETE CASCADE, but between a successful bulk
+  // insert and a downstream failure (e.g. social_feed insert), orphan segments
+  // would exist until cleanup. This kills them proactively.
   Future<void> _cleanupRide(String rideId, List<String> photoPaths) async {
+    try {
+      await SupabaseConfig.client.from(SupabaseSchema.trailSegments).delete().eq(SupabaseSchema.colRideId, rideId);
+    } catch (_) {}
     try {
       await SupabaseConfig.client.from(SupabaseSchema.rides).delete().eq(SupabaseSchema.colId, rideId);
     } catch (_) {}

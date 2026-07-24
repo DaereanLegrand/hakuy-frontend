@@ -108,6 +108,16 @@ class AppConstants {
   /// platform thread paint, preventing ~6 dropped frames per 100-point drain.
   static const int iosNativeChunkSize = 15;
 
+  // [S-TRK-012] Trail simplification (Douglas-Peucker)
+  /// Tolerance (meters) for Douglas-Peucker line simplification.
+  /// Points closer than this to the line between their neighbors are discarded.
+  /// 3m is the sweet spot for cycling GPS data (1Hz):
+  ///   - Eliminates ~80% of points on straight roads
+  ///   - Preserves all significant corners and switchbacks
+  ///   - Maximum position error < 3m — invisible at map zoom ≤ 18
+  /// Strava uses ~5m for their global heatmap tiles.
+  static const double trailSimplifyEpsilonMeters = 3.0;
+
   // [CONST-010] Teams (V1.5 future)
   static const int maxTeamMembers = 16;
   static const int totalNations = 4;
