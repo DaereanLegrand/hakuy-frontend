@@ -266,8 +266,11 @@
 ## Social Features
 
 ### S-SOC-001 🔴 TOCTOU in `blockUser`
-- **Status**: PENDING
-- **Fix**: Atomic RPC: DELETE existing friendships + INSERT blocked in single function.
+- **Status**: ✅ DONE (migration `20260806000001`)
+- **Fix**: Atomic `block_user(p_target_id UUID)` SECURITY DEFINER RPC — single transaction deletes existing friendship in either direction then inserts blocked row. Replaces 3-round-trip Dart code (SELECT→DELETE→INSERT) with one `rpc('block_user')` call.
+- **Migration**: `20260806000001_fix_block_user_atomic.sql`
+- **Dart**: `social_service.dart:blockUser` — replaced with single `SupabaseConfig.client.rpc('block_user', params: {'p_target_id': userId})`
+- **Test**: 278/279 unit tests pass (1 pre-existing env failure). Anon EXECUTE revoked. Only authenticated can call.
 
 ### S-SOC-002 🔴 Mutual `sendFriendRequest` Race — Duplicate Pending Rows
 - **Status**: PENDING

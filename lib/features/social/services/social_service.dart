@@ -135,16 +135,10 @@ class SocialService {
     await SupabaseConfig.client.from(SupabaseSchema.friendships).delete().eq(SupabaseSchema.colId, friendshipId);
   }
 
+  // [S-SOC-001] Atomic block_user RPC — single call replaces SELECT→DELETE→INSERT
+  // to eliminate the TOCTOU race condition.
   Future<void> blockUser(String userId) async {
-    final existingId = await getFriendshipIdForUser(userId);
-    if (existingId != null) {
-      await SupabaseConfig.client.from(SupabaseSchema.friendships).delete().eq(SupabaseSchema.colId, existingId);
-    }
-    await SupabaseConfig.client.from(SupabaseSchema.friendships).insert({
-      SupabaseSchema.colRequesterId: uid,
-      SupabaseSchema.colAddresseeId: userId,
-      SupabaseSchema.colFriendshipStatus: 'blocked',
-    });
+    await SupabaseConfig.client.rpc('block_user', params: {'p_target_id': userId});
   }
 
   Future<void> unblockUser(String userId) async {
