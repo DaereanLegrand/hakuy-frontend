@@ -140,8 +140,8 @@
 - **Fix**: Hash email with SHA-256 for SharedPreferences key (`_hashedEmail` getter using `sha256.convert(utf8.encode(email))`). Primary defense is Supabase's built-in server-side OTP limits (30 OTPs/hr project-wide, 60s per-user cooldown, 360 verify/hr per IP — all confirmed via official docs). `crypto` package added to `pubspec.yaml`.
 
 ### S-APP-005 🟠 Privacy Zone Radius Has No Upper Bound
-- **Status**: PENDING
-- **Fix**: Client-side clamp to 5000m + DB CHECK constraint (already exists from `20260721000001`).
+- **Status**: ✅ DONE
+- **Fix**: Client-side clamp to 5000m in `privacy_zones_screen.dart` (dialog input) + `privacy_zone_provider.dart` (provider insert). DB CHECK constraint (`radius_m > 0 AND radius_m <= 5000.0`) from migration `20260721000001`. `AppConstants.maxPrivacyZoneRadiusMeters = 5000.0` constant defined and used as single source of truth.
 
 ### S-APP-006 🟠 User Input Stored Without Sanitization
 - **Status**: PENDING

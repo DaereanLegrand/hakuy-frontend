@@ -10,6 +10,7 @@ import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/models/privacy_zone.dart';
 import '../../../shared/widgets/juega_alert_dialog.dart';
@@ -134,9 +135,13 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
         ? l10n.defaultZoneName
         : nameController.text.trim();
 
+    // [SEC-001] Clamp radius to max — client-side defense. Server-side
+    // CHECK constraint provides the authoritative enforcement.
+    final clampedRadius = radiusM.clamp(1.0, AppConstants.maxPrivacyZoneRadiusMeters);
+
     final success = await ref
         .read(privacyZoneProvider.notifier)
-        .addZone(name: name, latitude: pos.latitude, longitude: pos.longitude, radiusM: radiusM);
+        .addZone(name: name, latitude: pos.latitude, longitude: pos.longitude, radiusM: clampedRadius);
 
     if (mounted) {
       _showSnack(success ? l10n.zoneCreated : l10n.zoneCreateError);

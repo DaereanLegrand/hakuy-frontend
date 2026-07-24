@@ -78,6 +78,12 @@ class AppConstants {
   /// Default time obfuscation window in minutes
   static const int defaultTimeObfuscationMinutes = 30;
 
+  /// Maximum radius (meters) for user-defined privacy zones.
+  /// Industry standard: 1000m-2000m for fog-of-war zones.
+  /// 5000m is extremely generous — beyond this the public trails
+  /// feature is rendered useless and spatial query performance degrades.
+  static const double maxPrivacyZoneRadiusMeters = 5000.0;
+
   // [CONST-010] Teams (V1.5 future)
   static const int maxTeamMembers = 16;
   static const int totalNations = 4;

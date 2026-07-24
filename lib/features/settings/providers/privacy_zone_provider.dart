@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/supabase_schema.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/privacy_zone.dart'; // [PRIV-001]
 import '../../../shared/services/supabase_config.dart';
 import '../../../shared/utils/geography_parser.dart';
+import '../../../shared/utils/input_sanitizer.dart';
 
 final _log = AppLogger('PrivacyZones');
 
@@ -55,12 +57,17 @@ class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
     final user = SupabaseConfig.currentUser;
     if (user == null) return false;
 
+    // [SEC-001] Server-enforced clamp — client-side can be bypassed.
+    // The authoritative enforcement is the DB CHECK constraint.
+    final safeRadius = radiusM.clamp(1.0, AppConstants.maxPrivacyZoneRadiusMeters);
+    final safeName = InputSanitizer.sanitize(name, maxLength: 100);
+
     try {
       await SupabaseConfig.client.from(SupabaseSchema.privacyZones).insert({
         'user_id': user.id,
-        'name': name,
+        'name': safeName,
         'location': 'POINT($longitude $latitude)',
-        'radius_m': radiusM,
+        'radius_m': safeRadius,
         'is_active': true,
       });
 
