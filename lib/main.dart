@@ -1,6 +1,8 @@
 import 'dart:io' show Platform, exit;
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show debugPrint;
+
 import 'package:flutter/foundation.dart' as foundation;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -147,10 +149,12 @@ Future<void> main() async {
 
   final crashLog = AppLogger('Crash');
 
-  // Suppress "Cancelled" tile noise from flutter's internal debugPrint calls
+  // Suppress PII-leaking SplashDebug logs in release mode and
+  // "Cancelled" tile noise in all modes
   // (ImageStreamCompleter, FlutterError.dumpErrorToConsole — these bypass FlutterError.onError)
   final originalDebugPrint = foundation.debugPrint;
   foundation.debugPrint = (String? message, {int? wrapWidth}) {
+    if (foundation.kReleaseMode && message != null && message.startsWith('[SplashDebug]')) return;
     if (message != null && message.contains('Cancelled')) return;
     originalDebugPrint(message, wrapWidth: wrapWidth);
   };
@@ -201,32 +205,38 @@ Future<void> main() async {
     statusBarIconBrightness: Brightness.dark,
   ));
 
+  debugPrint('[SplashDebug] Main Supabase URL: ${SupabaseConfig.supabaseUrl}');
+  debugPrint('[SplashDebug] Main isLocal: ${SupabaseConfig.isLocal}');
+  debugPrint('[SplashDebug] Main effectiveUrl: ${SupabaseConfig.effectiveUrl}');
+
   try {
     await SupabaseConfig.initialize();
+    debugPrint('[SplashDebug] Main Supabase initialized OK');
   } catch (e, st) {
     crashLog.error('Supabase init failed: $e\n$st');
+    debugPrint('[SplashDebug] Main Supabase init FAILED: $e\n$st');
     _showFatalError();
     return;
   }
 
-  // Wait for session recovery to complete before rendering the app.
-  // Without this, setInitialSession() briefly makes the user appear
-  // authenticated, but then recoverSession() runs async and may clear
-  // the session if the stored refresh token is invalid (e.g. local
-  // Supabase was reset, invalidating all DB sessions). This causes a
-  // flash of authenticated UI + failed API calls before the redirect
-  // to login.
+  debugPrint('[SplashDebug] Main currentUser after init: ${SupabaseConfig.currentUser?.id}');
+
   try {
     if (SupabaseConfig.currentUser != null) {
+      debugPrint('[SplashDebug] Main waiting for session recovery...');
       await Supabase.instance.client.auth.onAuthStateChange
           .where((event) => event.event != AuthChangeEvent.initialSession)
           .first
-          .timeout(const Duration(seconds: 2));
+          .timeout(const Duration(seconds: 5));
+      debugPrint('[SplashDebug] Main session recovery event received');
+    } else {
+      debugPrint('[SplashDebug] Main no currentUser, skipping session recovery');
     }
-  } catch (_) {
-    // Supabase not initialized, recovery timed out, or no event fired.
-    // The auth provider will use the current session state as-is.
+  } catch (e) {
+    debugPrint('[SplashDebug] Main session recovery wait done: $e');
   }
+
+  debugPrint('[SplashDebug] Main currentUser after recovery: ${SupabaseConfig.currentUser?.id}');
 
   await FlutterBackgroundService().configure(
     androidConfiguration: AndroidConfiguration(

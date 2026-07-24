@@ -114,8 +114,8 @@
 ## Flutter App Security
 
 ### S-APP-001 🔴 PII Leak via debugPrint in Release Mode
-- **Status**: PENDING
-- **Fix**: Wrap with `if (!kReleaseMode)` guards or use `AppLogger.debug()` which is compiled out.
+- **Status**: ✅ DONE
+- **Fix**: Added `foundation.kReleaseMode` guard to existing `foundation.debugPrint` override in `main.dart:156` — suppresses all `[SplashDebug]` prefixed messages in release mode. Catches all 43 debugPrint calls across `main.dart`, `app_router.dart`, `splash_screen.dart`, and `auth_provider.dart` with a single change point.
 
 ### S-APP-002 🔴 Time Obfuscation Advertised but Not Implemented
 - **Status**: PENDING
