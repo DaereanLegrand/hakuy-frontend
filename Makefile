@@ -271,7 +271,12 @@ supabase-reset:
 # ── Tests ──────────────────────────────────────────────────────────────────
 
 test-unit:
-	flutter test test/
+	@if [ ! -f supabase/.env.local ]; then \
+		echo "❌  supabase/.env.local not found. Run 'supabase start' and copy the anon key."; \
+		exit 1; \
+	fi
+	@set -a; . ./supabase/.env.local; set +a; \
+	flutter test test/ $(DART_DEFINES)
 
 test-backend:
 	@for f in test/opt-*.sh; do \
