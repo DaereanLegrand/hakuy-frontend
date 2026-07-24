@@ -403,26 +403,39 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   }
 
   // [TRACK-028] _processNativePositions — polls the native iOS location buffer and delegates each point to _processRawPosition.
-  void _processNativePositions() {
+  // [S-TRK-011] Processes in chunks of [AppConstants.iosNativeChunkSize] with
+  // `await Future.delayed(Duration.zero)` between chunks to yield to the UI thread.
+  // This prevents frame drops when draining large accumulated buffers (100+ points).
+  Future<void> _processNativePositions() async {
     if (_processingNativePositions) return;
     _processingNativePositions = true;
-    IosLocationService.getPositions()
-        .timeout(const Duration(seconds: 5))
-        .then((positions) {
+    try {
+      final positions = await IosLocationService.getPositions()
+          .timeout(const Duration(seconds: 5));
       if (state.asData?.value?.status != TrackingStatus.active) return;
-      for (final p in positions) {
-        _log.debug('Raw GPS (native): lat=${p.lat.toStringAsFixed(6)} lng=${p.lng.toStringAsFixed(6)} '
-            'speed=${(p.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${p.accuracy}m');
-        // [S-TRK-006] iOS altitude is CoreLocation's fused GPS+baro — calibrate against it.
-        _calibrateBaroFromGps(p.altitude);
-        _processRawPosition(p.lat, p.lng, p.speed, p.accuracy,
-            DateTime.fromMillisecondsSinceEpoch(p.timestampMs));
+
+      final chunkSize = AppConstants.iosNativeChunkSize;
+      for (int i = 0; i < positions.length; i += chunkSize) {
+        final end = (i + chunkSize).clamp(0, positions.length);
+        for (int j = i; j < end; j++) {
+          final p = positions[j];
+          _log.debug('Raw GPS (native): lat=${p.lat.toStringAsFixed(6)} lng=${p.lng.toStringAsFixed(6)} '
+              'speed=${(p.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${p.accuracy}m');
+          // [S-TRK-006] iOS altitude is CoreLocation's fused GPS+baro — calibrate against it.
+          _calibrateBaroFromGps(p.altitude);
+          _processRawPosition(p.lat, p.lng, p.speed, p.accuracy,
+              DateTime.fromMillisecondsSinceEpoch(p.timestampMs));
+        }
+        // Yield to UI thread between chunks — skip on last chunk (no yield needed)
+        if (end < positions.length) {
+          await Future<void>.delayed(Duration.zero);
+        }
       }
-    }).catchError((e) {
+    } catch (e) {
       _log.warn('Native position processing error: $e');
-    }).whenComplete(() {
+    } finally {
       _processingNativePositions = false;
-    });
+    }
   }
 
   // [OPT-012] _emitState — snapshots _pointBuffer into state.points. Called periodically (5s timer), on threshold (50 points), on pause, and on stop.

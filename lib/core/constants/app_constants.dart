@@ -78,11 +78,35 @@ class AppConstants {
   /// Default time obfuscation window in minutes
   static const int defaultTimeObfuscationMinutes = 30;
 
+  // [S-TRK-007] Elevation gain smoothing
+  /// Moving average window size for barometric altitude smoothing.
+  /// 5 samples at 1Hz = 5-second rolling average, effectively
+  /// attenuating frequencies above 0.1 Hz while preserving real climbs.
+  static const int altitudeSmoothingWindow = 5;
+
+  /// Hysteresis deadband (meters) for elevation gain accumulation.
+  /// Sub-threshold altitude changes are treated as sensor noise and
+  /// do not contribute to total gain. Industry standard: Strava uses ~2m.
+  static const double altitudeHysteresisMeters = 2.0;
+
+  /// Maximum climb rate (m/s) for elevation gain validation.
+  /// Changes exceeding this rate are treated as sensor pressure spikes
+  /// (e.g. entering a tunnel, weather front) and rejected.
+  /// Realistic max: elite cyclists on steep climbs ~3 m/s, buffer at 5 m/s.
+  static const double maxClimbRateMs = 5.0;
+
   /// Maximum radius (meters) for user-defined privacy zones.
   /// Industry standard: 1000m-2000m for fog-of-war zones.
   /// 5000m is extremely generous — beyond this the public trails
   /// feature is rendered useless and spatial query performance degrades.
   static const double maxPrivacyZoneRadiusMeters = 5000.0;
+
+  // [S-TRK-011] iOS native position chunking
+  /// Number of positions to process per microtask yield.
+  /// At ~1ms per position, 15 points = ~15ms chunk = well within 16ms frame budget.
+  /// Yielding between chunks via `await Future.delayed(Duration.zero)` lets the
+  /// platform thread paint, preventing ~6 dropped frames per 100-point drain.
+  static const int iosNativeChunkSize = 15;
 
   // [CONST-010] Teams (V1.5 future)
   static const int maxTeamMembers = 16;
