@@ -54,6 +54,7 @@ dependencies:
 
   # ── Utils ─────────────────────────────────────────────────
   http: ^1.4.0
+  retry: ^3.1.2
   synchronized: ^3.3.0
   intl: ^0.20.2
   url_launcher: ^6.3.2

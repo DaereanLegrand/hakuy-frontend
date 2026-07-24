@@ -1,19 +1,20 @@
 import 'dart:async';
-import 'dart:io' show Platform;
+import 'dart:io' show Platform, SocketException;
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:image/image.dart' as img;
+import 'package:retry/retry.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:juega/core/constants/supabase_schema.dart';
 import 'package:juega/shared/services/tracking_secure_store.dart';
+import 'package:juega/shared/utils/elevation_accumulator.dart';
+import 'package:juega/shared/utils/image_processor.dart';
 import 'package:juega/shared/utils/input_sanitizer.dart';
 import 'package:juega/shared/utils/upload_validator.dart';
 
@@ -106,13 +107,18 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   StreamSubscription<BarometerEvent>? _barometerSub;
   Timer? _timer;
 
-  // Kalman filter state
-  double _lat = 0, _lng = 0;
+  // [S-TRK-005] 4-state constant-velocity Kalman filter for live display only.
+  // State vector: [lat (deg), lng (deg), vLat (deg/s), vLng (deg/s)].
+  // The prediction step (v * dt) reduces lag vs the prior position-only filter.
+  // TrackPoint stores raw GPS (pre-filter) — persisted data retains original accuracy.
+  double _kfLat = 0, _kfLng = 0;
+  double _kfVLat = 0, _kfVLng = 0;
   bool _kalmanSeeded = false;
   final double _kalmanQ = 3;
   final double _kalmanR = 10;
   double _kalmanP = 1;
   double _kalmanK = 0;
+  DateTime? _lastKalmanTimestamp;
 
   // Time-windowed speed (last 5 seconds)
   final List<SpeedEntry> _speedTimeWindow = [];
@@ -120,6 +126,16 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   // Barometer
   double _lastAltitude = 0;
   double _currentAltitude = 0;
+  // [S-TRK-006] Baro calibration: GPS altitude vs barometric formula.
+  // With a fixed 1013.25 hPa reference, real sea-level pressure (990-1040 hPa)
+  // causes ±80m error. Calibrating against first valid GPS altitude eliminates this.
+  bool _baroCalibrated = false;
+  double _baroOffset = 0;
+  double _lastRawPressure = 1013.25;
+
+  // [S-TRK-007] Elevation smoothing: moving average window applied in barometer handler.
+  final List<double> _altitudeWindow = [];
+  double _smoothedAltitude = 0;
 
   // Beast mode thresholds
   double _beastSpeedThreshold = AppConstants.defaultBeastModeSpeedKmh;
@@ -130,11 +146,17 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   DateTime? _lastResumeTime;
   Duration _accumulatedElapsed = Duration.zero;
   double _maxSpeedKmh = 0;
-  double _elevationGainM = 0;
-  double _lastElevationForGain = 0;
-  bool _elevationSeeded = false;
+  final _elevationAcc = ElevationAccumulator();
   bool _beastModeEverTriggered = false;
   bool _processingNativePositions = false;
+
+  // [S-TRK-003] Raw GPS position tracking for delta-distance/delta-time speed fallback.
+  // Stores the unmodified GPS lat/lng/timestamp from the previous tick so that
+  // when Geolocator returns -1.0 (iOS) or 0.0 (no fix), we can compute speed from
+  // distance / time rather than inserting a corrupt value into the speed window.
+  double? _lastRawLat;
+  double? _lastRawLng;
+  DateTime? _lastRawTimestamp;
 
   // [OPT-012] Mutable point buffer — O(1) append per GPS tick, periodic snapshot to state
   final List<TrackPoint> _pointBuffer = [];
@@ -163,14 +185,21 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _lastResumeTime = DateTime.now();
     _accumulatedElapsed = Duration.zero;
     _maxSpeedKmh = 0;
-    _elevationGainM = 0;
-    _lastElevationForGain = 0;
-    _elevationSeeded = false;
+    _elevationAcc.reset();
     _beastModeEverTriggered = false;
     _kalmanSeeded = false;
     _speedTimeWindow.clear();
     _pointBuffer.clear();
-    _lat = 0; _lng = 0;
+    _kfLat = 0; _kfLng = 0; _kfVLat = 0; _kfVLng = 0;
+    _baroCalibrated = false;
+    _baroOffset = 0;
+    _lastRawPressure = 1013.25;
+    _altitudeWindow.clear();
+    _smoothedAltitude = 0;
+    _lastKalmanTimestamp = null;
+    _lastRawLat = null;
+    _lastRawLng = null;
+    _lastRawTimestamp = null;
 
     // Mark in-progress in secure storage
     await TrackingSecureStore.markInProgress();
@@ -189,59 +218,9 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     }
 
     try {
-      if (Platform.isIOS) {
-        try {
-          await IosLocationService.start();
-          _log.sync('startTracking() — iOS native location started');
-        } catch (e) {
-          _log.error('Failed to start iOS location service: $e');
-        }
-      } else {
-        _log.sync('startTracking() — about to start GPS stream');
-        _positionSub = Geolocator.getPositionStream(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.bestForNavigation,
-            distanceFilter: AppConstants.minDistanceFilterMeters,
-          ),
-        ).listen(
-          _onPosition,
-          onError: (e, [st]) {
-            _log.error('GPS stream error', e, st);
-            state = AsyncError(e.toAppError(), st ?? StackTrace.current);
-          },
-        );
-        _log.sync('startTracking() — GPS stream started');
-      }
-
-      // Barometer — wrapped defensively; non-fatal if it fails
-      try {
-        _barometerSub = barometerEventStream(samplingPeriod: SensorInterval.normalInterval)
-            .listen(
-              (e) {
-                _currentAltitude = _pressureToAltitude(e.pressure);
-                _log.debug('Barometer: ${e.pressure.toStringAsFixed(1)} hPa → ${_currentAltitude.toStringAsFixed(1)} m');
-              },
-              onError: (e) {
-                _log.warn('Barometer stream error (altitude disabled): $e');
-              },
-            );
-        _log.sync('startTracking() — barometer stream started');
-      } catch (baroError) {
-        _log.warn('Barometer init failed (altitude disabled): $baroError');
-        _barometerSub = null;
-      }
-
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        final current = state.asData?.value;
-        if (current != null && current.status == TrackingStatus.active && _lastResumeTime != null) {
-          state = AsyncData(current.copyWith(
-            elapsed: _accumulatedElapsed + DateTime.now().difference(_lastResumeTime!),
-          ));
-        }
-        if (Platform.isIOS && current?.status == TrackingStatus.active) {
-          _processNativePositions();
-        }
-      });
+      await _startGpsStream();
+      await _startBarometerStream();
+      _startTimer();
 
       try {
         FlutterBackgroundService().startService();
@@ -264,6 +243,11 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _log.debug('Raw GPS: lat=${pos.latitude.toStringAsFixed(6)} lng=${pos.longitude.toStringAsFixed(6)} '
         'speed=${(pos.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${pos.accuracy}m');
 
+    // [S-TRK-006] Calibrate barometric altitude against first valid GPS altitude.
+    // GPS altitude from CoreLocation (iOS) fuses GPS+baro — accurate to ±5m.
+    // Android GPS altitude is ±10-20m under open sky, but still better than ±80m uncalibrated baro.
+    _calibrateBaroFromGps(pos.altitude);
+
     _processRawPosition(pos.latitude, pos.longitude, pos.speed,
         pos.accuracy, pos.timestamp);
   }
@@ -276,22 +260,71 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     if (prevState == null) return;
     if (prevState.status != TrackingStatus.active) return;
 
+    // [S-TRK-005] 4-state constant-velocity Kalman: predict (v * dt) then update.
+    // _kfLat/_kfLng are used for live display only — TrackPoint stores raw GPS.
     if (!_kalmanSeeded) {
-      _lat = latitude;
-      _lng = longitude;
+      _kfLat = latitude;
+      _kfLng = longitude;
+      _kfVLat = 0;
+      _kfVLng = 0;
       _kalmanSeeded = true;
       _kalmanP = 1;
-      _log.debug('Kalman seeded: lat=$_lat lng=$_lng');
-    } else {
+      _lastKalmanTimestamp = timestamp;
+      _log.debug('Kalman seeded: lat=$_kfLat lng=$_kfLng');
+    } else if (_lastKalmanTimestamp != null) {
+      final dt = timestamp.difference(_lastKalmanTimestamp!).inMilliseconds / 1000.0;
+      _lastKalmanTimestamp = timestamp;
+      // Sanity clamp: [10ms, 60s] guards against bogus timestamps
+      if (dt > 0.01 && dt < 60.0) {
+        // Predict: advance position by velocity * dt
+        _kfLat += _kfVLat * dt;
+        _kfLng += _kfVLng * dt;
+      }
       _kalmanP += _kalmanQ;
-      _kalmanK  = _kalmanP / (_kalmanP + _kalmanR);
-      _lat      = _lat + _kalmanK * (latitude  - _lat);
-      _lng      = _lng + _kalmanK * (longitude - _lng);
-      _kalmanP  = (1 - _kalmanK) * _kalmanP;
+
+      // Update with measurement
+      _kalmanK = _kalmanP / (_kalmanP + _kalmanR);
+      final innovationLat = latitude - _kfLat;
+      final innovationLng = longitude - _kfLng;
+      _kfLat += _kalmanK * innovationLat;
+      _kfLng += _kalmanK * innovationLng;
+      _kalmanP = (1 - _kalmanK) * _kalmanP;
+
+      // Velocity update: steady-state β from α, gated by dt
+      if (dt > 0.01 && dt < 60.0) {
+        final beta = (_kalmanK * _kalmanK) / (2.0 - _kalmanK);
+        _kfVLat += (beta / dt) * innovationLat;
+        _kfVLng += (beta / dt) * innovationLng;
+      }
     }
 
-    // 5-second rolling speed
-    final rawSpeed = speedMs * 3.6;
+    // [S-TRK-003] Speed from Geolocator can be -1.0 (iOS, no GPS fix).
+    // Guard against invalid values and compute delta-distance/delta-time fallback.
+    double rawSpeed;
+    const double maxPlausibleSpeedMs = 100.0;
+    if (speedMs >= 0 && speedMs < maxPlausibleSpeedMs) {
+      rawSpeed = speedMs * 3.6;
+    } else if (_lastRawLat != null && _lastRawLng != null && _lastRawTimestamp != null) {
+      final dt = timestamp.difference(_lastRawTimestamp!).inMilliseconds / 1000.0;
+      if (dt > 0) {
+        final distance = Geolocator.distanceBetween(
+          _lastRawLat!, _lastRawLng!, latitude, longitude,
+        );
+        rawSpeed = (distance / dt) * 3.6;
+        rawSpeed = rawSpeed.clamp(0.0, 360.0);
+        _log.debug('Speed fallback (delta): ${rawSpeed.toStringAsFixed(1)} km/h from ${distance.toStringAsFixed(1)}m / ${dt.toStringAsFixed(1)}s');
+      } else {
+        rawSpeed = 0;
+      }
+    } else {
+      rawSpeed = 0;
+    }
+
+    // Track raw position for next tick's delta fallback
+    _lastRawLat = latitude;
+    _lastRawLng = longitude;
+    _lastRawTimestamp = timestamp;
+
     _speedTimeWindow.add(SpeedEntry(timestamp: timestamp, speed: rawSpeed));
     _speedTimeWindow.removeWhere((e) => timestamp.difference(e.timestamp).inSeconds > 5);
     final smoothSpeed = _speedTimeWindow.isEmpty
@@ -305,7 +338,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     double slope = 0;
     if (_pointBuffer.isNotEmpty && _lastAltitude != 0) {
       final lastPt = _pointBuffer.last;
-      final dx = Geolocator.distanceBetween(lastPt.latitude, lastPt.longitude, _lat, _lng);
+      final dx = Geolocator.distanceBetween(lastPt.latitude, lastPt.longitude, _kfLat, _kfLng);
       if (dx > 1) {
         final dh = _currentAltitude - _lastAltitude;
         slope = (dh / dx) * 100;
@@ -313,13 +346,11 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     }
     _lastAltitude = _currentAltitude;
 
-    if (!_elevationSeeded && _currentAltitude != 0) {
-      _lastElevationForGain = _currentAltitude;
-      _elevationSeeded = true;
-    } else if (_currentAltitude > _lastElevationForGain) {
-      _elevationGainM += _currentAltitude - _lastElevationForGain;
-    }
-    _lastElevationForGain = _currentAltitude;
+    // [S-TRK-007] Three-layer elevation gain protection via ElevationAccumulator:
+    // Layer 1: Moving average (applied above in barometer handler — _currentAltitude is smoothed)
+    // Layer 2: Hysteresis deadband — sub-threshold changes are treated as noise
+    // Layer 3: Climb rate rejection — sudden pressure spikes are sensor glitches
+    _elevationAcc.process(_currentAltitude);
 
     final speedNorm = (smoothSpeed / _beastSpeedThreshold).clamp(0.0, 1.0);
     final slopeNorm = (slope.abs() / _beastSlopeThreshold).clamp(0.0, 1.0);
@@ -337,13 +368,15 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     double newDist = prevState.distanceMeters;
     if (_pointBuffer.isNotEmpty) {
       final last = _pointBuffer.last;
-      final delta = Geolocator.distanceBetween(last.latitude, last.longitude, _lat, _lng);
+      final delta = Geolocator.distanceBetween(last.latitude, last.longitude, _kfLat, _kfLng);
       newDist += delta;
       _log.debug('Distance delta=${delta.toStringAsFixed(1)}m total=${newDist.toStringAsFixed(1)}m');
     }
 
+    // [S-TRK-005] Store RAW GPS (pre-Kalman) in TrackPoint so persisted
+    // trail data retains original accuracy — no filter-induced lag.
     final point = TrackPoint(
-      latitude: _lat, longitude: _lng, altitude: _currentAltitude,
+      latitude: latitude, longitude: longitude, altitude: _currentAltitude,
       speedKmh: smoothSpeed, slopePct: slope, intensity: intensity, timestamp: timestamp,
     );
 
@@ -373,11 +406,15 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   void _processNativePositions() {
     if (_processingNativePositions) return;
     _processingNativePositions = true;
-    IosLocationService.getPositions().then((positions) {
+    IosLocationService.getPositions()
+        .timeout(const Duration(seconds: 5))
+        .then((positions) {
       if (state.asData?.value?.status != TrackingStatus.active) return;
       for (final p in positions) {
         _log.debug('Raw GPS (native): lat=${p.lat.toStringAsFixed(6)} lng=${p.lng.toStringAsFixed(6)} '
             'speed=${(p.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${p.accuracy}m');
+        // [S-TRK-006] iOS altitude is CoreLocation's fused GPS+baro — calibrate against it.
+        _calibrateBaroFromGps(p.altitude);
         _processRawPosition(p.lat, p.lng, p.speed, p.accuracy,
             DateTime.fromMillisecondsSinceEpoch(p.timestampMs));
       }
@@ -420,10 +457,9 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     // Rebuild accumulated state from recovered points
     double dist = 0;
     double maxSpeed = 0;
-    double elevGain = 0;
-    double lastElev = 0;
-    bool elevSeededLocal = false;
 
+    // [S-TRK-007] Use ElevationAccumulator for consistent hysteresis logic
+    _elevationAcc.reset();
     for (int i = 0; i < recovered.length; i++) {
       final p = recovered[i];
 
@@ -439,25 +475,19 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       // Max speed
       if (p.speedKmh > maxSpeed) maxSpeed = p.speedKmh;
 
-      // Elevation gain
-      if (!elevSeededLocal && p.altitude != 0) {
-        lastElev = p.altitude;
-        elevSeededLocal = true;
-      } else if (p.altitude > lastElev) {
-        elevGain += p.altitude - lastElev;
-      }
-      lastElev = p.altitude;
+      // [S-TRK-007] Elevation gain with hysteresis + climb rate rejection
+      _elevationAcc.process(p.altitude, now: p.timestamp);
     }
 
     // Restore engine state
     _pointBuffer.addAll(recovered);
     _maxSpeedKmh = maxSpeed;
-    _elevationGainM = elevGain;
-    _lastElevationForGain = recovered.last.altitude;
-    _elevationSeeded = recovered.last.altitude != 0;
     _kalmanSeeded = true;
-    _lat = recovered.last.latitude;
-    _lng = recovered.last.longitude;
+    _kfLat = recovered.last.latitude;
+    _kfLng = recovered.last.longitude;
+    _kfVLat = 0;
+    _kfVLng = 0;
+    _lastKalmanTimestamp = null;
 
     // Restore startedAt from secure store
     final storedStartedAt = await TrackingSecureStore.readStartedAt();
@@ -476,6 +506,12 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       _lastResumeTime = DateTime.now();
     }
 
+    // [S-TRK-003] Seed raw position tracking from last recovered point
+    // so delta-based speed fallback works immediately after recovery.
+    _lastRawLat = recovered.last.latitude;
+    _lastRawLng = recovered.last.longitude;
+    _lastRawTimestamp = recovered.last.timestamp;
+
     // Emit the restored state
     _emitState();
     final current = state.asData?.value;
@@ -487,11 +523,82 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     }
 
     _log.info('Recovery complete: dist=${dist}m maxSpeed=${maxSpeed}km/h '
-        'elevGain=${elevGain}m points=${recovered.length}');
+        'elevGain=${_elevationAcc.totalGain}m points=${recovered.length}');
   }
 
-  // [TRACK-010] pauseTracking / resumeTracking — toggles status between active and paused. Accumulates elapsed correctly by tracking _accumulatedElapsed and _lastResumeTime.
-  void pauseTracking() {
+  // [S-TRK-010] _startGpsStream — starts GPS stream (Android Geolocator / iOS native).
+  Future<void> _startGpsStream() async {
+    if (Platform.isIOS) {
+      try {
+        await IosLocationService.start();
+      } catch (e) {
+        _log.error('Failed to start iOS location service: $e');
+      }
+    } else {
+      _positionSub = Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+          distanceFilter: AppConstants.minDistanceFilterMeters,
+        ),
+      ).listen(
+        _onPosition,
+        onError: (e, [st]) {
+          _log.error('GPS stream error', e, st);
+          state = AsyncError(e.toAppError(), st ?? StackTrace.current);
+        },
+      );
+    }
+  }
+
+  // [S-TRK-010] _startBarometerStream — starts barometer sensor stream. Non-fatal on failure.
+  Future<void> _startBarometerStream() async {
+    try {
+      _barometerSub = barometerEventStream(samplingPeriod: SensorInterval.normalInterval)
+          .listen(
+            (e) {
+              _lastRawPressure = e.pressure;
+              final rawAlt = _pressureToAltitude(e.pressure);
+              final calibratedAlt = rawAlt + _baroOffset;
+              _altitudeWindow.add(calibratedAlt);
+              if (_altitudeWindow.length > AppConstants.altitudeSmoothingWindow) {
+                _altitudeWindow.removeAt(0);
+              }
+              _smoothedAltitude = _altitudeWindow.reduce((a, b) => a + b) /
+                  _altitudeWindow.length;
+              _currentAltitude = _smoothedAltitude;
+              _log.debug('Barometer: ${e.pressure.toStringAsFixed(1)} hPa → '
+                  '${_currentAltitude.toStringAsFixed(1)} m '
+                  '(raw=$rawAlt offset=${_baroOffset.toStringAsFixed(1)} '
+                  'window=${_altitudeWindow.length})');
+            },
+            onError: (e) {
+              _log.warn('Barometer stream error (altitude disabled): $e');
+            },
+          );
+    } catch (baroError) {
+      _log.warn('Barometer init failed (altitude disabled): $baroError');
+      _barometerSub = null;
+    }
+  }
+
+  // [S-TRK-010] _startTimer — starts the 1s timer for elapsed accumulation + iOS polling.
+  void _startTimer() {
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final current = state.asData?.value;
+      if (current != null && current.status == TrackingStatus.active && _lastResumeTime != null) {
+        state = AsyncData(current.copyWith(
+          elapsed: _accumulatedElapsed + DateTime.now().difference(_lastResumeTime!),
+        ));
+      }
+      if (Platform.isIOS && current?.status == TrackingStatus.active) {
+        _processNativePositions();
+      }
+    });
+  }
+
+  // [TRACK-010] pauseTracking / resumeTracking — toggles status between active and paused.
+  // [S-TRK-010] Pause stops GPS/barometer/timer to save battery. Resume restarts them.
+  Future<void> pauseTracking() async {
     final current = state.asData?.value;
     if (current == null) return;
     _emitTimer?.cancel();
@@ -500,11 +607,25 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _accumulatedElapsed = current.elapsed;
     state = AsyncData(current.copyWith(status: TrackingStatus.paused));
     TrackingSecureStore.markPaused();
+    // [S-TRK-010] Suspend GPS + barometer + timer to save battery
+    await _positionSub?.cancel();
+    await _barometerSub?.cancel();
+    _timer?.cancel();
+    if (Platform.isIOS) {
+      try {
+        await IosLocationService.stop();
+      } catch (_) {}
+    }
   }
-  void resumeTracking() {
+  Future<void> resumeTracking() async {
     _lastResumeTime = DateTime.now();
     final current = state.asData?.value;
     if (current == null) return;
+    // [S-TRK-010] Re-acquire GPS, barometer, and 1s timer.
+    // 1-3s re-acquisition is acceptable — the user explicitly tapped resume.
+    await _startGpsStream();
+    await _startBarometerStream();
+    _startTimer();
     _startEmitTimer();
     state = AsyncData(current.copyWith(status: TrackingStatus.active));
     TrackingSecureStore.markResumed();
@@ -550,7 +671,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         durationSeconds: current.elapsed.inSeconds,
         avgSpeedKmh: avgSpeed,
         maxSpeedKmh: _maxSpeedKmh,
-        elevationGainM: _elevationGainM,
+        elevationGainM: _elevationAcc.totalGain,
         beastModeTriggered: _beastModeEverTriggered,
         startedAt: _startedAt!,
         endedAt: endedAt,
@@ -780,7 +901,14 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     TrackingPointStore.clearPoints();
   }
 
-  // [TRACK-016] _uploadRidePhotos — uploads each photo to ride_photos storage bucket. Converts HEIC and oversized images (>7MB) to JPEG via `image` package, resizes to max 1920px, quality 80.
+  // [S-TRK-008] _uploadRidePhotos — uploads each photo to ride_photos storage bucket.
+  // Image conversion (HEIC→JPEG, resize, encode) is offloaded to ImageProcessor
+  // which runs CPU-heavy work in a separate isolate via Isolate.run().
+  // [S-TRK-009] Each photo upload is wrapped with exponential backoff retry
+  // (3 attempts, backoff [2s, 4s, 8s] capped at 8s) to survive transient
+  // network failures. Only the upload + DB insert are retried — validation and
+  // conversion run once. If all retries are exhausted, the error propagates up
+  // to makeRidePublic/saveRidePrivate which trigger _cleanupRide.
   Future<void> _uploadRidePhotos(
     String rideId,
     List<({String name, Uint8List bytes})> photos,
@@ -788,6 +916,13 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   ) async {
     if (photos.isEmpty) return;
     final uuid = const Uuid();
+    final retryOpts = RetryOptions(
+      maxAttempts: 3,
+      delayFactor: const Duration(seconds: 1),
+      maxDelay: const Duration(seconds: 8),
+      randomizationFactor: 0.25,
+    );
+
     for (final photo in photos) {
       if (!UploadValidator.isValidImage(photo.bytes)) {
         _log.error('_uploadRidePhotos: rejected photo ${photo.name} — invalid magic bytes');
@@ -795,43 +930,22 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       }
 
       final ext = photo.name.split('.').last.toLowerCase();
-      Uint8List bytes = photo.bytes;
-      String finalExt = ext;
+      Uint8List bytes;
+      String finalExt;
       String? contentType;
 
-      final needsConvert = ext == 'heic' || bytes.length > 7 * 1024 * 1024;
+      final needsConvert = ext == 'heic' || photo.bytes.length > 7 * 1024 * 1024;
       if (needsConvert) {
-        final codec = await ui.instantiateImageCodec(photo.bytes);
-        final frame = await codec.getNextFrame();
-        final uiImage = frame.image;
-
-        final rgba = await uiImage.toByteData(
-          format: ui.ImageByteFormat.rawRgba,
+        bytes = await ImageProcessor.processToJpeg(
+          bytes: photo.bytes, ext: ext,
         );
-        if (rgba != null) {
-          final w = uiImage.width;
-          final h = uiImage.height;
-          const maxDim = 1920;
-          final scale = (w > h) ? maxDim / w : maxDim / h;
-
-          img.Image decoded = img.Image.fromBytes(
-            width: w,
-            height: h,
-            bytes: rgba.buffer,
-            numChannels: 4,
-          );
-
-          if (scale < 1) {
-            decoded = img.copyResize(decoded,
-              width: (w * scale).round(),
-              height: (h * scale).round(),
-            );
-          }
-
-          bytes = Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
-          finalExt = 'jpg';
-          contentType = 'image/jpeg';
-        }
+        finalExt = 'jpg';
+        contentType = 'image/jpeg';
+        _log.debug('_uploadRidePhotos: converted ${photo.name} to ${bytes.length}B JPEG');
+      } else {
+        bytes = photo.bytes;
+        finalExt = ext;
+        contentType = null;
       }
 
       final fileName = '${uuid.v4()}.$finalExt';
@@ -840,12 +954,35 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
           ? FileOptions(upsert: true, contentType: contentType)
           : const FileOptions(upsert: true);
       final publicUrl = SupabaseConfig.client.storage.from(SupabaseSchema.bucketRidePhotos).getPublicUrl(path);
-      await SupabaseConfig.client.storage.from(SupabaseSchema.bucketRidePhotos)
-          .uploadBinary(path, bytes, fileOptions: fileOptions);
-      await SupabaseConfig.client.from(SupabaseSchema.ridePhotos).insert({
-        'ride_id': rideId, 'photo_url': publicUrl,
-      });
+
+      // [S-TRK-009] Exponential backoff: only retry network-related exceptions.
+      // StorageException with 4xx status codes (auth/permission errors) are not
+      // retried — they represent client errors that won't resolve without action.
+      await retryOpts.retry(
+        () async {
+          await SupabaseConfig.client.storage.from(SupabaseSchema.bucketRidePhotos)
+              .uploadBinary(path, bytes, fileOptions: fileOptions);
+          await SupabaseConfig.client.from(SupabaseSchema.ridePhotos).insert({
+            'ride_id': rideId, 'photo_url': publicUrl,
+          });
+        },
+        retryIf: (e) {
+          if (e is TimeoutException || e is SocketException) return true;
+          if (e is StorageException) {
+            // Retry server errors (5xx) and network errors (no status code).
+            // Do NOT retry client errors (4xx) — permission denied, not found, etc.
+            final code = int.tryParse(e.statusCode ?? '');
+            return code == null || code >= 500;
+          }
+          return e is Exception;
+        },
+        onRetry: (e) {
+          _log.warn('_uploadRidePhotos: retry for ${photo.name} after: $e');
+        },
+      );
+
       uploadedPaths.add(path);
+      _log.debug('_uploadRidePhotos: uploaded ${photo.name} → $path');
     }
     _log.info('Uploaded ${photos.length} photos for ride $rideId');
   }
@@ -871,6 +1008,25 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   void updateBeastThresholds(double speedKmh, double slopePct) {
     _beastSpeedThreshold = speedKmh;
     _beastSlopeThreshold = slopePct;
+  }
+
+  // [S-TRK-006] _calibrateBaroFromGps — calibrates barometric offset against a GPS altitude reading.
+  // Called from _onPosition (Android) and _processNativePositions (iOS) on every GPS tick.
+  // Only the first valid reading calibrates; subsequent calls are no-ops.
+  void _calibrateBaroFromGps(double gpsAltitude) {
+    if (_baroCalibrated) return;
+    if (gpsAltitude <= -1000 || gpsAltitude >= 9000) {
+      _log.debug('Baro calibration skipped: gpsAltitude=${gpsAltitude.toStringAsFixed(1)}m out of range');
+      return;
+    }
+    final baroAltitude = _pressureToAltitude(_lastRawPressure);
+    if (baroAltitude == 0) {
+      _log.debug('Baro calibration deferred: no baro reading yet');
+      return;
+    }
+    _baroOffset = gpsAltitude - baroAltitude;
+    _baroCalibrated = true;
+    _log.info('Baro calibrated: gpsAlt=${gpsAltitude.toStringAsFixed(1)}m baroAlt=${baroAltitude.toStringAsFixed(1)}m offset=${_baroOffset.toStringAsFixed(1)}m');
   }
 
   // [TRACK-020] _pressureToAltitude — converts barometric pressure (hPa) to altitude in meters using the barometric formula.

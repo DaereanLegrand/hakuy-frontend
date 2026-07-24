@@ -1,8 +1,9 @@
+import 'dart:async';
+import 'dart:io' show SocketException;
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image/image.dart' as img;
+import 'package:retry/retry.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/supabase_schema.dart';
@@ -13,6 +14,7 @@ import '../../../shared/models/profile.dart';
 import '../../../shared/models/ride_item.dart';
 import '../../../shared/models/ride_stats.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../../../shared/utils/image_processor.dart';
 import '../../../shared/utils/input_sanitizer.dart';
 import '../../../shared/utils/upload_validator.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -256,49 +258,41 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
 
       if (needsConvert) {
         _log.info('uploadAvatar: converting image ext=$ext size=${bytes.length}B');
-        final codec = await ui.instantiateImageCodec(bytes);
-        final frame = await codec.getNextFrame();
-        final uiImage = frame.image;
-
-        final rgba = await uiImage.toByteData(
-          format: ui.ImageByteFormat.rawRgba,
+        processedBytes = await ImageProcessor.processToJpeg(
+          bytes: bytes, ext: ext,
         );
-        if (rgba != null) {
-          final w = uiImage.width;
-          final h = uiImage.height;
-          const double maxW = 1920;
-          const double maxH = 1080;
-          double scale = 1.0;
-          if (w > maxW) scale = maxW / w;
-          if (h * scale > maxH) scale = maxH / h;
-
-          img.Image decoded = img.Image.fromBytes(
-            width: w,
-            height: h,
-            bytes: rgba.buffer,
-            numChannels: 4,
-          );
-
-          if (scale < 1) {
-            decoded = img.copyResize(decoded,
-              width: (w * scale).round(),
-              height: (h * scale).round(),
-            );
-            _log.info('uploadAvatar: resized ${w}x$h → ${decoded.width}x${decoded.height}');
-          }
-
-          processedBytes = Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
-          _log.info('uploadAvatar: encoded to ${processedBytes.length}B JPEG');
-        }
+        _log.info('uploadAvatar: encoded to ${processedBytes.length}B JPEG');
       }
 
       final path = '${user.id}/avatar.jpg';
-      await SupabaseConfig.client.storage
-          .from(SupabaseSchema.bucketAvatars)
-          .uploadBinary(path, processedBytes, fileOptions: const FileOptions(
-            upsert: true,
-            contentType: 'image/jpeg',
-          ));
+
+      // [S-TRK-009] Exponential backoff retry for transient network failures
+      await RetryOptions(
+        maxAttempts: 3,
+        delayFactor: const Duration(seconds: 1),
+        maxDelay: const Duration(seconds: 8),
+        randomizationFactor: 0.25,
+      ).retry(
+        () async {
+          await SupabaseConfig.client.storage
+              .from(SupabaseSchema.bucketAvatars)
+              .uploadBinary(path, processedBytes, fileOptions: const FileOptions(
+                upsert: true,
+                contentType: 'image/jpeg',
+              ));
+        },
+        retryIf: (e) {
+          if (e is TimeoutException || e is SocketException) return true;
+          if (e is StorageException) {
+            final code = int.tryParse(e.statusCode ?? '');
+            return code == null || code >= 500;
+          }
+          return e is Exception;
+        },
+        onRetry: (e) {
+          _log.warn('uploadAvatar: retry after: $e');
+        },
+      );
       _log.info('uploadAvatar: storage upload complete path=$path');
 
       final rawUrl = SupabaseConfig.client.storage.from(SupabaseSchema.bucketAvatars).getPublicUrl(path);
