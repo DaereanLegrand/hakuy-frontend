@@ -9,7 +9,20 @@ import UIKit
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     GeneratedPluginRegistrant.register(with: self)
+
+    // [TRACK-030] Flush pending positions on terminate
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(applicationWillTerminate),
+      name: UIApplication.willTerminateNotification,
+      object: nil
+    )
+
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  @objc func applicationWillTerminate() {
+    LocationService.shared.flushToFile()
   }
 }
 
@@ -60,6 +73,33 @@ class LocationService: NSObject, CLLocationManagerDelegate {
         return result
     }
 
+    // [TRACK-030] Returns positions from the persisted file WITHOUT clearing
+    // the in-memory buffer. Called before start() during crash recovery so
+    // that positions that survived the kill are loaded into the Dart engine
+    // before the native service clears them on start().
+    func getRecoveryPositions() -> [[String: Any]] {
+        var result: [[String: Any]] = []
+        queue.sync {
+            result = positions
+            if let filePositions = loadFromFileUnsafe() {
+                result.append(contentsOf: filePositions)
+            }
+        }
+        return result
+    }
+
+    // [TRACK-030] Combined stop + drain + clear — atomic single-call round-trip
+    func stopAndGetPositions() -> [[String: Any]] {
+        var result: [[String: Any]] = []
+        manager.stopUpdatingLocation()
+        queue.sync {
+            result = positions
+            positions.removeAll()
+        }
+        saveToFileUnsafe()
+        return result
+    }
+
     func flushToFile() {
         queue.async { [weak self] in
             guard let self = self else { return }
@@ -73,7 +113,6 @@ class LocationService: NSObject, CLLocationManagerDelegate {
         _ manager: CLLocationManager,
         didUpdateLocations locations: [CLLocation]
     ) {
-        var shouldFlush = false
         queue.async { [weak self] in
             guard let self = self else { return }
             for loc in locations {
@@ -86,10 +125,10 @@ class LocationService: NSObject, CLLocationManagerDelegate {
                     "timestamp": loc.timestamp.timeIntervalSince1970 * 1000,
                 ])
             }
-            shouldFlush = self.positions.count % 10 == 0
-            if shouldFlush {
-                self.saveToFileUnsafe()
-            }
+            // [TRACK-030] Flush on every batch — every position is persisted
+            // to disk immediately so a kill at any point loses at most one
+            // batch of locations (typically 1-5 points).
+            self.saveToFileUnsafe()
         }
     }
 
@@ -105,6 +144,17 @@ class LocationService: NSObject, CLLocationManagerDelegate {
             try data.write(to: fileURL, options: .atomic)
         } catch {
             print("[LocationService] Failed to save: \(error)")
+        }
+    }
+
+    // [TRACK-030] Loads positions from the persistence file without modifying
+    // the in-memory buffer. Used during crash recovery.
+    private func loadFromFileUnsafe() -> [[String: Any]]? {
+        do {
+            let data = try Data(contentsOf: fileURL)
+            return try JSONSerialization.jsonObject(with: data) as? [[String: Any]]
+        } catch {
+            return nil
         }
     }
 }

@@ -27,6 +27,10 @@ class SceneDelegate: FlutterSceneDelegate {
         result(nil)
       case "getPositions":
         result(LocationService.shared.getAndClearPositions())
+      case "getRecoveryPositions":
+        result(LocationService.shared.getRecoveryPositions())
+      case "stopAndGetPositions":
+        result(LocationService.shared.stopAndGetPositions())
       case "clear":
         result(nil)
       default:

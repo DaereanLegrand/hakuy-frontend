@@ -181,6 +181,13 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       status: TrackingStatus.active,
     ));
 
+    // [TRACK-030] Hydrate from recovery points after app kill.
+    // Loaded before any native position clear so crash-survived data is
+    // preserved and the trail / stats pick up where tracking left off.
+    if (await TrackingSecureStore.hasInProgress()) {
+      await _hydrateFromRecovery();
+    }
+
     try {
       if (Platform.isIOS) {
         try {
@@ -267,6 +274,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   ) {
     final prevState = state.valueOrNull;
     if (prevState == null) return;
+    if (prevState.status != TrackingStatus.active) return;
 
     if (!_kalmanSeeded) {
       _lat = latitude;
@@ -341,6 +349,12 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
     _pointBuffer.add(point);
 
+    // [TRACK-030] Write-ahead log: persist first point immediately so a crash
+    // in the first 5 seconds (before _emitState fires) doesn't lose everything.
+    if (_pointBuffer.length == 1) {
+      TrackingPointStore.savePoints(_pointBuffer);
+    }
+
     // [OPT-012] Live stats update every tick — points unchanged (keep last snapshot)
     state = AsyncData(prevState.copyWith(
       currentSpeedKmh: smoothSpeed, currentSlopePct: slope,
@@ -375,6 +389,8 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   }
 
   // [OPT-012] _emitState — snapshots _pointBuffer into state.points. Called periodically (5s timer), on threshold (50 points), on pause, and on stop.
+  // [TRACK-030] Persists full _pointBuffer to disk on every call so that GPS
+  // data survives app kill. On recovery the file is loaded before native clear.
   void _emitState() {
     if (_pointBuffer.isEmpty) return;
     final current = state.valueOrNull;
@@ -382,12 +398,96 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     state = AsyncData(current.copyWith(
       points: List.unmodifiable(_pointBuffer),
     ));
+    TrackingPointStore.savePoints(_pointBuffer);
   }
 
   // [OPT-012] _startEmitTimer — starts the periodic timer for batched point snapshots.
   void _startEmitTimer() {
     _emitTimer?.cancel();
     _emitTimer = Timer.periodic(_emitInterval, (_) => _emitState());
+  }
+
+  // [TRACK-030] _hydrateFromRecovery — loads persisted _pointBuffer from disk
+  // after an app kill and rebuilds accumulated state (distance, max speed,
+  // elevation, kalman filter) so the ride continues seamlessly.
+  Future<void> _hydrateFromRecovery() async {
+    if (!await TrackingPointStore.hasPoints()) return;
+    final recovered = await TrackingPointStore.loadPoints();
+    if (recovered.isEmpty) return;
+
+    _log.info('Recovering ${recovered.length} points from crash');
+
+    // Rebuild accumulated state from recovered points
+    double dist = 0;
+    double maxSpeed = 0;
+    double elevGain = 0;
+    double lastElev = 0;
+    bool elevSeededLocal = false;
+
+    for (int i = 0; i < recovered.length; i++) {
+      final p = recovered[i];
+
+      // Distance
+      if (i > 0) {
+        final prev = recovered[i - 1];
+        dist += Geolocator.distanceBetween(
+          prev.latitude, prev.longitude,
+          p.latitude, p.longitude,
+        );
+      }
+
+      // Max speed
+      if (p.speedKmh > maxSpeed) maxSpeed = p.speedKmh;
+
+      // Elevation gain
+      if (!elevSeededLocal && p.altitude != 0) {
+        lastElev = p.altitude;
+        elevSeededLocal = true;
+      } else if (p.altitude > lastElev) {
+        elevGain += p.altitude - lastElev;
+      }
+      lastElev = p.altitude;
+    }
+
+    // Restore engine state
+    _pointBuffer.addAll(recovered);
+    _maxSpeedKmh = maxSpeed;
+    _elevationGainM = elevGain;
+    _lastElevationForGain = recovered.last.altitude;
+    _elevationSeeded = recovered.last.altitude != 0;
+    _kalmanSeeded = true;
+    _lat = recovered.last.latitude;
+    _lng = recovered.last.longitude;
+
+    // Restore startedAt from secure store
+    final storedStartedAt = await TrackingSecureStore.readStartedAt();
+    if (storedStartedAt != null) {
+      _startedAt = DateTime.tryParse(storedStartedAt) ?? _startedAt;
+    }
+
+    // Restore accumulated elapsed from secure store
+    final wasPaused = await TrackingSecureStore.wasPaused();
+    if (_startedAt != null) {
+      _accumulatedElapsed = DateTime.now().difference(_startedAt!);
+    }
+    if (wasPaused) {
+      // If it was paused, set accumulated to what was already tracked.
+      // The resume flow will recalculate from _lastResumeTime.
+      _lastResumeTime = DateTime.now();
+    }
+
+    // Emit the restored state
+    _emitState();
+    final current = state.valueOrNull;
+    if (current != null) {
+      state = AsyncData(current.copyWith(
+        distanceMeters: dist,
+        currentAltitude: recovered.last.altitude,
+      ));
+    }
+
+    _log.info('Recovery complete: dist=${dist}m maxSpeed=${maxSpeed}km/h '
+        'elevGain=${elevGain}m points=${recovered.length}');
   }
 
   // [TRACK-010] pauseTracking / resumeTracking — toggles status between active and paused. Accumulates elapsed correctly by tracking _accumulatedElapsed and _lastResumeTime.
@@ -421,13 +521,10 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _emitTimer = null;
 
     if (Platform.isIOS) {
+      // [TRACK-030] Atomic stop + drain + clear — single MethodChannel
+      // round-trip eliminates the data-loss window between stop() and getPositions().
       try {
-        await IosLocationService.stop();
-      } catch (e) {
-        _log.warn('Error stopping iOS location service: $e');
-      }
-      try {
-        final remaining = await IosLocationService.getPositions();
+        final remaining = await IosLocationService.stopAndGetPositions();
         for (final p in remaining) {
           _processRawPosition(p.lat, p.lng, p.speed, p.accuracy,
               DateTime.fromMillisecondsSinceEpoch(p.timestampMs));
@@ -473,8 +570,9 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       lastRide: afterRide?.lastRide,
     ));
 
-    // Clear local in-progress flag
+    // Clear local in-progress flag and persisted points
     await TrackingSecureStore.clearAll();
+    await TrackingPointStore.clearPoints();
 
     try {
       FlutterBackgroundService().invoke('stop');
@@ -670,12 +768,16 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   }
 
   // [TRACK-015] discardRide — clears lastRide from state without persisting anything.
+  // [TRACK-030] Also clears persisted points so recovery prompt on next start
+  // doesn't find stale data.
   void discardRide() {
     _log.info('discardRide');
     final current = state.valueOrNull;
     if (current != null) {
       state = AsyncData(current.copyWith(clearLastRide: true, points: const []));
     }
+    TrackingSecureStore.clearAll();
+    TrackingPointStore.clearPoints();
   }
 
   // [TRACK-016] _uploadRidePhotos — uploads each photo to ride_photos storage bucket. Converts HEIC and oversized images (>7MB) to JPEG via `image` package, resizes to max 1920px, quality 80.

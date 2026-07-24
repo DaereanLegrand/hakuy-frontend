@@ -14,6 +14,7 @@ import '../../../core/router/app_router.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../../../core/utils/auth_check.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../../../shared/services/tracking_secure_store.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../tracking/providers/recovery_provider.dart';
 import '../../../core/constants/supabase_schema.dart';
@@ -99,7 +100,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         final hasActive = await TrackingNotifier.hasActiveRide();
         debugPrint('[SplashDebug] hasActiveRide=$hasActive');
         if (hasActive && mounted) {
-          ref.read(pendingRecoveryRideIdProvider.notifier).state = 'recovery';
+          // [TRACK-030] Differentiate paused vs active for recovery UX
+          final wasPaused = await TrackingSecureStore.wasPaused();
+          ref.read(pendingRecoveryRideIdProvider.notifier).state =
+              wasPaused ? 'recovery_paused' : 'recovery';
         }
       }
 

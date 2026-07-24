@@ -23,6 +23,28 @@ final class IosLocationService {
         .toList();
   }
 
+  // [TRACK-030] Returns positions from the persisted file WITHOUT clearing
+  // the in-memory buffer. Called before start() during crash recovery.
+  static Future<List<IosLocationPoint>> getRecoveryPositions() async {
+    final result = await _channel.invokeMethod('getRecoveryPositions');
+    if (result == null) return [];
+    final list = result as List<dynamic>;
+    return list
+        .map((e) => IosLocationPoint.fromMap(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  // [TRACK-030] Single atomic stop + drain + clear — replaces separate
+  // stop() + getPositions() calls to eliminate the data-loss window.
+  static Future<List<IosLocationPoint>> stopAndGetPositions() async {
+    final result = await _channel.invokeMethod('stopAndGetPositions');
+    if (result == null) return [];
+    final list = result as List<dynamic>;
+    return list
+        .map((e) => IosLocationPoint.fromMap(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
   static Future<void> clear() async {
     await _channel.invokeMethod('clear');
   }

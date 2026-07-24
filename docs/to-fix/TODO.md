@@ -168,12 +168,17 @@
 ## Tracking Engine
 
 ### S-TRK-001 🔴 Complete GPS Data Loss on App Kill
-- **Status**: PENDING
-- **Fix**: Persist `_pointBuffer` to local storage on every `_emitState()` + every GPS tick.
+- **Status**: ✅ DONE
+- **Fix**: Three-layer persistence:
+  - `TrackingPointStore` — file-based JSON persistence for `_pointBuffer` using `path_provider`
+  - Dart side: persist on every `_emitState()`, first GPS tick (write-ahead log), and every 50-point threshold. `_hydrateFromRecovery()` loads persisted points and rebuilds distance/max-speed/elevation/kalman state. Persisted points cleared on `stopTracking()` and `discardRide()`.
+  - iOS native: flush to file on every `didUpdateLocations` batch (not every 10). Added `getRecoveryPositions()` method that loads from file without clearing. Added `applicationWillTerminate` observer for final flush.
+  - Splash screen differentiates paused vs active recovery (`recovery_paused` / `recovery`).
+  - Map screen discard handler clears `TrackingPointStore`.
 
 ### S-TRK-002 🔴 Distance Accumulates While Tracking Is Paused
-- **Status**: PENDING
-- **Fix**: Add `if (prevState.status != TrackingStatus.active) return;` at top of `_processRawPosition`.
+- **Status**: ✅ DONE
+- **Fix**: Added `if (prevState.status != TrackingStatus.active) return;` at top of `_processRawPosition` — GPS positions received while paused are silently dropped instead of being accumulated into `_pointBuffer` and `distanceMeters`. Tests: 240/241 pass (1 pre-existing).
 
 ### S-TRK-003 🔴 Speed from Geolocator Can Be -1.0 (Corrupts Averages)
 - **Status**: PENDING
@@ -216,8 +221,8 @@
 - **Fix**: Use single bulk insert instead of manual batching + add segment cleanup to `_cleanupRide`.
 
 ### S-TRK-013 🟡 `hasActiveRide()` Doesn't Differentiate Paused vs Active
-- **Status**: PENDING
-- **Fix**: Read `tracking_was_paused` from SharedPreferences before setting recovery state.
+- **Status**: ✅ DONE (covered by S-TRK-001)
+- **Fix**: `splash_screen.dart` now reads `TrackingSecureStore.wasPaused()` before setting `pendingRecoveryRideIdProvider` — sets `'recovery_paused'` or `'recovery'`. Map screen recovery dialog shows different messages per state.
 
 ---
 

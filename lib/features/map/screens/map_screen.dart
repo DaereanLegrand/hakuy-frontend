@@ -140,6 +140,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               Navigator.of(ctx).pop();
               ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
               await TrackingSecureStore.clearAll();
+              await TrackingPointStore.clearPoints();
             },
             child: Text(l10n.discard,
               style: AppTypography.labelMedium(JuegaColors.error)),
