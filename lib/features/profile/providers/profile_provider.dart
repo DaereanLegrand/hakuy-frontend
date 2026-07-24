@@ -13,6 +13,8 @@ import '../../../shared/models/profile.dart';
 import '../../../shared/models/ride_item.dart';
 import '../../../shared/models/ride_stats.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../../../shared/utils/input_sanitizer.dart';
+import '../../../shared/utils/upload_validator.dart';
 import '../../auth/providers/auth_provider.dart';
 
 // [PROF-002]
@@ -123,6 +125,14 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
 
     final current = state.valueOrNull;
 
+    // [SEC-003] Sanitize user text input at the trust boundary
+    if (updates.containsKey(SupabaseSchema.colDisplayName) && updates[SupabaseSchema.colDisplayName] is String) {
+      updates[SupabaseSchema.colDisplayName] = InputSanitizer.sanitize(
+        updates[SupabaseSchema.colDisplayName] as String,
+        maxLength: 50,
+      );
+    }
+
     try {
       // If the provider hasn't finished loading yet, perform the DB update
       // without touching local state. The next read will fetch the updated row.
@@ -200,9 +210,11 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
     try {
+      final safeName = InputSanitizer.sanitize(name, maxLength: 100);
+      final safeDesc = InputSanitizer.sanitize(description, maxLength: 250);
       await SupabaseConfig.client
           .from(SupabaseSchema.rides)
-          .update({SupabaseSchema.colName: name, SupabaseSchema.colDescription: description})
+          .update({SupabaseSchema.colName: safeName, SupabaseSchema.colDescription: safeDesc})
           .eq(SupabaseSchema.colId, rideId)
           .eq(SupabaseSchema.colUserId, user.id);
       await fetchRideStats();
@@ -229,50 +241,50 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
 
     state = AsyncLoading<ProfileScreenData>().copyWithPrevious(state);
     try {
+      if (!UploadValidator.isValidImage(bytes)) {
+        _log.error('uploadAvatar: rejected — invalid magic bytes');
+        throw const ValidationError('image', 'Formato de imagen no válido. Selecciona JPEG, PNG, WebP o HEIC.');
+      }
+
       Uint8List processedBytes = bytes;
       final ext = fileName.split('.').last.toLowerCase();
       final needsConvert = ext == 'heic' || bytes.length > 7 * 1024 * 1024;
 
       if (needsConvert) {
         _log.info('uploadAvatar: converting image ext=$ext size=${bytes.length}B');
-        try {
-          final codec = await ui.instantiateImageCodec(bytes);
-          final frame = await codec.getNextFrame();
-          final uiImage = frame.image;
+        final codec = await ui.instantiateImageCodec(bytes);
+        final frame = await codec.getNextFrame();
+        final uiImage = frame.image;
 
-          final rgba = await uiImage.toByteData(
-            format: ui.ImageByteFormat.rawRgba,
+        final rgba = await uiImage.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
+        );
+        if (rgba != null) {
+          final w = uiImage.width;
+          final h = uiImage.height;
+          const double maxW = 1920;
+          const double maxH = 1080;
+          double scale = 1.0;
+          if (w > maxW) scale = maxW / w;
+          if (h * scale > maxH) scale = maxH / h;
+
+          img.Image decoded = img.Image.fromBytes(
+            width: w,
+            height: h,
+            bytes: rgba.buffer,
+            numChannels: 4,
           );
-          if (rgba != null) {
-            final w = uiImage.width;
-            final h = uiImage.height;
-            // Resize to 1080p max dimension (1920x1080)
-            const double maxW = 1920;
-            const double maxH = 1080;
-            double scale = 1.0;
-            if (w > maxW) scale = maxW / w;
-            if (h * scale > maxH) scale = maxH / h;
 
-            img.Image decoded = img.Image.fromBytes(
-              width: w,
-              height: h,
-              bytes: rgba.buffer,
-              numChannels: 4,
+          if (scale < 1) {
+            decoded = img.copyResize(decoded,
+              width: (w * scale).round(),
+              height: (h * scale).round(),
             );
-
-            if (scale < 1) {
-              decoded = img.copyResize(decoded,
-                width: (w * scale).round(),
-                height: (h * scale).round(),
-              );
-              _log.info('uploadAvatar: resized ${w}x$h → ${decoded.width}x${decoded.height}');
-            }
-
-            processedBytes = Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
-            _log.info('uploadAvatar: encoded to ${processedBytes.length}B JPEG');
+            _log.info('uploadAvatar: resized ${w}x$h → ${decoded.width}x${decoded.height}');
           }
-        } catch (e, st) {
-          _log.warn('uploadAvatar: image conversion failed, uploading as-is', e, st);
+
+          processedBytes = Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
+          _log.info('uploadAvatar: encoded to ${processedBytes.length}B JPEG');
         }
       }
 

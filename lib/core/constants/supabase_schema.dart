@@ -25,6 +25,7 @@ abstract class SupabaseSchema {
 
   static const String publicTrails = 'public_trails';
   static const String userSearchView = 'user_search_view';
+  static const String businessesPublic = 'businesses_public';
 
   // ── RPC Functions ───────────────────────────────────────────────────────────
 

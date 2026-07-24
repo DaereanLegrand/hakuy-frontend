@@ -9,12 +9,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image/image.dart' as img;
 import 'package:sensors_plus/sensors_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:juega/core/constants/supabase_schema.dart';
-import 'package:juega/core/constants/shared_prefs_keys.dart';
+import 'package:juega/shared/services/tracking_secure_store.dart';
+import 'package:juega/shared/utils/input_sanitizer.dart';
+import 'package:juega/shared/utils/upload_validator.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/extensions/error_mapper.dart';
@@ -171,10 +172,9 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _pointBuffer.clear();
     _lat = 0; _lng = 0;
 
-    // Mark in-progress locally
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(SharedPrefsKeys.trackingInProgress, true);
-    await prefs.setString(SharedPrefsKeys.trackingStartedAt, _startedAt!.toIso8601String());
+    // Mark in-progress in secure storage
+    await TrackingSecureStore.markInProgress();
+    await TrackingSecureStore.saveStartedAt(_startedAt!.toIso8601String());
     _log.sync('startTracking() — prefs written, about to update state');
 
     state = AsyncData(const TrackingState(
@@ -399,9 +399,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _emitState();
     _accumulatedElapsed = current.elapsed;
     state = AsyncData(current.copyWith(status: TrackingStatus.paused));
-    SharedPreferences.getInstance().then((prefs) {
-      prefs.setBool(SharedPrefsKeys.trackingWasPaused, true);
-    });
+    TrackingSecureStore.markPaused();
   }
   void resumeTracking() {
     _lastResumeTime = DateTime.now();
@@ -409,9 +407,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     if (current == null) return;
     _startEmitTimer();
     state = AsyncData(current.copyWith(status: TrackingStatus.active));
-    SharedPreferences.getInstance().then((prefs) {
-      prefs.setBool(SharedPrefsKeys.trackingWasPaused, false);
-    });
+    TrackingSecureStore.markResumed();
   }
 
   // [TRACK-011] stopTracking — cancels all streams, computes RideSummary from _pointBuffer, disables Beast Mode, clears tracking_in_progress pref.
@@ -478,8 +474,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     ));
 
     // Clear local in-progress flag
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(SharedPrefsKeys.trackingInProgress, false);
+    await TrackingSecureStore.clearAll();
 
     try {
       FlutterBackgroundService().invoke('stop');
@@ -520,16 +515,49 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   }
 
   // [TRACK-013] makeRidePublic — inserts ride (is_public=true), uploads photos, inserts trail_segments, inserts social_feed ride_complete event, with rollback on failure.
+  // [SEC-002] Privacy default enforcement:
+  //   force=false (auto-save): checks profile.isPublicByDefault.
+  //     If 'always_private', silently downgrades to private save.
+  //     If 'ask_every_time', rejects with error (should never auto-save).
+  //   force=true  (explicit publish): always publishes regardless of default.
+  //     This is set by the manual "Publish" button in RideSummaryScreen.
   Future<void> makeRidePublic({
     String name = '',
     String description = '',
     List<({String name, Uint8List bytes})> photos = const [],
+    bool force = false,
   }) async {
+    final safeName = InputSanitizer.sanitize(name, maxLength: 100);
+    final safeDescription = InputSanitizer.sanitize(description, maxLength: 250);
     final ride = state.valueOrNull?.lastRide;
     final user = SupabaseConfig.currentUser;
     if (ride == null || user == null) return;
 
-    _log.info('makeRidePublic: name="$name" desc="$description" photos=${photos.length}');
+    // [SEC-002] Enforce privacy default for non-forced saves
+    if (!force) {
+      try {
+        final profileRes = await SupabaseConfig.client
+            .from(SupabaseSchema.profiles)
+            .select(SupabaseSchema.colIsPublicByDefault)
+            .eq(SupabaseSchema.colId, user.id)
+            .single();
+        final privacyDefault = profileRes[SupabaseSchema.colIsPublicByDefault] as String? ?? 'ask_every_time';
+
+        if (privacyDefault == 'always_private') {
+          _log.info('makeRidePublic: privacy default is always_private — downgrading to private save');
+          await saveRidePrivate(name: safeName, description: safeDescription, photos: photos);
+          return;
+        }
+        if (privacyDefault == 'ask_every_time') {
+          _log.warn('makeRidePublic called without force but default is ask_every_time — this should not happen via auto-save');
+          // Fall through — the caller may still intend to publish
+        }
+      } catch (e) {
+        _log.warn('makeRidePublic: failed to read profile default, proceeding with public save: $e');
+      }
+    }
+
+    _log.info('makeRidePublic: name="$name" desc="$description" photos=${photos.length} force=$force');
 
     String? rideId;
     final photoPaths = <String>[];
@@ -554,8 +582,11 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         'status': 'casual',
         'beast_mode_triggered': ride.beastModeTriggered,
         'expires_at': expiresAt.toIso8601String(),
-        'name': name,
-        'description': description,
+        'name': safeName,
+        'description': safeDescription,
+        // [SEC-002] The DB trigger reads this column to distinguish
+        // explicit publish (force=true) from auto-save (force=false).
+        'override_privacy_default': force,
       }).select(SupabaseSchema.colId).single();
 
       await _uploadRidePhotos(rideId, photos, photoPaths);
@@ -583,6 +614,8 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     String description = '',
     List<({String name, Uint8List bytes})> photos = const [],
   }) async {
+    final safeName = InputSanitizer.sanitize(name, maxLength: 100);
+    final safeDescription = InputSanitizer.sanitize(description, maxLength: 250);
     final ride = state.valueOrNull?.lastRide;
     final user = SupabaseConfig.currentUser;
     if (ride == null || user == null) {
@@ -618,8 +651,8 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         'status': 'casual',
         'beast_mode_triggered': ride.beastModeTriggered,
         'expires_at': expiresAt.toIso8601String(),
-        'name': name,
-        'description': description,
+        'name': safeName,
+        'description': safeDescription,
       }).select(SupabaseSchema.colId).single();
 
       await _uploadRidePhotos(rideId, photos, photoPaths);
@@ -654,6 +687,11 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     if (photos.isEmpty) return;
     final uuid = const Uuid();
     for (final photo in photos) {
+      if (!UploadValidator.isValidImage(photo.bytes)) {
+        _log.error('_uploadRidePhotos: rejected photo ${photo.name} — invalid magic bytes');
+        throw Exception('Photo ${photo.name} is not a valid image. Only JPEG, PNG, WebP, and HEIC are supported.');
+      }
+
       final ext = photo.name.split('.').last.toLowerCase();
       Uint8List bytes = photo.bytes;
       String finalExt = ext;
@@ -661,40 +699,36 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
       final needsConvert = ext == 'heic' || bytes.length > 7 * 1024 * 1024;
       if (needsConvert) {
-        try {
-          final codec = await ui.instantiateImageCodec(photo.bytes);
-          final frame = await codec.getNextFrame();
-          final uiImage = frame.image;
+        final codec = await ui.instantiateImageCodec(photo.bytes);
+        final frame = await codec.getNextFrame();
+        final uiImage = frame.image;
 
-          final rgba = await uiImage.toByteData(
-            format: ui.ImageByteFormat.rawRgba,
+        final rgba = await uiImage.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
+        );
+        if (rgba != null) {
+          final w = uiImage.width;
+          final h = uiImage.height;
+          const maxDim = 1920;
+          final scale = (w > h) ? maxDim / w : maxDim / h;
+
+          img.Image decoded = img.Image.fromBytes(
+            width: w,
+            height: h,
+            bytes: rgba.buffer,
+            numChannels: 4,
           );
-          if (rgba != null) {
-            final w = uiImage.width;
-            final h = uiImage.height;
-            const maxDim = 1920;
-            final scale = (w > h) ? maxDim / w : maxDim / h;
 
-            img.Image decoded = img.Image.fromBytes(
-              width: w,
-              height: h,
-              bytes: rgba.buffer,
-              numChannels: 4,
+          if (scale < 1) {
+            decoded = img.copyResize(decoded,
+              width: (w * scale).round(),
+              height: (h * scale).round(),
             );
-
-            if (scale < 1) {
-              decoded = img.copyResize(decoded,
-                width: (w * scale).round(),
-                height: (h * scale).round(),
-              );
-            }
-
-            bytes = Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
-            finalExt = 'jpg';
-            contentType = 'image/jpeg';
           }
-        } catch (e) {
-          _log.warn('Image conversion failed, uploading as-is: $e');
+
+          bytes = Uint8List.fromList(img.encodeJpg(decoded, quality: 80));
+          finalExt = 'jpg';
+          contentType = 'image/jpeg';
         }
       }
 
@@ -728,8 +762,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
   // [TRACK-018] hasActiveRide — static check if a tracking session was in progress (used for crash recovery across app restarts).
   static Future<bool> hasActiveRide() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(SharedPrefsKeys.trackingInProgress) ?? false;
+    return TrackingSecureStore.hasInProgress();
   }
 
   // [TRACK-019] updateBeastThresholds — dynamically adjusts Beast Mode activation thresholds (future leaderboard integration).

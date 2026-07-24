@@ -13,6 +13,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/supabase_schema.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../profile/providers/profile_provider.dart';
 import 'debug_log_screen.dart';
@@ -108,8 +109,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       .updateProfile({'is_public_by_default': next});
                 }),
                 Divider(color: colors.border, height: 1),
-                _SettingsRow(label: l10n.timeObfuscation, value: l10n.timeObfuscationValue,
-                    icon: Icons.schedule_outlined, colors: colors, onTap: () {}),
+                _SettingsRow(label: l10n.timeObfuscation,
+                    value: switch (profileAsync.whenOrNull(data: (p) => p.profile.timeObfuscationMinutes)) {
+                      15 => l10n.obfuscation15min,
+                      30 => l10n.obfuscation30min,
+                      60 => l10n.obfuscation1hour,
+                      _  => l10n.obfuscation30min,
+                    },
+                    icon: Icons.schedule_outlined, colors: colors, onTap: () {
+                  final current = profileAsync.whenOrNull(data: (p) => p.profile.timeObfuscationMinutes) ?? 30;
+                  final next = switch (current) {
+                    15 => 30,
+                    30 => 60,
+                    _  => 15,
+                  };
+                  ref.read(profileProvider.notifier)
+                      .updateProfile({SupabaseSchema.colTimeObfuscationMinutes: next});
+                }),
                 Divider(color: colors.border, height: 1),
                 _SettingsRow(label: l10n.privacyZones, value: l10n.manage,
                     icon: Icons.shield_outlined, colors: colors,

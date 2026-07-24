@@ -17,6 +17,7 @@ import '../../../shared/models/pit_stop.dart';
 import '../../../shared/models/prisma_item.dart';
 import '../../../shared/models/prisma_cooldown.dart';
 import '../../../shared/models/public_trail_segment.dart';
+import '../../../shared/services/tracking_secure_store.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/shared_prefs_keys.dart';
 import '../../../core/router/app_router.dart';
@@ -138,9 +139,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             onPressed: () async {
               Navigator.of(ctx).pop();
               ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
-              final prefs = await SharedPreferences.getInstance();
-              await prefs.setBool(SharedPrefsKeys.trackingInProgress, false);
-              await prefs.setBool(SharedPrefsKeys.trackingWasPaused, false);
+              await TrackingSecureStore.clearAll();
             },
             child: Text(l10n.discard,
               style: AppTypography.labelMedium(JuegaColors.error)),

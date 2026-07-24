@@ -15,6 +15,7 @@ import '../../../core/utils/app_logger.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/action_button.dart';
 import '../../../shared/widgets/main_shell.dart';
+import '../../../shared/utils/time_obfuscation.dart';
 import '../../profile/widgets/ride_detail_sheet.dart';
 import '../../../shared/models/feed_item.dart';
 import '../providers/social_feed_provider.dart';
@@ -262,7 +263,12 @@ class _FeedCard extends StatelessWidget {
     final muted   = colors.textMuted;
     final cardAccent = item.accentColor;
 
-    final timeAgo = _formatTimeAgo(item.createdAt, l10n);
+    final obfuscatedTime = TimeObfuscation.obfuscate(
+      original: item.createdAt,
+      obfuscationMinutes: 30,
+      stabilitySeed: item.id,
+    );
+    final timeAgo = _formatTimeAgo(obfuscatedTime, l10n);
 
     return GestureDetector(
       onTap: onTapRide,

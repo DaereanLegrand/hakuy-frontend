@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -26,16 +27,29 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
 
   @override
   Future<AuthState> build() async {
-    final user = SupabaseConfig.currentUser;
+    debugPrint('[SplashDebug] AuthNotifier build() started');
+    User? user;
+    try {
+      user = SupabaseConfig.currentUser;
+      debugPrint('[SplashDebug] AuthNotifier currentUser=${user?.id} email=${user?.email} confirmedAt=${user?.emailConfirmedAt}');
+    } catch (e, st) {
+      debugPrint('[SplashDebug] AuthNotifier currentUser threw: $e\n$st');
+    }
 
     if (!_listenerSetup) {
       _listenerSetup = true;
+      debugPrint('[SplashDebug] AuthNotifier setting up auth listener');
       SupabaseConfig.client.auth.onAuthStateChange.listen((data) {
-        if (_suppressAuthEvents) return;
+        debugPrint('[SplashDebug] AuthNotifier event: ${data.event} user=${data.session?.user?.id}');
+        if (_suppressAuthEvents) {
+          debugPrint('[SplashDebug] AuthNotifier suppressed event');
+          return;
+        }
         state = AsyncData(AuthState(user: data.session?.user));
       });
     }
 
+    debugPrint('[SplashDebug] AuthNotifier build() returning user=${user?.id}');
     return AuthState(user: user);
   }
 

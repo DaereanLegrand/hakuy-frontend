@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart' show debugPrint;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/extensions/juega_theme_context.dart';
 import '../../../core/design_tokens/app_durations.dart';
@@ -35,45 +38,79 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _navigate() async {
+    debugPrint('[SplashDebug] _navigate started');
     await Future.delayed(AppDurations.splash);
+    debugPrint('[SplashDebug] splash delay done, mounted=$mounted');
     if (!mounted) return;
 
-    final user = SupabaseConfig.currentUser;
-    if (!isUserAuthenticated(user)) {
+    final supabaseUrl = SupabaseConfig.effectiveUrl;
+    final hasAnonKey = SupabaseConfig.supabaseAnonKey.isNotEmpty;
+    debugPrint('[SplashDebug] effectiveUrl=$supabaseUrl hasAnonKey=$hasAnonKey');
+
+    User? user;
+    try {
+      user = SupabaseConfig.currentUser;
+      debugPrint('[SplashDebug] currentUser=${user?.id} email=${user?.email} confirmedAt=${user?.emailConfirmedAt}');
+    } catch (e, st) {
+      debugPrint('[SplashDebug] currentUser threw: $e\n$st');
+    }
+
+    final authenticated = isUserAuthenticated(user);
+    debugPrint('[SplashDebug] isUserAuthenticated=$authenticated');
+
+    if (!authenticated) {
       if (user != null) {
-        await SupabaseConfig.client.auth.signOut();
+        debugPrint('[SplashDebug] calling signOut...');
+        try {
+          await SupabaseConfig.client.auth.signOut();
+          debugPrint('[SplashDebug] signOut succeeded');
+        } catch (e, st) {
+          debugPrint('[SplashDebug] signOut threw: $e\n$st');
+        }
       }
       if (!mounted) return;
+      debugPrint('[SplashDebug] navigating to /login (not authenticated)');
       context.go(Routes.login);
       return;
     }
 
     if (user == null) {
+      debugPrint('[SplashDebug] user is null, navigating to /login');
       if (!mounted) return;
       context.go(Routes.login);
       return;
     }
 
+    debugPrint('[SplashDebug] fetching profile for user ${user.id}');
     try {
       final profile = await SupabaseConfig.client
           .from(SupabaseSchema.profiles)
           .select(SupabaseSchema.colOnboardingComplete)
           .eq(SupabaseSchema.colId, user.id)
-          .single();
+          .single()
+          .timeout(const Duration(seconds: 10));
+      debugPrint('[SplashDebug] profile fetched: $profile');
       if (!mounted) return;
       final done = (profile[SupabaseSchema.colOnboardingComplete] as bool?) ?? false;
+      debugPrint('[SplashDebug] onboarding_complete=$done');
 
       if (done) {
+        debugPrint('[SplashDebug] checking for active ride...');
         final hasActive = await TrackingNotifier.hasActiveRide();
+        debugPrint('[SplashDebug] hasActiveRide=$hasActive');
         if (hasActive && mounted) {
           ref.read(pendingRecoveryRideIdProvider.notifier).state = 'recovery';
         }
       }
 
       if (!mounted) return;
-      context.go(done ? Routes.map : Routes.onboarding);
-    } catch (_) {
+      final route = done ? Routes.map : Routes.onboarding;
+      debugPrint('[SplashDebug] navigating to $route');
+      context.go(route);
+    } catch (e, st) {
+      debugPrint('[SplashDebug] profile query failed: $e\n$st');
       if (!mounted) return;
+      debugPrint('[SplashDebug] navigating to /onboarding (fallback)');
       context.go(Routes.onboarding);
     }
   }

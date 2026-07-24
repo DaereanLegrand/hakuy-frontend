@@ -5,6 +5,7 @@ import '../../../shared/models/friend_request.dart';
 import '../../../shared/models/group_invite.dart';
 import '../../../shared/models/user_search_result.dart';
 import '../../../shared/models/vgroup.dart';
+import '../../../shared/utils/input_sanitizer.dart';
 import '../services/social_service.dart';
 
 // [SOC-PRV-001] FriendsGroupsState — plain data, no loading/error
@@ -164,8 +165,10 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
   }
 
   Future<VGroup> createTeam(String name, String? description) async {
-    _log.info('createTeam: name=$name');
-    final group = await _service.createTeam(name: name, description: description);
+    final safeName = InputSanitizer.sanitize(name, maxLength: 50);
+    final safeDesc = InputSanitizer.sanitizeOptional(description, maxLength: 250);
+    _log.info('createTeam: name=$safeName');
+    final group = await _service.createTeam(name: safeName, description: safeDesc);
     ref.invalidateSelf();
     return group;
   }

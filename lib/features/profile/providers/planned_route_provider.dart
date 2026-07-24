@@ -4,6 +4,7 @@ import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/planned_route.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../../../shared/utils/input_sanitizer.dart';
 import '../../auth/providers/auth_provider.dart';
 import 'package:juega/core/constants/supabase_schema.dart';
 
@@ -40,11 +41,13 @@ class PlannedRouteNotifier extends AsyncNotifier<List<PlannedRoute>> {
     if (user == null) return false;
 
     try {
+      final safeName = InputSanitizer.sanitize(name, maxLength: 100);
+      final safeDesc = InputSanitizer.sanitizeOptional(description, maxLength: 250);
       final now = DateTime.now().toUtc().toIso8601String();
       await SupabaseConfig.client.from(SupabaseSchema.plannedRoutes).insert({
         'user_id': user.id,
-        'name': name,
-        'description': description,
+        'name': safeName,
+        'description': safeDesc,
         'points': points.map((p) => p.toJson()).toList(),
         'created_at': now,
         'updated_at': now,
@@ -70,11 +73,13 @@ class PlannedRouteNotifier extends AsyncNotifier<List<PlannedRoute>> {
     if (user == null) return false;
 
     try {
+      final safeName = InputSanitizer.sanitize(name, maxLength: 100);
+      final safeDesc = InputSanitizer.sanitizeOptional(description, maxLength: 250);
       await SupabaseConfig.client
           .from(SupabaseSchema.plannedRoutes)
           .update({
-            'name': name,
-            'description': description,
+            'name': safeName,
+            'description': safeDesc,
             'points': points.map((p) => p.toJson()).toList(),
             'updated_at': DateTime.now().toUtc().toIso8601String(),
           })

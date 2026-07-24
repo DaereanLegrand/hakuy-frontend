@@ -148,8 +148,8 @@
 - **Fix**: `InputSanitizer` utility with NFKC normalization (`unorm_dart`), control char stripping, and length clamping. Applied at all 5 trust boundaries (profile_provider, planned_route_provider, privacy_zone_provider, friends_groups_provider, tracking_engine). DB CHECK constraints (`20260804000001`) as authoritative backstop on profiles.display_name, rides.name/description, planned_routes.name/description, groups.name/description, privacy_zones.name.
 
 ### S-APP-007 🟡 File Uploads Lack Magic Byte Validation
-- **Status**: PENDING
-- **Fix**: Validate magic bytes, reject on decode failure (remove dangerous fallback path).
+- **Status**: ✅ DONE
+- **Fix**: `UploadValidator` utility checks magic bytes for JPEG/PNG/WebP/HEIC before processing. Applied in `tracking_engine.dart` (ride photos) and `profile_provider.dart` (avatar upload). Dangerous fallback path ("upload as-is" on decode failure) removed — invalid images are rejected with ValidationError instead.
 
 ### S-APP-008 🟡 Session Recovery Stores Activity State in Plaintext
 - **Status**: PENDING

@@ -18,6 +18,7 @@ import '../providers/profile_provider.dart';
 import '../../../shared/models/ride_item.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
 import 'package:juega/core/constants/supabase_schema.dart';
+import 'package:juega/shared/utils/time_obfuscation.dart';
 
 void showRideDetail(BuildContext context, WidgetRef ref, String rideId, {bool isOwner = false}) {
   showDialog(
@@ -199,8 +200,16 @@ class _RideContent extends StatelessWidget {
     final beast   = ride.beastModeTriggered;
     final rideId  = ride.id;
 
-    final dateStr = started != null
-        ? DateFormat('dd MMM yyyy, HH:mm', 'es').format(started)
+    final displayStarted = started != null && !isOwner
+        ? TimeObfuscation.obfuscate(
+            original: started,
+            obfuscationMinutes: 30,
+            stabilitySeed: rideId,
+          )
+        : started;
+
+    final dateStr = displayStarted != null
+        ? DateFormat('dd MMM yyyy, HH:mm', 'es').format(displayStarted)
         : '—';
 
     return SingleChildScrollView(

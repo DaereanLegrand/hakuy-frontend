@@ -51,6 +51,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final authAsync = ref.read(authProvider);
       final loc = state.matchedLocation;
+      debugPrint('[SplashDebug] Router redirect check loc=$loc asyncType=${authAsync.runtimeType}');
 
       final redirect = authAsync.when(
         data: (auth) {
@@ -59,11 +60,21 @@ final routerProvider = Provider<GoRouter>((ref) {
               loc == Routes.login ||
               loc == Routes.forgotPassword ||
               loc == Routes.resetPassword;
-          if (!isAuth && !isPublicRoute) return Routes.login;
+          debugPrint('[SplashDebug] Router data: isAuth=$isAuth isPublic=$isPublicRoute user=${auth.user?.id}');
+          if (!isAuth && !isPublicRoute) {
+            debugPrint('[SplashDebug] Router -> redirect to /login');
+            return Routes.login;
+          }
           return null;
         },
-        loading: () => null,
-        error: (_, __) => Routes.login,
+        loading: () {
+          debugPrint('[SplashDebug] Router loading -> no redirect');
+          return null;
+        },
+        error: (e, _) {
+          debugPrint('[SplashDebug] Router error -> redirect /login: $e');
+          return Routes.login;
+        },
       );
       return redirect;
     },

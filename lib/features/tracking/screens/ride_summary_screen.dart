@@ -190,7 +190,13 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     final desc = _descController.text.trim();
 
     setState(() { _savingPublish = true; _uploadingPhotos = _photos.isNotEmpty; _error = null; });
-    await ref.read(trackingProvider.notifier).makeRidePublic(name: name, description: desc, photos: _photos);
+    // [SEC-002] Explicit user action — pass force=true to override profile default
+    await ref.read(trackingProvider.notifier).makeRidePublic(
+      name: name,
+      description: desc,
+      photos: _photos,
+      force: true,
+    );
     if (!mounted) return;
 
     final err = ref.read(trackingProvider).error;
