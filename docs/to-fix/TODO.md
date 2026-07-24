@@ -160,8 +160,8 @@
 - **Fix**: Three-layer enforcement: (1) `makeRidePublic(force: false)` checks profile default in Dart engine — downgrades to private save if `always_private`. (2) DB trigger `enforce_ride_privacy_default()` (`20260721000002`) reads `is_public_by_default` and forces `is_public=false` if `always_private` and no override. (3) Explicit "Publish" button in `RideSummaryScreen` passes `force=true` with `override_privacy_default=true`.
 
 ### S-APP-010 🔵 Any Auth Error Redirects to Login (Transient Error Logs Out)
-- **Status**: PENDING
-- **Fix**: Differentiate auth errors (redirect to /login) from network errors (stay, show retry).
+- **Status**: ✅ DONE
+- **Fix**: Router redirect error handler now checks error type via `e.toAppError()`. Only `UnauthorizedError` (session expired, invalid JWT) triggers redirect to `/login`. `NetworkError`, `ServerError`, `RateLimitError`, and other transient errors return `null` — user stays on current screen. Uses existing `AppError` hierarchy and `ObjectX.toAppError()` mapper.
 
 ---
 

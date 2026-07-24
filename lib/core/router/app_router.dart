@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/auth/screens/splash_screen.dart';
+import '../errors/app_error.dart';
+import '../extensions/error_mapper.dart';
 import '../utils/auth_check.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
@@ -72,8 +74,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           return null;
         },
         error: (e, _) {
-          debugPrint('[SplashDebug] Router error -> redirect /login: $e');
-          return Routes.login;
+          final appError = e.toAppError();
+          if (appError is UnauthorizedError) {
+            debugPrint('[SplashDebug] Router auth error -> redirect /login: $e');
+            return Routes.login;
+          }
+          debugPrint('[SplashDebug] Router transient error -> stay: $e');
+          return null;
         },
       );
       return redirect;
