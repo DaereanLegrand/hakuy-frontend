@@ -1,0 +1,1012 @@
+# To-Fix: Juega Security & Quality Audit
+
+**Generated**: 2026-07-21
+**Scope**: Full adversarial code review — Flutter (Dart), Supabase (SQL/RPCs/RLS), iOS native
+**Reviewers**: 16 specialized agents across 4 review rounds
+**Total findings**: ~80
+
+---
+
+## Legend
+
+| Icon | Meaning |
+|------|---------|
+| 🔴 **CRITICAL** | Actively exploitable / causes data loss — fix immediately |
+| 🟠 **HIGH** | Privacy violation or data corruption — fix this sprint |
+| 🟡 **MEDIUM** | Defense-in-depth gap or non-critical bug — backfill |
+| 🔵 **LOW** | Edge case or code quality — nice to have |
+| ℹ️ **INFO** | Not a bug but worth documenting |
+| ✅ **Fix verified** | Proposed SoTA fix is correct |
+| ⚠️ **Fix has gaps** | Proposed fix has issues — see notes |
+| ❌ **Fix flawed** | Proposed fix doesn't solve the problem — needs rework |
+
+---
+
+## Summary by Area
+
+| Area | 🔴 CRITICAL | 🟠 HIGH | 🟡 MEDIUM | 🔵 LOW |
+|------|-------------|---------|-----------|--------|
+| **Supabase/SQL Security** | 5 | 3 | 6 | 4 |
+| **Flutter App Security** | 2 | 5 | 3 | 2 |
+| **Tracking Engine** | 5 | 4 | 4 | 2 |
+| **Social Features** | 4 | 5 | 5 | 4 |
+| **Code Quality** | 3 | 4 | 5 | 6 |
+| **TOTAL** | **19** | **21** | **23** | **18** |
+
+---
+
+## Section 1: Supabase / Database Security
+
+### S-DB-001 🔴 `update_daily_prisma_seed()` Callable by Any User
+- **File**: `supabase/migrations/20260602000000_daily_prisma_seed.sql:24-35`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Function has no `SECURITY DEFINER`, no `SET search_path = ''`, and PostgreSQL grants `EXECUTE` to `PUBLIC` by default. Any authenticated (or anon!) user can overwrite today's seed, controlling all client-generated prisma positions.
+
+**SoTA Fix** (3 changes all required):
+1. Add `SECURITY DEFINER` — inserts run as owner, bypassing RLS (table has SELECT-only policy)
+2. Add `SET search_path = ''` — prevents search_path injection
+3. `REVOKE ALL ON FUNCTION FROM PUBLIC, anon, authenticated`
+4. Must qualify `extensions.gen_random_bytes(16)` — pgcrypto lives in `extensions` schema, bare call fails with empty search_path
+5. Optional: `SET LOCAL ROLE postgres` before `cron.schedule()` for explicit intent
+
+**Cron note**: pg_cron job runs as `postgres` (superuser) — unaffected by REVOKE. Migrations already have `20260607000001` doing blanket `REVOKE FROM anon`, which runs after this migration (ordering is fine).
+
+---
+
+### S-DB-002 🔴 Prisma Shard Duplication (Cooldown Bypass)
+- **Files**: `lib/features/map/providers/map_data_provider.dart:237-302`, `supabase/.../increment_prisma_shards.sql`
+- **Fix status**: ❌ Fix has critical logic inversion
+
+**Vulnerability**: Two HTTP calls (upsert → RPC) with no server-side cooldown check. Client-side cooldown is trivial to bypass (clear prefs, patch APK, Frida hook). Consequence: infinite free shards.
+
+**Why proposed fix fails**: Adding a cooldown check to the RPC creates a **logic inversion** — the RPC checks `user_prisma_collections` which was JUST inserted by the preceding upsert. The _same request's own row triggers "prisma still on cooldown"._ Every legitimate collection would fail.
+
+**SoTA Fix**: Single atomic RPC:
+```sql
+CREATE OR REPLACE FUNCTION public.collect_prisma(
+  p_prisma_id UUID, p_shard_value INTEGER, p_respawn_hours INTEGER
+) RETURNS INT SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+  v_user_id UUID; new_total INT; v_updated INT;
+BEGIN
+  v_user_id := auth.uid();
+  IF v_user_id IS NULL THEN RAISE EXCEPTION 'Not authenticated'; END IF;
+  IF p_shard_value <= 0 THEN RAISE EXCEPTION 'Invalid shard value'; END IF;
+  IF p_respawn_hours < 1 THEN RAISE EXCEPTION 'Invalid respawn hours'; END IF;
+
+  WITH upsert AS (
+    INSERT INTO public.user_prisma_collections (user_id, prisma_id, collected_at, shard_value, respawn_hours)
+    VALUES (v_user_id, p_prisma_id, NOW(), p_shard_value, p_respawn_hours)
+    ON CONFLICT (user_id, prisma_id) DO UPDATE SET
+      collected_at = NOW(), shard_value = EXCLUDED.shard_value, respawn_hours = EXCLUDED.respawn_hours
+    WHERE user_prisma_collections.collected_at
+          + make_interval(hours => user_prisma_collections.respawn_hours) <= NOW()
+    RETURNING 1
+  )
+  SELECT COUNT(*) INTO v_updated FROM upsert;
+  IF v_updated = 0 THEN RAISE EXCEPTION 'Prisma is on cooldown'; END IF;
+
+  UPDATE public.profiles SET prisma_shards = prisma_shards + p_shard_value
+  WHERE id = v_user_id RETURNING prisma_shards INTO new_total;
+  IF NOT FOUND THEN RAISE EXCEPTION 'User profile not found'; END IF;
+  RETURN new_total;
+END;
+$$ LANGUAGE plpgsql;
+```
+
+**Dart change**: Replace two calls (upsert + RPC) with one: `rpc('collect_prisma', params: {prismaId, shardValue, respawnHours})`.
+
+---
+
+### S-DB-003 🔴 `group_members` Self-Promotion to Admin (No WITH CHECK)
+- **File**: `supabase/migrations/20260603000000_friends_groups.sql:137-143`
+- **Fix status**: ⚠️ UPDATE fix correct, but INSERT gap missing
+
+**Vulnerability**: `group_members_update_own` has no `WITH CHECK` — member can UPDATE their own role to `group_admin`. Also: `group_members_insert_self` has no role restriction — user can INSERT with `role = 'group_admin'`.
+
+**Fixes needed**:
+1. `group_members_update_own`: Add `WITH CHECK (user_id = auth.uid() AND role = (SELECT role FROM group_members gm WHERE gm.id = group_members.id))`
+2. `group_members_insert_self`: Add `AND role = 'member'::group_role` to existing WITH CHECK
+3. `group_members_insert_admin`: Also restrict to `role = 'member'` (defense-in-depth — all role changes through SECURITY DEFINER RPCs)
+4. Bonus: identity column trigger preventing changes to `user_id`, `group_id`, `id`
+
+---
+
+### S-DB-004 🔴 `friendships` UPDATE No WITH CHECK (Force-Accept Friend Request)
+- **File**: `supabase/migrations/20260603000000_friends_groups.sql:82-83`
+- **Fix status**: ✅ Fix verified (migration `20260724000001`, test `opt-018`)
+
+**Vulnerability**: Requester can UPDATE `status = 'accepted'` on their own pending request — force-accept without addressee consent.
+
+**Fix applied** (migration `20260724000001_fix_friendships_force_accept.sql`):
+1. Dropped `friendships_update_own` (no WITH CHECK)
+2. Created `friendships_update_addressee_accept` — addressee-only accept with `WITH CHECK (status = 'accepted')`
+3. Created `friendships_update_block` — either-party block with `WITH CHECK (status = 'blocked')`
+4. Created `prevent_friendships_column_change()` trigger — blocks changes to id/requester_id/addressee_id
+5. Added `friendships_no_self_friend` CHECK constraint — prevents self-friending
+6. Added `idx_friendships_unique_pair` UNIQUE INDEX on LEAST/GREATEST — direction-agnostic uniqueness
+
+**Test results** (`test/opt-018-friendships-force-accept.sh`): All 15 tests passed.
+
+---
+
+### S-DB-005 🔴 `promote_next_admin()` No Auth Check + Double Promotion Bug
+- **File**: `supabase/migrations/20260603000000_friends_groups.sql:428-451`
+- **Fix status**: ⚠️ Auth fix correct; double-promotion bug pre-existing
+
+**Vulnerability**: SECURITY DEFINER function with zero `auth.uid()` checks. Any user can call `promote_next_admin(groupId, excludeUserId)` to promote arbitrary members.
+
+**Pre-existing bug found**: `promote_next_admin()` is called TWICE per kick/leave: once explicitly in `kick_member()`/`leave_group()`, and once by the `after_admin_removal` trigger. With `RANDOM()` ordering, two DIFFERENT members get promoted each time.
+
+**SoTA Fix**:
+1. Auth check: verify caller is active `group_admin` or `co_admin`
+2. Role hierarchy: co_admin can only exclude self
+3. Replace `RANDOM()` with `joined_at ASC` (deterministic, testable)
+4. **Remove explicit calls** from `kick_member()` and `leave_group()` — rely SOLELY on the trigger
+5. Also: fix `group_members_delete_admin` — co_admin shouldn't be able to DELETE group_admin (currently checked only by the trigger, not by RLS)
+
+---
+
+### S-DB-006 🔴 `setMemberRole` Co-Admin Can Promote Self to Admin
+- **File**: `supabase/migrations/20260603000000_friends_groups.sql:357-384`
+- **Fix status**: ✅ Fix verified (migration `20260726000001`, test `opt-020`)
+
+**Vulnerability**: Function only checks caller has ANY admin role, not hierarchy. Co-admin can: demote group_admin, promote members to co_admin, promote self to admin, demote peers.
+
+**Fix applied** (migration `20260726000001_fix_set_member_role_hierarchy.sql`):
+1. `FOR UPDATE` lock on caller's membership row (TOCTOU prevention)
+2. Self-targeting blocked — no one can change their own role via this RPC
+3. Co-admin limited to `member` role only, cannot modify group_admin/co_admin
+4. group_admin can set any role on any member except self-demotion
+5. `REVOKE FROM PUBLIC, anon; GRANT TO authenticated` (defense-in-depth)
+
+**Test results** (`test/opt-020-set-member-role-rls.sh`): All 40 tests passed.
+**Regression**: opt-017 (16/16) + opt-019 (42/42) — all passed.
+
+---
+
+### S-DB-007 🔴 Anonymous User Enumeration (user_search_view)
+- **File**: `supabase/migrations/20260607000002_search_friendship_status.sql:21`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `GRANT SELECT ON user_search_view TO authenticated, anon` — any unauthenticated user can enumerate all profile IDs, display names, and avatar URLs.
+
+**Fix**: `REVOKE ALL ON user_search_view FROM anon;` — breaks zero app functionality (Dart code force-unwraps `currentUser!` before querying, crashes if anon). Also update `test/opt-013-social-nplus1.sh` which expects anon access.
+
+---
+
+### S-DB-008 🟠 `businesses` Table Exposes PII
+- **Files**: `supabase/migrations/20260428000000_initial_schema.sql:141-154`, `20260504000003_businesses_rls.sql:6-8`
+- **Fix status**: ✅ Verified correct
+
+**Exposed columns**: `contact_email`, `contact_phone`, `dashboard_password_hash`, `culqi_subscription_id`, `subscription_plan`, `subscription_active`, `subscription_expires_at`.
+
+**Fix**: `REVOKE SELECT ON public.businesses FROM anon, authenticated;` → create `businesses_public` security_barrier view with only `id, name, location, description, created_at`. Zero app code queries the table directly.
+
+---
+
+### S-DB-009 🟠 `groups` UPDATE Policy No WITH CHECK
+- **File**: `supabase/migrations/20260603000000_friends_groups.sql:97-100`
+- **Fix status**: ⚠️ Mirroring USING in WITH CHECK doesn't prevent column changes
+
+**Vulnerability**: Mirroring the USING clause in WITH CHECK re-verifies admin status — doesn't prevent changing `created_by_user_id`.
+
+**SoTA Fix**: `BEFORE UPDATE` trigger to make `created_by_user_id` immutable (RLS WITH CHECK cannot reference old row values). Plus WITH CHECK for defense-in-depth.
+
+---
+
+### S-DB-010 🟡 Deprecated `auth.role()` in Storage Policies
+- **Files**: `20260429000000_avatars_storage_bucket.sql:18`, `20260503000002_ride_metadata_and_photos.sql:41`
+- **Fix status**: ✅ Verified correct
+
+**Issue**: `auth.role() = 'authenticated'` is not deprecated per se, but `TO authenticated` clause is preferred (performance: Postgres short-circuits for non-matching roles). Both allow anonymous sign-ins (anon users get `authenticated` role).
+
+**Fix**: Replace `WITH CHECK (bucket_id = 'avatars' AND auth.role() = 'authenticated')` with `TO authenticated WITH CHECK (bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text)`.
+
+---
+
+### S-DB-011 🟡 SECURITY DEFINER Functions Executable by PUBLIC
+- **File**: `supabase/migrations/20260603000000_friends_groups.sql` (8 functions)
+- **Fix status**: ✅ Verified correct
+
+**Functions affected**: `get_group_members`, `invite_member`, `kick_member`, `transfer_admin`, `set_member_role`, `leave_group`, `promote_next_admin`, `handle_admin_deletion`.
+
+**Fix**: `REVOKE ALL ON FUNCTION ... FROM PUBLIC, anon; GRANT EXECUTE ON FUNCTION ... TO authenticated;` for each function. Trigger functions (`handle_admin_deletion`) should not be GRANTed to any role.
+
+---
+
+### S-DB-012 🟡 Unrestricted Upload Paths (Storage Buckets)
+- **Files**: Same as S-DB-010 — no path naming convention enforced
+- **Fix status**: ✅ Verified correct
+
+**Fix**: Enforce `(storage.foldername(name))[1] = auth.uid()::text` in storage INSERT policies. Client-side upload paths must follow `{user.id}/{filename}` convention.
+
+---
+
+### S-DB-013 🟡 No Self-Friendship or Duplicate Protection
+- **File**: `supabase/migrations/20260603000000_friends_groups.sql:23-29`
+- **Fix status**: ⚠️ UNIQUE on `(requester_id, addressee_id)` insufficient
+
+**SoTA Fix**: 
+- `CHECK (requester_id <> addressee_id)` — no self-friending
+- `CREATE UNIQUE INDEX ... ON friendships (LEAST(requester_id, addressee_id), GREATEST(requester_id, addressee_id))` — direction-agnostic uniqueness
+- The `LEAST/GREATEST` approach correctly prevents (A→B) and (B→A) from coexisting
+
+---
+
+### S-DB-014 🔵 `public_trails` View Without `security_invoker`
+- **File**: `supabase/migrations/20260507000000_user_privacy_zones.sql:37-48`
+- **Fix status**: ✅ Verified correct
+
+**Fix**: Add `WITH (security_invoker = true)` to view definition (PostgreSQL 15+). Same fix needed for `user_search_view`. Without it, views bypass RLS on underlying tables (mitigated by manual WHERE clauses, but breaks defense-in-depth).
+
+---
+
+### S-DB-015 🔵 `handle_admin_deletion()` Trigger Function Directly Callable
+- **File**: `supabase/migrations/20260603000000_friends_groups.sql:453-465`
+- **Fix status**: ✅ Not exploitable directly (references `OLD` which is NULL outside trigger context)
+
+**Fix**: `REVOKE ALL ON FUNCTION public.handle_admin_deletion() FROM PUBLIC, anon, authenticated;` for defense-in-depth.
+
+---
+
+### S-DB-016 🔵 Missing DELETE Policy on `user_prisma_collections`
+- **File**: `supabase/migrations/20260503000000_prisma_collections_respawn.sql:32-40`
+- **Fix status**: ℹ️ Deny-all is correct by default. Add only if app needs delete.
+
+---
+
+### S-DB-017 🔵 No Data Integrity Constraints on `rides`
+- **File**: `supabase/migrations/20260428000000_initial_schema.sql:57-76`
+- **Fix status**: ✅ Verified correct
+
+**Missing constraints**: `ended_at > started_at`, `distance_m >= 0`, `duration_s >= 0`, `avg_speed_kmh >= 0`, `max_speed_kmh >= 0` (all nullable-safe), `status IN ('casual', 'competition', 'manual')`.
+
+All use `IS NULL` guard pattern to handle in-progress rides where fields are null.
+
+---
+
+## Section 2: Flutter App Security
+
+### S-APP-001 🔴 PII Leak via debugPrint in Release Mode
+- **Files**: `lib/features/auth/providers/auth_provider.dart:30,34,43`, `lib/features/auth/screens/splash_screen.dart:53`, `lib/core/router/app_router.dart:54,63`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `debugPrint` is NOT compiled out in release mode on Flutter. User emails and IDs are written to Android logcat (readable by any app with `READ_LOGS`) and iOS syslog.
+
+**Fix**: Wrap with `if (!kReleaseMode)` guards, or better — use `AppLogger.debug()` which IS compiled out in release mode. Alternatively, use `PIIRedactor` utility to scrub before logging.
+
+---
+
+### S-APP-002 🔴 Time Obfuscation Advertised but Not Implemented
+- **Files**: `lib/features/settings/screens/settings_screen.dart:111-112`, `lib/features/tracking/engine/tracking_engine.dart:542-547,606-611`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Settings shows "Blur times: ±30 min" with empty `onTap: () {}`. The `time_obfuscation_minutes` column exists in schema but is NEVER read or applied anywhere. **False privacy claim** — potential regulatory risk (GDPR).
+
+**SoTA Fix**: Apply at DISPLAY time, not storage time:
+1. User's own view: exact timestamps (data fidelity)
+2. External viewers: rounded to nearest N minutes (deterministic per-ride seed)
+3. Duration calculations: from exact `duration_s` in DB (unaffected by display obfuscation)
+
+---
+
+### S-APP-003 🟠 No Server-Side GPS Validation for Ride Data
+- **Files**: Entire tracking engine — all GPS data is client-generated
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Ride distance, speed, elevation entirely client-computed with zero server validation. Enables leaderboard cheating.
+
+**SoTA Fix** — multilayered (implement in order):
+1. DB triggers: speed caps (120 km/h), distance bounds (600 km/day), slope limits (±45%)
+2. Ride-level: avg speed plausibility (2-70 km/h), max ≥ avg
+3. Server-authoritative: Edge Function recomputes stats from raw GPS data
+4. Anomaly detection: flag statistical outliers for manual review
+
+---
+
+### S-APP-004 🟠 OTP Rate Limiting Is Client-Side Only
+- **Files**: `lib/features/auth/screens/verify_email_screen.dart:47-175`, `lib/core/constants/shared_prefs_keys.dart:13-14`
+- **Fix status**: ⚠️ Fix correct but Supabase already has server-side OTP limits
+
+**Vulnerability**: OTP attempt counter in SharedPreferences with email in plaintext key name. Trivial to reset by clearing app data. However: Supabase already enforces server-side rate limits (3 OTP requests per 60s per email/IP). The client-side counter is cosmetic.
+
+**Fix**: Hash email for SharedPreferences key (`sha256`). But primary defense is Supabase's built-in rate limiting which operates on the server.
+
+---
+
+### S-APP-005 🟠 Privacy Zone Radius Has No Upper Bound
+- **Files**: `lib/features/settings/screens/privacy_zones_screen.dart:73,100-104`, `lib/features/settings/providers/privacy_zone_provider.dart:59-63`, `supabase/migrations/20260507000000_user_privacy_zones.sql:37-48`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: 100km radius blanks out 31,400 km² of public trails. Causes `ST_DWithin` performance degradation on large GiST indexes.
+
+**Fix**: 
+- Client-side: clamp to 5000m in dialog and provider (defense-in-depth)
+- DB: `CHECK (radius_m > 0 AND radius_m <= 5000.0)`
+- Industry standard: Strava uses ~1km fog radius. No legitimate use case >5000m.
+
+---
+
+### S-APP-006 🟠 User Input Stored Without Sanitization
+- **Files**: Multiple screens — display name, group names, ride names/descriptions, route names
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Only `.trim()` applied. No unicode normalization (NFKC), no control character stripping (`\x00-\x1F`), no length enforcement (DB has no CHECK constraints).
+
+**Fix**: 
+1. Create `InputSanitizer` utility: NFKC normalize + strip control chars + length clamp
+2. Apply at every trust boundary (screen → provider → DB)
+3. DB CHECK constraints as backstop
+4. XSS is not a direct risk (native Flutter rendering) but future-proof with sanitization
+
+---
+
+### S-APP-007 🟡 File Uploads Lack Magic Byte Validation
+- **Files**: `lib/features/tracking/engine/tracking_engine.dart:648-714`, `lib/features/profile/providers/profile_provider.dart:216-309`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Extension check only. Fallback-upload on decode failure stores malformed/arbitrary files. Supabase's `allowed_mime_types` checks HTTP Content-Type header, not file bytes.
+
+**Fix**: 
+1. Validate magic bytes (first 4-12 bytes against JPEG/PNG/WebP/HEIC signatures)
+2. Attempt decode via `dart:ui` AND `image` package
+3. **Reject on failure** — never upload as-is (remove the dangerous fallback path)
+4. Future: Supabase Edge Function for server-side magic byte validation
+
+---
+
+### S-APP-008 🟡 Session Recovery Stores Activity State in Plaintext
+- **Files**: `lib/core/constants/shared_prefs_keys.dart:9-12`, `lib/features/tracking/engine/tracking_engine.dart:175-177,730-733`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `tracking_in_progress`, `tracking_started_at`, `pending_recovery_ride_id` in unencrypted SharedPreferences. Accessible on jailbroken/rooted devices.
+
+**Fix**: Migrate to `flutter_secure_storage` (Android EncryptedSharedPreferences / iOS Keychain). Three keys only — minimal storage requirement.
+
+---
+
+### S-APP-009 🟡 Ride Privacy Default Not Enforced at Save Time
+- **Files**: `lib/features/tracking/engine/tracking_engine.dart:522-578`, `lib/features/tracking/screens/ride_summary_screen.dart:67-130`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `isPublicByDefault` profile setting only controls UI auto-save routing. Modded client calling `makeRidePublic()` directly ignores the setting.
+
+**Fix**: Three layers: (1) engine check with `force=false` default, (2) DB trigger reads `profiles.is_public_by_default` and forces `is_public=false` if `always_private` and no override, (3) explicit "Publish" button passes `force=true` to allow override.
+
+---
+
+### S-APP-010 🔵 Any Auth Error Redirects to Login (Transient Error Logs Out)
+- **File**: `lib/core/router/app_router.dart:51-79`
+- **Fix status**: ✅ Verified correct
+
+**Fix**: Differentiate auth errors (redirect to `/login`) from network errors (stay on current screen, show retry). Implement `error` handling in router redirect that checks error type.
+
+---
+
+### S-APP-011 🔵 Password Reset Session Verification
+- **Files**: `lib/features/auth/screens/reset_password_screen.dart:40-56`, `lib/core/router/app_router.dart:95-97`
+- **Fix status**: ℹ️ Low risk — Supabase requires active session for password change
+
+**Fix**: Add `session.user.aud == 'authenticated'` check to verify session was established via recovery link. Supabase's built-in protection already mitigates this but defense-in-depth is beneficial.
+
+---
+
+## Section 3: Tracking Engine
+
+### S-TRK-001 🔴 Complete GPS Data Loss on App Kill
+- **Files**: `lib/features/tracking/engine/tracking_engine.dart:138-142,328-356`, iOS: `AppDelegate.swift:22-24,39-46`
+- **Fix status**: ❌ Proposed fix incomplete — iOS native side clears positions on start
+
+**Vulnerability**: `_pointBuffer` lives exclusively in Dart memory. On app kill: ALL points lost (Android), up to 9 lost (iOS — flushes every 10). Recovery flow calls `IosLocationService.start()` which **clears** all accumulated positions (`self.positions.removeAll()`), destroying crash-survived data.
+
+**SoTA Fix**:
+- Persist `_pointBuffer` to local storage (Hive/Isar) on EVERY `_emitState()` AND every GPS tick (write-ahead log)
+- On recovery, LOAD persisted points before the native clear
+- iOS: flush to file on every position, not every 10
+- On `applicationWillTerminate`: flush all pending positions
+
+---
+
+### S-TRK-002 🔴 Distance Accumulates While Tracking Is Paused
+- **File**: `lib/features/tracking/engine/tracking_engine.dart:328-350,394-415`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `_processRawPosition` has no guard for `TrackingStatus.paused`. GPS keeps running, `_pointBuffer` keeps growing, `distanceMeters` keeps increasing. Only the elapsed timer stops.
+
+**Fix**: Add `if (prevState.status != TrackingStatus.active) return;` at top of `_processRawPosition`. Also: cancel GPS subscription on pause (battery fix — see S-TRK-010).
+
+---
+
+### S-TRK-003 🔴 Speed from Geolocator Can Be -1.0 (Corrupts Averages)
+- **File**: `lib/features/tracking/engine/tracking_engine.dart:286`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `pos.speed` returns `-1.0` when unavailable. `-1.0 * 3.6 = -3.6 km/h` — pollutes speed window, corrupts `_maxSpeedKmh`, corrupts `avgSpeedKmh`.
+
+**Fix**: Guard against negative values AND compute delta-distance/delta-time fallback speed:
+```dart
+if (speedMs >= 0 && speedMs < 100) { rawSpeed = speedMs * 3.6; }
+else { /* compute from distance/time delta */ }
+```
+
+---
+
+### S-TRK-004 🔴 iOS `_processNativePositions` Silent Deadlock
+- **File**: `lib/features/tracking/engine/tracking_engine.dart:359-375`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `_processingNativePositions` flag gets stuck `true` if `IosLocationService.getPositions()` hangs indefinitely (MethodChannel has no timeout). iOS tracking silently stops forever.
+
+**Fix**: Add `.timeout(const Duration(seconds: 5))` to the `getPositions()` future. The `TimeoutException` flows into `.catchError()`, and `.whenComplete()` resets the guard flag.
+
+Also: add MethodChannel-level timeout in `ios_location_service.dart`.
+
+---
+
+### S-TRK-005 🟠 Kalman Filter Is Position-Only (No Velocity State)
+- **File**: `lib/features/tracking/engine/tracking_engine.dart:271-283`
+- **Fix status**: ⚠️ Two sub-issues: (A) filter is position-only (lag), (B) filtered points are PERSISTED
+
+**Issue A**: Two independent 1D Kalman filters (lat, lng) with no velocity state. At cycling speeds (7 m/s), produces 7-15m lag. This is an **IIR smoother**, not a true Kalman filter.
+
+**Issue B (critical)**: The Kalman-filtered lat/lng are stored in `TrackPoint` instead of raw GPS. This destroys original data and introduces systematic lag into persisted routes.
+
+**SoTA Fix**:
+1. Store RAW GPS from `Position` in `TrackPoint` (before Kalman)
+2. Use 4-state constant-velocity Kalman (`[lat, lng, v_lat, v_lng]`) for live display only
+3. If 4-state is too complex: document the IIR filter as a smoother, add velocity prediction: `_lat += _vLat * dt`
+
+---
+
+### S-TRK-006 🟠 Barometric Altitude Ungrounded (±80m Systematic Error)
+- **File**: `lib/features/tracking/engine/tracking_engine.dart:742-745`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Uses 1013.25 hPa (ISA standard) as reference pressure. Real sea-level pressure varies 990-1040 hPa. A 10 hPa error → ~80m altitude error.
+
+**Fix**: Calibrate baro offset against first valid GPS altitude on startup:
+```dart
+if (!_baroCalibrated && gpsAltitude > -1000 && gpsAltitude < 9000) {
+  _baroOffset = gpsAltitude - _pressureToAltitude(_lastRawPressure);
+  _baroCalibrated = true;
+}
+```
+
+**Additional finding**: `pos.altitude` is NEVER read — CoreLocation's fused GPS+baro altitude is ignored on iOS. Altitude comes exclusively from `sensors_plus` barometer stream.
+
+---
+
+### S-TRK-007 🟠 Elevation Gain Inflated by Barometer Noise
+- **File**: `lib/features/tracking/engine/tracking_engine.dart:308-314`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Every positive 0.1m delta (from sensor noise) counted as gain. 2-hour ride at 1Hz barometer: ~200-1000m phantom elevation gain.
+
+**Fix**: Three-layer approach:
+1. Moving average on altitude (5-sample window)
+2. Hysteresis threshold (2m deadband — matches Strava)
+3. Reject impossible climb rates (>5 m/s delta)
+
+---
+
+### S-TRK-008 🟠 Photo Conversion Blocks UI Thread
+- **Files**: `lib/features/tracking/engine/tracking_engine.dart:665-695`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `ui.instantiateImageCodec()` runs on main isolate — 2-5s freeze on older devices for 12MP HEIC images.
+
+**Fix**: Use `Isolate.run()` with `image` package (pure Dart decode/resize/encode) OR use `flutter_image_compress` (native FFI, off-main-thread automatically). The `image` package may not decode HEIC — verify and fall back to `ui.instantiateImageCodec` wrapped in `compute()`.
+
+---
+
+### S-TRK-009 🟡 Photo Upload Has No Retry Logic
+- **File**: `lib/features/tracking/engine/tracking_engine.dart:648-714`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Single transient network failure during storage upload loses entire ride (triggers `_cleanupRide` which deletes ride + all uploaded photos).
+
+**Fix**: Exponential backoff retry (3 attempts, backoff `[1s, 2s, 4s]` capped at 8s). Wrap only the upload + DB insert, not the outer `makeRidePublic` — error handling still runs if all retries exhausted.
+
+---
+
+### S-TRK-010 🟡 Pause Does Not Stop GPS (Battery Drain)
+- **File**: `lib/features/tracking/engine/tracking_engine.dart:394-415`
+- **Fix status**: ✅ Verified correct
+
+**Fix**: Cancel `_positionSub` on pause (Android) / call `IosLocationService.stop()` (iOS). Restart on resume. 1-3s GPS re-acquisition on resume is acceptable. For auto-pause (traffic lights), consider reduced accuracy instead of full stop.
+
+---
+
+### S-TRK-011 🟡 Point Buffer on iOS Can Grow Unboundedly
+- **File**: `lib/features/tracking/engine/tracking_engine.dart:359-375`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: iOS polling (`_processNativePositions`) processes ALL accumulated positions in one event loop tick. 100+ points × ~1ms processing = ~100ms UI thread blocking = ~6 dropped frames.
+
+**Fix**: Process in chunks of 15 points, yield with `await Future.delayed(Duration.zero)` between chunks. The `_processingNativePositions` guard prevents re-entrance.
+
+---
+
+### S-TRK-012 🟡 Partial Segment Insert Leaves Orphaned Records
+- **File**: `lib/features/tracking/engine/tracking_engine.dart:491-520`
+- **Fix status**: ⚠️ Cascade delete partially mitigates, but still leaves window
+
+**Current code**: Manual batching into 20-row chunks with no transaction. If batch 2/10 fails, batches 0-1 are committed.
+
+**Mitigation found**: `rides` table has `ON DELETE CASCADE` on `trail_segments.ride_id`. So `_cleanupRide` deleting the ride DOES cascade-delete orphaned segments. However, a window exists between successful batch insert and eventual cleanup.
+
+**Fix**: 
+1. Use single bulk insert (postgREST handles large arrays — no need to batch manually)
+2. Add segment cleanup to `_cleanupRide` (defense-in-depth even with cascade)
+
+---
+
+### S-TRK-013 🟡 `hasActiveRide()` Doesn't Differentiate Paused vs Active
+- **Files**: `lib/features/tracking/engine/tracking_engine.dart:730-733`, `lib/features/auth/screens/splash_screen.dart:99-103`, `lib/features/map/screens/map_screen.dart:114-159`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `recoveryId == 'recovery_paused'` is dead code — splash_screen always sets `'recovery'`. User sees "Ride in progress" dialog even when tracking was paused.
+
+**Fix**: In splash_screen.dart, read `trackingWasPaused` from SharedPreferences before setting recovery state:
+```dart
+final wasPaused = prefs.getBool('tracking_was_paused') ?? false;
+ref.read(pendingRecoveryRideIdProvider.notifier).state = wasPaused ? 'recovery_paused' : 'recovery';
+```
+
+---
+
+### S-TRK-014 🔵 iOS Native Flush Is Asynchronous — Data Window on Stop
+- **Files**: `lib/shared/services/ios_location_service.dart`, `ios/Runner/AppDelegate.swift`
+- **Fix status**: ⚠️ Current code is safe (serial dispatch queue + `queue.sync` ensures ordering), but two-call round-trip is fragile
+
+**Fix**: Combine `stop()` and `getAndClearPositions()` into atomic `stopAndGetPositions()` — single method channel call that stops manager, drains buffer, clears, and persists synchronously on the serial queue.
+
+---
+
+### S-TRK-015 🔵 Magic Numbers for Kalman Filter (Q=3, R=10)
+- **File**: `lib/features/tracking/engine/tracking_engine.dart:108-114`
+- **Fix status**: ℹ️ Works for cycling in good GPS conditions but degrades at walking speed and poor GPS
+
+**SoTA**: Extract to documented named constants with rationale. Ideally: adaptive Q from speed×Δt and adaptive R from GPS `accuracy` field. Current Q/R ratio (0.3) is reasonable for cycling but should be documented.
+
+---
+
+### S-TRK-016 🔵 `_emitState` Called After Timer Cancel
+- **File**: `lib/features/tracking/engine/tracking_engine.dart:421-445`
+- **Fix status**: ℹ️ No actual race — Dart is single-threaded. `Timer.cancel()` marks timer inactive synchronously. Code is safe. Reorder for clarity if desired.
+
+---
+
+## Section 4: Social Features
+
+### S-SOC-001 🔴 TOCTOU in `blockUser`
+- **File**: `lib/features/social/services/social_service.dart:138-148`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Three separate round-trips (SELECT → DELETE → INSERT). Concurrent `blockUser` from other user or concurrent `sendFriendRequest` creates data races.
+
+**Fix**: Atomic RPC:
+```sql
+CREATE OR REPLACE FUNCTION public.block_user(p_target_id UUID) RETURNS VOID
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+BEGIN
+  DELETE FROM public.friendships
+  WHERE (requester_id = auth.uid() AND addressee_id = p_target_id)
+     OR (addressee_id = auth.uid() AND requester_id = p_target_id);
+  INSERT INTO public.friendships (requester_id, addressee_id, status)
+  VALUES (auth.uid(), p_target_id, 'blocked');
+END; $$;
+```
+
+Then from Dart: `rpc('block_user', params: {'p_target_id': userId})`.
+
+---
+
+### S-SOC-002 🔴 Mutual `sendFriendRequest` Race — Duplicate Pending Rows
+- **File**: `lib/features/social/services/social_service.dart:117-125`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Two users simultaneously send requests → both SELECT see no row → both INSERT → two pending rows.
+
+**Fix**: UNIQUE constraint on `(LEAST(requester_id, addressee_id), GREATEST(requester_id, addressee_id))` + normalization + RPC that auto-accepts on mutual request.
+
+---
+
+### S-SOC-003 🔴 No Feed Payload Validation + Payload Type Crash
+- **Files**: `lib/features/social/providers/social_feed_provider.dart:146-161`, `lib/shared/models/feed_item.dart:21`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `payload` is JSONB (can be object/array/null/scalar). Freezed's `as Map<String, dynamic>?` crashes on arrays and scalars with `_CastError`.
+
+**Fix**: Three layers:
+1. DB `CHECK` constraint: validate payload structure per feed type
+2. Dart pre-insert validation
+3. Custom `JsonbPayloadConverter` for Freezed:
+```dart
+static Map<String, dynamic> _parsePayload(dynamic v) {
+  if (v is Map<String, dynamic>) return v;
+  if (v is Map) return v.cast<String, dynamic>();
+  return {};
+}
+```
+
+---
+
+### S-SOC-004 🔴 Unsafe Type Cast + `DateTime.parse` Without Validation
+- **File**: `lib/features/social/services/social_service.dart:16-17,231,243`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `row as Map<String, dynamic>` crashes on non-Map Supabase responses. `DateTime.parse` crashes on null/malformed timestamps.
+
+**Fix**: 
+- `_cleanRow`: use `if (row is Map<String, dynamic>) return row; if (row is Map) return row.cast(); return {}`
+- Timestamps: use `DateTime.tryParse(m['created_at'] as String? ?? '') ?? DateTime.now()`
+- Apply to ALL `DateTime.parse` call sites (at least 4)
+
+---
+
+### S-SOC-005 🟠 Feed Refresh Uses Client Clock (Skips/Duplicates Items)
+- **File**: `lib/features/social/providers/social_feed_provider.dart:79-99`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `DateTime.now()` on refresh called with server-originated timestamps. Client clock skew causes: client-ahead → skip items, client-behind → duplicate items.
+
+**Fix**: Use `current.items.first.createdAt` (came from server) as cursor instead of client `DateTime.now()`. Dedup by `id`. Client clock only for UX throttle (15-second debounce).
+
+---
+
+### S-SOC-006 🟠 Blocked Users See Blocker's Feed + Route Geometry
+- **Files**: `lib/features/social/providers/social_feed_provider.dart:40-43`, `lib/features/social/widgets/ride_route_preview.dart:44-48`, `supabase/.../initial_schema.sql:238-239`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: No blocklist filtering in feed queries or ride route queries. A user who blocked another still sees their content.
+
+**Fix**: 
+1. Create `social_feed_safe` view with `security_barrier` + blocklist anti-join:
+```sql
+WHERE NOT EXISTS (SELECT 1 FROM friendships f WHERE f.status = 'blocked' AND (
+  (f.requester_id = auth.uid() AND f.addressee_id = sf.user_id) OR
+  (f.addressee_id = auth.uid() AND f.requester_id = sf.user_id)
+))
+```
+2. Add blocklist check to `rides_select_public` RLS policy
+3. Update app queries to use the view
+
+---
+
+### S-SOC-007 🟠 No Rate Limiting on User Search (Enumeration)
+- **File**: `lib/features/social/services/social_service.dart:86-109`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: .ilike + 50-result limit without rate limiting. ~1000 queries can enumerate all users via prefix brute-force (`a`, `aa`, `ab`...). Client-side debounce is trivial to bypass (direct API calls).
+
+**Fix**: DB-side rate limiter:
+```sql
+CREATE TABLE public.rate_limits (
+  user_id UUID REFERENCES profiles(id), endpoint TEXT,
+  window_start TIMESTAMPTZ, call_count INT DEFAULT 1,
+  PRIMARY KEY (user_id, endpoint, window_start)
+);
+```
+Plus `check_rate_limit()` function called from RPC wrapper around `searchUsers`.
+
+---
+
+### S-SOC-008 🟠 In-Memory Block Filter After DB Query
+- **File**: `lib/features/social/services/social_service.dart:103`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `.where((u) => !_isReceivedBlock(u))` runs AFTER `.limit(50)`. If 40/50 results are blocked, user sees only 10.
+
+**Fix**: Move block filter into `user_search_view` WHERE clause so `.limit(50)` operates on the final visible set:
+```sql
+WHERE NOT (f_sub.status = 'blocked' AND f_sub.requester_id != auth.uid())
+```
+
+---
+
+### S-SOC-009 🟡 Memory Exhaustion via Crafted EWKB with 100k Points
+- **File**: `lib/shared/utils/geography_parser.dart:116-128`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Parser accepts 100k points → ~25-30MB memory allocation for LatLng objects. Not a realistic DoS (data comes from user's own rides), but defensively lower limit.
+
+**Fix**: Lower limit to 10,000 points (~3MB + ~160KB raw bytes). Also validate coordinate bounds (`lng.abs() > 180 || lat.abs() > 90` → reject).
+
+---
+
+### S-SOC-010 🟡 `exp()` Overflow in Mercator Projection
+- **File**: `lib/shared/utils/projection.dart:24`
+- **Fix status**: ℹ️ Not exploitable through normal app usage (only called with valid LatLng objects)
+
+**Fix**: Clamp y to ±20037508.34 (Web Mercator valid range) before `exp()` computation. Use `math.sinh()` for numerical stability in modern Dart (2.17+).
+
+---
+
+### S-SOC-011 🟡 Cursor Pagination UUID Comparison
+- **File**: `lib/features/social/providers/social_feed_provider.dart:46-52`
+- **Fix status**: ℹ️ Not a bug — PostgreSQL UUID `<` comparison is correct (128-bit integer comparison)
+
+**Real gaps**: 
+1. Missing composite index `(created_at DESC, id DESC)` for efficient tiebreaker
+2. Use `.toUtc().toIso8601String()` for timestamp cursor (not local time with offset)
+
+---
+
+### S-SOC-012 🟡 Double-OR Pattern Inefficient
+- **File**: `lib/features/social/services/social_service.dart:34-36`
+- **Fix status**: ✅ Verified correct
+
+**Fix**: Replace chained `.or()` calls with direct AND-of-OR pairs:
+```dart
+.or('and(${colRequesterId}.eq.$uid,${colAddresseeId}.eq.$userId),'
+    'and(${colRequesterId}.eq.$userId,${colAddresseeId}.eq.$uid)')
+```
+Or better: use an RPC that leverages the `(requester_id, addressee_id)` composite index.
+
+---
+
+### S-SOC-013 🟡 Route Geometry Access Directly from `rides` Table
+- **File**: `lib/features/social/widgets/ride_route_preview.dart:44-48`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Queries `rides` table directly (not `public_trails` view). Blocked users bypass. Privacy zones not applied to the full route LineString.
+
+**Fix**: Add blocklist check to `rides_select_public` RLS policy. Consider privacy zone intersection check on route geometry.
+
+---
+
+### S-SOC-014 🔵 Orphaned Admin Trigger During Cascade Delete
+- **File**: `supabase/migrations/20260603000000_friends_groups.sql:453-470`
+- **Fix status**: ✅ Verified correct
+
+**Issue**: When group is cascade-deleted, `handle_admin_deletion` fires for each deleted admin row and calls `promote_next_admin` on the (now-deleted) group. Currently a silent no-op.
+
+**Fix**: Add guard in trigger function: `IF EXISTS (SELECT 1 FROM groups WHERE id = OLD.group_id) THEN ...`
+
+---
+
+### S-SOC-015 🔵 createGroupAtomic Returns Client Timestamps
+- **File**: `lib/features/social/services/social_service.dart:283-292`
+- **Fix status**: ✅ Verified correct
+
+**Issue**: `DateTime.now()` on client differs from DB `DEFAULT NOW()`. Used for cursor pagination or sync — could cause ordering issues.
+
+**Fix**: Return server timestamps via `RETURNING created_at, updated_at` in the RPC. Parse in Dart:
+```dart
+final result = await rpc('create_group_atomic', params: {...}) as Map;
+// return VGroup with DateTime.parse(result['created_at'])
+```
+
+---
+
+## Section 5: Flutter Code Quality
+
+### S-CQ-001 🔴 `_suppressAuthEvents` Race Condition
+- **File**: `lib/features/auth/providers/auth_provider.dart:25,44,77-84`
+- **Fix status**: ⚠️ Flag is obsolete for gotrue 2.21.0+
+
+**Vulnerability**: Raw mutable boolean shared across async boundaries. Can be left in wrong state if `sendOtp()` and `verifyOtp()` interleave. Additionally: `signInWithOtp()` emits zero events in gotrue 2.21.0+, so the suppression flag does nothing currently.
+
+**Fix**: Replace with monotonic transaction counter (`_authTxId`):
+```dart
+final txId = ++_authTxId;
+await supabase.auth.signInWithOtp(...);
+if (txId != _authTxId) return; // superseded, bail
+state = AsyncData(AuthState(user: currentUser));
+```
+
+---
+
+### S-CQ-002 🔴 Session Recovery Uses `.first.timeout(5s)` — Always Fires
+- **File**: `lib/main.dart:222-235`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `setInitialSession` already emits the session. The `.where((event) => event != initialSession)` filters it out. No subsequent event arrives. **5-second dead delay on EVERY cold start.**
+
+**Fix**: Only wait on the stream if `currentUser == null`:
+```dart
+if (SupabaseConfig.currentUser == null) {
+  await supabase.auth.onAuthStateChange
+    .where((e) => e.event != AuthChangeEvent.initialSession)
+    .first.timeout(5.seconds);
+}
+```
+
+---
+
+### S-CQ-003 🔴 `build()` Stream Listener Leaks (No `ref.onDispose`)
+- **File**: `lib/features/auth/providers/auth_provider.dart:39-50`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `onAuthStateChange.listen()` in `build()` with no `ref.onDispose()` cancellation. GoTrue's BehaviorSubject holds reference to listener closure → `AuthNotifier` instance can't be GC'd. Lifetime leak.
+
+**Fix**: `StreamSubscription? _authSub; ref.onDispose(() => _authSub?.cancel()); _authSub ??= supabase.auth.onAuthStateChange.listen(...)`.
+
+---
+
+### S-CQ-004 🔴 `_initAutoSave` Silently Drops Ride When Profile Loading
+- **File**: `lib/features/tracking/screens/ride_summary_screen.dart:63-69`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `profileAsync.valueOrNull` returns null during loading → `if (profile == null) return;` → ride never persisted.
+
+**Fix**: Use `await ref.read(profileProvider.future)` — awaits the in-flight fetch. After initial load, returns completed future synchronously.
+
+---
+
+### S-CQ-005 🟠 OTP Auto-Verify Fires on Every 6th Character (Wastes Rate Limits)
+- **File**: `lib/features/auth/screens/verify_email_screen.dart:350-352`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `if (_codeCtrl.text.length == 6) _verify()` fires on ALL 6-char states, including backspace from 7→6. Unnecessary API calls.
+
+**Fix**: Transition detection + loading guard:
+```dart
+if (prevLen != 6 && value.length == 6 && !_loading) _verify();
+prevLen = value.length;
+```
+
+---
+
+### S-CQ-006 🟠 `_profileCache` Never Invalidated (FriendsTab)
+- **File**: `lib/features/social/screens/friends_tab.dart:29-36`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `Map<String, Profile?> _profileCache` on StatefulWidget. Never cleared → stale names/avatars shown indefinitely.
+
+**Fix**: Riverpod `FutureProvider.family<Profile?, String>` — automatic caching, `autoDispose` on no watchers, invalidation on pull-to-refresh.
+
+---
+
+### S-CQ-007 🟠 `geography_parser` Returns `LatLng(0,0)` for ALL Failures
+- **File**: `lib/shared/utils/geography_parser.dart`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `LatLng(0,0)` is a REAL location (Atlantic Ocean off Ghana). Silent data corruption — markers at 0,0, distances from 0,0, coordinates stored in DB as 0,0.
+
+**Fix**: Return `LatLng?` — forces callers to handle with `?.` or `if (parsed != null)`. Log failures for discoverability.
+
+---
+
+### S-CQ-008 🟠 `error_mapper` Over-Captures as `UnauthorizedError`
+- **File**: `lib/core/extensions/error_mapper.dart:26-29`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Catch-all `const UnauthorizedError()` for ANY unmatched `AuthException`. Rate limits, validation errors, server errors shown as "Session expired" — misleading.
+
+**Fix**: Exhaustive switch on `AuthException.code`:
+- Known codes: map to specific error types
+- `session_not_found`, `invalid_jwt` → `UnauthorizedError`
+- `validation_error` → `ValidationError`
+- default → `ServerError` (log unmapped codes for future additions)
+
+---
+
+### S-CQ-009 🟡 `incrementLocalShards` Discards Increments on Error State
+- **File**: `lib/features/profile/providers/profile_provider.dart:104-114`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `if (state.valueOrNull == null) return;` — if profile provider is in error state, prisma shard count in UI doesn't update.
+
+**Fix**: Queue pending increments in `_pendingShardIncrements` list. Replay when provider successfully rebuilds.
+
+---
+
+### S-CQ-010 🟡 Multiple State Updates Per GPS Tick (Excessive Rebuilds)
+- **File**: `lib/features/tracking/engine/tracking_engine.dart:345-355`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: State updated on EVERY GPS tick (1Hz) + every 50 points + every 5s. `TrackingState` has no `==` override → every `AsyncData(newState)` triggers rebuilds regardless of value change.
+
+**Fix**: 
+1. Add `==` and `hashCode` to `TrackingState` (prevent unnecessary rebuilds)
+2. Add change detection: only update state if values changed beyond threshold
+3. Consumer widgets use `.select()` to watch only needed fields
+
+---
+
+### S-CQ-011 🟡 `_showFatalError` Calls `exit(0)` Without Flushing Logger
+- **File**: `lib/main.dart:86-105`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `exit(0)` terminates immediately — pending log entries and crash markers never written to disk.
+
+**Fix**: `AppLogger.flushSync(); AppLogger.markCrash('Fatal error');` before `exit(0);`.
+
+---
+
+### S-CQ-012 🟡 Background Permission Re-Requests Foreground Unnecessarily
+- **File**: `lib/shared/services/location_permission_service.dart:48-73`
+- **Fix status**: ⚠️ Fix correct but doesn't address Android 11+ where background location can't be requested programmatically
+
+**Fix**: Separate flows:
+1. `ensureForegroundPermission()` — map context
+2. `ensureBackgroundPermission()` — tracking context, ASSUMES foreground already granted
+3. Android 11+: Cannot request `ACCESS_BACKGROUND_LOCATION` programmatically. Must redirect to System Settings.
+
+---
+
+### S-CQ-013 🟡 Unicode Seed Hashes May Differ Across Dart SDK
+- **File**: `lib/features/map/utils/prisma_generator.dart:75-101`
+- **Fix status**: ⚠️ `seed.hashCode` is NOT guaranteed stable across platforms/SDK versions
+
+**Vulnerability**: `String.hashCode` is documented as unstable across runs/platforms. Bitwise operations produce different results on native (64-bit) vs web (32-bit truncation). Prisma positions could differ on different builds.
+
+**Fix**: Use FNV-1a 32-bit hash with explicit `& 0xFFFFFFFF` masking on EVERY operation. Replace `seed.hashCode` with FNV-1a of the seed string directly:
+```dart
+static int _fnv1a32(String s) {
+  int h = 0x811C9DC5;
+  for (int i = 0; i < s.length; i++) {
+    h = ((h ^ (s.codeUnitAt(i) & 0xFF)) * 0x01000193) & 0xFFFFFFFF;
+  }
+  return h & 0x7FFFFFFF;
+}
+```
+
+---
+
+### S-CQ-014 🟡 `ride_summary` publish/savePrivate Don't Await Properly
+- **File**: `lib/features/tracking/screens/ride_summary_screen.dart:188-224`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: `makeRidePublic` catches all exceptions internally and sets `AsyncError` — but does NOT rethrow. The `await` never surfaces the error. If a future refactoring changes error handling, callers are unprotected.
+
+**Fix**: Wrap in try/catch for consistency with `_initAutoSave`. Check provider state AFTER await for errors.
+
+---
+
+### S-CQ-015 🔵 PlannedRouteEditor `routeId` Untrusted Input
+- **Files**: `lib/core/router/app_router.dart:111-115`
+- **Fix status**: ✅ Verified correct (mitigated by RLS + parameterized queries)
+
+**Fix**: Validate UUID format with regex before using in DB query. Or change to path parameter (typed) instead of query parameter (string).
+
+---
+
+### S-CQ-016 🔵 invite_screen Sequential Calls Without Error Handling
+- **File**: `lib/features/social/screens/invite_screen.dart:64-69`
+- **Fix status**: ✅ Verified correct
+
+**Vulnerability**: Loop continues on failure without tracking which invites succeeded/failed. All failures are silent.
+
+**Fix**: Track successes and failures separately, show summary SnackBar:
+```dart
+final successes = <String>[], failures = <MapEntry<String, Object>>[];
+for (final uid in _selectedIds) {
+  try { await _service.inviteMember(widget.groupId, uid); successes.add(uid); }
+  catch (e) { failures.add(MapEntry(uid, e)); }
+}
+// Show "Invited N, M failed" SnackBar
+```
+
+---
+
+### S-CQ-017 🔵 seed_provider Hardcoded Peru Offset (-5 Hours)
+- **File**: `lib/features/map/providers/seed_provider.dart:12-15`
+- **Fix status**: ✅ Verified correct
+
+**Fix**: Use device local date (`DateTime.now()`) instead of UTC+offset. Also fix cron: seed stored with `CURRENT_DATE` (UTC) but client queries with Peru local date — misalignment during the overlap hour (23:00-23:59 Peru time).
+
+---
+
+### S-CQ-018 🔵 App Logger: dispose Order + Unnecessary Lock
+- **File**: `lib/core/utils/app_logger.dart:56-88`
+- **Fix status**: ℹ️ Both issues are harmless in practice
+
+**Dispose ordering**: flush → close → null. Correct. Add `if (!_initialized) return;` guard in `_enqueueForFile` to prevent zombie entries after shutdown.
+
+**Lock**: `_lock.synchronized()` around synchronous writes in single-threaded Dart is a no-op (no `await` inside). Harmless but misleading. Can be removed.
+
+---
+
+## Implementation Priority
+
+| Priority | # Fixes | Guide |
+|----------|---------|-------|
+| **P0 — Fix this week** | 8 | S-DB-001 through S-DB-008 (all CRITICAL DB fixes) + S-TRK-001, S-TRK-002, S-TRK-003 |
+| **P1 — Fix this sprint** | 15 | All remaining 🔴 CRITICAL + 🟠 HIGH that block user-facing features |
+| **P2 — Next sprint** | 23 | All 🟡 MEDIUM — defense-in-depth, performance, edge cases |
+| **P3 — Backlog** | 18 | All 🔵 LOW — code quality, documentation, nice-to-haves |
