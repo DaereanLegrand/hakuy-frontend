@@ -152,8 +152,8 @@
 - **Fix**: `UploadValidator` utility checks magic bytes for JPEG/PNG/WebP/HEIC before processing. Applied in `tracking_engine.dart` (ride photos) and `profile_provider.dart` (avatar upload). Dangerous fallback path ("upload as-is" on decode failure) removed — invalid images are rejected with ValidationError instead.
 
 ### S-APP-008 🟡 Session Recovery Stores Activity State in Plaintext
-- **Status**: PENDING
-- **Fix**: Migrate to `flutter_secure_storage`.
+- **Status**: ✅ DONE
+- **Fix**: `TrackingSecureStore` created with `flutter_secure_storage` backend (Android EncryptedSharedPreferences / iOS Keychain). Three keys migrated from SharedPreferences: `tracking_in_progress`, `tracking_was_paused`, `tracking_started_at`. `tracking_engine.dart` uses `TrackingSecureStore` for all reads/writes. `pendingRecoveryRideId` is in-memory via Riverpod StateProvider (no persistence needed). Dead `pendingRecoveryRideId` constant removed from `SharedPrefsKeys`.
 
 ### S-APP-009 🟡 Ride Privacy Default Not Enforced at Save Time
 - **Status**: PENDING
