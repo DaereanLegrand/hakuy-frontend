@@ -144,8 +144,8 @@
 - **Fix**: Client-side clamp to 5000m in `privacy_zones_screen.dart` (dialog input) + `privacy_zone_provider.dart` (provider insert). DB CHECK constraint (`radius_m > 0 AND radius_m <= 5000.0`) from migration `20260721000001`. `AppConstants.maxPrivacyZoneRadiusMeters = 5000.0` constant defined and used as single source of truth.
 
 ### S-APP-006 🟠 User Input Stored Without Sanitization
-- **Status**: PENDING
-- **Fix**: Create `InputSanitizer` utility: NFKC normalize + strip control chars + length clamp.
+- **Status**: ✅ DONE
+- **Fix**: `InputSanitizer` utility with NFKC normalization (`unorm_dart`), control char stripping, and length clamping. Applied at all 5 trust boundaries (profile_provider, planned_route_provider, privacy_zone_provider, friends_groups_provider, tracking_engine). DB CHECK constraints (`20260804000001`) as authoritative backstop on profiles.display_name, rides.name/description, planned_routes.name/description, groups.name/description, privacy_zones.name.
 
 ### S-APP-007 🟡 File Uploads Lack Magic Byte Validation
 - **Status**: PENDING

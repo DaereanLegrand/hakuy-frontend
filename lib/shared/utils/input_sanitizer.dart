@@ -1,9 +1,12 @@
+import 'package:unorm_dart/unorm_dart.dart' as unorm;
+
 class InputSanitizer {
   InputSanitizer._();
 
   static String sanitize(String input, {int maxLength = 500}) {
     if (input.isEmpty) return input;
     String result = input;
+    result = unorm.nfkc(result);
     result = result.trim();
     result = _stripControlChars(result);
     if (result.length > maxLength) {
