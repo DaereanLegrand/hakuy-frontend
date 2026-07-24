@@ -84,16 +84,18 @@
 - **Fix**: REVOKE ALL FROM PUBLIC/anon; GRANT TO authenticated for each function. See also: S-DB-005 migration `20260725000001`.
 
 ### S-DB-012 🟡 Unrestricted Upload Paths (Storage Buckets)
-- **Status**: PENDING
-- **Fix**: Enforce `(storage.foldername(name))[1] = auth.uid()::text` in storage INSERT policies.
+- **Status**: ✅ DONE (covered by S-DB-010 migration `20260730000001`)
+- **Fix**: Enforced `(storage.foldername(name))[1] = auth.uid()::text` in avatars INSERT policy and ride ownership EXISTS check in ride_photos INSERT policy — both applied in S-DB-010. Dart client uploads already follow `{user.id}/{filename}` convention.
 
 ### S-DB-013 🟡 No Self-Friendship or Duplicate Protection
-- **Status**: PENDING
+- **Status**: ✅ DONE (covered by S-DB-004 migration `20260724000001`)
 - **Fix**: CHECK (requester_id <> addressee_id) + UNIQUE INDEX on LEAST/GREATEST.
 
 ### S-DB-014 🔵 `public_trails` View Without `security_invoker`
-- **Status**: PENDING
-- **Fix**: Add `WITH (security_invoker = true)` to view definition.
+- **Status**: ✅ DONE (migration `20260731000001`)
+- **Fix**: Added `WITH (security_invoker = true)` to both `public_trails` and `user_search_view`. `user_search_view` keeps its existing `security_barrier = true`. Defense-in-depth: ensures caller RLS is respected on underlying tables.
+- **Migration**: `20260731000001_fix_views_security_invoker.sql`
+- **Test**: opt-001 (39/39) + opt-013 (15/15) — all passed
 
 ### S-DB-015 🔵 `handle_admin_deletion()` Trigger Function Directly Callable
 - **Status**: PENDING
