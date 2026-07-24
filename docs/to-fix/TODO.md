@@ -156,8 +156,8 @@
 - **Fix**: `TrackingSecureStore` created with `flutter_secure_storage` backend (Android EncryptedSharedPreferences / iOS Keychain). Three keys migrated from SharedPreferences: `tracking_in_progress`, `tracking_was_paused`, `tracking_started_at`. `tracking_engine.dart` uses `TrackingSecureStore` for all reads/writes. `pendingRecoveryRideId` is in-memory via Riverpod StateProvider (no persistence needed). Dead `pendingRecoveryRideId` constant removed from `SharedPrefsKeys`.
 
 ### S-APP-009 🟡 Ride Privacy Default Not Enforced at Save Time
-- **Status**: PENDING
-- **Fix**: DB trigger reads `profiles.is_public_by_default` and forces `is_public=false` if `always_private`.
+- **Status**: ✅ DONE
+- **Fix**: Three-layer enforcement: (1) `makeRidePublic(force: false)` checks profile default in Dart engine — downgrades to private save if `always_private`. (2) DB trigger `enforce_ride_privacy_default()` (`20260721000002`) reads `is_public_by_default` and forces `is_public=false` if `always_private` and no override. (3) Explicit "Publish" button in `RideSummaryScreen` passes `force=true` with `override_privacy_default=true`.
 
 ### S-APP-010 🔵 Any Auth Error Redirects to Login (Transient Error Logs Out)
 - **Status**: PENDING
