@@ -104,8 +104,10 @@
 - **Regression**: opt-017 (16/16) + opt-019 (42/42) — all passed
 
 ### S-DB-017 🔵 No Data Integrity Constraints on `rides`
-- **Status**: PENDING
-- **Fix**: Add CHECK constraints: `ended_at > started_at`, `distance_m >= 0`, etc.
+- **Status**: ✅ DONE (migration `20260802000001`)
+- **Fix**: Added 7 CHECK constraints with IS NULL guard for in-progress rides: `ended_at > started_at`, `distance_m >= 0`, `duration_s >= 0`, `avg_speed_kmh >= 0`, `max_speed_kmh >= 0`, `elevation_gain_m >= 0`, `status IN ('casual', 'active', 'completed')`.
+- **Migration**: `20260802000001_fix_rides_data_integrity_constraints.sql`
+- **Regression**: opt-001 (39/39) — all passed
 
 ---
 
