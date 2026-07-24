@@ -66,8 +66,11 @@
 - **Test**: opt-001-rls-security.sh (tests A2-A4)
 
 ### S-DB-009 🟠 `groups` UPDATE Policy No WITH CHECK
-- **Status**: PENDING
-- **Fix**: BEFORE UPDATE trigger to make `created_by_user_id` immutable + WITH CHECK for defense-in-depth.
+- **Status**: ✅ DONE (migration `20260729000001`)
+- **Fix**: BEFORE UPDATE trigger (`prevent_groups_column_change()`) with `pg_trigger_depth() = 0` guard blocks changes to `id` and `created_by_user_id`. Policy `groups_update_admin` recreated WITH CHECK for defense-in-depth — re-verifies admin/co-admin status on the new row values. Identity columns immutability enforced by trigger (only mechanism that can reference old row values).
+- **Migration**: `20260729000001_fix_groups_update_policy.sql`
+- **Test**: `test/opt-021-groups-update-rls.sh` (15 tests, all passed)
+- **Regression**: opt-017 (16/16) + opt-019 (42/42) + opt-020 (40/40) — all passed
 
 ### S-DB-010 🟡 Deprecated `auth.role()` in Storage Policies
 - **Status**: PENDING
