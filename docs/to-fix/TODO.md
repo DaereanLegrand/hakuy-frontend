@@ -98,8 +98,10 @@
 - **Test**: opt-001 (39/39) + opt-013 (15/15) — all passed
 
 ### S-DB-015 🔵 `handle_admin_deletion()` Trigger Function Directly Callable
-- **Status**: PENDING
-- **Fix**: REVOKE ALL ON FUNCTION FROM PUBLIC/anon/authenticated.
+- **Status**: ✅ DONE (migration `20260801000001`)
+- **Fix**: `REVOKE ALL ON FUNCTION public.handle_admin_deletion() FROM PUBLIC, anon, authenticated;` — defense-in-depth (function references OLD, already safe outside trigger context).
+- **Migration**: `20260801000001_fix_revoke_handle_admin_deletion.sql`
+- **Regression**: opt-017 (16/16) + opt-019 (42/42) — all passed
 
 ### S-DB-017 🔵 No Data Integrity Constraints on `rides`
 - **Status**: PENDING
