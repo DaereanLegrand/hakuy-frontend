@@ -58,13 +58,13 @@ class ThemeNotifier extends AsyncNotifier<ThemeState> {
     await prefs.setString(_kThemePreferenceKey, mode.name);
     state = AsyncData(ThemeState(
       userPreference: mode,
-      beastModeActive: state.valueOrNull?.beastModeActive ?? false,
+      beastModeActive: state.asData?.value?.beastModeActive ?? false,
     ));
   }
 
   /// Called by tracking engine when intensity threshold is crossed
   void setBeastMode(bool active) {
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null || current.beastModeActive == active) return;
     state = AsyncData(current.copyWith(beastModeActive: active));
   }
@@ -73,7 +73,7 @@ class ThemeNotifier extends AsyncNotifier<ThemeState> {
   /// Beast mode is only activated by the tracking engine; it cannot
   /// be selected manually through the toggle.
   void togglePreference() {
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null) return;
     final next = switch (current.userPreference) {
       JuegaThemeMode.auto  => JuegaThemeMode.light,
@@ -94,7 +94,7 @@ final themeProvider = AsyncNotifierProvider<ThemeNotifier, ThemeState>(
 /// Convenience — resolves to the active ThemeData
 // [THEME-004]
 final activeThemeDataProvider = Provider((ref) {
-  final state = ref.watch(themeProvider).valueOrNull;
+  final state = ref.watch(themeProvider).asData?.value;
   if (state == null) return AppTheme.light;
   return switch (state.effectiveTheme) {
     JuegaThemeMode.light => AppTheme.light,

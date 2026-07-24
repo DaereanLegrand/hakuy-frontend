@@ -78,7 +78,7 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
   }
 
   Future<void> refresh() async {
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current?.lastFetchedAt != null &&
         DateTime.now().difference(current!.lastFetchedAt!).inSeconds < 15) {
       return;
@@ -87,7 +87,7 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
   }
 
   Future<void> refreshFriends() async {
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current?.lastFetchedAt != null &&
         DateTime.now().difference(current!.lastFetchedAt!).inSeconds < 15) {
       return;
@@ -96,7 +96,7 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
   }
 
   Future<void> refreshGroups() async {
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current?.lastFetchedAt != null &&
         DateTime.now().difference(current!.lastFetchedAt!).inSeconds < 15) {
       return;

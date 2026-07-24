@@ -96,7 +96,7 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
 
   Future<void> fetchCooldowns() async {
     final cooldowns = await _fetchPrismaCooldowns();
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current != null) {
       state = AsyncData(current.copyWith(prismaCooldowns: cooldowns));
     }
@@ -115,7 +115,7 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
       return rows.map((r) => PitStop.fromJson(r as Map<String, dynamic>)).toList();
     } catch (e) {
       _log.warn('Pit stops error: $e');
-      return state.valueOrNull?.pitStops ?? [];
+      return state.asData?.value?.pitStops ?? [];
     }
   }
 
@@ -147,7 +147,7 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
       return d <= AppConstants.prismaViewRadius;
     }).toList();
 
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current != null) {
       _log.info('refreshPrismasIfNeeded: applying ${visible.length} prismas to live state');
       state = AsyncData(current.copyWith(prismas: visible));
@@ -163,7 +163,7 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
     _trailsLoaded = true;
     try {
       final trails = await _fetchPublicTrails();
-      final current = state.valueOrNull;
+      final current = state.asData?.value;
       if (current != null) {
         state = AsyncData(current.copyWith(publicTrails: trails));
       }
@@ -212,7 +212,7 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
       return map;
     } catch (e) {
       _log.warn('Cooldown fetch error: $e');
-      return state.valueOrNull?.prismaCooldowns ?? {};
+      return state.asData?.value?.prismaCooldowns ?? {};
     }
   }
 
@@ -229,7 +229,7 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
       return rows.map((r) => PublicTrailSegment.fromJson(r as Map<String, dynamic>)).toList();
     } catch (e) {
       _log.warn('Public trails error: $e');
-      return state.valueOrNull?.publicTrails ?? [];
+      return state.asData?.value?.publicTrails ?? [];
     }
   }
 
@@ -243,7 +243,7 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
       return false;
     }
 
-    if (state.valueOrNull?.isPrismaOnCooldown(prismaId) ?? false) {
+    if (state.asData?.value?.isPrismaOnCooldown(prismaId) ?? false) {
       _log.info('block collectPrisma: $prismaId is on cooldown');
       return false;
     }
@@ -259,7 +259,7 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
 
     final collectedAt = DateTime.now().toUtc();
 
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null) {
       _collecting.remove(prismaId);
       return false;
@@ -286,10 +286,10 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
       return true;
     } catch (e) {
       _log.error('collectPrisma DB error: $e');
-      final reverted = Map<String, PrismaCooldown>.from(state.valueOrNull?.prismaCooldowns ?? {});
+      final reverted = Map<String, PrismaCooldown>.from(state.asData?.value?.prismaCooldowns ?? {});
       reverted.remove(prismaId);
-      if (state.valueOrNull != null) {
-        state = AsyncData(state.valueOrNull!.copyWith(prismaCooldowns: reverted));
+      if (state.asData?.value != null) {
+        state = AsyncData(state.asData!.value.copyWith(prismaCooldowns: reverted));
       }
       return false;
     } finally {

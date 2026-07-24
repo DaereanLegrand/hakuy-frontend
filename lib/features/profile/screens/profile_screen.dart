@@ -398,7 +398,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final user = ref.watch(currentUserProvider);
     final profileAsync = ref.watch(profileProvider);
     final plannedRoutesAsync = ref.watch(plannedRouteProvider);
-    final plannedRoutes = plannedRoutesAsync.valueOrNull ?? [];
+    final plannedRoutes = plannedRoutesAsync.asData?.value ?? [];
 
     final body = profileAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),

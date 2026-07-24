@@ -65,11 +65,11 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     _initDone = true;
 
     final profileAsync = ref.read(profileProvider);
-    final profile = profileAsync.valueOrNull;
+    final profile = profileAsync.asData?.value;
     if (profile == null) return;
 
     final privacyDefault = profile.profile.isPublicByDefault;
-    final ride = ref.read(trackingProvider).valueOrNull?.lastRide;
+    final ride = ref.read(trackingProvider).asData?.value?.lastRide;
     if (ride == null) return;
 
     final lat = ride.points.isNotEmpty ? ride.points.first.latitude : null;

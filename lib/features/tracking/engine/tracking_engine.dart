@@ -232,7 +232,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       }
 
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        final current = state.valueOrNull;
+        final current = state.asData?.value;
         if (current != null && current.status == TrackingStatus.active && _lastResumeTime != null) {
           state = AsyncData(current.copyWith(
             elapsed: _accumulatedElapsed + DateTime.now().difference(_lastResumeTime!),
@@ -272,7 +272,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     double latitude, double longitude, double speedMs, double accuracy,
     DateTime timestamp,
   ) {
-    final prevState = state.valueOrNull;
+    final prevState = state.asData?.value;
     if (prevState == null) return;
     if (prevState.status != TrackingStatus.active) return;
 
@@ -374,7 +374,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     if (_processingNativePositions) return;
     _processingNativePositions = true;
     IosLocationService.getPositions().then((positions) {
-      if (state.valueOrNull?.status != TrackingStatus.active) return;
+      if (state.asData?.value?.status != TrackingStatus.active) return;
       for (final p in positions) {
         _log.debug('Raw GPS (native): lat=${p.lat.toStringAsFixed(6)} lng=${p.lng.toStringAsFixed(6)} '
             'speed=${(p.speed * 3.6).toStringAsFixed(1)}km/h accuracy=${p.accuracy}m');
@@ -393,7 +393,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   // data survives app kill. On recovery the file is loaded before native clear.
   void _emitState() {
     if (_pointBuffer.isEmpty) return;
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null) return;
     state = AsyncData(current.copyWith(
       points: List.unmodifiable(_pointBuffer),
@@ -478,7 +478,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
     // Emit the restored state
     _emitState();
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current != null) {
       state = AsyncData(current.copyWith(
         distanceMeters: dist,
@@ -492,7 +492,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
   // [TRACK-010] pauseTracking / resumeTracking — toggles status between active and paused. Accumulates elapsed correctly by tracking _accumulatedElapsed and _lastResumeTime.
   void pauseTracking() {
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null) return;
     _emitTimer?.cancel();
     _emitTimer = null;
@@ -503,7 +503,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   }
   void resumeTracking() {
     _lastResumeTime = DateTime.now();
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null) return;
     _startEmitTimer();
     state = AsyncData(current.copyWith(status: TrackingStatus.active));
@@ -538,7 +538,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _emitState();
 
     final endedAt = DateTime.now();
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null) return;
 
     final avgSpeed = _pointBuffer.isEmpty ? 0.0
@@ -563,7 +563,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     _speedTimeWindow.clear();
     ref.read(themeProvider.notifier).setBeastMode(false);
 
-    final afterRide = state.valueOrNull;
+    final afterRide = state.asData?.value;
     state = AsyncData((afterRide ?? const TrackingState()).copyWith(
       status: TrackingStatus.idle,
       points: const [],
@@ -577,7 +577,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     try {
       FlutterBackgroundService().invoke('stop');
     } catch (_) {}
-    _log.info('Stopped, lastRide=${state.valueOrNull?.lastRide != null ? "present" : "null"}');
+    _log.info('Stopped, lastRide=${state.asData?.value?.lastRide != null ? "present" : "null"}');
   }
 
   // [TRACK-012] _insertAllSegments — batch inserts trail_segments in groups of 20 with WKT point encoding and expires_at.
@@ -627,7 +627,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   }) async {
     final safeName = InputSanitizer.sanitize(name, maxLength: 100);
     final safeDescription = InputSanitizer.sanitize(description, maxLength: 250);
-    final ride = state.valueOrNull?.lastRide;
+    final ride = state.asData?.value?.lastRide;
     final user = SupabaseConfig.currentUser;
     if (ride == null || user == null) return;
 
@@ -695,7 +695,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         durationS: ride.durationSeconds, isPublic: true,
       );
 
-      state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true, points: const []));
+      state = AsyncData(state.asData!.value.copyWith(clearLastRide: true, points: const []));
       _log.info('Ride published: $rideId');
     } catch (e, st) {
       _log.error('makeRidePublic error', e, st);
@@ -714,10 +714,10 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   }) async {
     final safeName = InputSanitizer.sanitize(name, maxLength: 100);
     final safeDescription = InputSanitizer.sanitize(description, maxLength: 250);
-    final ride = state.valueOrNull?.lastRide;
+    final ride = state.asData?.value?.lastRide;
     final user = SupabaseConfig.currentUser;
     if (ride == null || user == null) {
-      final current = state.valueOrNull;
+      final current = state.asData?.value;
       if (current != null) {
         state = AsyncData(current.copyWith(clearLastRide: true));
       }
@@ -756,7 +756,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       await _uploadRidePhotos(rideId, photos, photoPaths);
       await _insertAllSegments(rideId, ride.points);
 
-      state = AsyncData(state.valueOrNull!.copyWith(clearLastRide: true, points: const []));
+      state = AsyncData(state.asData!.value.copyWith(clearLastRide: true, points: const []));
       _log.info('Ride saved privately: $rideId');
     } catch (e, st) {
       _log.error('saveRidePrivate error', e, st);
@@ -772,7 +772,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   // doesn't find stale data.
   void discardRide() {
     _log.info('discardRide');
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current != null) {
       state = AsyncData(current.copyWith(clearLastRide: true, points: const []));
     }

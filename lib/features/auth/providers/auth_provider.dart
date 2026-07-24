@@ -217,5 +217,5 @@ final authProvider = AsyncNotifierProvider<AuthNotifier, AuthState>(
 
 // [AUTH-009]
 final currentUserProvider = Provider<User?>(
-  (ref) => ref.watch(authProvider).valueOrNull?.user,
+  (ref) => ref.watch(authProvider).asData?.value?.user,
 );

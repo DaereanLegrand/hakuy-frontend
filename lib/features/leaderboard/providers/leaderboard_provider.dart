@@ -67,12 +67,12 @@ class LeaderboardNotifier extends AsyncNotifier<LeaderboardState> {
           return LeaderboardEntry.fromJson(clean);
         })
         .toList();
-    _sortAndRank(entries, state.valueOrNull?.selectedCategory ?? LeaderboardCategory.speed);
+    _sortAndRank(entries, state.asData?.value?.selectedCategory ?? LeaderboardCategory.speed);
     return entries;
   }
 
   void setCategory(LeaderboardCategory category) {
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null || current.selectedCategory == category) return;
     _log.info('setCategory: ${leaderboardCategoryLabel(category)}');
     final entries = List<LeaderboardEntry>.from(current.entries);

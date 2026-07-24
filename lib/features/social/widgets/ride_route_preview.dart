@@ -116,7 +116,7 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
       ),
       children: [
         VectorTileLayer(
-          key: ValueKey(themeAsync.valueOrNull?.effectiveTheme.name ?? 'light'),
+          key: ValueKey(themeAsync.asData?.value?.effectiveTheme.name ?? 'light'),
           tileProviders: TileProviders({'protomaps': tileProvider}),
           theme: resolvedTheme,
           maximumZoom: 19,

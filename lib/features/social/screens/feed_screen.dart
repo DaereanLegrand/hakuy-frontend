@@ -70,7 +70,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
     final muted  = colors.textMuted;
     final accent = colors.accent;
 
-    final friendsState = ref.watch(friendsGroupsProvider).valueOrNull ?? const FriendsGroupsState();
+    final friendsState = ref.watch(friendsGroupsProvider).asData?.value ?? const FriendsGroupsState();
     final pendingCount = friendsState.friendRequests.where((r) => r.isReceived).length + friendsState.groupInvites.length;
 
     return Scaffold(

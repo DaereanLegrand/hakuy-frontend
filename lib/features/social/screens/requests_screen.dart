@@ -42,7 +42,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final friendsAsync = ref.watch(friendsGroupsProvider);
-    final state = friendsAsync.valueOrNull ?? const FriendsGroupsState();
+    final state = friendsAsync.asData?.value ?? const FriendsGroupsState();
     final colors = context.juegaColors;
     final bg     = colors.background;
     final accent = colors.accent;

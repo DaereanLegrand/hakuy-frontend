@@ -302,7 +302,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   // [MAPS-007] _checkProximity — iterates all prismas; triggers collection if within 50m and not on cooldown.
   void _checkProximity(LatLng userPos) {
-    final data = ref.read(mapDataProvider).valueOrNull;
+    final data = ref.read(mapDataProvider).asData?.value;
     if (data == null) return;
     if (data.prismas.isNotEmpty) {
       _log.debug('_checkProximity — ${data.prismas.length} prismas, ${data.prismaCooldowns.length} cooldowns loaded');
@@ -338,7 +338,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   void _triggerPrismaCollect(String prismaId, int shardValue, int respawnHours, {String rarity = 'bronce'}) {
     if (_collectingPrismaIds.contains(prismaId)) return;
     // Redundant guard: provider cooldown may already be registered
-    final mapData = ref.read(mapDataProvider).valueOrNull;
+    final mapData = ref.read(mapDataProvider).asData?.value;
     if (mapData == null || mapData.isPrismaOnCooldown(prismaId)) {
       _log.warn('⚠️ _triggerPrismaCollect BLOCKED: cooldown guard');
       return;

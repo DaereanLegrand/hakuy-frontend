@@ -78,7 +78,7 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
   }
 
   Future<SocialFeedState> refresh() async {
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null) return current ?? const SocialFeedState();
     if (current.lastFetchedAt != null &&
         DateTime.now().difference(current.lastFetchedAt!).inSeconds < 15) {
@@ -130,11 +130,17 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
 
   // [FEED-005]
   Future<void> loadMore() async {
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null || !current.hasMore) return;
     _log.info('loadMore: ${current.items.length} items so far');
-    state = AsyncLoading<SocialFeedState>().copyWithPrevious(state);
-    state = await AsyncValue.guard(() => _fetchPage(existing: current.items));
+    state = AsyncLoading<SocialFeedState>();
+    try {
+      final result = await _fetchPage(existing: current.items);
+      state = AsyncData(result);
+    } catch (e, st) {
+      _log.error('loadMore failed', e, st);
+      state = AsyncError(e.toAppError(), st);
+    }
   }
 
   // [FEED-006] Inserts a ride_complete entry into the social feed.

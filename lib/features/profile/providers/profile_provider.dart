@@ -104,7 +104,7 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
 
   // [PROF-005]
   void incrementLocalShards(int amount) {
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null) return;
     state = AsyncData(
       current.copyWith(
@@ -123,7 +123,7 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     final user = ref.read(currentUserProvider);
     if (user == null) return false;
 
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
 
     // [SEC-003] Sanitize user text input at the trust boundary
     if (updates.containsKey(SupabaseSchema.colDisplayName) && updates[SupabaseSchema.colDisplayName] is String) {
@@ -144,8 +144,8 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
         return true;
       }
 
-      state = AsyncLoading<ProfileScreenData>().copyWithPrevious(state);
-      state = await AsyncValue.guard(() async {
+      state = AsyncLoading<ProfileScreenData>();
+      try {
         await SupabaseConfig.client
             .from(SupabaseSchema.profiles)
             .update(updates)
@@ -159,8 +159,12 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
           timeObfuscationMinutes: updates[SupabaseSchema.colTimeObfuscationMinutes] as int? ?? current.profile.timeObfuscationMinutes,
           onboardingComplete: updates[SupabaseSchema.colOnboardingComplete] as bool? ?? current.profile.onboardingComplete,
         );
-        return current.copyWith(profile: updatedProfile);
-      });
+        state = AsyncData(current.copyWith(profile: updatedProfile));
+      } catch (e, st) {
+        _log.error('updateProfile failed', e, st);
+        state = AsyncError(e.toAppError(), st);
+        return false;
+      }
 
       return state is AsyncData;
     } catch (e, st) {
@@ -174,7 +178,7 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
   Future<void> fetchRideStats() async {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null) return;
     try {
       final (rides, stats) = await _fetchRidesAndStats(user.id);
@@ -231,7 +235,7 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
       _log.warn('uploadAvatar: no authenticated user');
       return;
     }
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null) {
       _log.warn('uploadAvatar: provider state not loaded yet');
       return;
@@ -239,7 +243,7 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
 
     _log.info('uploadAvatar: start file=$fileName size=${bytes.length}B');
 
-    state = AsyncLoading<ProfileScreenData>().copyWithPrevious(state);
+    state = AsyncLoading<ProfileScreenData>();
     try {
       if (!UploadValidator.isValidImage(bytes)) {
         _log.error('uploadAvatar: rejected — invalid magic bytes');
