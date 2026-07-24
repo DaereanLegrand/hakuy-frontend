@@ -73,8 +73,11 @@
 - **Regression**: opt-017 (16/16) + opt-019 (42/42) + opt-020 (40/40) — all passed
 
 ### S-DB-010 🟡 Deprecated `auth.role()` in Storage Policies
-- **Status**: PENDING
-- **Fix**: Replace WITH CHECK with `TO authenticated` + path ownership check.
+- **Status**: ✅ DONE (migration `20260730000001`)
+- **Fix**: Storage INSERT policies: `auth.role() = 'authenticated'` → `TO authenticated` + path ownership check. Avatars: `(storage.foldername(name))[1] = auth.uid()::text`. Ride photos: EXISTS check against `rides` table. UPDATE/DELETE: changed from `owner` (always NULL) to `owner_id` (set by Storage API). All three buckety policies updated for both `avatars` and `ride_photos`.
+- **Migration**: `20260730000001_fix_storage_policies_auth_role.sql`
+- **Test**: `test/opt-022-storage-policies-rls.sh` (16 tests, all passed)
+- **Regression**: opt-001 (39/39) — all passed
 
 ### S-DB-011 🟡 SECURITY DEFINER Functions Executable by PUBLIC
 - **Status**: ✅ PARTIAL (S-DB-005 migration covered kick_member, leave_group, promote_next_admin, handle_admin_deletion)
