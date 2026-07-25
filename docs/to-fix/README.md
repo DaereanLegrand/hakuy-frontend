@@ -616,14 +616,14 @@ Then from Dart: `rpc('block_user', params: {'p_target_id': userId})`.
 
 ### S-SOC-003 🔴 No Feed Payload Validation + Payload Type Crash
 - **Files**: `lib/features/social/providers/social_feed_provider.dart:146-161`, `lib/shared/models/feed_item.dart:21`
-- **Fix status**: ✅ Verified correct
+- **Fix status**: ✅ Fix implemented (migration `20260808000001`, `fixes` branch, commit pending)
 
 **Vulnerability**: `payload` is JSONB (can be object/array/null/scalar). Freezed's `as Map<String, dynamic>?` crashes on arrays and scalars with `_CastError`.
 
-**Fix**: Three layers:
-1. DB `CHECK` constraint: validate payload structure per feed type
-2. Dart pre-insert validation
-3. Custom `JsonbPayloadConverter` for Freezed:
+**Fix applied** (3 layers):
+1. DB `CHECK` constraint `social_feed_payload_check` — validates JSONB structure per type via `jsonb_typeof`
+2. Dart pre-insert validation: `SocialFeedValidator.validatePayload()` in `social_feed_provider.dart`
+3. Custom `_parsePayload` handler on `FeedItem.payload` — safely converts any JSONB value:
 ```dart
 static Map<String, dynamic> _parsePayload(dynamic v) {
   if (v is Map<String, dynamic>) return v;
@@ -631,6 +631,8 @@ static Map<String, dynamic> _parsePayload(dynamic v) {
   return {};
 }
 ```
+
+**Tests**: `test/shared/models/feed_item_test.dart` (7 tests) + `test/features/social/services/social_feed_validator_test.dart` (10 tests). Full suite: 294/295 (1 pre-existing env failure).
 
 ---
 

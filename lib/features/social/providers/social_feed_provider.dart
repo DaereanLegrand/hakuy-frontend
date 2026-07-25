@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/supabase_schema.dart';
+import '../../../core/errors/app_error.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/feed_item.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../services/social_feed_validator.dart';
 
 // ── State ─────────────────────────────────────────────────────────────────────
 // [FEED-002]
@@ -153,15 +155,21 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
     final user = SupabaseConfig.currentUser;
     if (user == null) return;
 
+    const feedType = 'ride_complete';
+    final payload = <String, dynamic>{
+      'ride_id': rideId,
+      'distance_m': distanceM,
+      'duration_s': durationS,
+    };
+
+    // [S-SOC-003] Layer 2: Dart pre-insert validation
+    SocialFeedValidator.validatePayload(feedType, payload);
+
     _log.info('insertRideFeedEvent: rideId=$rideId isPublic=$isPublic');
     await SupabaseConfig.client.from(SupabaseSchema.socialFeed).insert({
       SupabaseSchema.colUserId: user.id,
-      SupabaseSchema.colFeedType: 'ride_complete',
-      SupabaseSchema.colPayload: {
-        'ride_id': rideId,
-        'distance_m': distanceM,
-        'duration_s': durationS,
-      },
+      SupabaseSchema.colFeedType: feedType,
+      SupabaseSchema.colPayload: payload,
       SupabaseSchema.colIsPublic: isPublic,
     });
   }

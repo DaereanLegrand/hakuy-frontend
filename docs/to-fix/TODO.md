@@ -237,15 +237,15 @@
 - **Tests**: `test/shared/utils/image_processor_test.dart` (6/6 passing) — JPEG, PNG, WebP, resize, small image, invalid data rejection. Full suite: 263 total, 0 regressions (1 pre-existing env failure).
 
 ### S-TRK-009 🟡 Photo Upload Has No Retry Logic
-- **Status**: PENDING
-- **Fix**: Exponential backoff retry (3 attempts, backoff [1s, 2s, 4s]).
+- **Status**: ✅ DONE (committed `f2e6b7f`)
+- **Fix**: Exponential backoff retry (3 attempts, backoff [2s, 4s, 8s] capped at 8s). RetryIf: TimeoutException, SocketException, StorageException 5xx only. Test: `test/shared/utils/retry_uploads_test.dart` (10 tests, all passed).
 
 ### S-TRK-010 🟡 Pause Does Not Stop GPS (Battery Drain)
-- **Status**: PENDING
+- **Status**: ✅ DONE (committed `f2e6b7f`)
 - **Fix**: Cancel GPS subscription on pause, restart on resume.
 
 ### S-TRK-011 🟡 Point Buffer on iOS Can Grow Unboundedly
-- **Status**: PENDING
+- **Status**: ✅ DONE (committed `75b3613`)
 - **Fix**: Process in chunks of 15 points with `await Future.delayed(Duration.zero)` between chunks.
 
 ### S-TRK-012 🟡 Partial Segment Insert Leaves Orphaned Records
@@ -280,8 +280,13 @@
 - **Test**: 278/279 unit tests pass (1 pre-existing env failure). Anon EXECUTE revoked. Only authenticated can call.
 
 ### S-SOC-003 🔴 No Feed Payload Validation + Payload Type Crash
-- **Status**: PENDING
-- **Fix**: DB CHECK constraint + Dart pre-insert validation + custom `JsonbPayloadConverter`.
+- **Status**: ✅ DONE (migration `20260808000001`)
+- **Fix**: Three-layer defense-in-depth:
+  - **Layer 1 (DB)**: CHECK constraint `social_feed_payload_check` — validates JSONB structure per type (`ride_complete`: ride_id/distance_m/duration_s; `prisma_earned`: rarity). `jsonb_typeof` enforces correct types.
+  - **Layer 2 (Dart)**: `SocialFeedValidator.validatePayload()` in `social_feed_provider.dart` — pre-insert validation throws `ValidationError` before any DB call.
+  - **Layer 3 (Model)**: `FeedItem._parsePayload()` — custom Freezed `@JsonKey(fromJson:)` handler safely converts any JSONB value (null, array, scalar) to empty `Map`. No `_CastError` on malformed payloads.
+- **Migration**: `20260808000001_fix_social_feed_payload_validation.sql`
+- **Tests**: `test/shared/models/feed_item_test.dart` (7 tests) + `test/features/social/services/social_feed_validator_test.dart` (10 tests) + schema constant test — all passed. Full suite: 294/295 (1 pre-existing env failure).
 
 ### S-SOC-004 🔴 Unsafe Type Cast + `DateTime.parse` Without Validation
 - **Status**: PENDING

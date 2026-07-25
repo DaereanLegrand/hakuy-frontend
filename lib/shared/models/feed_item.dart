@@ -18,7 +18,7 @@ class FeedItem with _$FeedItem {
     @JsonKey(name: 'display_name') String? displayName,
     @JsonKey(name: 'avatar_url') String? avatarUrl,
     @Default('ride_complete') String type,
-    @Default({}) Map<String, dynamic> payload,
+    @JsonKey(fromJson: _parsePayload, name: 'payload') @Default({}) Map<String, dynamic> payload,
     @JsonKey(name: 'is_public') @Default(true) bool isPublic,
     @JsonKey(name: 'created_at') required DateTime createdAt,
   }) = _FeedItem;
@@ -26,6 +26,14 @@ class FeedItem with _$FeedItem {
 
   factory FeedItem.fromJson(Map<String, dynamic> json) =>
       _$FeedItemFromJson(json);
+
+  /// [S-SOC-003] Safe JSONB payload parser: handles string, array, null, or
+  /// scalar payload values without crashing. Returns empty map on non-object types.
+  static Map<String, dynamic> _parsePayload(dynamic v) {
+    if (v is Map<String, dynamic>) return v;
+    if (v is Map) return v.cast<String, dynamic>();
+    return {};
+  }
 
   String buildActionText(AppLocalizations l10n) {
     switch (type) {

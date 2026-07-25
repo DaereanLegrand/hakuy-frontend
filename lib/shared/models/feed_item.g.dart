@@ -13,7 +13,7 @@ _$FeedItemImpl _$$FeedItemImplFromJson(Map<String, dynamic> json) =>
       displayName: json['display_name'] as String?,
       avatarUrl: json['avatar_url'] as String?,
       type: json['type'] as String? ?? 'ride_complete',
-      payload: json['payload'] as Map<String, dynamic>? ?? const {},
+      payload: FeedItem._parsePayload(json['payload']),
       isPublic: json['is_public'] as bool? ?? true,
       createdAt: DateTime.parse(json['created_at'] as String),
     );

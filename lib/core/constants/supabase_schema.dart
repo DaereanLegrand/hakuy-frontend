@@ -113,6 +113,7 @@ abstract class SupabaseSchema {
 
   static const String colFeedType = 'type';
   static const String colPayload = 'payload';
+  static const String checkSocialFeedPayload = 'social_feed_payload_check';
 
   // ── Columns (ride_photos) ──────────────────────────────────────────────────
 
