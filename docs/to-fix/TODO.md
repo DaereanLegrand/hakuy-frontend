@@ -2,6 +2,7 @@
 
 **Generated**: 2026-07-23
 **Branch**: `fixes`
+**Last Updated**: 2026-07-30 — every status re-verified against the repo (commits, migrations, tests, working tree)
 
 ## Legend
 
@@ -22,7 +23,7 @@
 - **Fix**: SECURITY DEFINER + SET search_path = '' + REVOKE from PUBLIC/anon/authenticated
 
 ### S-DB-002 🔴 Prisma Shard Duplication (Cooldown Bypass)
-- **Status**: ✅ DONE (committed to `fixes`)
+- **Status**: ✅ DONE (commit `e6d2844`)
 - **Fix**: Single atomic `collect_prisma()` RPC + Dart client updated
 - **Migration**: `20260722000002_collect_prisma.sql`
 - **Test**: `test/opt-016-collect-prisma.sh`
@@ -80,8 +81,12 @@
 - **Regression**: opt-001 (39/39) — all passed
 
 ### S-DB-011 🟡 SECURITY DEFINER Functions Executable by PUBLIC
-- **Status**: ✅ PARTIAL (S-DB-005 migration covered kick_member, leave_group, promote_next_admin, handle_admin_deletion)
-- **Fix**: REVOKE ALL FROM PUBLIC/anon; GRANT TO authenticated for each function. See also: S-DB-005 migration `20260725000001`.
+- **Status**: ✅ DONE (migration `20260805000001` + commit `7363030`)
+- **Fix**: All 8 SECURITY DEFINER functions now have REVOKE ALL FROM PUBLIC/anon + GRANT EXECUTE TO authenticated:
+  - `20260725000001` (S-DB-005): promote_next_admin, kick_member, leave_group, handle_admin_deletion (trigger fn — no grant)
+  - `20260726000001` (S-DB-006): set_member_role
+  - `20260805000001`: get_group_members, invite_member, transfer_admin (the remaining 3)
+- **Test**: `test/opt-024-sec-definer-public.sh`
 
 ### S-DB-012 🟡 Unrestricted Upload Paths (Storage Buckets)
 - **Status**: ✅ DONE (covered by S-DB-010 migration `20260730000001`)
@@ -118,7 +123,7 @@
 - **Fix**: Added `foundation.kReleaseMode` guard to existing `foundation.debugPrint` override in `main.dart:156` — suppresses all `[SplashDebug]` prefixed messages in release mode. Catches all 43 debugPrint calls across `main.dart`, `app_router.dart`, `splash_screen.dart`, and `auth_provider.dart` with a single change point.
 
 ### S-APP-002 🔴 Time Obfuscation Advertised but Not Implemented
-- **Status**: ✅ DONE
+- **Status**: ✅ DONE (bundled in commit `9dafb14` — S-APP-007)
 - **Fix**: Apply at DISPLAY time (not storage): exact timestamps for owner, obfuscated ±N min for external viewers.
   - `TimeObfuscation._fnv1a32()` — FNV-1a hash replaces unstable `String.hashCode` (S-CQ-013 fix)
   - `ride_detail_sheet.dart` — `!isOwner` gates `TimeObfuscation.obfuscate()` with ride_id seed, ±30m
@@ -177,11 +182,11 @@
   - Map screen discard handler clears `TrackingPointStore`.
 
 ### S-TRK-002 🔴 Distance Accumulates While Tracking Is Paused
-- **Status**: ✅ DONE
+- **Status**: ✅ DONE (bundled in commit `acd917b` — S-TRK-001)
 - **Fix**: Added `if (prevState.status != TrackingStatus.active) return;` at top of `_processRawPosition` — GPS positions received while paused are silently dropped instead of being accumulated into `_pointBuffer` and `distanceMeters`. Tests: 240/241 pass (1 pre-existing).
 
 ### S-TRK-003 🔴 Speed from Geolocator Can Be -1.0 (Corrupts Averages)
-- **Status**: ✅ DONE
+- **Status**: ✅ DONE (bundled in commit `f2e6b7f` — S-TRK-009/010)
 - **Fix**: Guard against negative values + compute delta-distance/delta-time fallback speed.
 - **Implementation**: `tracking_engine.dart` — 3 changes:
   1. Added `_lastRawLat`, `_lastRawLng`, `_lastRawTimestamp` fields tracking raw GPS position pre-Kalman for delta computation
@@ -190,8 +195,9 @@
 - **Test**: 239/240 unit tests pass (1 pre-existing env failure), all 16 tracking engine tests pass
 
 ### S-TRK-004 🔴 iOS `_processNativePositions` Silent Deadlock
-- **Status**: ✅ DONE
+- **Status**: ✅ DONE (commits `f2e6b7f` + `768e218`)
 - **Fix**: Add `.timeout(const Duration(seconds: 5))` to `getPositions()` future.
+- **Commit**: engine-side timeout in `f2e6b7f`; MethodChannel-level timeout in `ios_location_service.dart` in `768e218` (both layers committed).
 - **Implementation**: Two layers of defense:
   1. `ios_location_service.dart:21` — `.timeout(5s)` inside `getPositions()` so ALL callers are protected
   2. `tracking_engine.dart:412` — `.timeout(5s)` in the `_processNativePositions` future chain before `.then()`
@@ -199,7 +205,7 @@
 - **Test**: 239/240 unit tests pass (1 pre-existing env failure)
 
 ### S-TRK-005 🟠 Kalman Filter Is Position-Only (No Velocity State)
-- **Status**: ✅ DONE
+- **Status**: ✅ DONE (bundled in commit `f2e6b7f` — S-TRK-009/010)
 - **Fix**: Store RAW GPS in TrackPoint, use 4-state constant-velocity Kalman for live display only.
 - **Implementation** (3 changes in `tracking_engine.dart`):
   1. **Raw GPS in TrackPoint** (`:415`): TrackPoint now stores the raw `latitude`/`longitude` GPS params instead of Kalman-filtered `_kfLat`/`_kfLng`. Persisted trail data retains original accuracy with zero filter lag.
@@ -208,7 +214,7 @@
 - **Test**: 239/240 unit tests pass (1 pre-existing env failure)
 
 ### S-TRK-006 🟠 Barometric Altitude Ungrounded (±80m Systematic Error)
-- **Status**: ✅ DONE
+- **Status**: ✅ DONE (bundled in commit `f2e6b7f` — S-TRK-009/010)
 - **Fix**: Calibrate baro offset against first valid GPS altitude on startup.
 - **Implementation** (`tracking_engine.dart`):
   1. Added `_baroCalibrated`, `_baroOffset`, `_lastRawPressure` fields (lines 127-131)
@@ -219,7 +225,7 @@
 - **Test**: 239/240 unit tests pass (1 pre-existing env failure)
 
 ### S-TRK-007 🟠 Elevation Gain Inflated by Barometer Noise
-- **Status**: ✅ DONE
+- **Status**: ✅ DONE (commit `63e9105`)
 - **Fix**: Three-layer elevation gain protection:
   - **Layer 1** (Moving average, 5-sample): Applied in barometer handler (`_altitudeWindow`, `_smoothedAltitude`), `_currentAltitude` feeds downstream processing. `AppConstants.altitudeSmoothingWindow = 5`.
   - **Layer 2** (Hysteresis deadband, 2m): `ElevationAccumulator.process()` only counts `dh > AppConstants.altitudeHysteresisMeters` (2.0). Sub-threshold changes treated as noise. Matches Strava industry standard.
@@ -228,7 +234,7 @@
 - **Tests**: `test/shared/utils/elevation_accumulator_test.dart` (17/17 passing) covers all three layers plus real-world scenarios (moderate climb, recovery from spike, computeFromPoints). Tracking engine tests (16/16 passing) verify no regressions. Full suite: 263 total, 0 regressions (1 pre-existing env failure).
 
 ### S-TRK-008 🟠 Photo Conversion Blocks UI Thread
-- **Status**: ✅ DONE
+- **Status**: ✅ DONE (commit `e79b250`)
 - **Fix**: Isolate-first strategy with graceful fallback to Flutter codec.
   - **`ImageProcessor.processToJpeg()`** (`lib/shared/utils/image_processor.dart`): Always tries pure Dart `img.decodeImage()` in `Isolate.run()` first (off main thread). Handles JPEG, PNG, WebP, and any future format the `image` package learns.
   - If pure Dart decode fails (HEIC/unsupported format), falls back to `_processWithFlutterCodec()` — Flutter's `ui.instantiateImageCodec` on main thread, then resize/encode in isolate.
@@ -258,8 +264,12 @@
 - **Test**: 277/278 unit tests pass (1 pre-existing env failure). Real-world validation: 93.4% point reduction on longest ride (231km, 41,948pts → 2,765pts, 86ms processing time).
 
 ### S-TRK-013 🟡 `hasActiveRide()` Doesn't Differentiate Paused vs Active
-- **Status**: ✅ DONE (covered by S-TRK-001)
+- **Status**: ✅ DONE (bundled in commit `acd917b` — S-TRK-001)
 - **Fix**: `splash_screen.dart` now reads `TrackingSecureStore.wasPaused()` before setting `pendingRecoveryRideIdProvider` — sets `'recovery_paused'` or `'recovery'`. Map screen recovery dialog shows different messages per state.
+
+### S-TRK-014 🔵 iOS Native Flush Is Asynchronous — Data Window on Stop
+- **Status**: ✅ DONE (bundled in commit `acd917b` — S-TRK-001)
+- **Fix**: Atomic `stopAndGetPositions()` — single MethodChannel round-trip that stops the native manager, drains the buffer, clears it, and persists synchronously on the serial queue. Implemented in `ios_location_service.dart` + `AppDelegate.swift`, used by `TrackingNotifier.stopTracking()`.
 
 ---
 
@@ -280,7 +290,7 @@
 - **Test**: 278/279 unit tests pass (1 pre-existing env failure). Anon EXECUTE revoked. Only authenticated can call.
 
 ### S-SOC-003 🔴 No Feed Payload Validation + Payload Type Crash
-- **Status**: ✅ DONE (migration `20260808000001`)
+- **Status**: ✅ DONE (commit `a2d60aa`, migration `20260808000001`)
 - **Fix**: Three-layer defense-in-depth:
   - **Layer 1 (DB)**: CHECK constraint `social_feed_payload_check` — validates JSONB structure per type (`ride_complete`: ride_id/distance_m/duration_s; `prisma_earned`: rarity). `jsonb_typeof` enforces correct types.
   - **Layer 2 (Dart)**: `SocialFeedValidator.validatePayload()` in `social_feed_provider.dart` — pre-insert validation throws `ValidationError` before any DB call.
@@ -315,6 +325,10 @@
 ### S-SOC-013 🟡 Route Geometry Access Directly from `rides` Table
 - **Status**: PENDING
 - **Fix**: Add blocklist check to `rides_select_public` RLS policy.
+
+### S-SOC-014 🔵 Orphaned Admin Trigger During Cascade Delete
+- **Status**: ✅ DONE (migration `20260725000001` — S-DB-005)
+- **Fix**: `handle_admin_deletion()` now guards with `IF EXISTS (SELECT 1 FROM groups WHERE id = OLD.group_id)` before promoting — silent no-op when the group is cascade-deleted.
 
 ---
 
