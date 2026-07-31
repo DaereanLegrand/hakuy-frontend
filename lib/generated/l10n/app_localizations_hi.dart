@@ -1122,4 +1122,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get mutualRequestAccept => 'स्वीकार करें';
+
+  @override
+  String get dataNotLoaded => 'कुछ डेटा सर्वर त्रुटि के कारण लोड नहीं हो सका।';
+
+  @override
+  String get friendRequestsNotLoaded =>
+      'कुछ मित्र अनुरोध सर्वर त्रुटि के कारण लोड नहीं हो सके।';
 }

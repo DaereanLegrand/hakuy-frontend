@@ -1125,4 +1125,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mutualRequestAccept => 'Принять';
+
+  @override
+  String get dataNotLoaded =>
+      'Некоторые данные не удалось загрузить из-за ошибки сервера.';
+
+  @override
+  String get friendRequestsNotLoaded =>
+      'Некоторые заявки в друзья не удалось загрузить из-за ошибки сервера.';
 }

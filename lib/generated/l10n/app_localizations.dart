@@ -2205,6 +2205,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Aceptar'**
   String get mutualRequestAccept;
+
+  /// Banner shown when some data failed to load due to a server error
+  ///
+  /// In es, this message translates to:
+  /// **'Algunos datos no se cargaron por un error del servidor.'**
+  String get dataNotLoaded;
+
+  /// Banner shown when some friend requests failed to load due to a server error
+  ///
+  /// In es, this message translates to:
+  /// **'Algunas solicitudes de amistad no se cargaron por un error del servidor.'**
+  String get friendRequestsNotLoaded;
 }
 
 class _AppLocalizationsDelegate

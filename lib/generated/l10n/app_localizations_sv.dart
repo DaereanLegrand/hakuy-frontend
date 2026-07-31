@@ -1122,4 +1122,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get mutualRequestAccept => 'Acceptera';
+
+  @override
+  String get dataNotLoaded =>
+      'Vissa data kunde inte laddas på grund av ett serverfel.';
+
+  @override
+  String get friendRequestsNotLoaded =>
+      'Vissa vänförfrågningar kunde inte laddas på grund av ett serverfel.';
 }

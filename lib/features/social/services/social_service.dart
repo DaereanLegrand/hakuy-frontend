@@ -10,11 +10,55 @@ import '../../../shared/models/user_search_result.dart';
 import '../../../shared/models/vgroup.dart';
 import '../../../shared/services/supabase_config.dart';
 
+// [S-SOC-004] Result of getFriendRequests — the parsed requests plus the count
+// of malformed rows dropped defensively instead of crashing the UI.
+class FriendRequestsResult {
+  final List<FriendRequest> requests;
+  final int dropped;
+
+  const FriendRequestsResult({required this.requests, this.dropped = 0});
+}
+
 class SocialService {
   static final _log = AppLogger('SocialService');
 
-  static Map<String, dynamic> _cleanRow(dynamic row) => row as Map<String, dynamic>;
-  static List<Map<String, dynamic>> _cleanRows(List<dynamic> rows) => rows.map(_cleanRow).toList();
+  // [S-SOC-004] Safe row parsing — never throws, never fabricates values.
+  // Returns the row as Map<String, dynamic>, or null for anything else.
+  static Map<String, dynamic>? cleanRow(dynamic row) {
+    if (row is Map<String, dynamic>) return row;
+    if (row is Map) return row.cast<String, dynamic>();
+    return null;
+  }
+
+  // [S-SOC-004] Same semantics for nested join objects (profiles/groups/group_members).
+  static Map<String, dynamic>? cleanMap(dynamic value) {
+    if (value is Map<String, dynamic>) return value;
+    if (value is Map) return value.cast<String, dynamic>();
+    return null;
+  }
+
+  // [S-SOC-004] Null-safe timestamp parsing — invalid/missing → null (no fallback).
+  static DateTime? parseTimestamp(Object? raw) =>
+      DateTime.tryParse(raw is String ? raw : '');
+
+  // [S-SOC-004] Filters malformed rows defensively and warns when any are
+  // dropped so partial data is visible in the logs.
+  static List<Map<String, dynamic>> _cleanRows(List<dynamic> rows) {
+    final cleaned = <Map<String, dynamic>>[];
+    var dropped = 0;
+    for (final row in rows) {
+      final m = cleanRow(row);
+      if (m == null) {
+        dropped++;
+        continue;
+      }
+      cleaned.add(m);
+    }
+    if (dropped > 0) {
+      _log.warn('_cleanRows: skipped $dropped malformed row(s) of ${rows.length}');
+    }
+    return cleaned;
+  }
 
   String get uid => SupabaseConfig.currentUser!.id;
 
@@ -37,7 +81,11 @@ class SocialService {
       final rows = res as List<dynamic>? ?? [];
       if (rows.isEmpty) return null;
       final bothMatch = rows.where((r) {
-        final m = r as Map<String, dynamic>;
+        final m = cleanRow(r);
+        if (m == null) {
+          _log.warn('getFriendshipStatus: skipping malformed row');
+          return false;
+        }
         return (m[SupabaseSchema.colRequesterId] == uid && m[SupabaseSchema.colAddresseeId] == userId) ||
             (m[SupabaseSchema.colRequesterId] == userId && m[SupabaseSchema.colAddresseeId] == uid);
       });
@@ -199,7 +247,7 @@ class SocialService {
     await SupabaseConfig.client.from(SupabaseSchema.friendships).delete().eq(SupabaseSchema.colId, friendshipId);
   }
 
-  Future<List<FriendRequest>> getFriendRequests() async {
+  Future<FriendRequestsResult> getFriendRequests() async {
     try {
       final received = await SupabaseConfig.client
           .from(SupabaseSchema.friendships)
@@ -212,36 +260,65 @@ class SocialService {
           .eq(SupabaseSchema.colRequesterId, uid)
           .eq(SupabaseSchema.colFriendshipStatus, 'pending');
 
-      final result = <FriendRequest>[];
+      final requests = <FriendRequest>[];
+      var dropped = 0;
       for (final r in (received as List<dynamic>? ?? [])) {
-        final m = r as Map<String, dynamic>;
-        final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
-        result.add(FriendRequest(
-          type: 'received',
-          friendshipId: m[SupabaseSchema.colId] as String,
-          userId: m[SupabaseSchema.colRequesterId] as String,
-          createdAt: DateTime.parse(m[SupabaseSchema.colCreatedAt] as String),
-          username: profile?[SupabaseSchema.colDisplayName] as String?,
-          avatarUrl: SupabaseConfig.normalizeStorageUrl(profile?[SupabaseSchema.colAvatarUrl] as String?),
-        ));
+        final parsed = _parseFriendRequest(r, type: 'received', userIdColumn: SupabaseSchema.colRequesterId);
+        if (parsed == null) {
+          dropped++;
+        } else {
+          requests.add(parsed);
+        }
       }
       for (final r in (sent as List<dynamic>? ?? [])) {
-        final m = r as Map<String, dynamic>;
-        final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
-        result.add(FriendRequest(
-          type: 'sent',
-          friendshipId: m[SupabaseSchema.colId] as String,
-          userId: m[SupabaseSchema.colAddresseeId] as String,
-          createdAt: DateTime.parse(m[SupabaseSchema.colCreatedAt] as String),
-          username: profile?[SupabaseSchema.colDisplayName] as String?,
-          avatarUrl: SupabaseConfig.normalizeStorageUrl(profile?[SupabaseSchema.colAvatarUrl] as String?),
-        ));
+        final parsed = _parseFriendRequest(r, type: 'sent', userIdColumn: SupabaseSchema.colAddresseeId);
+        if (parsed == null) {
+          dropped++;
+        } else {
+          requests.add(parsed);
+        }
       }
-      return result;
-    } catch (e) {
-      _log.error('getFriendRequests error: $e');
-      return [];
+      return FriendRequestsResult(requests: requests, dropped: dropped);
+    } catch (e, st) {
+      _log.error('getFriendRequests failed', e, st);
+      return const FriendRequestsResult(requests: []);
     }
+  }
+
+  // [S-SOC-004] Builds a FriendRequest from a raw row only when every required
+  // field is present and well-typed; otherwise returns null (and logs a warning).
+  // No fallback values are fabricated — FriendRequest.createdAt is only ever
+  // built from a successfully parsed server timestamp.
+  FriendRequest? _parseFriendRequest(dynamic row, {required String type, required String userIdColumn}) {
+    final m = cleanRow(row);
+    if (m == null) {
+      _log.warn('getFriendRequests: skipping row — not a map');
+      return null;
+    }
+    final friendshipId = m[SupabaseSchema.colId];
+    if (friendshipId is! String || friendshipId.isEmpty) {
+      _log.warn('getFriendRequests: skipping row — friendship_id missing or not a non-empty string');
+      return null;
+    }
+    final userId = m[userIdColumn];
+    if (userId is! String || userId.isEmpty) {
+      _log.warn('getFriendRequests: skipping row — user_id missing or not a non-empty string');
+      return null;
+    }
+    final createdAt = parseTimestamp(m[SupabaseSchema.colCreatedAt]);
+    if (createdAt == null) {
+      _log.warn('getFriendRequests: skipping row — created_at missing or malformed');
+      return null;
+    }
+    final profile = cleanMap(m[SupabaseSchema.profiles]);
+    return FriendRequest(
+      type: type,
+      friendshipId: friendshipId,
+      userId: userId,
+      createdAt: createdAt,
+      username: profile?[SupabaseSchema.colDisplayName] as String?,
+      avatarUrl: SupabaseConfig.normalizeStorageUrl(profile?[SupabaseSchema.colAvatarUrl] as String?),
+    );
   }
 
   Future<List<UserSearchResult>> getBlockedUsers() async {
@@ -252,7 +329,17 @@ class SocialService {
           .eq(SupabaseSchema.colRequesterId, uid)
           .eq(SupabaseSchema.colFriendshipStatus, 'blocked');
       final rows = res as List<dynamic>? ?? [];
-      return rows.map((r) => UserSearchResult(id: (r as Map)[SupabaseSchema.colAddresseeId] as String, username: '')).toList();
+      final blocked = <UserSearchResult>[];
+      for (final r in rows) {
+        final m = cleanRow(r);
+        final id = m?[SupabaseSchema.colAddresseeId];
+        if (id is! String || id.isEmpty) {
+          _log.warn('getBlockedUsers: skipping malformed row');
+          continue;
+        }
+        blocked.add(UserSearchResult(id: id, username: ''));
+      }
+      return blocked;
     } catch (e, st) {
       _log.error('getBlockedUsers failed', e, st);
       return [];
@@ -292,9 +379,12 @@ class SocialService {
           .eq(SupabaseSchema.colId, groupId)
           .eq('group_members.${SupabaseSchema.colUserId}', uid)
           .single();
-      final m = res;
-      final members = m[SupabaseSchema.groupMembers] as List<dynamic>? ?? [];
-      final role = members.isNotEmpty ? (members.first as Map)[SupabaseSchema.colRole] as String? : null;
+      final m = cleanRow(res);
+      if (m == null) return null;
+      final rawMembers = m[SupabaseSchema.groupMembers];
+      final members = rawMembers is List ? rawMembers : null;
+      final firstMember = members != null && members.isNotEmpty ? cleanMap(members.first) : null;
+      final role = firstMember?[SupabaseSchema.colRole] as String?;
       if (role != null) m['my_role'] = role;
       return VGroup.fromJson(m);
     } catch (e, st) {
@@ -316,8 +406,9 @@ class SocialService {
           .eq('group_members.${SupabaseSchema.colMemberStatus}', 'active');
       final rows = _cleanRows(res as List<dynamic>? ?? []);
       return rows.map((m) {
-        final gm = (m[SupabaseSchema.groupMembers] as List<dynamic>?)?.first;
-        final role = gm != null ? (gm as Map)[SupabaseSchema.colRole] as String? : null;
+        final rawMembers = m[SupabaseSchema.groupMembers];
+        final first = rawMembers is List && rawMembers.isNotEmpty ? cleanMap(rawMembers.first) : null;
+        final role = first?[SupabaseSchema.colRole] as String?;
         if (role != null) m['my_role'] = role;
         return VGroup.fromJson(m);
       }).toList();
@@ -335,7 +426,7 @@ class SocialService {
       ) as List<dynamic>? ?? [];
       final rows = _cleanRows(res as List<dynamic>? ?? []);
       return rows.map((m) {
-        final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
+        final profile = cleanMap(m[SupabaseSchema.profiles]);
         if (profile != null) {
           m['username'] ??= profile[SupabaseSchema.colDisplayName];
           m[SupabaseSchema.colAvatarUrl] ??= profile[SupabaseSchema.colAvatarUrl];
@@ -372,7 +463,7 @@ class SocialService {
       final rows = _cleanRows(res as List<dynamic>? ?? []);
       _log.info('getGroupInvites: ${rows.length} invites');
       return rows.map((m) {
-        final group = m[SupabaseSchema.groups] as Map<String, dynamic>?;
+        final group = cleanMap(m[SupabaseSchema.groups]);
         m['group_name'] = group?[SupabaseSchema.colName] as String? ?? '';
         return GroupInvite.fromJson(m);
       }).toList();
@@ -443,7 +534,7 @@ class SocialService {
           .select('${SupabaseSchema.colId}, ${SupabaseSchema.colDisplayName}, ${SupabaseSchema.colAvatarUrl}')
           .eq(SupabaseSchema.colId, userId)
           .single();
-      final m = res as Map<String, dynamic>?;
+      final m = cleanRow(res);
       if (m == null) return null;
       final profile = Profile.fromJson(m);
       if (profile.avatarUrl != null) {

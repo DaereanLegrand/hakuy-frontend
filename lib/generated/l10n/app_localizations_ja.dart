@@ -1107,4 +1107,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mutualRequestAccept => '承認';
+
+  @override
+  String get dataNotLoaded => 'サーバーエラーのため、一部のデータを読み込めませんでした。';
+
+  @override
+  String get friendRequestsNotLoaded => 'サーバーエラーのため、一部の友達リクエストを読み込めませんでした。';
 }

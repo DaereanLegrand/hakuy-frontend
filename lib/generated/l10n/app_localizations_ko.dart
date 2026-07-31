@@ -1108,4 +1108,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mutualRequestAccept => '수락';
+
+  @override
+  String get dataNotLoaded => '서버 오류로 일부 데이터를 불러오지 못했습니다.';
+
+  @override
+  String get friendRequestsNotLoaded => '서버 오류로 일부 친구 요청을 불러오지 못했습니다.';
 }

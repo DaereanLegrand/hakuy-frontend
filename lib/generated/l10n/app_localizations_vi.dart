@@ -1124,4 +1124,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get mutualRequestAccept => 'Chấp nhận';
+
+  @override
+  String get dataNotLoaded => 'Một số dữ liệu không thể tải do lỗi máy chủ.';
+
+  @override
+  String get friendRequestsNotLoaded =>
+      'Một số yêu cầu kết bạn không thể tải do lỗi máy chủ.';
 }

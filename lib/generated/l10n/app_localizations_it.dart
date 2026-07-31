@@ -1125,4 +1125,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mutualRequestAccept => 'Accetta';
+
+  @override
+  String get dataNotLoaded =>
+      'Alcuni dati non sono stati caricati a causa di un errore del server.';
+
+  @override
+  String get friendRequestsNotLoaded =>
+      'Alcune richieste di amicizia non sono state caricate a causa di un errore del server.';
 }

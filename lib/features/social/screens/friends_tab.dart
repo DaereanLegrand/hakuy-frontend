@@ -12,6 +12,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/main_shell.dart';
 import '../providers/friends_groups_provider.dart';
 import '../services/social_service.dart';
+import '../widgets/partial_data_banner.dart';
 import '../../../shared/models/profile.dart';
 import 'search_screen.dart';
 import 'requests_screen.dart';
@@ -54,6 +55,14 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
+              // [S-SOC-004] Non-blocking notice when some data failed to load.
+              if (state.warnings.isNotEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.sm),
+                  sliver: SliverToBoxAdapter(
+                    child: PartialDataBanner(warnings: state.warnings),
+                  ),
+                ),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 sliver: SliverToBoxAdapter(

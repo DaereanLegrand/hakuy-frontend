@@ -1105,4 +1105,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mutualRequestAccept => '接受';
+
+  @override
+  String get dataNotLoaded => '由于服务器错误，部分数据未能加载。';
+
+  @override
+  String get friendRequestsNotLoaded => '由于服务器错误，部分好友请求未能加载。';
 }

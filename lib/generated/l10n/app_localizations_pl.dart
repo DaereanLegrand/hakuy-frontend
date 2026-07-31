@@ -1126,4 +1126,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get mutualRequestAccept => 'Akceptuj';
+
+  @override
+  String get dataNotLoaded =>
+      'Niektóre dane nie mogły zostać załadowane z powodu błędu serwera.';
+
+  @override
+  String get friendRequestsNotLoaded =>
+      'Niektóre prośby o znajomość nie mogły zostać załadowane z powodu błędu serwera.';
 }

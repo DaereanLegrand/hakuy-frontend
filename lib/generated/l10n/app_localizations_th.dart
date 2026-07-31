@@ -1121,4 +1121,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get mutualRequestAccept => 'ยอมรับ';
+
+  @override
+  String get dataNotLoaded =>
+      'ไม่สามารถโหลดข้อมูลบางส่วนได้เนื่องจากข้อผิดพลาดของเซิร์ฟเวอร์';
+
+  @override
+  String get friendRequestsNotLoaded =>
+      'ไม่สามารถโหลดคำขอเป็นเพื่อนบางรายการได้เนื่องจากข้อผิดพลาดของเซิร์ฟเวอร์';
 }

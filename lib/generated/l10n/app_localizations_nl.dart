@@ -1125,4 +1125,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get mutualRequestAccept => 'Accepteren';
+
+  @override
+  String get dataNotLoaded =>
+      'Sommige gegevens konden niet worden geladen vanwege een serverfout.';
+
+  @override
+  String get friendRequestsNotLoaded =>
+      'Sommige vriendschapsverzoeken konden niet worden geladen vanwege een serverfout.';
 }

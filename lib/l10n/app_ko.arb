@@ -1775,5 +1775,14 @@
   "mutualRequestAccept": "수락",
   "@mutualRequestAccept": {
     "description": "Accept mutual friend request button"
+  },
+
+  "dataNotLoaded": "서버 오류로 일부 데이터를 불러오지 못했습니다.",
+  "@dataNotLoaded": {
+    "description": "Banner shown when some data failed to load due to a server error"
+  },
+  "friendRequestsNotLoaded": "서버 오류로 일부 친구 요청을 불러오지 못했습니다.",
+  "@friendRequestsNotLoaded": {
+    "description": "Banner shown when some friend requests failed to load due to a server error"
   }
 }

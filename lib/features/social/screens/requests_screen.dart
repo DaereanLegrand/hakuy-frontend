@@ -12,6 +12,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../shared/models/friend_request.dart';
 import '../../../shared/models/group_invite.dart';
 import '../providers/friends_groups_provider.dart';
+import '../widgets/partial_data_banner.dart';
 
 class RequestsScreen extends ConsumerStatefulWidget {
   const RequestsScreen({super.key});
@@ -71,6 +72,14 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                 ],
               ),
             ),
+            // [S-SOC-004] Non-blocking notice when some data failed to load.
+            if (state.warnings.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: PartialDataBanner(warnings: state.warnings),
+              ),
+            ],
             const SizedBox(height: AppSpacing.sm + 4),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4),

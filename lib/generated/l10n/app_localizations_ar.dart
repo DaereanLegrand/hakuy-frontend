@@ -1113,4 +1113,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mutualRequestAccept => 'قبول';
+
+  @override
+  String get dataNotLoaded => 'تعذّر تحميل بعض البيانات بسبب خطأ في الخادم.';
+
+  @override
+  String get friendRequestsNotLoaded =>
+      'تعذّر تحميل بعض طلبات الصداقة بسبب خطأ في الخادم.';
 }

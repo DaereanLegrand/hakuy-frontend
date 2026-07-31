@@ -15,6 +15,9 @@ class FriendsGroupsState {
   final List<GroupInvite> groupInvites;
   final List<VGroup> myGroups;
   final List<UserSearchResult> blockedUsers;
+  // [S-SOC-004] Non-blocking warning codes for partially loaded data
+  // (e.g. 'friend_requests_partial' when some rows were dropped).
+  final List<String> warnings;
   final DateTime? lastFetchedAt;
 
   const FriendsGroupsState({
@@ -23,6 +26,7 @@ class FriendsGroupsState {
     this.groupInvites = const [],
     this.myGroups = const [],
     this.blockedUsers = const [],
+    this.warnings = const [],
     this.lastFetchedAt,
   });
 
@@ -32,6 +36,7 @@ class FriendsGroupsState {
     List<GroupInvite>? groupInvites,
     List<VGroup>? myGroups,
     List<UserSearchResult>? blockedUsers,
+    List<String>? warnings,
     DateTime? lastFetchedAt,
   }) =>
       FriendsGroupsState(
@@ -40,6 +45,7 @@ class FriendsGroupsState {
         groupInvites: groupInvites ?? this.groupInvites,
         myGroups: myGroups ?? this.myGroups,
         blockedUsers: blockedUsers ?? this.blockedUsers,
+        warnings: warnings ?? this.warnings,
         lastFetchedAt: lastFetchedAt ?? this.lastFetchedAt,
       );
 }
@@ -61,12 +67,15 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
       _service.getMyGroups(),
       _service.getBlockedUsers(),
     ]);
+    final friendRequests = results[1] as FriendRequestsResult;
     final state = FriendsGroupsState(
       friends: results[0] as List<Friend>,
-      friendRequests: results[1] as List<FriendRequest>,
+      friendRequests: friendRequests.requests,
       groupInvites: results[2] as List<GroupInvite>,
       myGroups: results[3] as List<VGroup>,
       blockedUsers: results[4] as List<UserSearchResult>,
+      // [S-SOC-004] Surface a non-blocking notice when some rows were dropped.
+      warnings: friendRequests.dropped > 0 ? const ['friend_requests_partial'] : const [],
       lastFetchedAt: DateTime.now(),
     );
     _log.info('build: ${state.friends.length} friends, ${state.friendRequests.length} requests, ${state.myGroups.length} groups');

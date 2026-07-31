@@ -1122,4 +1122,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mutualRequestAccept => 'Kabul et';
+
+  @override
+  String get dataNotLoaded =>
+      'Bazı veriler sunucu hatası nedeniyle yüklenemedi.';
+
+  @override
+  String get friendRequestsNotLoaded =>
+      'Bazı arkadaşlık istekleri sunucu hatası nedeniyle yüklenemedi.';
 }

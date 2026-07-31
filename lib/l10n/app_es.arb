@@ -1775,5 +1775,14 @@
   "mutualRequestAccept": "Aceptar",
   "@mutualRequestAccept": {
     "description": "Accept mutual friend request button"
+  },
+
+  "dataNotLoaded": "Algunos datos no se cargaron por un error del servidor.",
+  "@dataNotLoaded": {
+    "description": "Banner shown when some data failed to load due to a server error"
+  },
+  "friendRequestsNotLoaded": "Algunas solicitudes de amistad no se cargaron por un error del servidor.",
+  "@friendRequestsNotLoaded": {
+    "description": "Banner shown when some friend requests failed to load due to a server error"
   }
 }
