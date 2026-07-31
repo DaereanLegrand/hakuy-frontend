@@ -14,8 +14,13 @@ final class IosLocationService {
     await _channel.invokeMethod('stop');
   }
 
+  // [S-TRK-004] MethodChannel has no built-in timeout — if the native side
+  // hangs (deadlock, crash in callback queue), the Future never completes.
+  // Adding a 5-second timeout ensures the guard flag resets on failure.
   static Future<List<IosLocationPoint>> getPositions() async {
-    final result = await _channel.invokeMethod('getPositions');
+    final result = await _channel
+        .invokeMethod('getPositions')
+        .timeout(const Duration(seconds: 5));
     if (result == null) return [];
     final list = result as List<dynamic>;
     return list
