@@ -36,7 +36,7 @@
 | **Code Quality** | 3 | 4 | 5 | 6 |
 | **TOTAL** | **19** | **21** | **23** | **18** |
 
-**Status (2026-07-30):** **44** of 77 findings fixed ✅ — **25** pending ⏳ (19 tracked in `TODO.md` + 6 lower-priority) — **8** informational ℹ️ (no action required). Outstanding 🔴 CRITICAL: `S-SOC-004`, `S-CQ-001`–`S-CQ-004`. Outstanding 🟠 HIGH: `S-SOC-005`–`S-SOC-008`, `S-CQ-005`–`S-CQ-008`, `S-CQ-012`. See `TODO.md` for the live tracker.
+**Status (2026-07-30):** **45** of 77 findings fixed ✅ — **24** pending ⏳ (18 tracked in `TODO.md` + 6 lower-priority) — **8** informational ℹ️ (no action required). Outstanding 🔴 CRITICAL: `S-CQ-001`–`S-CQ-004`. Outstanding 🟠 HIGH: `S-SOC-005`–`S-SOC-008`, `S-CQ-005`–`S-CQ-008`, `S-CQ-012`. See `TODO.md` for the live tracker.
 
 ---
 
@@ -643,7 +643,7 @@ static Map<String, dynamic> _parsePayload(dynamic v) {
 
 ### S-SOC-004 🔴 Unsafe Type Cast + `DateTime.parse` Without Validation
 - **File**: `lib/features/social/services/social_service.dart:16-17,231,243`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; `_cleanRow` still `as Map<String, dynamic>`, `DateTime.parse` still unguarded)
+- **Fix status**: ✅ Verified correct — **Applied:** (commit `e2f118b`) — public static `SocialService.cleanRow`/`cleanMap` (never throw; plain `Map` cast via `cast<String, dynamic>()`, else null) + `parseTimestamp` (`DateTime.tryParse`, null for missing/malformed — **no** `DateTime.now()`/epoch fallback); `getFriendRequests()` returns `FriendRequestsResult{requests, dropped}` with per-row validation (map + non-empty String `friendship_id`/`user_id` + valid `created_at`), skipped rows warn-logged and counted; all row/join casts in the file rerouted through the helpers; `FriendsGroupsState.warnings` surfaces partial-load notices shown via non-blocking `PartialDataBanner` on RequestsScreen/FriendsTab; 2 new l10n keys in all 18 ARB files; tests in `test/social/services/row_parsing_test.dart`
 
 **Vulnerability**: `row as Map<String, dynamic>` crashes on non-Map Supabase responses. `DateTime.parse` crashes on null/malformed timestamps.
 

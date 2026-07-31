@@ -299,8 +299,9 @@
 - **Tests**: `test/shared/models/feed_item_test.dart` (7 tests) + `test/features/social/services/social_feed_validator_test.dart` (10 tests) + schema constant test — all passed. Full suite: 294/295 (1 pre-existing env failure).
 
 ### S-SOC-004 🔴 Unsafe Type Cast + `DateTime.parse` Without Validation
-- **Status**: PENDING
-- **Fix**: Safe row parsing with type checks + `DateTime.tryParse` with fallback.
+- **Status**: ✅ DONE
+- **Fix**: Safe row parsing in `social_service.dart` — public static `cleanRow`/`cleanMap` (row itself if `Map<String, dynamic>`, `cast<String, dynamic>()` if plain Map, null otherwise — never throw) and `parseTimestamp` (`DateTime.tryParse`, null on invalid/missing — **no** `DateTime.now()`/epoch fallback). `getFriendRequests()` now returns `FriendRequestsResult{requests, dropped}`: rows are built only when `cleanRow` yields a map, `friendship_id`/`user_id` are non-empty Strings and `created_at` parses; every failing row is skipped, counted in `dropped` and warn-logged. All row/join casts in the file rerouted through the helpers (getFriendshipStatus, getBlockedUsers, getGroup, getMyGroups, getGroupMembers, getGroupInvites, getUserProfile). Provider surfaces `FriendsGroupsState.warnings` (`'friend_requests_partial'` when `dropped > 0`); `RequestsScreen` + `FriendsTab` render a non-blocking `PartialDataBanner` (new `lib/features/social/widgets/partial_data_banner.dart`). 2 new l10n keys (`dataNotLoaded`, `friendRequestsNotLoaded`) in all 18 ARB files.
+- **Test**: `test/social/services/row_parsing_test.dart` — cleanRow/cleanMap/parseTimestamp matrix (valid/invalid/null/scalar/List/plain-Map, invalid → null, never a fabricated DateTime) + FriendRequestsResult fields.
 
 ### S-SOC-005 🟠 Feed Refresh Uses Client Clock (Skips/Duplicates Items)
 - **Status**: PENDING
