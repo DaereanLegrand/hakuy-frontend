@@ -4,7 +4,7 @@
 **Scope**: Full adversarial code review — Flutter (Dart), Supabase (SQL/RPCs/RLS), iOS native
 **Reviewers**: 16 specialized agents across 4 review rounds
 **Total findings**: ~80
-**Last Updated**: 2026-08-02 — Wave 1 of the implementation plan (`docs/to-fix/IMPLEMENTATION_PLAN.md`) closed all remaining 🔴 CRITICAL / 🟠 HIGH findings plus the tracked 🟡/🔵 items. Remaining pending: `S-CQ-010`, `S-CQ-012`, `S-CQ-016` (Wave 2). Live tracker: `docs/to-fix/TODO.md`.
+**Last Updated**: 2026-08-02 — both waves of the implementation plan (`docs/to-fix/IMPLEMENTATION_PLAN.md`) complete: **every finding fixed, independently verified, and committed**. Live tracker: `docs/to-fix/TODO.md`.
 
 ---
 
@@ -36,7 +36,7 @@
 | **Code Quality** | 3 | 4 | 5 | 6 |
 | **TOTAL** | **19** | **21** | **23** | **18** |
 
-**Status (2026-08-02):** **66** of 77 findings fixed ✅ — **3** pending ⏳ (`S-CQ-010`, `S-CQ-012`, `S-CQ-016` — Wave 2) — **8** informational ℹ️ (no action required). All 🔴 CRITICAL and 🟠 HIGH findings are **fixed and independently verified**. See `TODO.md` for the live tracker.
+**Status (2026-08-02):** **69** of 77 findings fixed ✅ — **0** pending ⏳ — **8** informational ℹ️ (no action required). **All findings resolved; the audit is complete.** See `TODO.md` for the live tracker.
 
 ---
 
@@ -744,7 +744,7 @@ WHERE NOT (f_sub.status = 'blocked' AND f_sub.requester_id != auth.uid())
 
 ### S-SOC-012 🟡 Double-OR Pattern Inefficient
 - **File**: `lib/features/social/services/social_service.dart:34-36`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** (perf-only; chained `.or()` still in use — no correctness impact)
+- **Fix status**: ✅ Verified correct — **Applied:** migration `20260809000002` + commit `e786183` (single AND-of-OR `bothDirectionsFilter` across all two-sided friendship queries).
 
 **Fix**: Replace chained `.or()` calls with direct AND-of-OR pairs:
 ```dart
@@ -777,7 +777,7 @@ Or better: use an RPC that leverages the `(requester_id, addressee_id)` composit
 
 ### S-SOC-015 🔵 createGroupAtomic Returns Client Timestamps
 - **File**: `lib/features/social/services/social_service.dart:283-292`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** (low priority; `createTeam` still builds client timestamps — no pagination/sync relies on them today)
+- **Fix status**: ✅ Verified correct — **Applied:** migration `20260809000002` + commit `e786183` (`create_group_atomic` returns `{id, created_at, updated_at}` via `RETURNING`; client uses server timestamps).
 
 **Issue**: `DateTime.now()` on client differs from DB `DEFAULT NOW()`. Used for cursor pagination or sync — could cause ordering issues.
 
@@ -904,7 +904,7 @@ prevLen = value.length;
 
 ### S-CQ-010 🟡 Multiple State Updates Per GPS Tick (Excessive Rebuilds)
 - **File**: `lib/features/tracking/engine/tracking_engine.dart:345-355`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** (perf-only; `TrackingState` still has no `==` override — mitigated in practice by the `_pointBuffer` emit pattern)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `ba8affa` (`TrackingState` `==`/`hashCode`: scalars by value, points/lastRide by identity; verified via Riverpod 3 `updateShouldNotify` `==`).
 
 **Vulnerability**: State updated on EVERY GPS tick (1Hz) + every 50 points + every 5s. `TrackingState` has no `==` override → every `AsyncData(newState)` triggers rebuilds regardless of value change.
 
@@ -927,7 +927,7 @@ prevLen = value.length;
 
 ### S-CQ-012 🟡 Background Permission Re-Requests Foreground Unnecessarily
 - **File**: `lib/shared/services/location_permission_service.dart:48-73`
-- **Fix status**: ⚠️ Fix correct but doesn't address Android 11+ where background location can't be requested programmatically — ⏳ **Not applied** (Android 11+ flow still relies on system-settings redirect via existing dialogs)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `b73a4bc` (split flows — `ensureBackgroundPermission` makes a single upgrade request, never re-requests foreground; Android 11+ settings-redirect flow preserved).
 
 **Fix**: Separate flows:
 1. `ensureForegroundPermission()` — map context
@@ -957,7 +957,7 @@ static int _fnv1a32(String s) {
 
 ### S-CQ-014 🟡 `ride_summary` publish/savePrivate Don't Await Properly
 - **File**: `lib/features/tracking/screens/ride_summary_screen.dart:188-224`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** (defense-in-depth only; current await-after pattern works because `makeRidePublic` sets `AsyncError` internally)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `32b2a1b` (try/catch parity with `_initAutoSave` in `_publish`/`_savePrivate`).
 
 **Vulnerability**: `makeRidePublic` catches all exceptions internally and sets `AsyncError` — but does NOT rethrow. The `await` never surfaces the error. If a future refactoring changes error handling, callers are unprotected.
 
@@ -975,7 +975,7 @@ static int _fnv1a32(String s) {
 
 ### S-CQ-016 🔵 invite_screen Sequential Calls Without Error Handling
 - **File**: `lib/features/social/screens/invite_screen.dart:64-69`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** (failures in the sequential invite loop are still silent)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `33dbe6c` (per-user success/failure tracking with error+stack logging; summary SnackBar via root messenger; l10n in all 18 ARB files).
 
 **Vulnerability**: Loop continues on failure without tracking which invites succeeded/failed. All failures are silent.
 
@@ -1011,7 +1011,7 @@ for (final uid in _selectedIds) {
 
 ## Implementation Priority
 
-> **Status (2026-08-02):** Wave 1 complete. All remaining work is 3 Wave-2 items: `S-CQ-010`, `S-CQ-012`, `S-CQ-016`. The table below is **historical** — use `docs/to-fix/TODO.md` for the live tracker.
+> **Status (2026-08-02):** Both waves complete — no findings remain pending. The table below is **historical** — use `docs/to-fix/TODO.md` for the live tracker.
 
 | Priority | # Fixes | Guide |
 |----------|---------|-------|

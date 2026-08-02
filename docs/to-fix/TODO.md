@@ -390,3 +390,27 @@
 ### S-CQ-017 🔵 `seed_provider` Hardcoded Peru Offset (-5 Hours)
 - **Status**: ✅ DONE (migration `20260809000003`, commit `6ef8c4c`; tests `seed_provider_test.dart`)
 - **Fix**: Game day defined in UTC (`seedDateString(DateTime.now().toUtc())`); cron moved to 00:01 UTC via `cron.alter_job`. (Approved product decision.)
+
+### S-CQ-010 🟡 Multiple State Updates Per GPS Tick (Excessive Rebuilds)
+- **Status**: ✅ DONE (commit `ba8affa`; tests `tracking_state_test.dart`)
+- **Fix**: `TrackingState` `==`/`hashCode` — scalar display fields by value, `points`/`lastRide` by identity (no O(n) deep compare). Riverpod 3 `updateShouldNotify` uses `==`, so value-redundant emissions no longer rebuild consumers.
+
+### S-CQ-012 🟡 Background Permission Re-Requests Foreground Unnecessarily
+- **Status**: ✅ DONE (commit `b73a4bc`; tests `location_permission_service_test.dart`)
+- **Fix**: Split flows — `ensureBackgroundPermission` assumes foreground granted, makes a single upgrade request gated by pure `shouldRequestBackground`; Android 11+ settings-redirect flow preserved.
+
+### S-CQ-016 🔵 invite_screen Sequential Calls Without Error Handling
+- **Status**: ✅ DONE (commit `33dbe6c`; tests `invite_screen_test.dart`)
+- **Fix**: `runMemberInvites` tracks successes/failures with per-user error+stack logging; summary SnackBar via root messenger; 2 l10n keys in all 18 ARB files.
+
+### S-SOC-012 🟡 Double-OR Pattern Inefficient
+- **Status**: ✅ DONE (migration `20260809000002`, commit `e786183`)
+- **Fix**: Single AND-of-OR `bothDirectionsFilter` across all two-sided friendship queries.
+
+### S-SOC-015 🔵 createGroupAtomic Returns Client Timestamps
+- **Status**: ✅ DONE (migration `20260809000002`, commit `e786183`)
+- **Fix**: `create_group_atomic` returns `{id, created_at, updated_at}` via `RETURNING`; client uses server timestamps.
+
+### S-CQ-014 🟡 `ride_summary` publish/savePrivate Don't Await Properly
+- **Status**: ✅ DONE (commit `32b2a1b`)
+- **Fix**: `_publish`/`_savePrivate` wrapped in try/catch with error surfacing, parity with `_initAutoSave`.
