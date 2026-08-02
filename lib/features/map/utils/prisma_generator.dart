@@ -5,8 +5,17 @@ import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../shared/models/prisma_item.dart';
+import '../../../shared/utils/fnv1a.dart';
 import '../../../shared/utils/projection.dart';
 
+/// Deterministic client-side prisma generation.
+///
+/// [S-CQ-013] All per-prisma randomness derives from the seed hashed with
+/// [fnv1a32] — a canonical FNV-1a 32-bit hash that is SDK- and
+/// platform-independent (unlike [String.hashCode], which is not stable
+/// across Dart SDK versions or platform bitness). The same seed therefore
+/// always yields the same prisma positions, ids, rarities, shapes and shard
+/// values on every client and every build.
 class PrismaGenerator {
   PrismaGenerator._();
 
@@ -38,7 +47,7 @@ class PrismaGenerator {
     for (int cx = minCellX; cx < maxCellX; cx++) {
       for (int cy = minCellY; cy < maxCellY; cy++) {
         for (int i = 0; i < prismasPerCell; i++) {
-          final combinedSeed = _hashCombine(seed.hashCode, cx, cy, i);
+          final combinedSeed = _hashCombine(fnv1a32(seed), cx, cy, i);
           final prng = math.Random(combinedSeed);
 
           final px = (cx * cellSize) + prng.nextDouble() * cellSize;
