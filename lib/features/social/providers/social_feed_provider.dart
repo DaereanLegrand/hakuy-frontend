@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/supabase_schema.dart';
-import '../../../core/errors/app_error.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/feed_item.dart';
@@ -13,14 +12,38 @@ import '../services/social_feed_validator.dart';
 class SocialFeedState {
   final List<FeedItem> items;
   final bool hasMore;
-  final DateTime? lastFetchedAt;
-  const SocialFeedState({this.items = const [], this.hasMore = true, this.lastFetchedAt});
-  SocialFeedState copyWith({List<FeedItem>? items, bool? hasMore, DateTime? lastFetchedAt}) =>
+  const SocialFeedState({this.items = const [], this.hasMore = true});
+  SocialFeedState copyWith({List<FeedItem>? items, bool? hasMore}) =>
       SocialFeedState(
         items: items ?? this.items,
         hasMore: hasMore ?? this.hasMore,
-        lastFetchedAt: lastFetchedAt ?? this.lastFetchedAt,
       );
+}
+
+// [S-SOC-005] Server-anchored refresh cursor: the newest item's createdAt,
+// which always originates from the server (never the client clock). Items are
+// kept sorted newest-first, so the cursor is simply items.first. Null when the
+// feed is empty — refresh becomes a no-op without any network call.
+DateTime? feedRefreshCursor(SocialFeedState state) =>
+    state.items.isEmpty ? null : state.items.first.createdAt;
+
+// [S-SOC-005] Id-deduped merge: incoming (newest) wins on id collision, then
+// sorted by createdAt descending with id descending as a deterministic
+// tie-breaker.
+List<FeedItem> mergeFeedItems({
+  required List<FeedItem> existing,
+  required List<FeedItem> incoming,
+}) {
+  final seen = <String>{};
+  final merged = <FeedItem>[
+    ...incoming,
+    ...existing,
+  ].where((item) => seen.add(item.id)).toList();
+  merged.sort((a, b) {
+    final byCreatedAt = b.createdAt.compareTo(a.createdAt);
+    return byCreatedAt != 0 ? byCreatedAt : b.id.compareTo(a.id);
+  });
+  return merged;
 }
 
 // ── Notifier ──────────────────────────────────────────────────────────────────
@@ -34,7 +57,7 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
     // [FEED-004]
     _log.info('build');
     final state = await _fetchPage();
-    return state.copyWith(lastFetchedAt: DateTime.now());
+    return state;
   }
 
   Future<SocialFeedState> _fetchPage({List<FeedItem>? existing}) async {
@@ -48,8 +71,8 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
       if (existing != null && existing.isNotEmpty) {
         final lastItem = existing.last;
         query = query.or(
-          '${SupabaseSchema.colCreatedAt}.lt.${lastItem.createdAt.toIso8601String()},'
-          'and(${SupabaseSchema.colCreatedAt}.eq.${lastItem.createdAt.toIso8601String()},${SupabaseSchema.colId}.lt.${lastItem.id})',
+          '${SupabaseSchema.colCreatedAt}.lt.${lastItem.createdAt.toUtc().toIso8601String()},'
+          'and(${SupabaseSchema.colCreatedAt}.eq.${lastItem.createdAt.toUtc().toIso8601String()},${SupabaseSchema.colId}.lt.${lastItem.id})',
         );
       }
 
@@ -70,7 +93,9 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
         }
         return FeedItem.fromJson(clean);
       }).toList();
-      final allItems = existing != null ? [...existing, ...newItems] : newItems;
+      final allItems = existing != null
+          ? mergeFeedItems(existing: existing, incoming: newItems)
+          : newItems;
 
       return SocialFeedState(items: allItems, hasMore: newItems.length >= _pageSize);
     } catch (e) {
@@ -79,20 +104,23 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
     }
   }
 
+  /// [S-SOC-005] Pull-to-refresh ONLY — never called automatically. Invoked
+  /// exclusively by the two `RefreshIndicator.onRefresh` handlers in
+  /// `feed_screen.dart` (lines ~187 and ~205). Every explicit pull always hits
+  /// the server; the query cursor is the newest server item (`feedRefreshCursor`),
+  /// merged with id-dedup, so client clock skew can never skip or duplicate items.
   Future<SocialFeedState> refresh() async {
     final current = state.asData?.value;
     if (current == null) return current ?? const SocialFeedState();
-    if (current.lastFetchedAt != null &&
-        DateTime.now().difference(current.lastFetchedAt!).inSeconds < 15) {
-      return current;
-    }
+    final cursor = feedRefreshCursor(current);
+    if (cursor == null) return current;
     _log.info('refresh');
     try {
-      final newItems = await _fetchNewItems(since: current.lastFetchedAt);
+      final newItems = await _fetchNewItems(since: cursor);
       _log.info('refresh: ${newItems.length} new items');
       if (newItems.isEmpty) return current;
-      final allItems = [...newItems, ...current.items];
-      final result = current.copyWith(items: allItems, lastFetchedAt: DateTime.now());
+      final allItems = mergeFeedItems(existing: current.items, incoming: newItems);
+      final result = current.copyWith(items: allItems);
       state = AsyncValue.data(result);
       return result;
     } catch (e, st) {
@@ -101,6 +129,11 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
     }
   }
 
+  // [S-SOC-005] Refresh deliberately fetches ALL items newer than the cursor
+  // (no .limit): a truncated refresh would permanently hide items older than
+  // the newest page but newer than the previous cursor — they are unreachable
+  // by loadMore (which only walks backwards). Refresh is user-initiated and
+  // infrequent, so the payload is naturally bounded by community activity.
   Future<List<FeedItem>> _fetchNewItems({DateTime? since}) async {
     if (since == null) return [];
     try {
@@ -108,7 +141,7 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
           .from(SupabaseSchema.socialFeed)
           .select('*, profiles(${SupabaseSchema.colDisplayName}, ${SupabaseSchema.colAvatarUrl})')
           .eq(SupabaseSchema.colIsPublic, true)
-          .gt(SupabaseSchema.colCreatedAt, since.toIso8601String())
+          .gt(SupabaseSchema.colCreatedAt, since.toUtc().toIso8601String())
           .order(SupabaseSchema.colCreatedAt, ascending: false);
 
       final res = await query;
