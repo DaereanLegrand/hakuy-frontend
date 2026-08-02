@@ -64,19 +64,25 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     if (_initDone) return;
     _initDone = true;
 
-    final profileAsync = ref.read(profileProvider);
-    final profile = profileAsync.asData?.value;
-    if (profile == null) return;
+    // [S-CQ-004] Await the profile future instead of reading asData?.value —
+    // a still-loading (or errored) profile provider previously returned null
+    // here and silently dropped the ride without ever saving it.
+    final ProfileScreenData profileData;
+    try {
+      profileData = await ref.read(profileProvider.future);
+    } catch (e, st) {
+      _log.error('Auto-save: profile load failed — falling back to manual form', e, st);
+      final ride = ref.read(trackingProvider).asData?.value.lastRide;
+      if (ride == null) return;
+      _nameController.text = await _buildTitle(ride);
+      return;
+    }
 
-    final privacyDefault = profile.profile.isPublicByDefault;
-    final ride = ref.read(trackingProvider).asData?.value?.lastRide;
+    final privacyDefault = profileData.profile.isPublicByDefault;
+    final ride = ref.read(trackingProvider).asData?.value.lastRide;
     if (ride == null) return;
 
-    final lat = ride.points.isNotEmpty ? ride.points.first.latitude : null;
-    final lng = ride.points.isNotEmpty ? ride.points.first.longitude : null;
-    final title = lat != null && lng != null
-        ? await _generateAutoTitle(ride, lat, lng)
-        : _generateSimpleTitle(ride);
+    final title = await _buildTitle(ride);
 
     if (privacyDefault == 'ask_every_time') {
       _nameController.text = title;
@@ -127,6 +133,16 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
         });
       }
     }
+  }
+
+  // [S-CQ-004] Shared auto-title builder used by auto-save and by the
+  // manual-form fallback when the profile fails to load.
+  Future<String> _buildTitle(RideSummary ride) async {
+    final lat = ride.points.isNotEmpty ? ride.points.first.latitude : null;
+    final lng = ride.points.isNotEmpty ? ride.points.first.longitude : null;
+    return lat != null && lng != null
+        ? await _generateAutoTitle(ride, lat, lng)
+        : _generateSimpleTitle(ride);
   }
 
   Future<String> _generateAutoTitle(RideSummary ride, double lat, double lng) async {
@@ -191,12 +207,21 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
     setState(() { _savingPublish = true; _uploadingPhotos = _photos.isNotEmpty; _error = null; });
     // [SEC-002] Explicit user action — pass force=true to override profile default
-    await ref.read(trackingProvider.notifier).makeRidePublic(
-      name: name,
-      description: desc,
-      photos: _photos,
-      force: true,
-    );
+    try {
+      await ref.read(trackingProvider.notifier).makeRidePublic(
+        name: name,
+        description: desc,
+        photos: _photos,
+        force: true,
+      );
+    } catch (e, st) {
+      // [S-CQ-014] Engine methods set AsyncError internally without rethrowing
+      // today; if a future refactor changes that, keep the UI error path safe.
+      _log.error('Publish exception', e, st);
+      if (!mounted) return;
+      setState(() { _savingPublish = false; _uploadingPhotos = false; _error = e.toAppError().message; });
+      return;
+    }
     if (!mounted) return;
 
     final err = ref.read(trackingProvider).error;
@@ -216,7 +241,16 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     final desc = _descController.text.trim();
 
     setState(() { _savingPrivate = true; _uploadingPhotos = _photos.isNotEmpty; });
-    await ref.read(trackingProvider.notifier).saveRidePrivate(name: name, description: desc, photos: _photos);
+    try {
+      await ref.read(trackingProvider.notifier).saveRidePrivate(name: name, description: desc, photos: _photos);
+    } catch (e, st) {
+      // [S-CQ-014] Engine methods set AsyncError internally without rethrowing
+      // today; if a future refactor changes that, keep the UI error path safe.
+      _log.error('Save private exception', e, st);
+      if (!mounted) return;
+      setState(() { _savingPrivate = false; _uploadingPhotos = false; _error = e.toAppError().message; });
+      return;
+    }
     if (!mounted) return;
 
     final err = ref.read(trackingProvider).error;
