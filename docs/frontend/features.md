@@ -38,7 +38,7 @@
 - **ProfileScreenData** [PROF-002] — profile, rideStats, rides fields (loading/error come from `AsyncValue` wrapper)
 - **ProfileNotifier** [PROF-003]
  - `_fetchProfile()` (private) [PROF-004] — `SELECT * FROM profiles WHERE id = user.id`
-- `incrementLocalShards(amount)` [PROF-005] — optimistically adds shards to local profile state after prisma collection, avoiding a full DB re-fetch
+- `applyShardTotal(total)` [PROF-005] — [S-CQ-009] applies the authoritative `new_total` returned by the `collect_prisma` RPC with max-convergence (monotonic, never decreases). Queues the total while loading/error and replays it exactly once on the next successful build, avoiding a full DB re-fetch.
 - `updateProfile(updates)` [PROF-006] — `UPDATE profiles ...` then merges locally. Returns `Future<bool>` and performs the DB write even when the provider state is still loading, preventing silent no-ops.
 - `fetchRideStats()` [PROF-007] — aggregates `rides` for the current user (count, distance) and fetches recent ride list (20 max)
 - `deleteRide(rideId)` [PROF-008] — deletes ride and its feed entry, refreshes list

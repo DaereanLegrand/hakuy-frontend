@@ -212,8 +212,8 @@ User within prismaCollectRadiusMeters (50m) of a visible prisma [CONST-006C]
           a. MapDataNotifier.collectPrisma(...) [MAPD-016]
              → Optimistic cooldown → DB upsert user_prisma_collections
                (includes respawn_hours) → RPC increment_prisma_shards
-          b. ProfileNotifier.incrementLocalShards() [PROF-005]
-             → Only on DB success
+           b. ProfileNotifier.applyShardTotal() [PROF-005]
+             → Only on DB success — applies the RPC's authoritative new_total
       4. _PrismaMarker coin-flip animation (1.2s) [MAPS-020]
       5. Animation ends → remove from _collectingPrismaIds
 
@@ -222,7 +222,8 @@ User within prismaCollectRadiusMeters (50m) of a visible prisma [CONST-006C]
        2. Optimistic: sets PrismaCooldown immediately (UI ghosts marker)
        3. DB upsert → user_prisma_collections (on conflict user_id+prisma_id)
           — prisma_id is a deterministic UUID computed client-side
-       4. DB RPC → increment_prisma_shards (atomic, SECURITY DEFINER)
+       4. DB RPC → collect_prisma (atomic, SECURITY DEFINER) — returns the
+          authoritative new shard total, applied via ProfileNotifier.applyShardTotal
        5. On critical DB failure → revert optimistic cooldown so user can retry
 ```
 

@@ -2,7 +2,7 @@
 
 **Generated**: 2026-07-23
 **Branch**: `fixes`
-**Last Updated**: 2026-07-30 — every status re-verified against the repo (commits, migrations, tests, working tree)
+**Last Updated**: 2026-08-02 — Wave 1 complete: all tracked findings fixed, independently verified, and committed (12 commits). Remaining: S-CQ-010, S-CQ-012, S-CQ-016 (Wave 2).
 
 ## Legend
 
@@ -316,24 +316,24 @@
 - **Test**: `test/features/social/providers/social_feed_provider_test.dart` (13 tests, `MockClient` + real `ProviderContainer`) — T1 server-anchored cursor (`created_at=gt.2026-07-30T12:00:00.000Z`, never `DateTime.now()`), T2 no 15s throttle (two immediate refreshes → two requests), T3 id-dedup merge, T4 empty feed no-op (zero requests), T5 order + UTC loadMore cursor, T6 pure-helper units, T7 unbounded refresh (25 new items → all present, no `limit` param). Full suite: 324/324 (no failures).
 
 ### S-SOC-006 🟠 Blocked Users See Blocker's Feed + Route Geometry
-- **Status**: PENDING
-- **Fix**: Create `social_feed_safe` view with blocklist anti-join + blocklist check in RLS.
+- **Status**: ✅ DONE (migration `20260809000001`, commit `aecd4d4`; test `opt-025-feed-blocklist.sh` 21/21)
+- **Fix**: `social_feed_safe` security view (security_barrier + security_invoker) with 2-direction blocklist anti-join; Dart feed queries rerouted through it. Direct-table leak closed by recreating `social_feed_select_public` policy with the same anti-join.
 
 ### S-SOC-007 🟠 No Rate Limiting on User Search (Enumeration)
-- **Status**: PENDING
-- **Fix**: DB-side rate limiter with `rate_limits` table + `check_rate_limit()` function.
+- **Status**: ✅ DONE (migration `20260809000002`, commit `e786183`; test `opt-026-search-rate-limit-block-filter.sh` 12/12)
+- **Fix**: `rate_limits` table (deny-all RLS) + `check_rate_limit()` atomic fixed-window bucket (30 calls / 10 min) + `search_users()` SECURITY DEFINER RPC.
 
 ### S-SOC-008 🟠 In-Memory Block Filter After DB Query
-- **Status**: PENDING
-- **Fix**: Move block filter into `user_search_view` WHERE clause so LIMIT operates on final visible set.
+- **Status**: ✅ DONE (migration `20260809000002`, commit `e786183`)
+- **Fix**: Received-block filter moved into `user_search_view` (NULL-safe `WHERE NOT COALESCE(...)` — non-friends stay visible, blocker still finds blocked user); LIMIT operates on the final visible set.
 
 ### S-SOC-009 🟡 Memory Exhaustion via Crafted EWKB with 100k Points
-- **Status**: PENDING
-- **Fix**: Lower limit to 10,000 points + validate coordinate bounds.
+- **Status**: ✅ DONE (commit `1a9da72`; tests in `geography_parser_test.dart`)
+- **Fix**: Cap lowered to 10,000 points in both EWKB + GeoJSON paths (checked before allocation); coordinate bounds validation (lat ∉ [-90,90], lng ∉ [-180,180], NaN/Inf rejected → whole parse fails).
 
 ### S-SOC-013 🟡 Route Geometry Access Directly from `rides` Table
-- **Status**: PENDING
-- **Fix**: Add blocklist check to `rides_select_public` RLS policy.
+- **Status**: ✅ DONE (migration `20260809000001`, commit `aecd4d4`)
+- **Fix**: Blocklist anti-join added to `rides_select_public` RLS policy; `ride_route_preview.dart`/`ride_detail_sheet.dart` need no Dart change (RLS covers them).
 
 ### S-SOC-014 🔵 Orphaned Admin Trigger During Cascade Delete
 - **Status**: ✅ DONE (migration `20260725000001` — S-DB-005)
@@ -344,49 +344,49 @@
 ## Flutter Code Quality
 
 ### S-CQ-001 🔴 `_suppressAuthEvents` Race Condition
-- **Status**: PENDING
-- **Fix**: Replace mutable boolean with monotonic transaction counter.
+- **Status**: ✅ DONE (commit `1864bf2`)
+- **Fix**: Replaced with monotonic `_authTxId`/`_settledTxId` transaction counter; every state-mutating op re-checks after each await (last-writer-wins); `verifyOtp` catch re-checks after `signOut` (residual race closed in remediation).
 
 ### S-CQ-002 🔴 Session Recovery Uses `.first.timeout(5s)` — Always Fires
-- **Status**: PENDING
-- **Fix**: Only wait on stream if `currentUser == null`.
+- **Status**: ✅ DONE (commit `391ac82`)
+- **Fix**: Wait gated on session EXPIRY (`currentUser != null && session.isExpired`) — verified against gotrue 2.26.0 source; no dead delay on unexpired/logged-out cold starts. (Audit's literal `currentUser == null` snippet was flawed; verifier confirmed the expiry-gate is correct.)
 
 ### S-CQ-003 🔴 `build()` Stream Listener Leaks (No `ref.onDispose`)
-- **Status**: PENDING
-- **Fix**: Add `ref.onDispose(() => _authSub?.cancel())`.
+- **Status**: ✅ DONE (commit `1864bf2`)
+- **Fix**: `_authSub` + `ref.onDispose(() => _authSub?.cancel())`; single assignment via `??=` inside the listener-setup guard.
 
 ### S-CQ-004 🔴 `_initAutoSave` Silently Drops Ride When Profile Loading
-- **Status**: PENDING
-- **Fix**: Use `await ref.read(profileProvider.future)`.
+- **Status**: ✅ DONE (commit `32b2a1b`; tests `ride_summary_screen_test.dart`)
+- **Fix**: `await ref.read(profileProvider.future)` in try/catch — error falls back to manual form with prefilled title, ride never dropped.
 
 ### S-CQ-005 🟠 OTP Auto-Verify Fires on Every 6th Character (Wastes Rate Limits)
-- **Status**: PENDING
-- **Fix**: Transition detection + loading guard.
+- **Status**: ✅ DONE (commit `fb5ede7`; tests `otp_auto_verify_test.dart`)
+- **Fix**: Pure `shouldAutoVerify(prevLength, newLength, loading, blocked)` transition detection (prevLength < 6 → 6, not loading, not blocked); `_lastLength` reset on resend.
 
 ### S-CQ-006 🟠 `_profileCache` Never Invalidated (FriendsTab)
-- **Status**: PENDING
-- **Fix**: Riverpod `FutureProvider.family<Profile?, String>` with `autoDispose`.
+- **Status**: ✅ DONE (commit `94a29df`; tests `friend_profile_provider_test.dart`)
+- **Fix**: `friendProfileProvider` — `FutureProvider.autoDispose.family<Profile?, String>`; invalidated on pull-to-refresh.
 
 ### S-CQ-007 🟠 `geography_parser` Returns `LatLng(0,0)` for ALL Failures
-- **Status**: PENDING
-- **Fix**: Return `LatLng?` — forces callers to handle null.
+- **Status**: ✅ DONE (commit `1a9da72`; tests `geography_parser_test.dart`)
+- **Fix**: `parseGeography` returns `LatLng?` — every failure path returns null with warn log; models (`PrismaItem`/`PitStop`/`PublicTrailSegment`) nullable; all consumers null-guarded.
 
 ### S-CQ-008 🟠 `error_mapper` Over-Captures as `UnauthorizedError`
-- **Status**: PENDING
-- **Fix**: Exhaustive switch on `AuthException.code`.
+- **Status**: ✅ DONE (commit `f1daf58`; tests `error_mapper_test.dart`)
+- **Fix**: Exhaustive `AuthException.code` switch over the gotrue 2.26 catalog (~95 codes): rate-limit → `RateLimitError`, session family → `UnauthorizedError`, validation family → `ValidationError`, default → `ServerError` + warn log.
 
 ### S-CQ-009 🟡 `incrementLocalShards` Discards Increments on Error State
-- **Status**: PENDING
-- **Fix**: Queue pending increments in list, replay on successful rebuild.
+- **Status**: ✅ DONE (commit `6b38979`; tests rewritten)
+- **Fix**: Authoritative-total design — `collectPrisma` returns the RPC's `new_total`; `applyShardTotal` applies monotonic `max(current, total)`, queues totals while unloaded, replays `max(fetched, max queued)` exactly-once. (Round-1 increment-replay double-counted deterministically; verifier-proven, replaced.)
 
 ### S-CQ-011 🟡 `_showFatalError` Calls `exit(0)` Without Flushing Logger
-- **Status**: PENDING
-- **Fix**: `AppLogger.flushSync(); AppLogger.markCrash('Fatal error');` before `exit(0)`.
+- **Status**: ✅ DONE (commit `391ac82`)
+- **Fix**: `AppLogger.flushSync()` + `await AppLogger.markCrash('Fatal error')` before `exit(0)`.
 
 ### S-CQ-013 🟡 Unicode Seed Hashes May Differ Across Dart SDK
-- **Status**: PENDING
-- **Fix**: Replace `seed.hashCode` with FNV-1a 32-bit hash.
+- **Status**: ✅ DONE (commit `d93218c`; tests `fnv1a_test.dart` + `prisma_generator_test.dart`)
+- **Fix**: Shared `fnv1a32` util (lib/shared/utils/fnv1a.dart) replaces `seed.hashCode` in `PrismaGenerator`; `TimeObfuscation` reuses it. Prisma positions shift (approved product decision); ids/cooldowns unaffected.
 
 ### S-CQ-017 🔵 `seed_provider` Hardcoded Peru Offset (-5 Hours)
-- **Status**: PENDING
-- **Fix**: Use device local date instead of UTC+offset.
+- **Status**: ✅ DONE (migration `20260809000003`, commit `6ef8c4c`; tests `seed_provider_test.dart`)
+- **Fix**: Game day defined in UTC (`seedDateString(DateTime.now().toUtc())`); cron moved to 00:01 UTC via `cron.alter_job`. (Approved product decision.)

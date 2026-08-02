@@ -269,7 +269,7 @@ Every structural element in the source code is tagged with a unique annotation:
 | `MAPD` | `lib/features/map/providers/map_data_provider.dart` |
 | `MAPD` (letter-suffix) | `lib/features/map/providers/map_data_provider.dart` (e.g. `[MAPD-013B]`, `[MAPD-013C]`) |
 | `MAPS` | `lib/features/map/screens/map_screen.dart` (includes `[MAPS-003B]` for `_initializeLocation`, `[MAPS-003C]` for `_generatePrismasIfReady`; note: `[MAPS-022]` in `recovery_provider.dart` is a cross-reference to `MapScreen._checkRecovery`) |
-| `PROF` | `lib/shared/models/ride_stats.dart` for `[PROF-001]`, `lib/features/profile/providers/profile_provider.dart` for `[PROF-002]`–`[PROF-011]` (note: `[PROF-004]` is the private `_fetchProfile` method, `[PROF-005]` is `incrementLocalShards`) |
+| `PROF` | `lib/shared/models/ride_stats.dart` for `[PROF-001]`, `lib/features/profile/providers/profile_provider.dart` for `[PROF-002]`–`[PROF-011]` (note: `[PROF-004]` is the private `_fetchProfile` method, `[PROF-005]` is `applyShardTotal`) |
 | `TRACK` | `lib/features/tracking/engine/tracking_engine.dart` (includes `[TRACK-028]` on `_processNativePositions`), `lib/shared/models/track_point.dart` for `[TRACK-001]`, `lib/shared/models/speed_entry.dart` for `[TRACK-002]`, `lib/shared/models/ride_summary.dart` for `[TRACK-003]`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` is in `recovery_provider.dart`) |
 | `FEED` | `lib/shared/models/feed_item.dart` for `[FEED-001]`, `lib/features/social/providers/social_feed_provider.dart`, `lib/features/social/screens/feed_screen.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
@@ -310,7 +310,7 @@ To understand how prisma collection works, follow these code references in order
 7. **Collection logic** — `collectPrisma` (optimistic UI + DB)
    → `[MAPD-016]`
 
-8. **Shard counter update** — `incrementLocalShards`
+8. **Shard counter update** — `applyShardTotal`
    → `[PROF-005]`
 
 9. **Marker rendering** — `_PrismaMarker` (pulse, coin-flip, ghosted states)

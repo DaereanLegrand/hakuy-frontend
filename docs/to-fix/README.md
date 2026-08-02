@@ -4,7 +4,7 @@
 **Scope**: Full adversarial code review — Flutter (Dart), Supabase (SQL/RPCs/RLS), iOS native
 **Reviewers**: 16 specialized agents across 4 review rounds
 **Total findings**: ~80
-**Last Updated**: 2026-07-30 — applied status of every finding re-verified against the `fixes` branch (commits, migrations, tests, working tree). Live tracker: `docs/to-fix/TODO.md`.
+**Last Updated**: 2026-08-02 — Wave 1 of the implementation plan (`docs/to-fix/IMPLEMENTATION_PLAN.md`) closed all remaining 🔴 CRITICAL / 🟠 HIGH findings plus the tracked 🟡/🔵 items. Remaining pending: `S-CQ-010`, `S-CQ-012`, `S-CQ-016` (Wave 2). Live tracker: `docs/to-fix/TODO.md`.
 
 ---
 
@@ -36,7 +36,7 @@
 | **Code Quality** | 3 | 4 | 5 | 6 |
 | **TOTAL** | **19** | **21** | **23** | **18** |
 
-**Status (2026-07-30):** **46** of 77 findings fixed ✅ — **23** pending ⏳ (17 tracked in `TODO.md` + 6 lower-priority) — **8** informational ℹ️ (no action required). Outstanding 🔴 CRITICAL: `S-CQ-001`–`S-CQ-004`. Outstanding 🟠 HIGH: `S-SOC-006`–`S-SOC-008`, `S-CQ-005`–`S-CQ-008`, `S-CQ-012`. See `TODO.md` for the live tracker.
+**Status (2026-08-02):** **66** of 77 findings fixed ✅ — **3** pending ⏳ (`S-CQ-010`, `S-CQ-012`, `S-CQ-016` — Wave 2) — **8** informational ℹ️ (no action required). All 🔴 CRITICAL and 🟠 HIGH findings are **fixed and independently verified**. See `TODO.md` for the live tracker.
 
 ---
 
@@ -666,7 +666,7 @@ static Map<String, dynamic> _parsePayload(dynamic v) {
 
 ### S-SOC-006 🟠 Blocked Users See Blocker's Feed + Route Geometry
 - **Files**: `lib/features/social/providers/social_feed_provider.dart:40-43`, `lib/features/social/widgets/ride_route_preview.dart:44-48`, `supabase/.../initial_schema.sql:238-239`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; no blocklist anti-join in feed query / `rides_select_public` yet)
+- **Fix status**: ✅ Verified correct — **Applied:** migration `20260809000001` (commit `aecd4d4`): `social_feed_safe` security view (security_barrier + security_invoker) with 2-direction blocklist anti-join + `social_feed_select_public`/`rides_select_public` policies recreated with the anti-join. Test `opt-025` (21/21).
 
 **Vulnerability**: No blocklist filtering in feed queries or ride route queries. A user who blocked another still sees their content.
 
@@ -685,7 +685,7 @@ WHERE NOT EXISTS (SELECT 1 FROM friendships f WHERE f.status = 'blocked' AND (
 
 ### S-SOC-007 🟠 No Rate Limiting on User Search (Enumeration)
 - **File**: `lib/features/social/services/social_service.dart:86-109`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; no `rate_limits` table / `check_rate_limit()` yet)
+- **Fix status**: ✅ Verified correct — **Applied:** migration `20260809000002` (commit `e786183`): `rate_limits` table (deny-all RLS) + `check_rate_limit()` atomic fixed-window bucket (30 calls / 10 min) + `search_users()` SECURITY DEFINER RPC. Test `opt-026` (12/12).
 
 **Vulnerability**: .ilike + 50-result limit without rate limiting. ~1000 queries can enumerate all users via prefix brute-force (`a`, `aa`, `ab`...). Client-side debounce is trivial to bypass (direct API calls).
 
@@ -703,7 +703,7 @@ Plus `check_rate_limit()` function called from RPC wrapper around `searchUsers`.
 
 ### S-SOC-008 🟠 In-Memory Block Filter After DB Query
 - **File**: `lib/features/social/services/social_service.dart:103`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; block filter still runs after `.limit(50)`)
+- **Fix status**: ✅ Verified correct — **Applied:** migration `20260809000002` (commit `e786183`): received-block filter moved into `user_search_view` (NULL-safe `WHERE NOT COALESCE(...)`).
 
 **Vulnerability**: `.where((u) => !_isReceivedBlock(u))` runs AFTER `.limit(50)`. If 40/50 results are blocked, user sees only 10.
 
@@ -716,7 +716,7 @@ WHERE NOT (f_sub.status = 'blocked' AND f_sub.requester_id != auth.uid())
 
 ### S-SOC-009 🟡 Memory Exhaustion via Crafted EWKB with 100k Points
 - **File**: `lib/shared/utils/geography_parser.dart:116-128`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; parser still accepts up to 100k points)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `1a9da72` (cap lowered to 10k in EWKB + GeoJSON paths, checked before allocation; coordinate bounds + NaN/Inf rejection → whole parse fails).
 
 **Vulnerability**: Parser accepts 100k points → ~25-30MB memory allocation for LatLng objects. Not a realistic DoS (data comes from user's own rides), but defensively lower limit.
 
@@ -757,7 +757,7 @@ Or better: use an RPC that leverages the `(requester_id, addressee_id)` composit
 
 ### S-SOC-013 🟡 Route Geometry Access Directly from `rides` Table
 - **File**: `lib/features/social/widgets/ride_route_preview.dart:44-48`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; still queries `rides` directly, blocklist check not yet in `rides_select_public`)
+- **Fix status**: ✅ Verified correct — **Applied:** migration `20260809000001` (commit `aecd4d4`): blocklist anti-join added to `rides_select_public`; no Dart change needed (`ride_route_preview`/`ride_detail_sheet` covered by RLS).
 
 **Vulnerability**: Queries `rides` table directly (not `public_trails` view). Blocked users bypass. Privacy zones not applied to the full route LineString.
 
@@ -793,7 +793,7 @@ final result = await rpc('create_group_atomic', params: {...}) as Map;
 
 ### S-CQ-001 🔴 `_suppressAuthEvents` Race Condition
 - **File**: `lib/features/auth/providers/auth_provider.dart:25,44,77-84`
-- **Fix status**: ⚠️ Flag is obsolete for gotrue 2.21.0+ — ⏳ **Not applied** — PENDING (see `TODO.md`; `_suppressAuthEvents` still a raw bool)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `1864bf2` (monotonic `_authTxId`/`_settledTxId` counter, re-check after every await; `verifyOtp` catch race closed in remediation).
 
 **Vulnerability**: Raw mutable boolean shared across async boundaries. Can be left in wrong state if `sendOtp()` and `verifyOtp()` interleave. Additionally: `signInWithOtp()` emits zero events in gotrue 2.21.0+, so the suppression flag does nothing currently.
 
@@ -809,7 +809,7 @@ state = AsyncData(AuthState(user: currentUser));
 
 ### S-CQ-002 🔴 Session Recovery Uses `.first.timeout(5s)` — Always Fires
 - **File**: `lib/main.dart:222-235`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; `main.dart` still waits for a session event when `currentUser != null` — 5s dead delay on cold start)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `391ac82` (wait gated on session expiry — verified against gotrue 2.26.0 source; the audit's literal `currentUser == null` snippet was flawed and would dead-wait on logged-out starts).
 
 **Vulnerability**: `setInitialSession` already emits the session. The `.where((event) => event != initialSession)` filters it out. No subsequent event arrives. **5-second dead delay on EVERY cold start.**
 
@@ -826,7 +826,7 @@ if (SupabaseConfig.currentUser == null) {
 
 ### S-CQ-003 🔴 `build()` Stream Listener Leaks (No `ref.onDispose`)
 - **File**: `lib/features/auth/providers/auth_provider.dart:39-50`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; listener has no `ref.onDispose` cancel)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `1864bf2` (`_authSub` + `ref.onDispose(() => _authSub?.cancel())`).
 
 **Vulnerability**: `onAuthStateChange.listen()` in `build()` with no `ref.onDispose()` cancellation. GoTrue's BehaviorSubject holds reference to listener closure → `AuthNotifier` instance can't be GC'd. Lifetime leak.
 
@@ -836,7 +836,7 @@ if (SupabaseConfig.currentUser == null) {
 
 ### S-CQ-004 🔴 `_initAutoSave` Silently Drops Ride When Profile Loading
 - **File**: `lib/features/tracking/screens/ride_summary_screen.dart:63-69`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; `_initAutoSave` still reads `asData?.value` and can drop the ride while profile loads)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `32b2a1b` (`await ref.read(profileProvider.future)`; error falls back to manual form, ride never dropped).
 
 **Vulnerability**: `profileAsync.valueOrNull` returns null during loading → `if (profile == null) return;` → ride never persisted.
 
@@ -846,7 +846,7 @@ if (SupabaseConfig.currentUser == null) {
 
 ### S-CQ-005 🟠 OTP Auto-Verify Fires on Every 6th Character (Wastes Rate Limits)
 - **File**: `lib/features/auth/screens/verify_email_screen.dart:350-352`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; auto-verify still fires on any 6-char state)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `fb5ede7` (pure `shouldAutoVerify` transition detection; loading + blocked guards).
 
 **Vulnerability**: `if (_codeCtrl.text.length == 6) _verify()` fires on ALL 6-char states, including backspace from 7→6. Unnecessary API calls.
 
@@ -860,7 +860,7 @@ prevLen = value.length;
 
 ### S-CQ-006 🟠 `_profileCache` Never Invalidated (FriendsTab)
 - **File**: `lib/features/social/screens/friends_tab.dart:29-36`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; `_profileCache` still never invalidated)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `94a29df` (`friendProfileProvider` — `FutureProvider.autoDispose.family<Profile?, String>`; invalidated on pull-to-refresh).
 
 **Vulnerability**: `Map<String, Profile?> _profileCache` on StatefulWidget. Never cleared → stale names/avatars shown indefinitely.
 
@@ -870,7 +870,7 @@ prevLen = value.length;
 
 ### S-CQ-007 🟠 `geography_parser` Returns `LatLng(0,0)` for ALL Failures
 - **File**: `lib/shared/utils/geography_parser.dart`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; still returns `LatLng(0,0)` on all failures)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `1a9da72` (`parseGeography` → `LatLng?`, all failure paths null + warn; models nullable; all consumers null-guarded).
 
 **Vulnerability**: `LatLng(0,0)` is a REAL location (Atlantic Ocean off Ghana). Silent data corruption — markers at 0,0, distances from 0,0, coordinates stored in DB as 0,0.
 
@@ -880,7 +880,7 @@ prevLen = value.length;
 
 ### S-CQ-008 🟠 `error_mapper` Over-Captures as `UnauthorizedError`
 - **File**: `lib/core/extensions/error_mapper.dart:26-29`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; unmatched `AuthException` still maps to catch-all `UnauthorizedError`)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `f1daf58` (exhaustive `AuthException.code` switch over the gotrue 2.26 catalog; default → `ServerError` + warn; session family only → `UnauthorizedError`).
 
 **Vulnerability**: Catch-all `const UnauthorizedError()` for ANY unmatched `AuthException`. Rate limits, validation errors, server errors shown as "Session expired" — misleading.
 
@@ -894,7 +894,7 @@ prevLen = value.length;
 
 ### S-CQ-009 🟡 `incrementLocalShards` Discards Increments on Error State
 - **File**: `lib/features/profile/providers/profile_provider.dart:104-114`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; `incrementLocalShards` still discards increments on error state)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `6b38979` (authoritative-total design: `collectPrisma` returns RPC `new_total`; `applyShardTotal` monotonic `max`, queued totals replay `max(fetched, max queued)` exactly-once. Round-1 increment-replay double-count was verifier-proven and replaced).
 
 **Vulnerability**: `if (state.valueOrNull == null) return;` — if profile provider is in error state, prisma shard count in UI doesn't update.
 
@@ -917,7 +917,7 @@ prevLen = value.length;
 
 ### S-CQ-011 🟡 `_showFatalError` Calls `exit(0)` Without Flushing Logger
 - **File**: `lib/main.dart:86-105`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; `_showFatalError` still calls `exit(0)` without `flushSync`/`markCrash`)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `391ac82` (`AppLogger.flushSync()` + `await AppLogger.markCrash('Fatal error')` before `exit(0)`).
 
 **Vulnerability**: `exit(0)` terminates immediately — pending log entries and crash markers never written to disk.
 
@@ -938,7 +938,7 @@ prevLen = value.length;
 
 ### S-CQ-013 🟡 Unicode Seed Hashes May Differ Across Dart SDK
 - **File**: `lib/features/map/utils/prisma_generator.dart:75-101`
-- **Fix status**: ⚠️ `seed.hashCode` is NOT guaranteed stable across platforms/SDK versions — ⏳ **Not applied** — PENDING (see `TODO.md`; generator still uses `seed.hashCode`; FNV-1a only adopted in `TimeObfuscation`)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `d93218c` (shared `fnv1a32` util replaces `seed.hashCode` in `PrismaGenerator`; `TimeObfuscation` reuses it; prisma positions shift — approved product decision, ids/cooldowns unaffected).
 
 **Vulnerability**: `String.hashCode` is documented as unstable across runs/platforms. Bitwise operations produce different results on native (64-bit) vs web (32-bit truncation). Prisma positions could differ on different builds.
 
@@ -993,7 +993,7 @@ for (final uid in _selectedIds) {
 
 ### S-CQ-017 🔵 seed_provider Hardcoded Peru Offset (-5 Hours)
 - **File**: `lib/features/map/providers/seed_provider.dart:12-15`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; still hardcodes Peru UTC−5 offset)
+- **Fix status**: ✅ Verified correct — **Applied:** migration `20260809000003` + commit `6ef8c4c` (UTC game day: `seedDateString(DateTime.now().toUtc())`; cron moved to 00:01 UTC — approved product decision).
 
 **Fix**: Use device local date (`DateTime.now()`) instead of UTC+offset. Also fix cron: seed stored with `CURRENT_DATE` (UTC) but client queries with Peru local date — misalignment during the overlap hour (23:00-23:59 Peru time).
 
@@ -1011,7 +1011,7 @@ for (final uid in _selectedIds) {
 
 ## Implementation Priority
 
-> **Status (2026-07-30):** P0 and P1 are **complete** for the DB/app/tracking sections. All remaining work is the PENDING items in `TODO.md` (S-SOC-004–009/013, S-CQ-001–009/011/013/017) plus 6 lower-priority untracked items (`S-SOC-012`, `S-SOC-015`, `S-CQ-010`, `S-CQ-012`, `S-CQ-014`, `S-CQ-016`). The table below is **historical** — use `docs/to-fix/TODO.md` for the live tracker.
+> **Status (2026-08-02):** Wave 1 complete. All remaining work is 3 Wave-2 items: `S-CQ-010`, `S-CQ-012`, `S-CQ-016`. The table below is **historical** — use `docs/to-fix/TODO.md` for the live tracker.
 
 | Priority | # Fixes | Guide |
 |----------|---------|-------|
