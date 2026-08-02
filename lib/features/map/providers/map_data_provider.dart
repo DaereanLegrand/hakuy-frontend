@@ -112,7 +112,17 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
           .limit(500);
 
       final rows = res as List<dynamic>? ?? [];
-      return rows.map((r) => PitStop.fromJson(r as Map<String, dynamic>)).toList();
+      final pitStops = <PitStop>[];
+      for (final r in rows) {
+        final pit = PitStop.fromJson(r as Map<String, dynamic>);
+        if (pit.location == null) {
+          // [S-CQ-007] Drop rows with unparseable locations — never (0,0).
+          _log.warn('_fetchPitStops: skipping pit stop with null location id=${pit.id}');
+          continue;
+        }
+        pitStops.add(pit);
+      }
+      return pitStops;
     } catch (e) {
       _log.warn('Pit stops error: $e');
       return state.asData?.value?.pitStops ?? [];
@@ -140,9 +150,11 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
     }
 
     final visible = _cachedPrismas.where((p) {
+      final location = p.location;
+      if (location == null) return false; // [S-CQ-007] never fabricate (0,0)
       final d = Geolocator.distanceBetween(
         pos.latitude, pos.longitude,
-        p.location.latitude, p.location.longitude,
+        location.latitude, location.longitude,
       );
       return d <= AppConstants.prismaViewRadius;
     }).toList();
@@ -226,7 +238,17 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
           .limit(2000);
 
       final rows = res as List<dynamic>? ?? [];
-      return rows.map((r) => PublicTrailSegment.fromJson(r as Map<String, dynamic>)).toList();
+      final segments = <PublicTrailSegment>[];
+      for (final r in rows) {
+        final seg = PublicTrailSegment.fromJson(r as Map<String, dynamic>);
+        if (seg.point == null) {
+          // [S-CQ-007] Drop rows with unparseable points — never (0,0).
+          _log.warn('_fetchPublicTrails: skipping trail segment with null point id=${seg.id}');
+          continue;
+        }
+        segments.add(seg);
+      }
+      return segments;
     } catch (e) {
       _log.warn('Public trails error: $e');
       return state.asData?.value?.publicTrails ?? [];
@@ -236,16 +258,20 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
   // [MAPD-016] collectPrisma — auto-collects a prisma when the user is within range.
   /// Flow: (1) optimistic cooldown → (2) DB upsert → (3) increment shards (via RPC) → (4) social feed (non-critical).
   /// On critical DB failure, the optimistic cooldown is reverted.
-  /// Returns true if the DB persistence succeeded.
-  Future<bool> collectPrisma(String prismaId, int shardValue, int respawnHours, {String rarity = 'bronce'}) async {
+  /// Returns the authoritative new shard total (the `new_total` INT returned by
+  /// the `collect_prisma` RPC — the increment is already committed in the DB),
+  /// or `null` when the collection was skipped (dedup/cooldown/no user) or the
+  /// DB write failed. [S-CQ-009] Callers must apply the returned total
+  /// directly — re-adding a client-side increment would double-count.
+  Future<int?> collectPrisma(String prismaId, int shardValue, int respawnHours, {String rarity = 'bronce'}) async {
     if (_collecting.contains(prismaId)) {
       _log.info('skip collectPrisma: $prismaId already being collected');
-      return false;
+      return null;
     }
 
     if (state.asData?.value?.isPrismaOnCooldown(prismaId) ?? false) {
       _log.info('block collectPrisma: $prismaId is on cooldown');
-      return false;
+      return null;
     }
 
     _collecting.add(prismaId);
@@ -254,7 +280,7 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
     if (user == null) {
       _log.info('skip collectPrisma: no authenticated user');
       _collecting.remove(prismaId);
-      return false;
+      return null;
     }
 
     final collectedAt = DateTime.now().toUtc();
@@ -262,7 +288,7 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
     final current = state.asData?.value;
     if (current == null) {
       _collecting.remove(prismaId);
-      return false;
+      return null;
     }
     final updatedCooldowns = Map<String, PrismaCooldown>.from(current.prismaCooldowns);
     updatedCooldowns[prismaId] = PrismaCooldown(
@@ -273,7 +299,9 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
     state = AsyncData(current.copyWith(prismaCooldowns: updatedCooldowns));
 
     try {
-      await SupabaseConfig.client.rpc(
+      // [S-CQ-009] The RPC commits the increment and returns the authoritative
+      // new shard total — never recompute it client-side.
+      final newTotal = await SupabaseConfig.client.rpc(
         SupabaseSchema.collectPrisma,
         params: {
           'p_prisma_id': prismaId,
@@ -282,8 +310,8 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
         },
       );
 
-      _log.info('collected prisma $prismaId (+$shardValue shards)');
-      return true;
+      _log.info('collected prisma $prismaId (+$shardValue shards, new total: $newTotal)');
+      return (newTotal as num?)?.toInt();
     } catch (e) {
       _log.error('collectPrisma DB error: $e');
       final reverted = Map<String, PrismaCooldown>.from(state.asData?.value?.prismaCooldowns ?? {});
@@ -291,7 +319,7 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
       if (state.asData?.value != null) {
         state = AsyncData(state.asData!.value.copyWith(prismaCooldowns: reverted));
       }
-      return false;
+      return null;
     } finally {
       _collecting.remove(prismaId);
     }

@@ -47,6 +47,13 @@ class ProfileScreenData {
 class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
   final _log = AppLogger('Profile');
 
+  // [S-CQ-009] Authoritative shard totals (returned by the collect_prisma RPC)
+  // received while the provider is in loading or error state — replayed once
+  // build() succeeds so collected prismas are never silently dropped from the
+  // UI counter. Convergence is max-semantics: shards never decrease in this
+  // economy, so the largest known total wins.
+  final List<int> _pendingShardTotals = [];
+
   @override
   Future<ProfileScreenData> build() async {
     final user = ref.watch(currentUserProvider);
@@ -57,6 +64,22 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     ]);
     final profile = results[0] as Profile;
     final (rides, stats) = results[1] as (List<RideItem>, RideStats);
+    // [S-CQ-009] Replay the highest queued total once build() succeeds, then
+    // clear the queue so it can never be applied twice across rebuilds. The DB
+    // already contains every committed shard, so max(fetched, queued) converges
+    // to the authoritative value without double-counting.
+    if (_pendingShardTotals.isNotEmpty) {
+      final total = _pendingShardTotals.reduce((a, b) => a > b ? a : b);
+      _pendingShardTotals.clear();
+      _log.warn('applyShardTotal: applying queued total $total after successful rebuild');
+      return ProfileScreenData(
+        profile: profile.copyWith(
+          prismaShards: profile.prismaShards > total ? profile.prismaShards : total,
+        ),
+        rideStats: stats,
+        rides: rides,
+      );
+    }
     return ProfileScreenData(
       profile: profile,
       rideStats: stats,
@@ -105,13 +128,29 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
   }
 
   // [PROF-005]
-  void incrementLocalShards(int amount) {
+  /// [S-CQ-009] Applies the authoritative shard total returned by the
+  /// collect_prisma RPC. The DB has already committed the increment, so this is
+  /// a convergence (`max`) rather than an increment — applying it twice can
+  /// never double-count. With loaded state the value only ever moves upward;
+  /// while the provider is loading or in error state, the total is queued and
+  /// replayed exactly once on the next successful build().
+  void applyShardTotal(int authoritativeTotal) {
     final current = state.asData?.value;
-    if (current == null) return;
+    if (current == null) {
+      // [S-CQ-009] Provider is still loading or in error state — queue the
+      // total and replay it on the next successful build().
+      _pendingShardTotals.add(authoritativeTotal);
+      _log.warn('applyShardTotal: queued total $authoritativeTotal (provider not in data state)');
+      return;
+    }
+    // Monotonic convergence: shards never decrease in this economy.
+    if (authoritativeTotal <= current.profile.prismaShards) {
+      return;
+    }
     state = AsyncData(
       current.copyWith(
         profile: current.profile.copyWith(
-          prismaShards: current.profile.prismaShards + amount,
+          prismaShards: authoritativeTotal,
         ),
       ),
     );

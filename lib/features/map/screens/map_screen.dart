@@ -321,11 +321,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         _log.debug('  ⏭ skip ${prisma.rarity}: already collecting');
         continue;
       }
+      final location = prisma.location;
+      if (location == null) {
+        // [S-CQ-007] Never fabricate (0,0) — a null-location prisma cannot be
+        // collected and must not fake a distance from the user.
+        _log.warn('  ⏭ skip ${prisma.rarity} ${prisma.id.substring(0, 8)}: null location');
+        continue;
+      }
       final dist = Geolocator.distanceBetween(
         userPos.latitude,
         userPos.longitude,
-        prisma.location.latitude,
-        prisma.location.longitude,
+        location.latitude,
+        location.longitude,
       );
       _log.debug('  ${prisma.rarity} dist=${dist.toStringAsFixed(1)}m');
       if (dist <= AppConstants.prismaCollectRadiusMeters) {
@@ -348,9 +355,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
     // Persist immediately — do not couple to animation
     ref.read(mapDataProvider.notifier).collectPrisma(prismaId, shardValue, respawnHours, rarity: rarity)
-        .then((success) {
-      if (success) {
-        ref.read(profileProvider.notifier).incrementLocalShards(shardValue);
+        .then((newTotal) {
+      // [S-CQ-009] The RPC's new_total is authoritative — the DB already
+      // committed the increment, so apply it directly instead of re-incrementing.
+      if (newTotal != null) {
+        ref.read(profileProvider.notifier).applyShardTotal(newTotal);
       }
     });
 
@@ -584,9 +593,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     // Build public trail polylines (group by ride_id)
     final publicTrailPolylines = _buildPublicTrailPolylines(mapDataState.whenOrNull(data: (d) => d.publicTrails) ?? [], ext);
 
-    // Build pit stop markers
-    final pitStopMarkers = (mapDataState.whenOrNull(data: (d) => d.pitStops) ?? []).map((p) => Marker(
-      point: p.location,
+    // Build pit stop markers — [S-CQ-007] skip pit stops with null locations.
+    final pitStopMarkers = (mapDataState.whenOrNull(data: (d) => d.pitStops) ?? [])
+        .where((p) => p.location != null)
+        .map((p) => Marker(
+      point: p.location!,
       width: 40,
       height: 48,
       rotate: true,
@@ -597,20 +608,23 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       ),
     )).toList();
 
-    // Build prisma markers (normal + ghosted/cooldown)
-    final prismaMarkers = (mapDataState.whenOrNull(data: (d) => d.prismas) ?? []).map((p) {
+    // Build prisma markers (normal + ghosted/cooldown) — [S-CQ-007] skip null locations.
+    final prismaMarkers = (mapDataState.whenOrNull(data: (d) => d.prismas) ?? [])
+        .where((p) => p.location != null)
+        .map((p) {
+      final location = p.location!;
       final isOnCooldown = mapDataState.whenOrNull(data: (d) => d.isPrismaOnCooldown(p.id)) ?? false;
       final isCollecting = _collectingPrismaIds.contains(p.id);
       final dist = realUserLatLng != null
           ? Geolocator.distanceBetween(
               realUserLatLng.latitude,
               realUserLatLng.longitude,
-              p.location.latitude,
-              p.location.longitude,
+              location.latitude,
+              location.longitude,
             )
           : 0.0;
       return Marker(
-        point: p.location,
+        point: location,
         width: 36,
         height: 36,
         rotate: true,
@@ -815,7 +829,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
     final polylines = <Polyline>[];
     for (final entry in byRide.entries) {
-      final points = entry.value.map((s) => s.point).toList();
+      // [S-CQ-007] Drop null-location segments instead of fabricating (0,0).
+      final points = entry.value.map((s) => s.point).whereType<LatLng>().toList();
       if (points.length < 2) continue;
 
       polylines.add(Polyline(
