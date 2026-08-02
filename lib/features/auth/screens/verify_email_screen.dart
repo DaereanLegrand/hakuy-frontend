@@ -30,6 +30,17 @@ class OtpVerificationScreen extends ConsumerStatefulWidget {
     required this.password,
   });
 
+  /// [S-CQ-005] Pure guard for OTP auto-submit: only true when the field
+  /// crosses the boundary INTO 6 characters (prevLength < 6 → newLength == 6)
+  /// and no verify is in flight and the user is not rate-limit blocked.
+  static bool shouldAutoVerify({
+    required int prevLength,
+    required int newLength,
+    required bool loading,
+    required bool blocked,
+  }) =>
+      newLength == 6 && prevLength < 6 && !loading && !blocked;
+
   @override
   ConsumerState<OtpVerificationScreen> createState() =>
       _OtpVerificationScreenState();
@@ -45,6 +56,11 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
   bool _resending = false;
   String? _error;
   late final AnimationController _cooldownController;
+
+  // [S-CQ-005] Length of the OTP field on the previous onChanged callback,
+  // used to detect the transition INTO 6 chars (typing/paste) so auto-verify
+  // never fires on backspace or re-entry at 6 chars.
+  int _lastLength = 0;
 
   static const int _maxAttempts = AppConfig.otpRateLimitMaxAttempts;
   static const int _cooldownSeconds = AppConfig.otpRateLimitCooldownSec;
@@ -261,6 +277,9 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
             behavior: SnackBarBehavior.floating,
           ),
         );
+        // [S-CQ-005] controller.clear() is programmatic — onChanged does not
+        // fire, so reset the transition tracker manually.
+        _lastLength = 0;
       }
     } catch (e) {
       if (mounted) {
@@ -351,8 +370,20 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                     decoration: const InputDecoration(
                       counterText: '',
                     ),
-                    onChanged: (_) {
-                      if (_codeCtrl.text.length == 6) _verify();
+                    onChanged: (value) {
+                      // [S-CQ-005] Fire only on the transition into 6 chars,
+                      // never on backspace (7→6), re-typing at 6, while a
+                      // verify is in flight, or while rate-limit blocked.
+                      final prevLength = _lastLength;
+                      _lastLength = value.length;
+                      if (OtpVerificationScreen.shouldAutoVerify(
+                        prevLength: prevLength,
+                        newLength: value.length,
+                        loading: _loading,
+                        blocked: _isBlocked,
+                      )) {
+                        _verify();
+                      }
                     },
                   ),
                 ).animate(delay: 600.ms).fadeIn(),
