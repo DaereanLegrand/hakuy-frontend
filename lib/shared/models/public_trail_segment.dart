@@ -9,11 +9,13 @@ part 'public_trail_segment.freezed.dart';
 
 @freezed
 // [MAPD-005]
-class PublicTrailSegment with _$PublicTrailSegment {
+sealed class PublicTrailSegment with _$PublicTrailSegment {
   const factory PublicTrailSegment({
     required String id,
     @JsonKey(name: 'ride_id') required String rideId,
-    @JsonKey(fromJson: _parseGeography) required LatLng point,
+    // [S-CQ-007] Nullable — parseGeography now returns null on failure instead
+    // of fabricating LatLng(0,0).
+    @JsonKey(fromJson: _parseGeography) required LatLng? point,
     @JsonKey(name: 'speed_kmh') @Default(0.0) double speedKmh,
     @JsonKey(name: 'slope_pct') @Default(0.0) double slopePct,
     @Default(0.0) double intensity,
@@ -31,4 +33,5 @@ class PublicTrailSegment with _$PublicTrailSegment {
   }
 }
 
-LatLng _parseGeography(dynamic raw) => parseGeography(raw);
+// [S-CQ-007]
+LatLng? _parseGeography(dynamic raw) => parseGeography(raw);

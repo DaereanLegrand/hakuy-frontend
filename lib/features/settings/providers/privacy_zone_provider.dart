@@ -30,18 +30,24 @@ class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
         .order(SupabaseSchema.colCreatedAt, ascending: true);
 
     final rows = res as List<dynamic>? ?? [];
-    final zones = rows.map((r) {
+    final zones = <PrivacyZone>[];
+    for (final r in rows) {
       final json = r as Map<String, dynamic>;
       final loc = parseGeography(json['location']);
-      return PrivacyZone(
+      if (loc == null) {
+        // [S-CQ-007] Skip zones with unparseable locations — never (0,0).
+        _log.warn('_fetchZones: skipping zone with unparseable location id=${json['id']}');
+        continue;
+      }
+      zones.add(PrivacyZone(
         id: json['id'] as String,
         name: json['name'] as String? ?? '',
         latitude: loc.latitude,
         longitude: loc.longitude,
         radiusM: (json['radius_m'] as num?)?.toDouble() ?? 100.0,
         isActive: json['is_active'] as bool? ?? true,
-      );
-    }).toList();
+      ));
+    }
 
     _log.info('Loaded ${zones.length} privacy zones');
     return zones;

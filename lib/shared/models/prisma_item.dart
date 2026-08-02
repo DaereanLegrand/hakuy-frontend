@@ -9,10 +9,12 @@ part 'prisma_item.freezed.dart';
 
 @freezed
 // [MAPD-003]
-class PrismaItem with _$PrismaItem {
+sealed class PrismaItem with _$PrismaItem {
   const factory PrismaItem({
     required String id,
-    @JsonKey(fromJson: _parseGeography) required LatLng location,
+    // [S-CQ-007] Nullable — parseGeography now returns null on failure instead
+    // of fabricating LatLng(0,0).
+    @JsonKey(fromJson: _parseGeography) required LatLng? location,
     @Default('bronce') String rarity,
     String? shape,
     @JsonKey(name: 'shard_value') @Default(0) int shardValue,
@@ -31,4 +33,5 @@ class PrismaItem with _$PrismaItem {
   }
 }
 
-LatLng _parseGeography(dynamic raw) => parseGeography(raw);
+// [S-CQ-007]
+LatLng? _parseGeography(dynamic raw) => parseGeography(raw);

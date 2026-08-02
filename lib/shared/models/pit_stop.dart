@@ -10,10 +10,12 @@ part 'pit_stop.freezed.dart';
 
 @freezed
 // [MAPD-002]
-class PitStop with _$PitStop {
+sealed class PitStop with _$PitStop {
   const factory PitStop({
     required String id,
-    @JsonKey(fromJson: _parseGeography) required LatLng location,
+    // [S-CQ-007] Nullable — parseGeography now returns null on failure instead
+    // of fabricating LatLng(0,0).
+    @JsonKey(fromJson: _parseGeography) required LatLng? location,
     required String name,
     @Default('casual') String type,
     @JsonKey(name: 'challenge_description') String? challengeDescription,
@@ -32,4 +34,5 @@ class PitStop with _$PitStop {
   }
 }
 
-LatLng _parseGeography(dynamic raw) => parseGeography(raw);
+// [S-CQ-007]
+LatLng? _parseGeography(dynamic raw) => parseGeography(raw);
