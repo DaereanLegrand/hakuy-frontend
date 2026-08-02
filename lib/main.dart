@@ -60,7 +60,7 @@ String _explainError(String msg, String stack) {
     return 'Map tile loading was cancelled because the user navigated away before the tile finished rendering. This is expected and does not indicate a bug.';
   }
   if (msg.contains('No daily seed')) {
-    return 'The daily prisma seed was not found in the database for today\'s date. The pg_cron job may not have run yet, or the container was started after the scheduled cron time (04:59 UTC). The app will retry on next restart or cold start.';
+    return 'The daily prisma seed was not found in the database for today\'s date. The pg_cron job may not have run yet, or the container was started after the scheduled cron time (00:01 UTC). The app will retry on next restart or cold start.';
   }
   if (msg.contains('SocketException') || msg.contains('HandshakeException')) {
     return 'A network connection failed. This could be due to no internet connection, a server outage, or the Cloudflare tunnel being down.';
@@ -83,7 +83,7 @@ String _explainError(String msg, String stack) {
   return '';
 }
 
-void _showFatalError() {
+Future<void> _showFatalError() async {
   runApp(
     MaterialApp(
       localizationsDelegates: const [
@@ -101,7 +101,13 @@ void _showFatalError() {
       home: const _FatalErrorScreen(),
     ),
   );
-  Future.delayed(const Duration(seconds: 2), () => exit(0));
+  // [S-CQ-011] Flush pending log entries and write the crash marker before
+  // exit(0) — dart:io exit() does not wait for async work, so pending queue
+  // entries and crash markers would otherwise never reach disk.
+  await Future.delayed(const Duration(seconds: 2));
+  AppLogger.flushSync();
+  await AppLogger.markCrash('Fatal error');
+  exit(0);
 }
 
 class _FatalErrorScreen extends StatelessWidget {
@@ -222,7 +228,16 @@ Future<void> main() async {
   debugPrint('[SplashDebug] Main currentUser after init: ${SupabaseConfig.currentUser?.id}');
 
   try {
-    if (SupabaseConfig.currentUser != null) {
+    // [S-CQ-002] Only wait when a restored session actually needs refresh
+    // confirmation: supabase_flutter's setInitialSession() already emits
+    // AuthChangeEvent.initialSession (with the session) during initialize(),
+    // and recoverSession() emits nothing for unexpired sessions — so the old
+    // unconditional wait dead-delayed 5s on every cold start. Only an expired
+    // stored session triggers a follow-up event (tokenRefreshed/signedOut).
+    final session = SupabaseConfig.currentSession;
+    if (SupabaseConfig.currentUser != null &&
+        session != null &&
+        session.isExpired) {
       debugPrint('[SplashDebug] Main waiting for session recovery...');
       await Supabase.instance.client.auth.onAuthStateChange
           .where((event) => event.event != AuthChangeEvent.initialSession)
@@ -230,7 +245,7 @@ Future<void> main() async {
           .timeout(const Duration(seconds: 5));
       debugPrint('[SplashDebug] Main session recovery event received');
     } else {
-      debugPrint('[SplashDebug] Main no currentUser, skipping session recovery');
+      debugPrint('[SplashDebug] Main skipping session recovery wait');
     }
   } catch (e) {
     debugPrint('[SplashDebug] Main session recovery wait done: $e');
