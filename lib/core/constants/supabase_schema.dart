@@ -26,6 +26,9 @@ abstract class SupabaseSchema {
   static const String publicTrails = 'public_trails';
   static const String userSearchView = 'user_search_view';
   static const String businessesPublic = 'businesses_public';
+  // [S-SOC-006] Public feed view with blocklist anti-join (feed reads only —
+  // inserts still target social_feed).
+  static const String socialFeedSafe = 'social_feed_safe';
 
   // ── RPC Functions ───────────────────────────────────────────────────────────
 
@@ -41,6 +44,8 @@ abstract class SupabaseSchema {
   static const String setMemberRole = 'set_member_role';
   static const String leaveGroup = 'leave_group';
   static const String promoteNextAdmin = 'promote_next_admin';
+  // [S-SOC-007] Rate-limited user search RPC (server-side fixed-window limit)
+  static const String searchUsers = 'search_users';
 
   // ── Columns (profiles) ──────────────────────────────────────────────────────
 

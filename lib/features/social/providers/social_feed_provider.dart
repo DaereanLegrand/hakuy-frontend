@@ -62,10 +62,13 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
 
   Future<SocialFeedState> _fetchPage({List<FeedItem>? existing}) async {
     try {
+      // [S-SOC-006] Reads go through the social_feed_safe view: public rows
+      // joined with profiles, excluding feed authors blocked in either
+      // direction (security_barrier + security_invoker). is_public filtering
+      // happens inside the view.
       dynamic query = SupabaseConfig.client
-          .from(SupabaseSchema.socialFeed)
-          .select('*, profiles(${SupabaseSchema.colDisplayName}, ${SupabaseSchema.colAvatarUrl})')
-          .eq(SupabaseSchema.colIsPublic, true);
+          .from(SupabaseSchema.socialFeedSafe)
+          .select('*');
 
       // If loading more, use compound cursor
       if (existing != null && existing.isNotEmpty) {
@@ -82,15 +85,12 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
 
       final res = await query;
       final rows = (res as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+      // [S-SOC-006] The view returns display_name/avatar_url flat on each row.
       final newItems = rows.map((m) {
-        final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
         final clean = Map<String, dynamic>.from(m);
-        if (profile != null) {
-          clean[SupabaseSchema.colDisplayName] ??= profile[SupabaseSchema.colDisplayName];
-          clean[SupabaseSchema.colAvatarUrl] = SupabaseConfig.normalizeStorageUrl(
-            profile[SupabaseSchema.colAvatarUrl] as String? ?? m[SupabaseSchema.colAvatarUrl] as String?,
-          );
-        }
+        clean[SupabaseSchema.colAvatarUrl] = SupabaseConfig.normalizeStorageUrl(
+          clean[SupabaseSchema.colAvatarUrl] as String?,
+        );
         return FeedItem.fromJson(clean);
       }).toList();
       final allItems = existing != null
@@ -137,24 +137,20 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
   Future<List<FeedItem>> _fetchNewItems({DateTime? since}) async {
     if (since == null) return [];
     try {
+      // [S-SOC-006] Same view as _fetchPage — blocklist filtering applied.
       dynamic query = SupabaseConfig.client
-          .from(SupabaseSchema.socialFeed)
-          .select('*, profiles(${SupabaseSchema.colDisplayName}, ${SupabaseSchema.colAvatarUrl})')
-          .eq(SupabaseSchema.colIsPublic, true)
+          .from(SupabaseSchema.socialFeedSafe)
+          .select('*')
           .gt(SupabaseSchema.colCreatedAt, since.toUtc().toIso8601String())
           .order(SupabaseSchema.colCreatedAt, ascending: false);
 
       final res = await query;
       final rows = (res as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
       return rows.map((m) {
-        final profile = m[SupabaseSchema.profiles] as Map<String, dynamic>?;
         final clean = Map<String, dynamic>.from(m);
-        if (profile != null) {
-          clean[SupabaseSchema.colDisplayName] ??= profile[SupabaseSchema.colDisplayName];
-          clean[SupabaseSchema.colAvatarUrl] = SupabaseConfig.normalizeStorageUrl(
-            profile[SupabaseSchema.colAvatarUrl] as String? ?? m[SupabaseSchema.colAvatarUrl] as String?,
-          );
-        }
+        clean[SupabaseSchema.colAvatarUrl] = SupabaseConfig.normalizeStorageUrl(
+          clean[SupabaseSchema.colAvatarUrl] as String?,
+        );
         return FeedItem.fromJson(clean);
       }).toList();
     } catch (e, st) {
