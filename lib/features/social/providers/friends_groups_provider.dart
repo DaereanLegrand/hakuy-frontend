@@ -7,6 +7,7 @@ import '../../../shared/models/user_search_result.dart';
 import '../../../shared/models/vgroup.dart';
 import '../../../shared/utils/input_sanitizer.dart';
 import '../services/social_service.dart';
+import 'friend_profile_provider.dart';
 
 // [SOC-PRV-001] FriendsGroupsState — plain data, no loading/error
 class FriendsGroupsState {
@@ -95,6 +96,9 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
     ref.invalidateSelf();
   }
 
+  // [S-CQ-006] Pull-to-refresh also invalidates per-friend profiles so names
+  // and avatars refresh after a friend edits their profile (the previous
+  // in-State cache was never invalidated).
   Future<void> refreshFriends() async {
     final current = state.asData?.value;
     if (current?.lastFetchedAt != null &&
@@ -102,6 +106,7 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
       return;
     }
     ref.invalidateSelf();
+    ref.invalidate(friendProfileProvider);
   }
 
   Future<void> refreshGroups() async {

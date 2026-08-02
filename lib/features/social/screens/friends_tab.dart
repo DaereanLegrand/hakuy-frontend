@@ -10,10 +10,9 @@ import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/main_shell.dart';
+import '../providers/friend_profile_provider.dart';
 import '../providers/friends_groups_provider.dart';
-import '../services/social_service.dart';
 import '../widgets/partial_data_banner.dart';
-import '../../../shared/models/profile.dart';
 import 'search_screen.dart';
 import 'requests_screen.dart';
 import 'public_profile_screen.dart';
@@ -27,15 +26,6 @@ class FriendsTab extends ConsumerStatefulWidget {
 }
 
 class _FriendsTabState extends ConsumerState<FriendsTab> {
-  final Map<String, Profile?> _profileCache = {};
-
-  Future<Profile?> _getProfile(String userId) async {
-    if (_profileCache.containsKey(userId)) return _profileCache[userId];
-    final profile = await SocialService().getUserProfile(userId);
-    _profileCache[userId] = profile;
-    return profile;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -148,7 +138,6 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
                         return _FriendListTile(
                           userId: userId,
                           friendshipId: friendshipId,
-                          getProfile: _getProfile,
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -234,76 +223,72 @@ class _ActionTile extends StatelessWidget {
   }
 }
 
-class _FriendListTile extends StatelessWidget {
+// [S-CQ-006] ConsumerWidget watching friendProfileProvider instead of a
+// per-State cache + FutureBuilder — autoDisposed when the tab is not visible
+// and invalidated on pull-to-refresh so names/avatars are never stale.
+class _FriendListTile extends ConsumerWidget {
   final String userId;
   final String friendshipId;
-  final Future<Profile?> Function(String) getProfile;
   final VoidCallback onTap;
   final VoidCallback onRemove;
 
   const _FriendListTile({
     required this.userId,
     required this.friendshipId,
-    required this.getProfile,
     required this.onTap,
     required this.onRemove,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = context.juegaColors;
     final accent = colors.accent;
     final text  = colors.primary;
     final muted = colors.textMuted;
 
-    return FutureBuilder<Profile?>(
-      future: getProfile(userId),
-      builder: (context, snapshot) {
-        final profile = snapshot.data;
-        final displayName = profile?.displayName ?? l10n.user;
-        final avatarUrl = profile?.avatarUrl;
+    final profile = ref.watch(friendProfileProvider(userId)).value;
+    final displayName = profile?.displayName ?? l10n.user;
+    final avatarUrl = profile?.avatarUrl;
 
-        return GestureDetector(
-          onTap: onTap,
-          child: Container(
-            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-            padding: const EdgeInsets.all(AppSpacing.sm + 4),
-            decoration: BoxDecoration(
-              color: colors.surface.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(AppRadius.card),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+        padding: const EdgeInsets.all(AppSpacing.sm + 4),
+        decoration: BoxDecoration(
+          color: colors.surface.withValues(alpha: 0.3),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 22,
+              backgroundColor: accent.withValues(alpha: 0.15),
+              backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
+                  ? CachedNetworkImageProvider(avatarUrl)
+                  : null,
+              child: avatarUrl == null || avatarUrl.isEmpty
+                  ? Text(displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
+                        style: AppTypography.labelLarge(accent))
+                  : null,
             ),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: accent.withValues(alpha: 0.15),
-                  backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
-                      ? CachedNetworkImageProvider(avatarUrl)
-                      : null,
-                  child: avatarUrl == null || avatarUrl.isEmpty
-                      ? Text(displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                            style: AppTypography.labelLarge(accent))
-                      : null,
-                ),
-                const SizedBox(width: AppSpacing.sm + 4),
-                Expanded(
-                  child: Text(displayName, style: AppTypography.bodyMedium(text)),
-                ),
-                PopupMenuButton<String>(
-                  icon: Icon(Icons.more_horiz, color: muted),
-                  onSelected: (v) {
-                    if (v == 'remove') onRemove();
-                  },
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'remove', child: Text(l10n.removeFriend, style: AppTypography.bodyMedium(JuegaColors.error))),
-                  ],
-                ),
+            const SizedBox(width: AppSpacing.sm + 4),
+            Expanded(
+              child: Text(displayName, style: AppTypography.bodyMedium(text)),
+            ),
+            PopupMenuButton<String>(
+              icon: Icon(Icons.more_horiz, color: muted),
+              onSelected: (v) {
+                if (v == 'remove') onRemove();
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'remove', child: Text(l10n.removeFriend, style: AppTypography.bodyMedium(JuegaColors.error))),
               ],
             ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
   }
 }
