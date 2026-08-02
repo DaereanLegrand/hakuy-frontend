@@ -71,13 +71,20 @@ class SocialService {
     }
   }
 
+  // [S-SOC-012] Single AND-of-OR filter for two-sided friendship lookups —
+  // replaces two chained .or() calls (which PostgREST composes into a
+  // double-nested OR) with one (a=uid AND b=other) OR (a=other AND b=uid)
+  // predicate that matches the (requester_id, addressee_id) composite index.
+  static String bothDirectionsFilter(String uid, String otherUserId) =>
+      'and(${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$otherUserId),'
+      'and(${SupabaseSchema.colRequesterId}.eq.$otherUserId,${SupabaseSchema.colAddresseeId}.eq.$uid)';
+
   Future<FriendshipStatus?> getFriendshipStatus(String userId) async {
     try {
       final res = await SupabaseConfig.client
           .from(SupabaseSchema.friendships)
           .select()
-          .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
-          .or('${SupabaseSchema.colRequesterId}.eq.$userId,${SupabaseSchema.colAddresseeId}.eq.$userId');
+          .or(bothDirectionsFilter(uid, userId));
       final rows = res as List<dynamic>? ?? [];
       if (rows.isEmpty) return null;
       final bothMatch = rows.where((r) {
@@ -102,8 +109,7 @@ class SocialService {
       final res = await SupabaseConfig.client
           .from(SupabaseSchema.friendships)
           .select()
-          .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
-          .or('${SupabaseSchema.colRequesterId}.eq.$userId,${SupabaseSchema.colAddresseeId}.eq.$userId')
+          .or(bothDirectionsFilter(uid, userId))
           .limit(1)
           .single();
       return Friendship.fromJson(res);
@@ -118,8 +124,7 @@ class SocialService {
       final res = await SupabaseConfig.client
           .from(SupabaseSchema.friendships)
           .select(SupabaseSchema.colId)
-          .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
-          .or('${SupabaseSchema.colRequesterId}.eq.$userId,${SupabaseSchema.colAddresseeId}.eq.$userId')
+          .or(bothDirectionsFilter(uid, userId))
           .limit(1)
           .maybeSingle();
       final row = res;
@@ -131,36 +136,28 @@ class SocialService {
   }
 
   // [OPT-013] 1 query (no N+1) — view returns friendship_status + friendship_requester_id
+  // [S-SOC-007] Rate-limited search_users RPC (30 calls / 10 min, server-side).
+  // [S-SOC-008] Received-block filtering now happens inside user_search_view
+  // (NULL-safe WHERE), so LIMIT 50 operates on the final visible set — no
+  // in-memory post-filter needed.
   Future<List<UserSearchResult>> searchUsers(String query) async {
     try {
-      final res = await SupabaseConfig.client
-          .from(SupabaseSchema.userSearchView)
-          .select('${SupabaseSchema.colId}, username, ${SupabaseSchema.colAvatarUrl}, friendship_status, friendship_requester_id')
-          .ilike('username', '$query%')
-          .neq(SupabaseSchema.colId, uid)
-          .limit(50);
+      final res = await SupabaseConfig.client.rpc(
+        SupabaseSchema.searchUsers,
+        params: {'p_query': query},
+      );
       final rows = _cleanRows(res as List<dynamic>? ?? []);
-      return rows
-          .map((m) {
-            final u = UserSearchResult.fromJson(m);
-            return u.copyWith(
-              avatarUrl: SupabaseConfig.normalizeStorageUrl(u.avatarUrl),
-            );
-          })
-          // Filter received-blocks in memory (no extra DB call)
-          .where((u) => !_isReceivedBlock(u))
-          .toList();
+      return rows.map((m) {
+        final u = UserSearchResult.fromJson(m);
+        return u.copyWith(
+          avatarUrl: SupabaseConfig.normalizeStorageUrl(u.avatarUrl),
+        );
+      }).toList();
     } catch (e) {
       _log.error('searchUsers error: $e');
       return [];
     }
   }
-
-  // Skip users where someone else blocked the current user (received block)
-  // Blocker can still find the blocked user to unblock them.
-  bool _isReceivedBlock(UserSearchResult u) =>
-      u.friendshipStatus == FriendshipStatus.blocked &&
-      u.friendshipRequesterId != uid;
 
   // [S-SOC-002] Atomic send_friend_request RPC — single call replaces check-then-insert TOCTOU.
   // Returns one of: 'sent', 'accepted', 'already_friends', 'blocked', 'pending_exists', 'self'.
@@ -192,8 +189,7 @@ class SocialService {
       final res = await SupabaseConfig.client
           .from(SupabaseSchema.friendships)
           .select(SupabaseSchema.colId)
-          .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
-          .or('${SupabaseSchema.colRequesterId}.eq.$userId,${SupabaseSchema.colAddresseeId}.eq.$userId')
+          .or(bothDirectionsFilter(uid, userId))
           .eq(SupabaseSchema.colFriendshipStatus, 'blocked')
           .maybeSingle();
       final row = res;
@@ -210,8 +206,7 @@ class SocialService {
       final res = await SupabaseConfig.client
           .from(SupabaseSchema.friendships)
           .select(SupabaseSchema.colId)
-          .or('${SupabaseSchema.colRequesterId}.eq.$uid,${SupabaseSchema.colAddresseeId}.eq.$uid')
-          .or('${SupabaseSchema.colRequesterId}.eq.$userId,${SupabaseSchema.colAddresseeId}.eq.$userId')
+          .or(bothDirectionsFilter(uid, userId))
           .eq(SupabaseSchema.colFriendshipStatus, 'blocked')
           .maybeSingle();
       return res != null;
@@ -346,27 +341,39 @@ class SocialService {
     }
   }
 
+  // [S-SOC-015] create_group_atomic returns {id, created_at, updated_at} from
+  // the server (INSERT ... RETURNING) — the client no longer fabricates
+  // timestamps with DateTime.now(), so ordering/sync is clock-skew safe.
   Future<VGroup> createTeam({
     required String name,
     String? description,
     String? coverUrl,
   }) async {
-    final groupId = await SupabaseConfig.client.rpc(
+    final result = await SupabaseConfig.client.rpc(
       SupabaseSchema.createGroupAtomic,
       params: {
         'p_name': name,
         'p_description': description,
         'p_cover_url': coverUrl,
       },
-    ) as String;
+    );
+    final m = cleanRow(result);
+    final groupId = m?[SupabaseSchema.colId];
+    if (groupId is! String || groupId.isEmpty) {
+      throw StateError('create_group_atomic returned no group id');
+    }
+    final createdAt = parseTimestamp(m?[SupabaseSchema.colCreatedAt]);
+    final updatedAt = parseTimestamp(m?[SupabaseSchema.colUpdatedAt]) ?? createdAt;
     return VGroup(
       id: groupId,
       name: name,
       description: description,
       coverUrl: coverUrl,
       createdByUserId: uid,
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
+      // Server timestamps; DateTime.now() only as a last-resort fallback if
+      // the (self-owned) RPC response were ever malformed.
+      createdAt: createdAt ?? DateTime.now(),
+      updatedAt: updatedAt ?? DateTime.now(),
       myRole: 'group_admin',
     );
   }
