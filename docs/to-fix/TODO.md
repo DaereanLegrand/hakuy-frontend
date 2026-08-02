@@ -304,8 +304,16 @@
 - **Test**: `test/social/services/row_parsing_test.dart` — cleanRow/cleanMap/parseTimestamp matrix (valid/invalid/null/scalar/List/plain-Map, invalid → null, never a fabricated DateTime) + FriendRequestsResult fields.
 
 ### S-SOC-005 🟠 Feed Refresh Uses Client Clock (Skips/Duplicates Items)
-- **Status**: PENDING
-- **Fix**: Use server-originated `createdAt` as cursor, dedup by id.
+- **Status**: ✅ DONE
+- **Applied:** commit `942ff4c`
+- **Fix**: Feed refresh is now strictly pull-to-refresh ONLY (never automatic) and server-anchored — the query cursor always comes from the newest server item, never the client clock:
+  - Removed the 15s throttle and `lastFetchedAt` client-clock field entirely (`SocialFeedState`, constructor, `copyWith`, and all assignments) — every explicit pull always hits the server, so clock skew can never skip or duplicate items.
+  - New public pure helper `feedRefreshCursor(state)` — newest server item's `createdAt` (items kept sorted newest-first), `null` for an empty feed (refresh becomes a no-op with zero network calls); `DateTime.now()` no longer appears anywhere in the query path.
+  - New public pure helper `mergeFeedItems({existing, incoming})` — id-dedup with first-occurrence-wins (incoming is newest), sorted by `createdAt` desc with `id` desc as deterministic tie-breaker; used by both `refresh()` and `_fetchPage` (loadMore is dedup-safe too).
+  - UTC serialization: refresh cursor serialized with `since.toUtc().toIso8601String()` for `.gt()`; loadMore compound cursor uses `lastItem.createdAt.toUtc().toIso8601String()`.
+  - Refresh fetch is deliberately **unbounded** (no `.limit`): a truncated refresh would permanently hide items between the newest page and the previous cursor — unreachable by loadMore, which only walks backwards. Refresh is user-initiated and infrequent, so payload is naturally bounded by community activity.
+  - Invariant documented on `refresh()`: callers are the two `RefreshIndicator.onRefresh` handlers in `feed_screen.dart` (lines ~187 and ~205).
+- **Test**: `test/features/social/providers/social_feed_provider_test.dart` (13 tests, `MockClient` + real `ProviderContainer`) — T1 server-anchored cursor (`created_at=gt.2026-07-30T12:00:00.000Z`, never `DateTime.now()`), T2 no 15s throttle (two immediate refreshes → two requests), T3 id-dedup merge, T4 empty feed no-op (zero requests), T5 order + UTC loadMore cursor, T6 pure-helper units, T7 unbounded refresh (25 new items → all present, no `limit` param). Full suite: 324/324 (no failures).
 
 ### S-SOC-006 🟠 Blocked Users See Blocker's Feed + Route Geometry
 - **Status**: PENDING

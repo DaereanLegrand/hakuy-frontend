@@ -36,7 +36,7 @@
 | **Code Quality** | 3 | 4 | 5 | 6 |
 | **TOTAL** | **19** | **21** | **23** | **18** |
 
-**Status (2026-07-30):** **45** of 77 findings fixed ✅ — **24** pending ⏳ (18 tracked in `TODO.md` + 6 lower-priority) — **8** informational ℹ️ (no action required). Outstanding 🔴 CRITICAL: `S-CQ-001`–`S-CQ-004`. Outstanding 🟠 HIGH: `S-SOC-005`–`S-SOC-008`, `S-CQ-005`–`S-CQ-008`, `S-CQ-012`. See `TODO.md` for the live tracker.
+**Status (2026-07-30):** **46** of 77 findings fixed ✅ — **23** pending ⏳ (17 tracked in `TODO.md` + 6 lower-priority) — **8** informational ℹ️ (no action required). Outstanding 🔴 CRITICAL: `S-CQ-001`–`S-CQ-004`. Outstanding 🟠 HIGH: `S-SOC-006`–`S-SOC-008`, `S-CQ-005`–`S-CQ-008`, `S-CQ-012`. See `TODO.md` for the live tracker.
 
 ---
 
@@ -656,7 +656,7 @@ static Map<String, dynamic> _parsePayload(dynamic v) {
 
 ### S-SOC-005 🟠 Feed Refresh Uses Client Clock (Skips/Duplicates Items)
 - **File**: `lib/features/social/providers/social_feed_provider.dart:79-99`
-- **Fix status**: ✅ Verified correct — ⏳ **Not applied** — PENDING (see `TODO.md`; refresh still uses client clock)
+- **Fix status**: ✅ Verified correct — **Applied:** commit `942ff4c`
 
 **Vulnerability**: `DateTime.now()` on refresh called with server-originated timestamps. Client clock skew causes: client-ahead → skip items, client-behind → duplicate items.
 
