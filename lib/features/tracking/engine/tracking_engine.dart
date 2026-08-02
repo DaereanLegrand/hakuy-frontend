@@ -88,6 +88,45 @@ class TrackingState {
         beastModeActive:  beastModeActive  ?? this.beastModeActive,
         lastRide:         clearLastRide ? null : (lastRide ?? this.lastRide),
       );
+
+  // [S-CQ-010] Value equality over the scalar display fields; `points`/`lastRide`
+  // are compared by identity — they are only re-snapshotted on thresholds
+  // (50 pts / 5s / pause / stop), so an unchanged list reference means the trail
+  // didn't change and deep-comparing O(n) per 1Hz tick is avoided. Riverpod 3.x
+  // filters provider notifications via `==` (defaultUpdateShouldNotify), so a
+  // per-tick stat-only update that changes no displayed scalar no longer forces
+  // every `ref.watch(trackingProvider)` consumer to rebuild.
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is TrackingState &&
+            other.status == status &&
+            other.currentSpeedKmh == currentSpeedKmh &&
+            other.currentSlopePct == currentSlopePct &&
+            other.currentIntensity == currentIntensity &&
+            other.distanceMeters == distanceMeters &&
+            other.currentAltitude == currentAltitude &&
+            other.elapsed == elapsed &&
+            other.beastModeActive == beastModeActive &&
+            identical(other.points, points) &&
+            identical(other.lastRide, lastRide));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        runtimeType,
+        status,
+        currentSpeedKmh,
+        currentSlopePct,
+        currentIntensity,
+        distanceMeters,
+        currentAltitude,
+        elapsed,
+        beastModeActive,
+        identityHashCode(points),
+        identityHashCode(lastRide),
+      );
 }
 
 // [TRACK-006] TrackingNotifier — AsyncNotifier managing GPS+barometer streams, Kalman filtering, speed smoothing, beast mode detection, ride persistence (save/publish/discard), and photo upload.
