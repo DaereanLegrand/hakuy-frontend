@@ -1224,6 +1224,22 @@
     }
   },
 
+  "inviteSuccess": "{count}人のメンバーを招待しました",
+  "@inviteSuccess": {
+    "description": "Snackbar shown when all selected members were invited successfully",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "inviteFailure": "{count}件の招待を送信できませんでした",
+  "@inviteFailure": {
+    "description": "Snackbar shown when one or more invitations could not be sent",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
   "requestsTitle": "リクエスト",
   "@requestsTitle": {
     "description": "Requests screen title"

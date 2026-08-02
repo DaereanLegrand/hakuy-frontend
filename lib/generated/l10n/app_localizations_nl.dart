@@ -758,6 +758,16 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String inviteSuccess(String count) {
+    return '$count leden uitgenodigd';
+  }
+
+  @override
+  String inviteFailure(String count) {
+    return '$count uitnodigingen konden niet worden verzonden';
+  }
+
+  @override
   String get requestsTitle => 'Verzoeken';
 
   @override

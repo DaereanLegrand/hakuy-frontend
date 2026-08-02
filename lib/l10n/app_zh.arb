@@ -1224,6 +1224,22 @@
     }
   },
 
+  "inviteSuccess": "已邀请 {count} 名成员",
+  "@inviteSuccess": {
+    "description": "Snackbar shown when all selected members were invited successfully",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "inviteFailure": "无法发送 {count} 封邀请",
+  "@inviteFailure": {
+    "description": "Snackbar shown when one or more invitations could not be sent",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
   "requestsTitle": "请求",
   "@requestsTitle": {
     "description": "Requests screen title"

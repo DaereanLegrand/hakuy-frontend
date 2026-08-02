@@ -758,6 +758,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String inviteSuccess(String count) {
+    return 'Đã mời $count thành viên';
+  }
+
+  @override
+  String inviteFailure(String count) {
+    return 'Không thể gửi $count lời mời';
+  }
+
+  @override
   String get requestsTitle => 'Lời mời';
 
   @override

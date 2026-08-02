@@ -1224,6 +1224,22 @@
     }
   },
 
+  "inviteSuccess": "{count} leden uitgenodigd",
+  "@inviteSuccess": {
+    "description": "Snackbar shown when all selected members were invited successfully",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "inviteFailure": "{count} uitnodigingen konden niet worden verzonden",
+  "@inviteFailure": {
+    "description": "Snackbar shown when one or more invitations could not be sent",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
   "requestsTitle": "Verzoeken",
   "@requestsTitle": {
     "description": "Requests screen title"

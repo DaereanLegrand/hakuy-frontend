@@ -1224,6 +1224,22 @@
     }
   },
 
+  "inviteSuccess": "{count} üye davet edildi",
+  "@inviteSuccess": {
+    "description": "Snackbar shown when all selected members were invited successfully",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "inviteFailure": "{count} davet gönderilemedi",
+  "@inviteFailure": {
+    "description": "Snackbar shown when one or more invitations could not be sent",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
   "requestsTitle": "İstekler",
   "@requestsTitle": {
     "description": "Requests screen title"

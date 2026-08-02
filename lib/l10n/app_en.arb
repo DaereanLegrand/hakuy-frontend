@@ -1224,6 +1224,22 @@
     }
   },
 
+  "inviteSuccess": "Invited {count} members",
+  "@inviteSuccess": {
+    "description": "Snackbar shown when all selected members were invited successfully",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "inviteFailure": "Could not send {count} invitations",
+  "@inviteFailure": {
+    "description": "Snackbar shown when one or more invitations could not be sent",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
   "requestsTitle": "Requests",
   "@requestsTitle": {
     "description": "Requests screen title"

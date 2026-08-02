@@ -757,6 +757,16 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String inviteSuccess(String count) {
+    return '$count üye davet edildi';
+  }
+
+  @override
+  String inviteFailure(String count) {
+    return '$count davet gönderilemedi';
+  }
+
+  @override
   String get requestsTitle => 'İstekler';
 
   @override

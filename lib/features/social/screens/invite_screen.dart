@@ -10,8 +10,34 @@ import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_durations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/user_search_result.dart';
 import '../services/social_service.dart';
+
+/// Runs one [invite] call per selected user, collecting successes and
+/// failures separately so the caller can report an accurate summary instead
+/// of silently swallowing errors.
+///
+/// [S-CQ-016] Extracted from [_InviteScreenState._invite] for unit-testability.
+Future<({List<String> successes, List<MapEntry<String, Object>> failures})>
+    runMemberInvites({
+  required Set<String> userIds,
+  required Future<void> Function(String userId) invite,
+  void Function(String userId, Object error, StackTrace stack)? onError,
+}) async {
+  final successes = <String>[];
+  final failures = <MapEntry<String, Object>>[];
+  for (final uid in userIds) {
+    try {
+      await invite(uid);
+      successes.add(uid);
+    } catch (e, st) {
+      onError?.call(uid, e, st);
+      failures.add(MapEntry(uid, e));
+    }
+  }
+  return (successes: successes, failures: failures);
+}
 
 class InviteScreen extends StatefulWidget {
   final String groupId;
@@ -26,6 +52,7 @@ class InviteScreen extends StatefulWidget {
 class _InviteScreenState extends State<InviteScreen> {
   final _searchCtrl = TextEditingController();
   final _service = SocialService();
+  final _log = AppLogger('InviteScreen');
   List<UserSearchResult> _results = [];
   final Set<String> _selectedIds = {};
   bool _loading = false;
@@ -62,11 +89,29 @@ class _InviteScreenState extends State<InviteScreen> {
   }
 
   Future<void> _invite() async {
+    // [S-CQ-016] Capture the root messenger + l10n before awaiting so the
+    // summary SnackBar survives the Navigator.pop below (ScaffoldMessenger is
+    // provided above the Navigator by MaterialApp).
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
     setState(() => _loading = true);
-    for (final uid in _selectedIds) {
-      await _service.inviteMember(widget.groupId, uid);
-    }
-    if (mounted) Navigator.pop(context);
+    final result = await runMemberInvites(
+      userIds: _selectedIds,
+      invite: (uid) => _service.inviteMember(widget.groupId, uid),
+      onError: (uid, e, st) => _log.error('inviteMember failed: $uid', e, st),
+    );
+    if (!mounted) return;
+    final message = result.failures.isEmpty
+        ? l10n.inviteSuccess('${result.successes.length}')
+        : l10n.inviteFailure('${result.failures.length}');
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+      ),
+    );
+    Navigator.pop(context);
   }
 
   @override

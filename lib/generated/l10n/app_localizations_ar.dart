@@ -749,6 +749,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String inviteSuccess(String count) {
+    return 'تمت دعوة $count من الأعضاء';
+  }
+
+  @override
+  String inviteFailure(String count) {
+    return 'تعذر إرسال $count من الدعوات';
+  }
+
+  @override
   String get requestsTitle => 'الطلبات';
 
   @override

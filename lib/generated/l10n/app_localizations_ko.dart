@@ -748,6 +748,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String inviteSuccess(String count) {
+    return '$count명의 멤버를 초대했습니다';
+  }
+
+  @override
+  String inviteFailure(String count) {
+    return '$count개의 초대를 보낼 수 없습니다';
+  }
+
+  @override
   String get requestsTitle => '요청';
 
   @override

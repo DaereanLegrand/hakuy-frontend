@@ -756,6 +756,16 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String inviteSuccess(String count) {
+    return 'เชิญสมาชิก $count คน';
+  }
+
+  @override
+  String inviteFailure(String count) {
+    return 'ไม่สามารถส่งคำเชิญ $count คำเชิญได้';
+  }
+
+  @override
   String get requestsTitle => 'คำขอ';
 
   @override

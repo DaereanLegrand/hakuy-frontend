@@ -1224,6 +1224,22 @@
     }
   },
 
+  "inviteSuccess": "{count}명의 멤버를 초대했습니다",
+  "@inviteSuccess": {
+    "description": "Snackbar shown when all selected members were invited successfully",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "inviteFailure": "{count}개의 초대를 보낼 수 없습니다",
+  "@inviteFailure": {
+    "description": "Snackbar shown when one or more invitations could not be sent",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
   "requestsTitle": "요청",
   "@requestsTitle": {
     "description": "Requests screen title"

@@ -763,6 +763,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String inviteSuccess(String count) {
+    return '$count Mitglieder eingeladen';
+  }
+
+  @override
+  String inviteFailure(String count) {
+    return '$count Einladungen konnten nicht gesendet werden';
+  }
+
+  @override
   String get requestsTitle => 'Anfragen';
 
   @override

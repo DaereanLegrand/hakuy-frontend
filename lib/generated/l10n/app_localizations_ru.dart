@@ -758,6 +758,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String inviteSuccess(String count) {
+    return 'Приглашено участников: $count';
+  }
+
+  @override
+  String inviteFailure(String count) {
+    return 'Не удалось отправить приглашений: $count';
+  }
+
+  @override
   String get requestsTitle => 'Запросы';
 
   @override

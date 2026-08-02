@@ -756,6 +756,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String inviteSuccess(String count) {
+    return '$count सदस्यों को आमंत्रित किया गया';
+  }
+
+  @override
+  String inviteFailure(String count) {
+    return '$count निमंत्रण नहीं भेजे जा सके';
+  }
+
+  @override
   String get requestsTitle => 'अनुरोध';
 
   @override

@@ -759,6 +759,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String inviteSuccess(String count) {
+    return '$count membros convidados';
+  }
+
+  @override
+  String inviteFailure(String count) {
+    return 'Não foi possível enviar $count convites';
+  }
+
+  @override
   String get requestsTitle => 'Solicitações';
 
   @override

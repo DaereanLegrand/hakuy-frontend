@@ -746,6 +746,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String inviteSuccess(String count) {
+    return '已邀请 $count 名成员';
+  }
+
+  @override
+  String inviteFailure(String count) {
+    return '无法发送 $count 封邀请';
+  }
+
+  @override
   String get requestsTitle => '请求';
 
   @override

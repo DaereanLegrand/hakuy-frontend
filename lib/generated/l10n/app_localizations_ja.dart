@@ -747,6 +747,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String inviteSuccess(String count) {
+    return '$count人のメンバーを招待しました';
+  }
+
+  @override
+  String inviteFailure(String count) {
+    return '$count件の招待を送信できませんでした';
+  }
+
+  @override
   String get requestsTitle => 'リクエスト';
 
   @override

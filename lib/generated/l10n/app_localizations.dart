@@ -1528,6 +1528,18 @@ abstract class AppLocalizations {
   /// **'Invita ({count})'**
   String inviteButton(String count);
 
+  /// Snackbar shown when all selected members were invited successfully
+  ///
+  /// In es, this message translates to:
+  /// **'Se invitó a {count} miembros'**
+  String inviteSuccess(String count);
+
+  /// Snackbar shown when one or more invitations could not be sent
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron enviar {count} invitaciones'**
+  String inviteFailure(String count);
+
   /// Requests screen title
   ///
   /// In es, this message translates to:

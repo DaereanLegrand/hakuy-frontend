@@ -757,6 +757,16 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String inviteSuccess(String count) {
+    return '$count medlemmar inbjudna';
+  }
+
+  @override
+  String inviteFailure(String count) {
+    return 'Kunde inte skicka $count inbjudningar';
+  }
+
+  @override
   String get requestsTitle => 'Förfrågningar';
 
   @override

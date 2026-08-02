@@ -1224,6 +1224,22 @@
     }
   },
 
+  "inviteSuccess": "تمت دعوة {count} من الأعضاء",
+  "@inviteSuccess": {
+    "description": "Snackbar shown when all selected members were invited successfully",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "inviteFailure": "تعذر إرسال {count} من الدعوات",
+  "@inviteFailure": {
+    "description": "Snackbar shown when one or more invitations could not be sent",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
   "requestsTitle": "الطلبات",
   "@requestsTitle": {
     "description": "Requests screen title"

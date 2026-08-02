@@ -1224,6 +1224,22 @@
     }
   },
 
+  "inviteSuccess": "Đã mời {count} thành viên",
+  "@inviteSuccess": {
+    "description": "Snackbar shown when all selected members were invited successfully",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
+  "inviteFailure": "Không thể gửi {count} lời mời",
+  "@inviteFailure": {
+    "description": "Snackbar shown when one or more invitations could not be sent",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+
   "requestsTitle": "Lời mời",
   "@requestsTitle": {
     "description": "Requests screen title"
