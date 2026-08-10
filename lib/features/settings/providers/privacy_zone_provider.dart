@@ -63,7 +63,7 @@ class PrivacyZoneNotifier extends AsyncNotifier<List<PrivacyZone>> {
     final user = SupabaseConfig.currentUser;
     if (user == null) return false;
 
-    // [SEC-001] Server-enforced clamp — client-side can be bypassed.
+    // [S-APP-005] Server-enforced clamp — client-side can be bypassed.
     // The authoritative enforcement is the DB CHECK constraint.
     final safeRadius = radiusM.clamp(1.0, AppConstants.maxPrivacyZoneRadiusMeters);
     final safeName = InputSanitizer.sanitize(name, maxLength: 100);

@@ -250,6 +250,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       status: TrackingStatus.active,
     ));
 
+    // Note: TRACK-029 is intentionally unassigned (no element ever carried it).
     // [TRACK-030] Hydrate from recovery points after app kill.
     // Loaded before any native position clear so crash-survived data is
     // preserved and the trail / stats pick up where tracking left off.
@@ -787,7 +788,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   }
 
   // [TRACK-013] makeRidePublic — inserts ride (is_public=true), uploads photos, inserts trail_segments, inserts social_feed ride_complete event, with rollback on failure.
-  // [SEC-002] Privacy default enforcement:
+  // [S-APP-009] Privacy default enforcement:
   //   force=false (auto-save): checks profile.isPublicByDefault.
   //     If 'always_private', silently downgrades to private save.
   //     If 'ask_every_time', rejects with error (should never auto-save).
@@ -805,7 +806,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     final user = SupabaseConfig.currentUser;
     if (ride == null || user == null) return;
 
-    // [SEC-002] Enforce privacy default for non-forced saves
+    // [S-APP-009] Enforce privacy default for non-forced saves
     if (!force) {
       try {
         final profileRes = await SupabaseConfig.client
@@ -856,7 +857,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         'expires_at': expiresAt.toIso8601String(),
         'name': safeName,
         'description': safeDescription,
-        // [SEC-002] The DB trigger reads this column to distinguish
+        // [S-APP-009] The DB trigger reads this column to distinguish
         // explicit publish (force=true) from auto-save (force=false).
         'override_privacy_default': force,
       }).select(SupabaseSchema.colId).single();
@@ -954,6 +955,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     TrackingPointStore.clearPoints();
   }
 
+  // [TRACK-016] _uploadRidePhotos — uploads each photo to ride_photos storage bucket.
   // [S-TRK-008] _uploadRidePhotos — uploads each photo to ride_photos storage bucket.
   // Image conversion (HEIC→JPEG, resize, encode) is offloaded to ImageProcessor
   // which runs CPU-heavy work in a separate isolate via Isolate.run().

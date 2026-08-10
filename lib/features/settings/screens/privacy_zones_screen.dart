@@ -135,7 +135,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
         ? l10n.defaultZoneName
         : nameController.text.trim();
 
-    // [SEC-001] Clamp radius to max — client-side defense. Server-side
+    // [S-APP-005] Clamp radius to max — client-side defense. Server-side
     // CHECK constraint provides the authoritative enforcement.
     final clampedRadius = radiusM.clamp(1.0, AppConstants.maxPrivacyZoneRadiusMeters);
 

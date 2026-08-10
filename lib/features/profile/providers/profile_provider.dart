@@ -166,7 +166,7 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
 
     final current = state.asData?.value;
 
-    // [SEC-003] Sanitize user text input at the trust boundary
+    // [S-APP-006] Sanitize user text input at the trust boundary
     if (updates.containsKey(SupabaseSchema.colDisplayName) && updates[SupabaseSchema.colDisplayName] is String) {
       updates[SupabaseSchema.colDisplayName] = InputSanitizer.sanitize(
         updates[SupabaseSchema.colDisplayName] as String,
