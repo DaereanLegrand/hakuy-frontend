@@ -7,7 +7,7 @@ platform :ios do
     rename_ipa("juega-adhoc")
   end
 
-  desc "Build ad-hoc IPA and upload to TestFlight"
+  desc "Build IPA (app-store export method) and upload to TestFlight"
   lane :adhoc_testflight do
     flutter_build("app-store", "94cdc9df-595c-4923-a31e-01e90ca113d6")
     rename_ipa("juega-adhoc")

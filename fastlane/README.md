@@ -29,7 +29,7 @@ Build ad-hoc IPA locally (no upload)
 [bundle exec] fastlane ios adhoc_testflight
 ```
 
-Build ad-hoc IPA and upload to TestFlight
+Build IPA (app-store export method, TestFlight-ready) and upload to TestFlight
 
 ### ios release_local
 
