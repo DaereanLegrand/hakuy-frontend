@@ -1,7 +1,7 @@
 # Juega! — Project Navigation Instructions
 
 > **For:** New developers, LLMs, and anyone analyzing this codebase.  
-> **Last Updated:** 2026-07-16
+> **Last Updated:** 2026-08-09
 
 ---
 
@@ -101,7 +101,8 @@ lib/                               # Flutter application source
 │   ├── social/
 │   │   ├── providers/
 │   │   │   ├── social_feed_provider.dart            # [FEED-*]
-│   │   │   └── friends_groups_provider.dart         # [SOC-PRV-*]
+│   │   │   ├── friends_groups_provider.dart         # [SOC-PRV-*]
+│   │   │   └── friend_profile_provider.dart         # autoDispose family profile cache
 │   │   ├── screens/
 │   │   │   ├── feed_screen.dart                     # TabBar: Feed | Amigos | Equipos
 │   │   │   ├── friends_tab.dart
@@ -113,9 +114,12 @@ lib/                               # Flutter application source
 │   │   │   ├── requests_screen.dart
 │   │   │   ├── blocked_users_screen.dart
 │   │   │   └── public_profile_screen.dart
-│   │   ├── services/social_service.dart            # Friendships, groups, user search
+│   │   ├── services/
+│   │   │   ├── social_service.dart            # Friendships, groups, user search
+│   │   │   └── social_feed_validator.dart     # Pre-insert feed payload validation
 │   │   └── widgets/
-│   │       └── ride_route_preview.dart
+│   │       ├── ride_route_preview.dart
+│   │       └── partial_data_banner.dart       # Non-blocking partial-load notice
 │   ├── tracking/
 │   │   ├── engine/tracking_engine.dart   # GPS + barometer, Kalman filter [TRACK-*]
 │   │   ├── providers/
@@ -125,11 +129,9 @@ lib/                               # Flutter application source
 │   │       └── ride_summary_screen.dart
 │   │   # Note: TrackPoint model in lib/shared/models/track_point.dart
 ├── generated/                        # Generated code (l10n)
-│   └── l10n/
-│       ├── app_localizations.dart
-│       └── app_localizations_es.dart
+│   └── l10n/                         # 19 files (ar, de, en, es, fr, hi, it, ja, ko, nl, pl, pt, ru, sv, th, tr, vi, zh + base)
 ├── l10n/                             # Localization source files
-│   └── app_es.arb
+│   └── *.arb                         # 18 ARB files (es, en, fr, pt, ja, zh, de, it, ko, ru, ar, hi, nl, tr, vi, th, pl, sv)
 └── shared/                           # Shared services, models, widgets
     ├── models/
     │   │   # Social models
@@ -159,12 +161,21 @@ lib/                               # Flutter application source
     │   └── profile.dart               # Profile model
     ├── services/
     │   ├── supabase_config.dart [SUPA-*]
-    │   ├── location_permission_service.dart # Foreground/background permission logic
-    │   ├── ios_location_service.dart       # Native CLLocationManager bridge (iOS)
+    │   ├── location_permission_service.dart # Foreground/background permission logic [S-CQ-012]
+    │   ├── ios_location_service.dart       # Native CLLocationManager bridge (iOS) [TRACK-030]
+    │   ├── tracking_secure_store.dart      # flutter_secure_storage session state + point WAL [TRACK-030]
     │   ├── retry_vector_tile_provider.dart  # Tile provider with 3 retries + 5min cooldown
     │   └── reverse_geocode_service.dart    # Protomaps-based reverse geocoding
     ├── utils/
-    │   └── projection.dart                 # Web Mercator latLng ↔ meters conversion
+    │   ├── projection.dart                 # Web Mercator latLng ↔ meters conversion
+    │   ├── geography_parser.dart           # PostGIS GeoJSON/EWKB → LatLng? [MAPD-001/001B]
+    │   ├── elevation_accumulator.dart      # 5-sample MA + 2m hysteresis + climb-rate cap
+    │   ├── fnv1a.dart                      # FNV-1a 32-bit canonical hash [S-CQ-013]
+    │   ├── image_processor.dart            # Isolate-first image decode/resize
+    │   ├── input_sanitizer.dart            # NFKC + control-char strip + length clamp
+    │   ├── line_simplifier.dart            # Douglas-Peucker 3m trail simplification
+    │   ├── time_obfuscation.dart           # Display-time ride timestamp obfuscation [PRIV-010]
+    │   └── upload_validator.dart           # Magic-byte validation for uploads
     └── widgets/
         ├── main_shell.dart                # ShellRoute wrapper with bottom nav
         ├── premium_card.dart              # Glassmorphism container
@@ -180,9 +191,15 @@ supabase/                            # Backend (Docker Compose)
 ├── docker-compose.yml                # Base Supabase services
 ├── docker-compose.pg17.yml           # Postgres 17 override
 ├── docker-compose.s3.yml             # MinIO S3 storage override
+├── docker-compose.{caddy,envoy,nginx,rustfs,logs}.yml  # Optional overrides
+├── run.sh / setup.sh / reset.sh      # Stack manager / bootstrap / reset scripts
 ├── migrate.sh                        # Runs migrations + seed via psql
 ├── seed.sql                          # Dev seed data
-├── migrations/                       # Ordered SQL migrations                       # Ordered SQL migrations
+├── README.md / CONFIG.md / CHANGELOG.md / versions.md  # Upstream Supabase self-host docs
+├── dev/                              # Dev-only overrides (docker-compose.dev.yml, data.sql)
+├── tests/                            # Backend test scripts
+├── volumes/                          # Docker named volumes
+└── migrations/                       # Ordered SQL migrations — 47 files (2026-04-28 → 2026-08-09)
     ├── 20260428000000_initial_schema.sql
     ├── 20260429000000_avatars_storage_bucket.sql
     ├── 20260503000000_prisma_collections_respawn.sql
@@ -205,7 +222,33 @@ supabase/                            # Backend (Docker Compose)
     ├── 20260607000001_rls_security_lockdown.sql # [OPT-001] RLS lockdown
     ├── 20260607000002_search_friendship_status.sql # [OPT-013] N+1 fix
     ├── 20260607000003_add_missing_indexes.sql   # [OPT-014] 14 indexes
-    └── 20260608000000_drop_old_leaderboard_overload.sql
+    ├── 20260608000000_drop_old_leaderboard_overload.sql
+    ├── 20260721000001_privacy_zone_radius_check.sql          # [S-APP-005] radius ≤ 5000m CHECK
+    ├── 20260721000002_enforce_privacy_default.sql            # [S-APP-009] privacy-default trigger
+    ├── 20260722000001_fix_update_daily_prisma_seed.sql       # [S-DB-001] SECURITY DEFINER hardening
+    ├── 20260722000002_collect_prisma.sql                     # [S-DB-002] atomic collect RPC
+    ├── 20260723000001_fix_group_members_self_promotion.sql   # [S-DB-003]
+    ├── 20260724000001_fix_friendships_force_accept.sql       # [S-DB-004, S-DB-013]
+    ├── 20260725000001_fix_promote_next_admin.sql             # [S-DB-005, S-DB-011, S-SOC-014]
+    ├── 20260726000001_fix_set_member_role_hierarchy.sql      # [S-DB-006]
+    ├── 20260727000001_revoke_anon_user_search_view.sql       # [S-DB-007]
+    ├── 20260728000001_fix_businesses_pii.sql                 # [S-DB-008] businesses_public view
+    ├── 20260729000001_fix_groups_update_policy.sql           # [S-DB-009]
+    ├── 20260730000001_fix_storage_policies_auth_role.sql     # [S-DB-010, S-DB-012]
+    ├── 20260731000001_fix_views_security_invoker.sql         # [S-DB-014]
+    ├── 20260801000001_fix_revoke_handle_admin_deletion.sql   # [S-DB-015]
+    ├── 20260802000001_fix_rides_data_integrity_constraints.sql # [S-DB-017]
+    ├── 20260803000001_fix_gps_validation_limits.sql          # [S-APP-003]
+    ├── 20260804000001_fix_text_field_length_constraints.sql  # [S-APP-006]
+    ├── 20260805000001_fix_sec_definer_public_functions.sql   # [S-DB-011]
+    ├── 20260806000001_fix_block_user_atomic.sql              # [S-SOC-001]
+    ├── 20260807000001_fix_send_friend_request_atomic.sql     # [S-SOC-002]
+    ├── 20260808000001_fix_social_feed_payload_validation.sql # [S-SOC-003]
+    ├── 20260809000001_fix_social_feed_blocklist.sql          # [S-SOC-006, S-SOC-013]
+    ├── 20260809000002_fix_search_rate_limit_block_filter.sql # [S-SOC-007, S-SOC-008, S-SOC-012, S-SOC-015]
+    └── 20260809000003_fix_daily_seed_utc_day.sql              # [S-CQ-017] cron 00:01 UTC
+
+> **Note:** the 2026-07/08 migrations close the security & quality audit findings — see `docs/to-fix/README.md` for the full mapping.
 
 test/                                # Unit tests
 ├── README.md
@@ -245,7 +288,8 @@ docs/                                # Documentation
 ├── INSTRUCTIONS.md                   # This file — where to start
 ├── backend/ (README, schema, reference)
 ├── frontend/ (README, entry, core, features, shared, misc)
-└── architecture/ (README, flows, reference)
+├── architecture/ (README, flows, reference)
+└── to-fix/ (README, TODO, IMPLEMENTATION_PLAN)  # Security & quality audit tracker (complete)
 ```
 
 ---
@@ -264,19 +308,19 @@ Every structural element in the source code is tagged with a unique annotation:
 | `COLOR` | `lib/core/theme/app_colors.dart` |
 | `THEME` | `lib/core/theme/theme_provider.dart` |
 | `SUPA` | `lib/shared/services/supabase_config.dart` |
-| `AUTH` | `lib/features/auth/providers/auth_provider.dart` (includes `[AUTH-010]` and `[AUTH-011]` for password reset methods) |
+| `AUTH` | `lib/features/auth/providers/auth_provider.dart` (includes `[AUTH-010]` and `[AUTH-011]` for password reset methods; `[AUTH-005]`/`[AUTH-006]` are retired — numbers jump `004c` → `007`) |
 | `AUTH` (letter-suffix) | `lib/features/auth/providers/auth_provider.dart` (e.g. `[AUTH-004b]`, `[AUTH-004c]`) |
 | `MAPD` | `lib/features/map/providers/map_data_provider.dart` |
 | `MAPD` (letter-suffix) | `lib/features/map/providers/map_data_provider.dart` (e.g. `[MAPD-013B]`, `[MAPD-013C]`) |
 | `MAPS` | `lib/features/map/screens/map_screen.dart` (includes `[MAPS-003B]` for `_initializeLocation`, `[MAPS-003C]` for `_generatePrismasIfReady`; note: `[MAPS-022]` in `recovery_provider.dart` is a cross-reference to `MapScreen._checkRecovery`) |
 | `PROF` | `lib/shared/models/ride_stats.dart` for `[PROF-001]`, `lib/features/profile/providers/profile_provider.dart` for `[PROF-002]`–`[PROF-011]` (note: `[PROF-004]` is the private `_fetchProfile` method, `[PROF-005]` is `applyShardTotal`) |
-| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart` (includes `[TRACK-028]` on `_processNativePositions`), `lib/shared/models/track_point.dart` for `[TRACK-001]`, `lib/shared/models/speed_entry.dart` for `[TRACK-002]`, `lib/shared/models/ride_summary.dart` for `[TRACK-003]`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` is in `recovery_provider.dart`) |
+| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart` (includes `[TRACK-028]` on `_processNativePositions`), `lib/shared/models/track_point.dart` for `[TRACK-001]`, `lib/shared/models/speed_entry.dart` for `[TRACK-002]`, `lib/shared/models/ride_summary.dart` for `[TRACK-003]`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` is in `recovery_provider.dart`), `[TRACK-030]` is spread across `splash_screen.dart`, `ios_location_service.dart`, and `lib/shared/services/tracking_secure_store.dart` |
 | `FEED` | `lib/shared/models/feed_item.dart` for `[FEED-001]`, `lib/features/social/providers/social_feed_provider.dart`, `lib/features/social/screens/feed_screen.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
-| `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart` |
+| `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart`, `[PRIV-010]` in `lib/shared/utils/time_obfuscation.dart` |
 | `SOC` | `lib/shared/models/friend.dart`, `lib/shared/models/friendship.dart`, `lib/shared/models/friend_request.dart`, `lib/shared/models/group_invite.dart`, `lib/shared/models/group_member.dart`, `lib/shared/models/user_search_result.dart`, `lib/shared/models/vgroup.dart` (all share `[SOC-001]` — no `SOC-002+` exist, each file is independently annotated) |
 | `SOC-PRV` | `lib/features/social/providers/friends_groups_provider.dart` |
-| `OPT` | Cross-cutting optimization/inconsistency markers. See individual `[OPT-NNN]` references throughout migrations and code (e.g. `[OPT-001]` RLS lockdown, `[OPT-002]` in `auth_check.dart`, `[OPT-004]` privacy default BOOLEAN→TEXT, `[OPT-012]` in `tracking_engine.dart`, `[OPT-013]` search_friendship_status + `social_service.dart`, `[OPT-014]` indexes, `[OPT-016]` in `supabase_schema.dart` + `shared_prefs_keys.dart`). |
+| `OPT` | Cross-cutting optimization/inconsistency markers. See individual `[OPT-NNN]` references throughout migrations and code (e.g. `[OPT-001]` RLS lockdown, `[OPT-002]` in `auth_check.dart`, `[OPT-004]` privacy default BOOLEAN→TEXT, `[OPT-011]` in `lib/shared/widgets/*`, `[OPT-012]` in `tracking_engine.dart`, `[OPT-013]` in `social_service.dart` + `user_search_result.dart`, `[OPT-014]` indexes, `[OPT-016]` in `supabase_schema.dart` + `shared_prefs_keys.dart`). |
 
 **Example:** `// [MAPD-016]` → `lib/features/map/providers/map_data_provider.dart`, element #16 (`collectPrisma` function).
 
@@ -307,10 +351,10 @@ To understand how prisma collection works, follow these code references in order
 6. **Collection trigger** — `_triggerPrismaCollect`
    → `[MAPS-008]`
 
-7. **Collection logic** — `collectPrisma` (optimistic UI + DB)
+7. **Collection logic** — `collectPrisma` (optimistic UI + single atomic `collect_prisma` RPC)
    → `[MAPD-016]`
 
-8. **Shard counter update** — `applyShardTotal`
+8. **Shard counter update** — `applyShardTotal` (authoritative RPC `new_total`, monotonic max)
    → `[PROF-005]`
 
 9. **Marker rendering** — `_PrismaMarker` (pulse, coin-flip, ghosted states)
@@ -373,6 +417,12 @@ If you need to add a new table, column, or preference key, define its
 constant first, then use it everywhere. This is enforced by convention —
 no PR should contain raw schema strings.
 
+> **Known exceptions (as of 2026-08-09 audit):** a few raw strings remain —
+> `.rpc('get_monthly_leaderboard')` (`leaderboard_provider.dart:59`, constant exists but unused),
+> `.rpc('send_friend_request')` / `.rpc('block_user')` (`social_service.dart:166,184`, constants not yet defined),
+> `.eq('group_members.<column>')` raw table prefix (`social_service.dart:387,412,413`),
+> and `.select('*')` wildcards (`social_feed_provider.dart:71,143`). Fix these when next touching those files.
+
 ---
 
 ## 7. Development Commands
@@ -430,7 +480,7 @@ cd supabase && docker compose exec db psql -U postgres
 | Email verification (OTP) | `docs/architecture/flows.md` (OTP Verification) | `[AUTH-004]`, `[AUTH-004b]`, `[AUTH-004c]` (all in `auth_provider.dart`) |
 | Privacy zones | `docs/architecture/flows.md` (Privacy Zone) | `[PRIV-001]` through `[PRIV-009]` |
 | Leaderboard category | `docs/frontend/features.md` (Leaderboard) | `[LEAD-004]`, `LeaderboardCategory` |
-| Map tiles (vector) | `docs/frontend/features.md` (Map) | `VectorTileLayer`, `NetworkVectorTileProvider`, `ProtomapsThemes`, `map_screen.dart:535` |
+| Map tiles (vector) | `docs/frontend/features.md` (Map) | `VectorTileLayer`, `NetworkVectorTileProvider`, `ProtomapsThemes`, `map_screen.dart:656` |
 | Prisma generation | `docs/frontend/features.md` (Map) | `PrismaGenerator`, `dailySeedProvider`, `[MAPD-013B]`, `[MAPD-014]` |
 | Prisma collection & cooldowns | `docs/architecture/flows.md` (Prisma) | `[MAPD-016]`, `[MAPS-007]`, `[MAPS-008]`, `[PROF-005]` |
 | Planned routes | `docs/architecture/flows.md` (Planned Routes) | `planned_route_provider.dart`, `planned_route_editor_screen.dart`, `planned_route_list_tile.dart` |
@@ -460,7 +510,7 @@ Example: If a code annotation reference (`[MAPD-016]`) points to a function that
 
 ## 10. 🔴 Build Warning — Kotlin Gradle Plugin (KGP) Migration
 
-**Last assessed:** 2026-06-07 — Flutter 3.44.0, AGP 8.11.1, `android.builtInKotlin=false`
+**Last assessed:** 2026-08-09 — Flutter 3.44.1, AGP 8.11.1, Kotlin 2.2.20, `android.builtInKotlin=false`
 
 AGP 9.0 ships built-in Kotlin, making the explicit `kotlin-android` plugin incompatible. Flutter temporarily disables built-in Kotlin via `android.builtInKotlin=false` (added automatically by the Flutter migrator) to keep builds working while the plugin ecosystem catches up.
 
@@ -471,17 +521,16 @@ Future versions of Flutter will fail to build if your app uses plugins that appl
 ```
 This is **not an error** — the build succeeds. It warns that these plugins will break once `builtInKotlin=false` is removed (**AGP 10.0, expected mid-to-late 2026**).
 
-### Plugin Migration Status
+### Plugin Migration Status (checked against `pubspec.lock`, 2026-08-09)
 
-| Plugin | Current Ver. | KGP-free? | ETA / Notes |
-|--------|-------------|-----------|-------------|
-| `audioplayers_android` | 5.2.1 | ❌ (PR merged Jun 6) | [Issue #1984](https://github.com/bluefireteam/audioplayers/issues/1984) closed. Pub release imminent. |
-| `device_info_plus` | 11.5.0 | ❌ | [Issue #3745](https://github.com/fluttercommunity/plus_plugins/issues/3745). Maintainer waits on Flutter green light. |
-| `sensors_plus` | 6.1.2 | ❌ | Same repo as `device_info_plus`. |
-
-| `file_picker` | 11.0.2 | ✅ (conditional) | KGP-free at v11. Warns only while `builtInKotlin=false`. |
-| `shared_preferences_android` | 2.4.23 | ❌ | KGP-free since 2.4.24. |
-| `url_launcher_android` | 6.3.30 | ❌ | KGP-free since 6.3.31. |
+| Plugin | Current Ver. | KGP-free? | Notes |
+|--------|-------------|-----------|-------|
+| `audioplayers_android` | 5.3.0 | ❌ | [Issue #1984](https://github.com/bluefireteam/audioplayers/issues/1984) — PR merged, awaiting pub release |
+| `device_info_plus` | 13.2.0 | ❌ | Now transitive (not in pubspec.yaml). [Issue #3745](https://github.com/fluttercommunity/plus_plugins/issues/3745) |
+| `sensors_plus` | 7.1.0 | ❌ | Same repo as `device_info_plus` |
+| `file_picker` | 12.0.0-beta.7 | ✅ (conditional) | KGP-free at v11+. **API migration already done** — code uses `FilePicker.pickFiles(...)`, not `FilePicker.platform.pickFiles` |
+| `shared_preferences_android` | 2.4.27 | ✅ | KGP-free since 2.4.24 — **already past the threshold** |
+| `url_launcher_android` | 6.3.32 | ✅ | KGP-free since 6.3.31 — **already past the threshold** |
 
 ### When Will This Break?
 
@@ -495,8 +544,7 @@ This is **not an error** — the build succeeds. It warns that these plugins wil
 ### What to Do When a Plugin Releases a KGP-Free Version
 
 1. Upgrade the plugin in `pubspec.yaml`
-2. If `file_picker`: update API calls (`FilePicker.platform.pickFiles(...)` → `FilePicker.pickFiles(...)`)
-3. Once **all** 4 remaining plugins are KGP-free:
+2. Once **all** remaining KGP-applying plugins are KGP-free:
    - Set `android.builtInKotlin=true` in `android/gradle.properties`
    - Remove `id("kotlin-android")` from `android/app/build.gradle.kts`
    - Replace `kotlinOptions { jvmTarget = ... }` with `kotlin { compilerOptions { jvmTarget = ... } }` in `android/app/build.gradle.kts`

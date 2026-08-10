@@ -1,6 +1,6 @@
 # Juega! — Data Flows
 
-**Last Updated:** 2026-07-15 (route editor save dialog, speed selector, distance display, edit mode recenter, waypoint insertion fix)
+**Last Updated:** 2026-08-09 (full codebase audit — 2026-07/08 security fixes applied)
 
 ## Authentication Flow
 
@@ -52,13 +52,13 @@ Errors during verify:
   - Cooldown/block messages are DYNAMIC (rendered by build, tick in real time, auto-disappear)
 
 Resend:
-  - Button always enabled (unless blocked from too many wrong codes)
+  - Button enabled unless blocked, OR a resend is already in flight
   - If pressed during 120s cooldown → _hasPressedResend = true → build shows
     "Limite de envio alcanzado. Espera MM:SS e intenta de nuevo." (dynamic, live countdown)
   - If pressed after 120s → AuthNotifier.resendOtp(email) → signInWithOtp(...) → resets cooldown
   - Server rate-limit on resend: same 5min block setup (Timer-based, live countdown)
 
-Rate-limit state (client-side, SharedPreferences):
+Rate-limit state (client-side, SharedPreferences, keys hashed with SHA-256 of the email — S-APP-004):
   - _maxAttempts = 5 (otpRateLimitMaxAttempts, per email, persistent across screen loads)
   - _cooldownSeconds = 300 (otpRateLimitCooldownSec, — "Demasiados intentos" message)
   - After 5 wrong OTPs → blocked for 5 minutes → build shows
@@ -84,12 +84,14 @@ User clicks recovery link in email → /reset-password (type=recovery, GoTrue au
 
 ### Crash Recovery
 If the app is killed mid-ride (native iOS kill, crash, force-close):
-1. `TrackingNotifier.startTracking()` writes `tracking_in_progress = true` and `trackingStartedAt` timestamp to `SharedPreferences`
+1. `TrackingNotifier.startTracking()` writes `tracking_in_progress = true`, `trackingStartedAt`, and `tracking_was_paused` to **`TrackingSecureStore` (flutter_secure_storage)** — encrypted, not plaintext SharedPreferences (S-APP-008, [TRACK-030]). The GPS point buffer is also persisted to a JSON file (`TrackingPointStore`, write-ahead log on every emit).
 2. On next launch, `SplashScreen._navigate()` calls `TrackingNotifier.hasActiveRide()` to check the flag
-3. If an active ride is found, sets `pendingRecoveryRideIdProvider.state = 'recovery'` (or `'recovery_paused'` if the ride was paused)
+3. If an active ride is found, sets `pendingRecoveryRideIdProvider.state = 'recovery'` (or `'recovery_paused'` if `TrackingSecureStore.wasPaused()` — S-TRK-013)
 4. `MapScreen._checkRecovery()` [MAPS-022] detects the pending recovery and shows a dialog offering "Continue" or "Discard". The `'recovery_paused'` variant shows a different dialog title and message.
-5. Discard clears the `tracking_in_progress` pref; Continue navigates to `/tracking`
-6. `TrackingNotifier.stopTracking()` clears the pref. `discardRide()` only clears `lastRide` from in-memory state (pref is already cleared by `stopTracking()`).
+5. Continue navigates to `/tracking`; `startTracking()` calls `_hydrateFromRecovery()` to load the persisted points **before** the iOS native buffer clear (S-TRK-001)
+6. Discard clears the secure-store flags; `TrackingNotifier.stopTracking()` clears them too. `discardRide()` only clears `lastRide` from in-memory state.
+
+**Known gap:** the recovery check only runs on cold start (`SplashScreen._navigate()`). A fresh sign-in after a crash does not trigger recovery.
 
 ## Tracking Flow
 
@@ -106,17 +108,19 @@ User taps Start → MapScreen._handleStartTracking() → LocationPermissionServi
         4. Timer (1s tick for elapsed)
 
     Per position (_processRawPosition):
-        1. Kalman filter (lat/lng, Q=3, R=10)
-        2. Speed smoothing (5s rolling window average)
+        1. 4-state constant-velocity Kalman filter (lat/lng + velocity, Q=3, R=10) — live display only; TrackPoint stores RAW GPS (S-TRK-005)
+        2. Speed smoothing (5s rolling window average; negative/implausible GPS speed → delta-distance/delta-time fallback, S-TRK-003)
         3. Slope from barometer (dh/dx * 100)
         4. Intensity = speedNorm*0.6 + slopeNorm*0.4
         5. Beast Mode detection → ThemeNotifier.setBeastMode()
         6. Haversine distance accumulation
         7. Append TrackPoint, emit new TrackingState
+        (Positions while paused are dropped — distance does not accumulate, S-TRK-002)
 
-    Pause: status → paused, accumulate elapsed
-    Resume: status → active
-    Stop: cancel streams, drain remaining native iOS positions, compute RideSummary, clear prefs
+    Pause: status → paused, accumulate elapsed, CANCEL GPS/barometer/timer streams (S-TRK-010)
+    Resume: status → active, restart streams
+    Stop: cancel streams, drain remaining native iOS positions via atomic stopAndGetPositions()
+          (S-TRK-014), compute RideSummary, clear secure store + point store
 ```
 
 ### State Propagation
@@ -182,9 +186,10 @@ Every GPS position update:
                   → Converts pos to Web Mercator (EPSG:3857) projected coords
                   → Determines overlapping 500m grid cells
                   → For each cell (cx, cy) and index i in 0..1:
-                      combinedSeed = hashCombine(seed.hashCode, cx, cy, i)
+                      combinedSeed = fnv1a32(seed) hashed with cx, cy, i
                       PRNG seeded → deterministic position in cell, rarity, shard, shape, UUID
                       UUID = uuid_v5(namespace, "juega:$seed:$cx:$cy:$i") — same on all clients (seed is the actual hex seed value)
+                      (FNV-1a 32-bit replaces String.hashCode — stable across SDKs, S-CQ-013)
                   → Filters prismas >1000m from user
                   → Returns List<PrismaItem>
         → NO  → use cached prisma list
@@ -208,22 +213,25 @@ User within prismaCollectRadiusMeters (50m) of a visible prisma [CONST-006C]
   → _triggerPrismaCollect(prismaId, shardValue, respawnHours):
       1. Guard: reject if on cooldown or already collecting
       2. setState → _collectingPrismaIds.add(prismaId)
-       3. Persist immediately:
-          a. MapDataNotifier.collectPrisma(...) [MAPD-016]
-             → Optimistic cooldown → DB upsert user_prisma_collections
-               (includes respawn_hours) → RPC increment_prisma_shards
-           b. ProfileNotifier.applyShardTotal() [PROF-005]
-             → Only on DB success — applies the RPC's authoritative new_total
+      3. Persist immediately:
+         a. MapDataNotifier.collectPrisma(...) [MAPD-016]
+            → Optimistic cooldown → SINGLE atomic collect_prisma RPC
+              (server-side cooldown enforcement + shard increment; returns new_total)
+              [The old 2-step "upsert user_prisma_collections + increment_prisma_shards RPC"
+               flow is retired — S-DB-002]
+         b. ProfileNotifier.applyShardTotal() [PROF-005]
+            → Only on DB success — applies the RPC's authoritative new_total
+            (monotonic max-convergence, queues while loading, S-CQ-009)
       4. _PrismaMarker coin-flip animation (1.2s) [MAPS-020]
       5. Animation ends → remove from _collectingPrismaIds
 
    → MapDataNotifier.collectPrisma(id, shardValue, respawnHours):
        1. Guard: _collecting dedup Set + cooldown check
        2. Optimistic: sets PrismaCooldown immediately (UI ghosts marker)
-       3. DB upsert → user_prisma_collections (on conflict user_id+prisma_id)
-          — prisma_id is a deterministic UUID computed client-side
-       4. DB RPC → collect_prisma (atomic, SECURITY DEFINER) — returns the
-          authoritative new shard total, applied via ProfileNotifier.applyShardTotal
+       3. Single DB call → rpc('collect_prisma', params: {prismaId, shardValue, respawnHours})
+          — prisma_id is a deterministic UUID computed client-side; the RPC performs the
+          cooldown-guarded upsert AND the shard increment in one transaction
+       4. Applies the returned authoritative new shard total via ProfileNotifier.applyShardTotal
        5. On critical DB failure → revert optimistic cooldown so user can retry
 ```
 
@@ -256,12 +264,14 @@ User → ProfileScreen (ConsumerState)
 ```
 FeedScreen (ConsumerStatefulWidget)
   → CustomScrollView → RefreshIndicator → SliverList → _FeedCard
-    → SocialFeedNotifier.build() → Supabase query (social_feed + profiles join)
+    → SocialFeedNotifier.build() → Supabase query on the social_feed_safe view
+      (blocklist anti-join — S-SOC-006)
     → Real data with pagination (20 per page), pull-to-refresh, loadMore cursor
-     → Card types: ride_complete (prisma_earned rendering exists but not yet inserted)
+     → Card types: ride_complete (inserted on ride publish — no longer "future"),
+                   prisma_earned (rendering exists, not yet inserted)
 ```
 
-**Current:** Feed queries `social_feed` joined with `profiles`, ordered by `created_at DESC`, paginated with compound cursor (timestamp + id).
+**Current:** Feed queries the **`social_feed_safe` view** (security_barrier + security_invoker, 2-direction blocklist anti-join) ordered by `created_at DESC`, paginated with compound cursor (server timestamp + id). `ride_complete` feed entries ARE inserted on publish (`insertRideFeedEvent` [FEED-006], payload pre-validated — S-SOC-003). Refresh is strictly **pull-to-refresh, server-anchored** (cursor = newest server item, id-dedup merge, no client clock, no throttle — S-SOC-005).
 
 **Future:** Realtime subscription to INSERT events.
 
@@ -332,8 +342,11 @@ FriendsTab UI:
 
 SearchScreen:
   → onSearchChanged (300ms debounce)
-    → SocialService.searchUsers(query) → user_search_view
+    → SocialService.searchUsers(query) → search_users RPC
+      (rate-limited 30 calls / 10 min — S-SOC-007; reads user_search_view with the
+       received-block filter applied in-view before LIMIT — S-SOC-008)
     → Each result shows Add Friend / Pending / Amigos / Bloqueados button
+    → Send request → send_friend_request RPC (mutual requests auto-accept with dialog — S-SOC-002)
     → Tap user → PublicProfileScreen
 
 RequestsScreen:
@@ -363,8 +376,9 @@ Group Detail:
       → Invite member → push InviteScreen(groupId, existingMemberIds)
         → User search with 300ms debounce, multi-select checkboxes, "Invita (N)" button
         → For each selected user: SocialService.inviteMember(groupId, userId) → `invite_member()` SECURITY DEFINER RPC
+        → Per-user success/failure tracked; summary SnackBar ("Invited N, M failed" — S-CQ-016)
       → Kick member → SocialService.kickMember(groupId, userId) → `kick_member()` SECURITY DEFINER RPC
-        (co-admin cannot kick admin/co-admin; auto-promotes next admin if target is group_admin)
+        (co-admin cannot kick admin/co-admin; promotion happens via the after_admin_removal trigger)
       → Transfer admin → SocialService.transferAdmin(groupId, newAdminId) → `transfer_admin()` SECURITY DEFINER RPC
     → Regular controls:
       → Leave group → SocialService.leaveTeam(groupId) → `leave_group()` SECURITY DEFINER RPC (auto-transfers admin if leaver is admin, auto-deletes if last member)

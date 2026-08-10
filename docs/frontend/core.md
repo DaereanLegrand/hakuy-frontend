@@ -1,6 +1,6 @@
 # Juega! — Core Layer
 
-> **Last Updated:** 2026-06-11 (full codebase audit)
+> **Last Updated:** 2026-08-09 (full codebase audit)
 
 ## Routing (`lib/core/router/app_router.dart`)
 
@@ -29,7 +29,7 @@ The routing system is built around two key elements:
 ### Redirect Guard Logic
 - Watches `authProvider` for state changes
 - While `loading == true`: no redirect (allows splash resolution)
-- While `error == true`: redirects to `/login` (safety net for auth initialization failure)
+- While `error == true`: redirects to `/login` **only when the error maps to `UnauthorizedError`** (session expired, invalid JWT — S-APP-010); transient errors (`NetworkError`, `ServerError`, `RateLimitError`…) return `null` and the user stays put
 - Unauthenticated users hitting non-auth routes → `/login`
 - Authenticated users are not blocked from auth routes
 - **Email confirmation guard:** The router uses `isUserAuthenticated()` (`lib/core/utils/auth_check.dart:8-15` [OPT-002]) which first checks `user.emailConfirmedAt != null`. For OAuth providers (Google, Apple) that don't set `emailConfirmedAt`, it falls back to checking `user.identities` for a non‑email provider. A `User` object without confirmed email and without an OAuth identity is treated as unauthenticated — only OTP‑verified or OAuth users pass through to auth‑only routes.
@@ -157,6 +157,12 @@ JuegaColorScheme.dark   // same fields, dark values
 | `defaultLatitude/Longitude` | `-16.3988` / `-71.5369` | Default map center [CONST-008] |
 | `defaultTimeObfuscationMinutes` | `30` | Default time obfuscation [CONST-009] |
 | `maxTeamMembers` / `totalNations` | `16` / `4` | Team/nation limits (V1.5) [CONST-010] |
+| `altitudeSmoothingWindow` | `5` | Barometric altitude moving-average sample count (S-TRK-007) |
+| `altitudeHysteresisMeters` | `2.0` | Elevation-gain deadband (matches Strava) (S-TRK-007) |
+| `maxClimbRateMs` | `5.0` | Rejected climb rate (m/s) (S-TRK-007) |
+| `maxPrivacyZoneRadiusMeters` | `5000.0` | Privacy zone radius clamp (S-APP-005) |
+| `iosNativeChunkSize` | `15` | iOS native position batch size (S-TRK-011) |
+| `trailSimplifyEpsilonMeters` | `3.0` | Douglas-Peucker simplification tolerance (S-TRK-012) |
 
 > **Note:** Prisma cooldown hours are defined in `AppDurations` (`lib/core/design_tokens/app_durations.dart`), not in `AppConstants`.
 

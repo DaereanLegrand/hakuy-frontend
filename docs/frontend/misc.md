@@ -1,6 +1,6 @@
 # Juega! — Assets, Build & Implementation Details
 
-> **Last Updated:** 2026-07-15 (RetryVectorTileProvider, avatar cache-busting, EWKB parsing)
+> **Last Updated:** 2026-08-09 (full codebase audit)
 
 ## Assets
 
@@ -71,10 +71,14 @@ Entry points:
 `ProfileNotifier.uploadAvatar()` [PROF-010] now appends a cache-busting timestamp parameter (`?t=<epochMs>`) to uploaded avatar URLs. Without this, `CachedNetworkImageProvider` retained the old cached image even after a new upload. The timestamp is generated once per upload, stored in `profiles.avatar_url`, and triggers a fresh network request on next load. The error handling was also refactored from `AsyncValue.guard` to try/catch/rethrow for better error visibility in logs.
 
 ### EWKB LINESTRING Parsing
-`parseLineStringGeography()` [MAPD-001B] in `map_data_provider.dart` now handles both GeoJSON and EWKB hex wire formats from PostGIS, matching the existing `parseGeography()` Point parser. Previously GeoJSON-only, the EWKB path parses little/big endian, detects SRID flags, validates point counts (rejects >100k as suspicious), and safely handles odd-length and empty input. Used by `RideRoutePreview._fetchRoute()` to render ride trail segments on the mini-map.
+`parseLineStringGeography()` [MAPD-001B] in `lib/shared/utils/geography_parser.dart` handles both GeoJSON and EWKB hex wire formats from PostGIS, matching the existing `parseGeography()` Point parser. Previously GeoJSON-only, the EWKB path parses little/big endian, detects SRID flags, validates coordinate bounds and rejects NaN/Inf, enforces a **10,000-point cap** (checked before allocation — S-SOC-009; was 100k), and safely handles odd-length and empty input. Used by `RideRoutePreview._fetchRoute()` to render ride trail segments on the mini-map.
 
 ### Kalman Filter
-The tracking engine implements a **1D Kalman filter** independently for latitude and longitude. Reduces GPS noise without a full geodesic model.
+The tracking engine implements a **4-state constant-velocity Kalman filter** (S-TRK-005): state vector `[lat, lng, v_lat, v_lng]` with `v·dt` prediction to cut position lag (Q=3, R=10). **TrackPoint stores raw (pre-filter) GPS** — filtered coordinates are used for live display only, so persisted routes retain original accuracy.
+
+### Input Sanitization & Upload Validation
+- **`InputSanitizer`** (S-APP-006): NFKC normalization (via `unorm_dart`) + control-character strip + length clamp, applied at all 5 trust boundaries (profile, planned routes, privacy zones, friends/groups, tracking engine).
+- **`UploadValidator`** (S-APP-007): magic-byte checks for JPEG/PNG/WebP/HEIC before processing; invalid images are **rejected** (the old "upload as-is" fallback was removed).
 
 ### Beast Mode Coupling
 The tracking engine directly calls `themeProvider.notifier.setBeastMode()` through its `Ref`. Physical intensity drives UI theme — intentional for immediate visual feedback but creates a cross-feature dependency.
@@ -84,7 +88,7 @@ The tracking engine directly calls `themeProvider.notifier.setBeastMode()` throu
 
 ### Placeholder Data
 - ProfileScreen: prisma gallery section awaits future implementation; "Rutas creadas" (planned routes) section is fully implemented with create/edit/delete + map editor
-- SettingsScreen: routes public default toggle is fully functional (cycles `always_private`/`ask_every_time`/`public` and persists to DB); time obfuscation is placeholder UI (no-op `onTap`); privacy zones are fully implemented with a dedicated screen, provider, and database-backed fog-of-war filtering; legal section has both EULA and privacy policy in-app
+- SettingsScreen: routes public default toggle is fully functional (cycles `always_private`/`ask_every_time`/`public` and persists to DB); **time obfuscation is fully functional** — cycles 15/30/60 min, persists `time_obfuscation_minutes`, and is applied at display time via `TimeObfuscation` (FNV-1a-seeded, ±N min) in `ride_detail_sheet.dart` (non-owner view) and `feed_screen.dart` (S-APP-002, S-CQ-013); privacy zones are fully implemented with a dedicated screen, provider, and database-backed fog-of-war filtering (radius clamped ≤ 5000 m — S-APP-005); legal section has both EULA and privacy policy in-app
 - **Nation colors** (`lib/core/theme/app_colors.dart`): `nationCondor`, `nationPuma`, `nationSerpiente`, `nationVicuna` defined but never referenced — reserved for V1.5 team/nation feature
 - **Pit stops:** Displayed on map with tappable detail sheets; no GPS proximity check-in logic exists yet (`pitStopCheckInRadiusMeters` is used as default fallback in `PitStop.fromJson`)
 

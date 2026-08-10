@@ -2,13 +2,13 @@
 
 > **Version:** 1.1.1+4
 > **Dart SDK:** ^3.5.0
-> **Last Updated:** 2026-06-11 (full codebase audit)
+> **Last Updated:** 2026-08-09 (full codebase audit)
 
 ## Overview
 
 Juega! is a cross-platform mobile app built with **Flutter** for cyclists and runners worldwide. Features include real-time GPS tracking, interactive maps with a "Thanos pixel-dissolve" trail renderer, gamified prisma collection, and a dynamic theme system with intensity-reactive **Beast Mode**.
 
-The codebase follows a **feature-first** structure with a shared core layer. State management uses **Flutter Riverpod** (v2.6.1) with `AsyncNotifier` patterns. Navigation uses **GoRouter** (v14.8.1). Backend is consumed through **Supabase Flutter** (v2.8.4).
+The codebase follows a **feature-first** structure with a shared core layer. State management uses **Flutter Riverpod** (v3, `AsyncNotifier` patterns). Navigation uses **GoRouter** (v17). Backend is consumed through **Supabase Flutter** (v2.8.x).
 
 ## Tech Stack & Dependencies
 
@@ -16,9 +16,9 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 | Package | Version | Purpose |
 |---------|---------|---------|
 | `flutter` | SDK ^3.5.0 | UI framework |
-| `flutter_riverpod` | ^2.6.1 | Reactive state management & DI |
-| `riverpod_annotation` | ^2.6.1 | Code-generation annotations for Riverpod |
-| `go_router` | ^14.8.1 | Declarative routing |
+| `flutter_riverpod` | ^3.3.2 | Reactive state management & DI |
+| `riverpod_annotation` | ^4.0.3 | Code-generation annotations for Riverpod |
+| `go_router` | ^17.3.0 | Declarative routing |
 | `flutter_localizations` | SDK | Localization & i18n support |
 
 ### Backend & Auth
@@ -34,22 +34,22 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 | `vector_map_tiles` | ^8.0.0 | Vector tile rendering (MVT) |
 | `vector_map_tiles_pmtiles` | ^1.5.0 | Protomaps themes for vector tiles |
 | `latlong2` | ^0.9.1 | Latitude/longitude utilities |
-| `geolocator` | ^13.0.2 | GPS positioning & permission handling |
-| `sensors_plus` | ^6.1.0 | Barometer for altitude/slope |
-| `permission_handler` | ^11.4.0 | Runtime permission requests |
+| `geolocator` | ^14.0.3 | GPS positioning & permission handling |
+| `sensors_plus` | ^7.1.0 | Barometer for altitude/slope |
+| `permission_handler` | ^12.0.3 | Runtime permission requests |
 
 ### Audio, Haptics & Animation
 | Package | Version | Purpose |
 |---------|---------|---------|
 | `audioplayers` | ^6.4.0 | Sound effects |
-| `vibration` | ^2.0.0 | Haptic feedback |
+| `vibration` | ^3.2.0 | Haptic feedback |
 | `lottie` | ^3.3.1 | Complex vector animations |
 | `flutter_animate` | ^4.5.2 | Declarative widget animations |
 
 ### UI, Fonts & Images
 | Package | Version | Purpose |
 |---------|---------|---------|
-| `google_fonts` | ^6.2.1 | Space Grotesk & Inter font loading |
+| `google_fonts` | ^8.2.0 | Space Grotesk & Inter font loading |
 | `cached_network_image` | ^3.4.1 | Avatar image caching |
 | `shimmer` | ^3.0.0 | Skeleton loading placeholders |
 
@@ -57,29 +57,33 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 | Package | Version | Purpose |
 |---------|---------|---------|
 | `shared_preferences` | ^2.5.5 | Local theme persistence |
+| `flutter_secure_storage` | ^10.3.1 | Encrypted prefs for tracking session state |
 | `path_provider` | ^2.1.5 | Application documents directory |
-| `file_picker` | ^11.0.1 | Image selection |
+| `file_picker` | ^12.0.0-beta.7 | Image selection (API: `FilePicker.pickFiles`) |
 | `intl` | ^0.20.2 | Internationalization & formatting |
 | `url_launcher` | ^6.3.2 | External link handling |
 | `uuid` | ^4.5.1 | UUID generation |
 | `image` | ^4.5.3 | Image processing (HEIC conversion, resize) |
 | `flutter_background_service` | ^5.0.0 | Android foreground service for background tracking |
 | `equatable` | ^2.0.7 | Value equality |
-| `freezed_annotation` | ^2.4.4 | Immutable data classes |
+| `freezed_annotation` | ^3.1.0 | Immutable data classes |
 | `json_annotation` | ^4.9.0 | JSON serialization |
 | `cupertino_icons` | ^1.0.8 | iOS-style icons (default Flutter asset) |
 | `vector_tile` | ^2.0.1 | Vector tile decoding for MVT rendering |
 | `http` | ^1.4.0 | HTTP client |
 | `synchronized` | ^3.3.0 | Lock for thread-safe file writes (AppLogger) |
+| `crypto` | ^3.0.7 | SHA-256 (hashed OTP rate-limit prefs keys) |
+| `unorm_dart` | ^0.3.2 | Unicode NFKC normalization (`InputSanitizer`) |
+| `retry` | ^3.1.2 | Exponential-backoff retry for uploads |
 
 ### Dev Dependencies
 | Package | Version | Purpose |
 |---------|---------|---------|
 | `flutter_test` | SDK | Unit & widget testing |
-| `flutter_lints` | ^5.0.0 | Dart/Flutter lint rules |
+| `flutter_lints` | ^6.0.0 | Dart/Flutter lint rules |
 | `build_runner` | ^2.4.13 | Code generation runner |
-| `riverpod_generator` | ^2.6.1 | Riverpod provider codegen |
-| `freezed` | ^2.5.7 | Immutable class codegen |
+| `riverpod_generator` | ^4.0.4 | Riverpod provider codegen |
+| `freezed` | ^3.2.6-dev.1 | Immutable class codegen |
 | `json_serializable` | ^6.9.2 | JSON serde codegen |
 | `flutter_launcher_icons` | ^0.14.3 | App launcher icon generation |
 | `integration_test` | SDK | Integration testing framework |
@@ -121,7 +125,7 @@ lib/
 ├── features/                          # Vertical feature slices
 │   ├── auth/
 │   │   ├── providers/auth_provider.dart   # [AUTH-*]
-│   │   └── screens/ (splash, login, verify_email, onboarding)
+│   │   └── screens/ (splash, login, verify_email, onboarding, forgot_password, reset_password)
 │   ├── leaderboard/
 │   │   ├── providers/leaderboard_provider.dart # [LEAD-*]
 │   │   └── screens/leaderboard_screen.dart
@@ -144,10 +148,13 @@ lib/
 │   ├── social/
 │   │   ├── providers/
 │   │   │   ├── social_feed_provider.dart     # [FEED-*]
-│   │   │   └── friends_groups_provider.dart  # [SOC-PRV-*]
-│   │   ├── screens/ (feed, friends_tab, groups_tab, group_detail, create_group, search, requests, blocked_users, public_profile)
-│   │   ├── services/social_service.dart     # Friendships, groups, user search
-│   │   └── widgets/ride_route_preview.dart
+│   │   │   ├── friends_groups_provider.dart  # [SOC-PRV-*]
+│   │   │   └── friend_profile_provider.dart  # autoDispose family profile cache
+│   │   ├── screens/ (feed, friends_tab, groups_tab, group_detail, create_group, search, requests, blocked_users, public_profile, invite)
+│   │   ├── services/
+│   │   │   ├── social_service.dart     # Friendships, groups, user search
+│   │   │   └── social_feed_validator.dart    # Pre-insert feed payload validation
+│   │   └── widgets/ (ride_route_preview, partial_data_banner)
 │   │   # Note: Social models are in lib/shared/models/
 │   ├── tracking/
 │   │   ├── engine/tracking_engine.dart     # [TRACK-*]
@@ -160,9 +167,19 @@ lib/
     │   ├── supabase_config.dart             # [SUPA-*]
     │   ├── location_permission_service.dart # Location permission handling
     │   ├── ios_location_service.dart        # iOS native location bridge
+    │   ├── tracking_secure_store.dart       # flutter_secure_storage session state [TRACK-030]
+    │   ├── retry_vector_tile_provider.dart  # Tile provider: 3 retries + 5min cooldown
     │   └── reverse_geocode_service.dart     # Protomaps reverse geocoding
     ├── utils/
-    │   └── projection.dart                 # Web Mercator latLng ↔ meters
+    │   ├── projection.dart                 # Web Mercator latLng ↔ meters
+    │   ├── geography_parser.dart           # PostGIS GeoJSON/EWKB → LatLng? (never 0,0)
+    │   ├── elevation_accumulator.dart      # 5-sample MA + 2m hysteresis + climb-rate cap
+    │   ├── fnv1a.dart                      # FNV-1a 32-bit canonical hash
+    │   ├── image_processor.dart            # Isolate-first image decode/resize
+    │   ├── input_sanitizer.dart            # NFKC + control-char strip + length clamp
+    │   ├── line_simplifier.dart            # Douglas-Peucker 3m trail simplification
+    │   ├── time_obfuscation.dart           # Display-time ride timestamp obfuscation [PRIV-010]
+    │   └── upload_validator.dart           # Magic-byte validation for uploads
     └── widgets/
         ├── main_shell.dart                  # Shell route with bottom nav
         ├── premium_card.dart                # Glassmorphism container

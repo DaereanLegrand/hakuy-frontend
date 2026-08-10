@@ -1,6 +1,6 @@
 # Juega! — Architecture Reference
 
-**Last Updated:** 2026-06-11 (full codebase audit)
+**Last Updated:** 2026-08-09 (full codebase audit)
 
 ## Data Flow Summary Table
 
@@ -13,9 +13,9 @@
 | Map Trails | Supabase DB + Sensors | `TrackingState.points` | `public_trails` view | No |
 | Prisma Cooldowns | Supabase DB | `MapDataState.prismaCooldowns` | `user_prisma_collections` | No |
 | Prisma Seed | Supabase DB | `dailySeedProvider` | `daily_prisma_seeds` | No |
-| Social Feed | Supabase DB | `List<FeedItem>` | `social_feed` | No |
-| Friends & Groups | Supabase DB | `FriendsGroupsState` | `friendships`, `groups`, `group_members` + SECURITY DEFINER RPCs | No |
-| User Search | Supabase DB | (inline in SearchScreen) | `user_search_view` | No |
+| Social Feed | Supabase DB | `List<FeedItem>` | `social_feed_safe` view (reads) / `social_feed` (writes) | No |
+| Friends & Groups | Supabase DB | `FriendsGroupsState` | `friendships`, `groups`, `group_members` + SECURITY DEFINER RPCs (`create_group_atomic`, `get_group_members`, `invite_member`, `kick_member`, `transfer_admin`, `set_member_role`, `leave_group`, `promote_next_admin`, `block_user`, `send_friend_request`) | No |
+| User Search | Supabase DB | (inline in SearchScreen) | `search_users` RPC → `user_search_view` (rate-limited 30/10min) | No |
 | Leaderboard | Supabase DB (RPC) | `List<LeaderboardEntry>` | `get_monthly_leaderboard()` RPC (aggregation from rides + user_prisma_collections). Note: `monthly_leaderboard` table exists but is unused — RPC aggregates live. | No |
 | Avatar | Supabase Storage | `ProfileScreenData.profile.avatarUrl` | `storage.objects` | No |
 | Theme | Local Prefs | `ThemeState` | — | No |
@@ -24,7 +24,7 @@
 | Planned Routes | Supabase DB | `List<PlannedRoute>` | `planned_routes` | No |
 | GPS Position Cache | SharedPreferences | `_gpsPosition` / `_userPosition` | — | No (local only) |
 
-**Security note — Leaderboard RPC:** `get_monthly_leaderboard(p_year_month text, p_limit INT DEFAULT 10)` was created `SECURITY DEFINER` in the lockdown migration, and the final overloaded version that survives in migration 20260607000003 also includes `SECURITY DEFINER SET search_path = ''` — RLS is bypassed, so the RPC handles cross-user data correctly.
+**Security note — Leaderboard RPC:** `get_monthly_leaderboard(p_year_month text, p_limit INT DEFAULT 10)` was created `SECURITY DEFINER` in the lockdown migration (`20260607000001_rls_security_lockdown.sql`), and the final overloaded version that survives in migration 20260607000003 also includes `SECURITY DEFINER SET search_path = ''` — RLS is bypassed, so the RPC handles cross-user data correctly. (The old single-param overload was dropped in `20260608000000`.)
 
 ## Security Flow
 
@@ -59,11 +59,12 @@ Even if a ride is public, segments inside a privacy zone are invisible at the SQ
 
 | Layer | Strategy |
 |-------|----------|
-| **AppLogger** | Centralized logging to console + file (`juega_debug.log`). INFO/WARN/ERROR are enqueued and flushed every 2s. SYNC flushes pending queue then writes directly — used for tracking checkpoints. Crash recovery: `markCrash()` writes a `.marker` file (`juega_crash.marker`) at crash time; on next launch, `_checkCrashMarker()` recovers it into `juega_crash.log`. |
+| **AppLogger** | Centralized logging to console + file (`juega_debug.log`). In release, DEBUG/INFO are compiled out — only WARN/ERROR/EMERGENCY are enqueued and flushed every 2s. `emergency()` flushes immediately; `flushSync()` force-drains. Crash recovery: `markCrash()` writes a `.marker` file (`juega_crash.marker`) at crash time; on next launch, `_checkCrashMarker()` recovers it into `juega_crash.log`. |
 | **Global Error Handlers** | `FlutterError.onError` and `PlatformDispatcher.instance.onError` catch all unhandled errors, log to file, present visible error UI. |
 | **GPS** | Permission denial gracefully stops tracking. Stream errors caught in `onError` handler. |
 | **Barometer** | If unavailable, inner try-catch prevents crash; altitude stays 0, slope stays 0. Requires `NSMotionUsageDescription` in iOS `Info.plist`. |
 | **Network** | Supabase client auto-retries. Auth token auto-refreshes. |
 | **DB Reads** | `try/catch` in notifiers; error string stored in state. |
-| **Avatar Upload** | File size/type validation on client; backend bucket has 5MB limit. |
+| **Avatar Upload** | Magic-byte validation (`UploadValidator`), isolate-first processing (`ImageProcessor`), exponential-backoff retry, cache-busted URLs; backend bucket has 5MB limit. |
 | **Theme Prefs** | If `SharedPreferences` fails, falls back to `auto`. |
+| **Tracking Session** | Session flags in `flutter_secure_storage` (`TrackingSecureStore`); point buffer in a file WAL (`TrackingPointStore`); rehydrated on crash recovery. |
