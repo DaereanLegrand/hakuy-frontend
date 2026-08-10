@@ -12,6 +12,7 @@ import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/action_button.dart';
 import '../../../shared/widgets/main_shell.dart';
@@ -20,6 +21,7 @@ import '../../profile/widgets/ride_detail_sheet.dart';
 import '../../../shared/models/feed_item.dart';
 import '../providers/social_feed_provider.dart';
 import '../providers/friends_groups_provider.dart';
+import '../providers/friend_profile_provider.dart';
 import '../widgets/ride_route_preview.dart';
 import 'friends_tab.dart';
 import 'groups_tab.dart';
@@ -248,7 +250,7 @@ class _FeedContent extends ConsumerWidget {
   }
 }
 
-class _FeedCard extends StatelessWidget {
+class _FeedCard extends ConsumerWidget {
   final FeedItem item;
   final JuegaColorScheme colors;
   final Color accent;
@@ -257,15 +259,23 @@ class _FeedCard extends StatelessWidget {
   const _FeedCard({required this.item, required this.colors, required this.accent, this.onTapRide});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n    = AppLocalizations.of(context);
     final text    = colors.primary;
     final muted   = colors.textMuted;
     final cardAccent = item.accentColor;
 
+    // [PRIV-010] Feed is a public view: obfuscate the post time by the POST
+    // AUTHOR's timeObfuscationMinutes setting (deterministic per item.id seed).
+    // Defaults to the app default when the author's profile cannot be loaded.
+    final authorObfuscationMinutes =
+        ref.watch(friendProfileProvider(item.userId)).value
+                ?.timeObfuscationMinutes ??
+            AppConstants.defaultTimeObfuscationMinutes;
+
     final obfuscatedTime = TimeObfuscation.obfuscate(
       original: item.createdAt,
-      obfuscationMinutes: 30,
+      obfuscationMinutes: authorObfuscationMinutes,
       stabilitySeed: item.id,
     );
     final timeAgo = _formatTimeAgo(obfuscatedTime, l10n);

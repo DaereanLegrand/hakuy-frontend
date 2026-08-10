@@ -538,7 +538,8 @@ class SocialService {
     try {
       final res = await SupabaseConfig.client
           .from(SupabaseSchema.profiles)
-          .select('${SupabaseSchema.colId}, ${SupabaseSchema.colDisplayName}, ${SupabaseSchema.colAvatarUrl}')
+          .select('${SupabaseSchema.colId}, ${SupabaseSchema.colDisplayName}, '
+              '${SupabaseSchema.colAvatarUrl}, ${SupabaseSchema.colTimeObfuscationMinutes}')
           .eq(SupabaseSchema.colId, userId)
           .single();
       final m = cleanRow(res);

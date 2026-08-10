@@ -18,7 +18,9 @@ import '../providers/profile_provider.dart';
 import '../../../shared/models/ride_item.dart';
 import 'package:juega/generated/l10n/app_localizations.dart';
 import 'package:juega/core/constants/supabase_schema.dart';
+import 'package:juega/core/constants/app_constants.dart';
 import 'package:juega/shared/utils/time_obfuscation.dart';
+import '../../social/providers/friend_profile_provider.dart';
 
 void showRideDetail(BuildContext context, WidgetRef ref, String rideId, {bool isOwner = false}) {
   showDialog(
@@ -200,10 +202,22 @@ class _RideContent extends StatelessWidget {
     final beast   = ride.beastModeTriggered;
     final rideId  = ride.id;
 
+    // [PRIV-010] Non-owner view: obfuscate the ride start time by the RIDE
+    // AUTHOR's timeObfuscationMinutes setting (deterministic per ride_id seed).
+    // Owner view keeps the exact timestamp. Defaults to the app default when
+    // the author's profile cannot be loaded.
+    final authorObfuscationMinutes = isOwner
+        ? 0
+        : (ride.userId != null
+            ? (ref.watch(friendProfileProvider(ride.userId!)).value
+                        ?.timeObfuscationMinutes ??
+                    AppConstants.defaultTimeObfuscationMinutes)
+            : AppConstants.defaultTimeObfuscationMinutes);
+
     final displayStarted = started != null && !isOwner
         ? TimeObfuscation.obfuscate(
             original: started,
-            obfuscationMinutes: 30,
+            obfuscationMinutes: authorObfuscationMinutes,
             stabilitySeed: rideId,
           )
         : started;
