@@ -23,6 +23,8 @@
 
 > **Applied markers:** every finding now carries an `**Applied:**` line — `✅` = implemented in the repo (references: migration / commit / test), `⏳` = still pending (tracked in `TODO.md`), `ℹ️` = informational — no action required.
 
+> **Tagging note (2026-08-10):** the legacy `[SEC-*]` marker prefix was retired — `[SEC-001]` → `[S-APP-005]`, `[SEC-002]` → `[S-APP-009]`, `[SEC-003]` → `[S-APP-006]` across `lib/features/{settings,profile,tracking}`. All code comments now use the unified `S-APP-*` tags from this audit.
+
 ---
 
 ## Summary by Area
@@ -60,7 +62,7 @@
 ---
 
 ### S-DB-002 🔴 Prisma Shard Duplication (Cooldown Bypass)
-- **Files**: `lib/features/map/providers/map_data_provider.dart:237-302`, `supabase/.../increment_prisma_shards.sql`
+- **Files**: `lib/features/map/providers/map_data_provider.dart:237-302`, `supabase/migrations/20260504000002_atomic_shard_increment.sql:3` (redefined at `20260607000001_rls_security_lockdown.sql:161`) — there is no `increment_prisma_shards.sql` file
 - **Fix status**: ❌ The original sketch had a critical logic inversion (upsert-then-check) — **resolved & applied:** single atomic `collect_prisma()` RPC (migration `20260722000002`, commit `e6d2844`, test `opt-016`); Dart now makes one `rpc('collect_prisma', ...)` call (`map_data_provider.dart:276`)
 
 **Vulnerability**: Two HTTP calls (upsert → RPC) with no server-side cooldown check. Client-side cooldown is trivial to bypass (clear prefs, patch APK, Frida hook). Consequence: infinite free shards.
@@ -215,6 +217,8 @@ $$ LANGUAGE plpgsql;
 - **File**: `supabase/migrations/20260603000000_friends_groups.sql` (8 functions)
 - **Fix status**: ✅ Verified correct — **Applied:** migrations `20260725000001` (kick_member, leave_group, promote_next_admin, handle_admin_deletion) + `20260805000001` (get_group_members, invite_member, transfer_admin; commit `7363030`, test `opt-024`). `handle_admin_deletion` is a trigger function — not granted to any role.
 
+**Not among the 8**: `create_group_atomic` is **SECURITY INVOKER** (plain `CREATE FUNCTION`, no `SECURITY DEFINER`) with the **default PUBLIC EXECUTE grant** — recreated in `20260809000002:204-234` with no REVOKE/GRANT for it in any migration. Its exposure (writes gated by owner-only RLS on `groups`/`group_members`) is documented in `docs/backend/schema.md:581`; a REVOKE-to-authenticated hardening remains an optional follow-up.
+
 **Functions affected**: `get_group_members`, `invite_member`, `kick_member`, `transfer_admin`, `set_member_role`, `leave_group`, `promote_next_admin`, `handle_admin_deletion`.
 
 **Fix**: `REVOKE ALL ON FUNCTION ... FROM PUBLIC, anon; GRANT EXECUTE ON FUNCTION ... TO authenticated;` for each function. Trigger functions (`handle_admin_deletion`) should not be GRANTed to any role.
@@ -266,7 +270,7 @@ $$ LANGUAGE plpgsql;
 - **File**: `supabase/migrations/20260428000000_initial_schema.sql:57-76`
 - **Fix status**: ✅ Verified correct — **Applied:** migration `20260802000001` (commit `2f67966`): 7 CHECK constraints with IS NULL guard
 
-**Missing constraints**: `ended_at > started_at`, `distance_m >= 0`, `duration_s >= 0`, `avg_speed_kmh >= 0`, `max_speed_kmh >= 0` (all nullable-safe), `status IN ('casual', 'competition', 'manual')`.
+**Missing constraints**: `ended_at > started_at`, `distance_m >= 0`, `duration_s >= 0`, `avg_speed_kmh >= 0`, `max_speed_kmh >= 0`, `elevation_gain_m >= 0` (all nullable-safe). *(Historical note corrected: the audit's original `status IN ('casual', 'competition', 'manual')` was wrong — the APPLIED 7th CHECK is `status IN ('casual', 'active', 'completed')`, per migration `20260802000001:39`.)*
 
 All use `IS NULL` guard pattern to handle in-progress rides where fields are null.
 
@@ -286,7 +290,7 @@ All use `IS NULL` guard pattern to handle in-progress rides where fields are nul
 
 ### S-APP-002 🔴 Time Obfuscation Advertised but Not Implemented
 - **Files**: `lib/features/settings/screens/settings_screen.dart:111-112`, `lib/features/tracking/engine/tracking_engine.dart:542-547,606-611`
-- **Fix status**: ✅ Verified correct — **Applied:** display-time obfuscation via `TimeObfuscation` (FNV-1a seeded, ±N min) in `ride_detail_sheet.dart` (non-owner view) and `feed_screen.dart`; bundled in commit `9dafb14` (S-APP-007)
+- **Fix status**: ✅ Verified correct — **Applied (2026-08-10):** display-time obfuscation via `TimeObfuscation` (FNV-1a seeded — `lib/shared/utils/time_obfuscation.dart`) in `ride_detail_sheet.dart` (non-owner view, `ride_detail_sheet.dart:204-216`) and `feed_screen.dart` (`feed_screen.dart:266-276`); bundled in commit `9dafb14` (S-APP-007). **Setting wired:** both call sites now read the **content author's** `time_obfuscation_minutes` (15/30/60 cycle in `settings_screen.dart:112-128`) via `friendProfileProvider`/`SocialService.getUserProfile`, falling back to `AppConstants.defaultTimeObfuscationMinutes` (30) when the author profile can't be loaded. Owner views keep exact timestamps.
 
 **Vulnerability**: Settings shows "Blur times: ±30 min" with empty `onTap: () {}`. The `time_obfuscation_minutes` column exists in schema but is NEVER read or applied anywhere. **False privacy claim** — potential regulatory risk (GDPR).
 
@@ -744,7 +748,7 @@ WHERE NOT (f_sub.status = 'blocked' AND f_sub.requester_id != auth.uid())
 
 ### S-SOC-012 🟡 Double-OR Pattern Inefficient
 - **File**: `lib/features/social/services/social_service.dart:34-36`
-- **Fix status**: ✅ Verified correct — **Applied:** migration `20260809000002` + commit `e786183` (single AND-of-OR `bothDirectionsFilter` across all two-sided friendship queries).
+- **Fix status**: ✅ Verified correct — **Applied:** commit `e786183` — **Dart-only fix** (single AND-of-OR `bothDirectionsFilter` in `social_service.dart:78` across all two-sided friendship queries). **Attribution corrected:** migration `20260809000002` contains no AND-of-OR SQL — its header lists only S-SOC-007/008/015; this change lives entirely in Dart.
 
 **Fix**: Replace chained `.or()` calls with direct AND-of-OR pairs:
 ```dart
@@ -1019,3 +1023,69 @@ for (final uid in _selectedIds) {
 | **P1 — Fix this sprint** | 15 | All remaining 🔴 CRITICAL + 🟠 HIGH that block user-facing features |
 | **P2 — Next sprint** | 23 | All 🟡 MEDIUM — defense-in-depth, performance, edge cases |
 | **P3 — Backlog** | 18 | All 🔵 LOW — code quality, documentation, nice-to-haves |
+
+---
+
+## Appendix: OPT Findings (legacy optimization tracker)
+
+> **Context**: The pre-audit `OPT-NNN` marker series (see `docs/INSTRUCTIONS.md` §3) tracked cross-cutting optimizations. Each finding had a `test/opt-*.sh` integration test but **no finding write-up** in the audit docs. This appendix backfills the record for the 12 backend-tested OPT findings — status per current repo state (2026-08-10).
+
+### OPT-001 RLS Security
+- **Test**: `test/opt-001-rls-security.sh`
+- **Verifies**: anon locked down (SELECT only on `businesses`, `pit_stops`, `daily_prisma_seeds`); `get_monthly_leaderboard` returns cross-user prisma/shard data; `privacy_zones_update_own` has WITH CHECK (no ownership transfer); `increment_prisma_shards` rejects negative amounts; RLS FORCEd on all tables.
+- **Status**: ✅ DONE — migration `20260607000001_rls_security_lockdown.sql`; `increment_prisma_shards` redefined with `p_amount > 0` validation at `20260607000001:161`. Regression suite for later fixes (opt-001 39/39; S-DB-008 tests A2-A4).
+
+### OPT-002 OAuth Splash Screen Bug
+- **Test**: `test/opt-002-oauth-splash.sh`
+- **Verifies**: OAuth-style users (no `email_confirmed_at`) CAN sign in and access protected endpoints — the app was incorrectly signing them out; fixed by using `isUserAuthenticated()`; unauthenticated users cannot access protected endpoints. Dart units in `test/core/utils/auth_check_test.dart`.
+- **Status**: ✅ DONE — `lib/core/utils/auth_check.dart` `isUserAuthenticated()` (email-confirm check with OAuth-identity fallback; used by router redirects).
+
+### OPT-003 Tracking Restart After Pause
+- **Test**: `test/opt-003-tracking-restart.sh`
+- **Verifies**: `tracking_in_progress` / `tracking_was_paused` SharedPreferences flags survive app restart: `hasActiveRide()` only true when in-progress and not paused (paused rides are NOT auto-restarted); recovery dialog distinguishes paused vs in-progress rides; `rides.status` respected; SharedPrefsKeys correctly defined.
+- **Status**: ✅ DONE — covered by S-TRK-013 (commit `acd917b`): splash screen reads `TrackingSecureStore.wasPaused()` and sets `recovery_paused`/`recovery`; keys migrated to secure storage.
+
+### OPT-004 Privacy Onboarding Data Loss
+- **Test**: `test/opt-004-privacy-onboarding.sh`
+- **Verifies**: the `privacy_default` mapping produces three distinct TEXT values when written to `profiles.is_public_by_default` during onboarding (previously `[false,false,true]` made "Privado siempre" and "Preguntarme cada vez" indistinguishable).
+- **Status**: ✅ DONE — migration `20260607000000_privacy_default_text.sql` (BOOLEAN→TEXT).
+
+### OPT-005 App Logger
+- **Test**: `test/opt-005-applogger.sh`
+- **Verifies**: Logger's dual-write strategy (enqueue + flush vs sync write); log file name constants exist (`juega_debug.log`, `juega_crash.log`); crash marker (`juega_crash.marker`) created on error; flush timer/queue management; no raw `e.toString()` in log output.
+- **Status**: ✅ DONE — `lib/core/utils/app_logger.dart`; S-CQ-011 (commit `391ac82`) added `flushSync()` + `markCrash()` before `exit(0)`.
+
+### OPT-006 Design Tokens
+- **Test**: `test/opt-006-design-tokens.sh`
+- **Verifies**: all 5 token classes exist — `AppSpacing`, `AppRadius`, `AppDurations`, `AppElevation`, `AppIconSizes`; all export non-null values; semantic aliases resolve to correct base values; all classes abstract with private constructors.
+- **Status**: ✅ DONE — token classes live in `lib/core/design_tokens/` (e.g. `app_spacing.dart`, `app_radius.dart`) and are used throughout the UI (e.g. `AppSpacing.md`/`AppRadius.xxl` in `feed_screen.dart:278-280`).
+
+### OPT-007 Localization
+- **Test**: `test/opt-007-localization.sh`
+- **Verifies**: Flutter l10n infrastructure — ARB files exist at `lib/l10n/` (`app_es.arb`); all expected localization keys present; generated `AppLocalizations` compiles (`dart analyze`); Spanish is default locale (`l10n.yaml` template-arb-file); generated Dart files exist for all locales.
+- **Status**: ✅ DONE — 18 ARB files, extended by S-SOC-002/004/016 (mutual-request dialog, partial-load banner, invite summary keys).
+
+### OPT-010 Centralized Error Handling
+- **Test**: `test/opt-010-error-handling.sh`
+- **Verifies**: `AppError` hierarchy covers all error types (7 subclasses); `toAppError()` extension maps Supabase/Dart exceptions correctly; no raw `e.toString()` in UI code; API endpoints return correct error codes.
+- **Status**: ✅ DONE — `lib/core/errors/app_error.dart` (`[OPT-010]`); S-CQ-008 (commit `f1daf58`) made `error_mapper` an exhaustive `AuthException.code` switch over the gotrue catalog.
+
+### OPT-012 Tracking Engine Performance
+- **Test**: `test/opt-012-tracking-performance.sh`
+- **Verifies**: `_pointBuffer` uses O(1) append (`List.add`), not spread/copy; state emit bounded by `_emitInterval` (5s) and `_emitThreshold` (50 points); no O(n²) patterns in `tracking_engine.dart`; batch insert uses groups of 20 for `trail_segments`.
+- **Status**: ✅ DONE — `tracking_engine.dart:201,432,440,482,495,712` (`[OPT-012]` markers); `_emitInterval = 5s` / `_emitThreshold = 50` at `tracking_engine.dart:204-205`; `_emitState()` snapshots the buffer into `state.points`.
+
+### OPT-013 Social N+1
+- **Test**: `test/opt-013-social-nplus1.sh`
+- **Verifies**: `user_search_view` computes `friendship_status`/`friendship_requester_id` from a LATERAL join using `auth.uid()`, eliminating the N+1 query pattern (TEST 4 also verifies anon rejection after S-DB-007).
+- **Status**: ✅ DONE — migration `20260607000002_search_friendship_status.sql` (LATERAL join view); later hardened by S-DB-007 (anon revoke, `20260727000001`) and S-DB-014 (security_invoker, `20260731000001`).
+
+### OPT-014 Database Indexes
+- **Test**: `test/opt-014-db-indexes.sh`
+- **Verifies**: all 14 OPT-014 indexes exist in `public` schema; `get_monthly_leaderboard` RPC enforces LIMIT (`p_limit` param + default); leaderboard aggregation query uses an index; spatial query (`trail_segments.point`) uses the GIST index.
+- **Status**: ✅ DONE — migration `20260607000003_add_missing_indexes.sql` (GIST spatial + B-tree composite + BRIN; 14 `CREATE INDEX` statements).
+
+### OPT-016 collect_prisma RPC
+- **Test**: `test/opt-016-collect-prisma.sh`
+- **Verifies**: atomic `collect_prisma` — first-time collection succeeds; re-collection on cooldown rejected; collection after cooldown expiry succeeds; negative shard values rejected; anon cannot call it.
+- **Status**: ✅ DONE — migration `20260722000002_collect_prisma.sql`; the S-DB-002 fix (commit `e6d2844`): Dart makes a single `rpc('collect_prisma', ...)` call (`map_data_provider.dart:276`).

@@ -1,7 +1,7 @@
 # Juega! — Project Navigation Instructions
 
 > **For:** New developers, LLMs, and anyone analyzing this codebase.  
-> **Last Updated:** 2026-08-09
+> **Last Updated:** 2026-08-10
 
 ---
 
@@ -292,6 +292,10 @@ docs/                                # Documentation
 └── to-fix/ (README, TODO, IMPLEMENTATION_PLAN)  # Security & quality audit tracker (complete)
 ```
 
+> **AI tooling:** `.opencode/agents/*.md` — generic agent library (184 files, not Juega-specific); `.agents/skills/` — 2 project skills (`supabase`, `supabase-postgres-best-practices`); `skills-lock.json` (root) — pinned skill sources + hashes.
+>
+> **TODO.md** (root) — all 3 items completed: password recovery, English l10n, and prettified email templates (`supabase/volumes/auth/templates/confirmation.html` + `recovery.html`).
+
 ---
 
 ## 3. Annotation Scheme
@@ -305,22 +309,24 @@ Every structural element in the source code is tagged with a unique annotation:
 | Prefix | File |
 |--------|------|
 | `CONST` | `lib/core/constants/app_constants.dart` (note: `[CONST-007]` is in `lib/core/design_tokens/app_durations.dart`) |
+| `CONST` (letter-suffix) | `lib/core/constants/app_constants.dart` (`[CONST-006B]` = prismaViewRadius/prismaRefreshThreshold/prismaCellSize, `[CONST-006C]` = prismaCollectRadiusMeters) |
 | `COLOR` | `lib/core/theme/app_colors.dart` |
 | `THEME` | `lib/core/theme/theme_provider.dart` |
 | `SUPA` | `lib/shared/services/supabase_config.dart` |
 | `AUTH` | `lib/features/auth/providers/auth_provider.dart` (includes `[AUTH-010]` and `[AUTH-011]` for password reset methods; `[AUTH-005]`/`[AUTH-006]` are retired — numbers jump `004c` → `007`) |
 | `AUTH` (letter-suffix) | `lib/features/auth/providers/auth_provider.dart` (e.g. `[AUTH-004b]`, `[AUTH-004c]`) |
-| `MAPD` | `lib/features/map/providers/map_data_provider.dart` |
+| `MAPD` | `lib/features/map/providers/map_data_provider.dart` (note: `[MAPD-001]`/`[MAPD-001B]` live in `lib/shared/utils/geography_parser.dart`, `[MAPD-002]`–`[MAPD-005]` live in `lib/shared/models/{pit_stop,prisma_item,prisma_cooldown,public_trail_segment}.dart`) |
 | `MAPD` (letter-suffix) | `lib/features/map/providers/map_data_provider.dart` (e.g. `[MAPD-013B]`, `[MAPD-013C]`) |
 | `MAPS` | `lib/features/map/screens/map_screen.dart` (includes `[MAPS-003B]` for `_initializeLocation`, `[MAPS-003C]` for `_generatePrismasIfReady`; note: `[MAPS-022]` in `recovery_provider.dart` is a cross-reference to `MapScreen._checkRecovery`) |
 | `PROF` | `lib/shared/models/ride_stats.dart` for `[PROF-001]`, `lib/features/profile/providers/profile_provider.dart` for `[PROF-002]`–`[PROF-011]` (note: `[PROF-004]` is the private `_fetchProfile` method, `[PROF-005]` is `applyShardTotal`) |
-| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart` (includes `[TRACK-028]` on `_processNativePositions`), `lib/shared/models/track_point.dart` for `[TRACK-001]`, `lib/shared/models/speed_entry.dart` for `[TRACK-002]`, `lib/shared/models/ride_summary.dart` for `[TRACK-003]`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` is in `recovery_provider.dart`), `[TRACK-030]` is spread across `splash_screen.dart`, `ios_location_service.dart`, and `lib/shared/services/tracking_secure_store.dart` |
+| `TRACK` | `lib/features/tracking/engine/tracking_engine.dart` (includes `[TRACK-028]` on `_processNativePositions`), `lib/shared/models/track_point.dart` for `[TRACK-001]`, `lib/shared/models/speed_entry.dart` for `[TRACK-002]`, `lib/shared/models/ride_summary.dart` for `[TRACK-003]`, `lib/features/tracking/screens/tracking_screen.dart`, `lib/features/tracking/screens/ride_summary_screen.dart`, `lib/features/tracking/providers/recovery_provider.dart` (note: `[TRACK-024]` is in `recovery_provider.dart`), `[TRACK-030]` is spread across `splash_screen.dart`, `ios_location_service.dart`, `lib/shared/services/tracking_secure_store.dart`, `tracking_engine.dart` (6 occurrences at ~254, 426, 483, 501, 699, 946), and the native side `ios/Runner/AppDelegate.swift`; note `[TRACK-029]` is intentionally unassigned (note at `tracking_engine.dart:253`) and `[TRACK-016]` (`_uploadRidePhotos`) is at `tracking_engine.dart:958` |
 | `FEED` | `lib/shared/models/feed_item.dart` for `[FEED-001]`, `lib/features/social/providers/social_feed_provider.dart`, `lib/features/social/screens/feed_screen.dart` |
 | `LEAD` | `lib/features/leaderboard/providers/leaderboard_provider.dart` |
 | `PRIV` | `lib/features/settings/providers/privacy_zone_provider.dart`, `lib/features/settings/screens/privacy_zones_screen.dart`, `[PRIV-010]` in `lib/shared/utils/time_obfuscation.dart` |
 | `SOC` | `lib/shared/models/friend.dart`, `lib/shared/models/friendship.dart`, `lib/shared/models/friend_request.dart`, `lib/shared/models/group_invite.dart`, `lib/shared/models/group_member.dart`, `lib/shared/models/user_search_result.dart`, `lib/shared/models/vgroup.dart` (all share `[SOC-001]` — no `SOC-002+` exist, each file is independently annotated) |
 | `SOC-PRV` | `lib/features/social/providers/friends_groups_provider.dart` |
 | `OPT` | Cross-cutting optimization/inconsistency markers. See individual `[OPT-NNN]` references throughout migrations and code (e.g. `[OPT-001]` RLS lockdown, `[OPT-002]` in `auth_check.dart`, `[OPT-004]` privacy default BOOLEAN→TEXT, `[OPT-011]` in `lib/shared/widgets/*`, `[OPT-012]` in `tracking_engine.dart`, `[OPT-013]` in `social_service.dart` + `user_search_result.dart`, `[OPT-014]` indexes, `[OPT-016]` in `supabase_schema.dart` + `shared_prefs_keys.dart`). |
+| `SEC` (RETIRED) | **Legacy** security-fix prefix — no longer used. Migrated 2026-08-10: `[SEC-001]`→`[S-APP-005]`, `[SEC-002]`→`[S-APP-009]`, `[SEC-003]`→`[S-APP-006]`. The `S-*` audit-fix prefix is documented in `docs/to-fix/IMPLEMENTATION_PLAN.md` §3. |
 
 **Example:** `// [MAPD-016]` → `lib/features/map/providers/map_data_provider.dart`, element #16 (`collectPrisma` function).
 
@@ -413,6 +419,10 @@ Defined in two files under `lib/core/constants/`:
 | `supabase_schema.dart` | `SupabaseSchema` | All table names, views, RPCs, column names, storage buckets |
 | `shared_prefs_keys.dart` | `SharedPrefsKeys` | All SharedPreferences keys |
 
+`SupabaseSchema` (≈106 constants in `lib/core/constants/supabase_schema.dart`) enumerates every table, view, RPC, column, and storage-bucket name — that file is the source of truth; see it for the full list.
+
+`SharedPrefsKeys` (11 keys in `lib/core/constants/shared_prefs_keys.dart`): `themePreference`, `cachedLat`, `cachedLng`, `trackingInProgress`, `trackingStartedAt`, `trackingWasPaused`, `otpAttemptsPrefix`, `otpBlockedPrefix`, `locationFgPrompted`, `locationBgPrompted`, `onboardingComplete`. Note: `onboardingComplete` is **dead** — never read or written; onboarding state lives in the `profiles.onboarding_complete` DB column.
+
 If you need to add a new table, column, or preference key, define its
 constant first, then use it everywhere. This is enforced by convention —
 no PR should contain raw schema strings.
@@ -428,16 +438,17 @@ no PR should contain raw schema strings.
 ## 7. Development Commands
 
 ```bash
-make supabase-start     # Start local Supabase
+make supabase-start     # Start local Supabase (also runs SELECT public.update_daily_prisma_seed();)
 make supabase-stop      # Stop local stack (keeps data)
-make supabase-status    # Show Supabase service URLs and keys
+make supabase-status    # Show running Supabase containers (docker compose ps)
 make supabase-reset     # Reset DB + re-run migrations + seeds
 make dev                # Run Flutter with local Supabase
 make dev TARGET=waydroid # Resolve Waydroid IP and run on Waydroid
 make dev TARGET=android # Run on first emulator device
 make dev TARGET=<id>    # Run on specific device
-make dev TARGET=ios     # Run on connected iOS physical device
+make dev TARGET=ios     # Run on connected iOS physical device (auto-runs make prepare-ios)
 make dev TARGET=simulator # Run on booted iOS simulator
+make prepare-ios        # Prepare Xcode device support for a connected iPhone (used by dev TARGET=ios)
 make build              # Build release APK (add PROD=true for AAB)
 make build TARGET=ios-adhoc    # Build ad-hoc IPA via fastlane (no upload)
 make build TARGET=ios-adhoc-tf # Build ad-hoc IPA + upload to TestFlight
@@ -453,6 +464,8 @@ make test-integration   # Run integration tests
 make test-all           # Run all test suites
 flutter analyze         # Static analysis
 ```
+
+> **Prereqs:** `build` and `dev` source `supabase/.env.local` and fail without it (Makefile:46,133). `build PROD=true` additionally requires `android/key.properties` and the keystore password from `pass show juega/android/keystore-password` (Makefile:67-95). Makefile vars: `NO_PUB` (default `true`, skips `flutter pub get`), `PROD` (default `false`, AAB + signed release), `TARGET` (device/build variant), `SKIP_STRIP` (default `false`, keep unstripped native libs if strip fails).
 
 DB access:
 ```bash
@@ -625,6 +638,8 @@ _log.error('Failed: $e');  // Loses stack trace, harder to parse
 - **Console output:** All levels via `debugPrint` — only in debug/profile mode
 - **Flush:** Periodic every 2 seconds; `emergency()` flushes immediately
 - **Queue:** 200 entries max, oldest dropped first
+- **Instances:** one cached `AppLogger` per tag, capped at 50 — the factory evicts the oldest instance when full (`_maxInstances = 50`, `app_logger.dart:30,35-37`)
+- **Dispose:** `AppLogger.dispose()` cancels the flush timer, flushes, closes the log file, and clears pending entries (`app_logger.dart:56`)
 - **Tags:** Use the class name as tag (e.g., `AppLogger('Tracking')`). By convention, tag matches the file/class being logged.
 
 ### Tag Naming Convention

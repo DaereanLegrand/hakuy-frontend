@@ -86,7 +86,8 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 | `freezed` | ^3.2.6-dev.1 | Immutable class codegen |
 | `json_serializable` | ^6.9.2 | JSON serde codegen |
 | `flutter_launcher_icons` | ^0.14.3 | App launcher icon generation |
-| `integration_test` | SDK | Integration testing framework |
+
+> **Note:** `integration_test` is **not declared** in `pubspec.yaml` dev_dependencies (nor in `pubspec.lock`) — it resolves transitively from the Flutter SDK when running `flutter test integration_test/` (`make test-integration`).
 
 ## Directory Structure
 
@@ -98,8 +99,8 @@ lib/
 │   │   └── app_config.dart            # App configuration (OTP cooldowns, rate limits)
 │   ├── constants/
 │   │   ├── app_constants.dart         # App-wide constants [CONST-*]
-│   │   ├── supabase_schema.dart       # Supabase table schemas
-│   │   └── shared_prefs_keys.dart     # SharedPreferences key constants
+│   │   ├── supabase_schema.dart       # Supabase table schemas [OPT-016]
+│   │   └── shared_prefs_keys.dart     # SharedPreferences key constants [OPT-016]
 │   ├── design_tokens/
 │   │   ├── app_spacing.dart           # Spacing tokens
 │   │   ├── app_radius.dart            # Radius tokens

@@ -123,11 +123,12 @@
 - **Fix**: Added `foundation.kReleaseMode` guard to existing `foundation.debugPrint` override in `main.dart:156` — suppresses all `[SplashDebug]` prefixed messages in release mode. Catches all 43 debugPrint calls across `main.dart`, `app_router.dart`, `splash_screen.dart`, and `auth_provider.dart` with a single change point.
 
 ### S-APP-002 🔴 Time Obfuscation Advertised but Not Implemented
-- **Status**: ✅ DONE (bundled in commit `9dafb14` — S-APP-007)
+- **Status**: ✅ DONE (bundled in commit `9dafb14` — S-APP-007; setting wiring completed 2026-08-10)
 - **Fix**: Apply at DISPLAY time (not storage): exact timestamps for owner, obfuscated ±N min for external viewers.
-  - `TimeObfuscation._fnv1a32()` — FNV-1a hash replaces unstable `String.hashCode` (S-CQ-013 fix)
-  - `ride_detail_sheet.dart` — `!isOwner` gates `TimeObfuscation.obfuscate()` with ride_id seed, ±30m
-  - `feed_screen.dart` — `TimeObfuscation.obfuscate()` on feed item `createdAt` with item.id seed, ±30m
+  - `TimeObfuscation.obfuscate()` — FNV-1a seeded via the shared `fnv1a32` util (S-CQ-013 fix; `lib/shared/utils/time_obfuscation.dart`)
+  - `ride_detail_sheet.dart:204-216` — `!isOwner` gates `TimeObfuscation.obfuscate()` with ride_id seed; window = the **ride author's** `timeObfuscationMinutes` (loaded via `friendProfileProvider`, fallback `AppConstants.defaultTimeObfuscationMinutes` = 30)
+  - `feed_screen.dart:266-276` — `TimeObfuscation.obfuscate()` on feed item `createdAt` with item.id seed; window = the **post author's** `timeObfuscationMinutes` (same provider + fallback)
+  - `SocialService.getUserProfile` selects `time_obfuscation_minutes` so the author's setting is available at both display sites
   - Owner profile view (`isOwner: true`) retains exact timestamps
   - Duration/aggregate calculations unaffected (use `duration_s` from DB)
 
@@ -159,6 +160,7 @@
 ### S-APP-008 🟡 Session Recovery Stores Activity State in Plaintext
 - **Status**: ✅ DONE
 - **Fix**: `TrackingSecureStore` created with `flutter_secure_storage` backend (Android EncryptedSharedPreferences / iOS Keychain). Three keys migrated from SharedPreferences: `tracking_in_progress`, `tracking_was_paused`, `tracking_started_at`. `tracking_engine.dart` uses `TrackingSecureStore` for all reads/writes. `pendingRecoveryRideId` is in-memory via Riverpod StateProvider (no persistence needed). Dead `pendingRecoveryRideId` constant removed from `SharedPrefsKeys`.
+- **Note (low priority):** `SharedPrefsKeys.onboardingComplete` (`shared_prefs_keys.dart:16`) is **still dead** — never read or written anywhere in `lib/` (onboarding state lives in the DB column `profiles.onboarding_complete`); it is only referenced by `test/constants/shared_prefs_keys_test.dart` for key-naming validation. Candidate for removal alongside the dead `pendingRecoveryRideId` constant.
 
 ### S-APP-009 🟡 Ride Privacy Default Not Enforced at Save Time
 - **Status**: ✅ DONE
@@ -404,8 +406,8 @@
 - **Fix**: `runMemberInvites` tracks successes/failures with per-user error+stack logging; summary SnackBar via root messenger; 2 l10n keys in all 18 ARB files.
 
 ### S-SOC-012 🟡 Double-OR Pattern Inefficient
-- **Status**: ✅ DONE (migration `20260809000002`, commit `e786183`)
-- **Fix**: Single AND-of-OR `bothDirectionsFilter` across all two-sided friendship queries.
+- **Status**: ✅ DONE (commit `e786183`) — **Dart-only fix**; attribution corrected: migration `20260809000002` contains no AND-of-OR SQL (its header lists only S-SOC-007/008/015)
+- **Fix**: Single AND-of-OR `bothDirectionsFilter` (`social_service.dart:78`) across all two-sided friendship queries.
 
 ### S-SOC-015 🔵 createGroupAtomic Returns Client Timestamps
 - **Status**: ✅ DONE (migration `20260809000002`, commit `e786183`)

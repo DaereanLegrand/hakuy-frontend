@@ -64,20 +64,21 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 - 15 style categories: `displayLarge/Medium`, `headlineLarge/Medium/Small`, `labelLarge/Medium/Small`, `bodyLarge/Medium/Small`, `hudLarge` (52px), `hudMedium` (28px), `hudUnit` (14px), `otpInputText` (30px)
 
 ### Theme Data (`lib/core/theme/app_theme.dart`)
+- `JuegaThemeMode` enum with four values: `auto`, `light`, `dark`, `beast` (defined at the top of `app_theme.dart`)
 - `AppTheme.light`, `AppTheme.dark`, `AppTheme.beast` (fresh call to `_buildTheme()` with Beast parameters)
 - `JuegaThemeExtension` extends `ThemeExtension` for custom attributes (`trailColorLow/High`, `accentGlow`, `surfaceAlt`, `textMuted`, `isBeastMode`)
 
 ### Theme Provider (`lib/core/theme/theme_provider.dart` [THEME-*])
-- **State:** `ThemeState` [THEME-001] — `userPreference` (`auto`/`light`/`dark`/`beast`) + `beastModeActive`
+- **State:** `ThemeState` [THEME-001] — `userPreference` (`auto`/`light`/`dark`/`beast`) + `beastModeActive`, with `copyWith()` and an `effectiveTheme` getter (applies the Beast Mode override and resolves `auto` by hour; see below)
 - **Notifier:** `ThemeNotifier` [THEME-002]
-- **Effective Theme:** `auto` resolves by hour (06:00 ≤ hour < 19:00 → light, else dark). At 19:00 sharp the theme switches to dark. Beast Mode overrides.
+- **Effective Theme:** via `ThemeState.effectiveTheme` — `auto` resolves by hour (06:00 ≤ hour < 19:00 → light, else dark). At 19:00 sharp the theme switches to dark. Beast Mode overrides.
 - **Persistence:** `SharedPreferences`
 - **Methods:** `setPreference()`, `togglePreference()`, `setBeastMode()`
 - **Provider:** `themeProvider [THEME-003]`, `activeThemeDataProvider [THEME-004]` — resolves to the active `ThemeData`
 
 ## App Config (`lib/core/config/app_config.dart`)
 
-`AppConfig` holds mutable-friendly configuration values for OTP behavior:
+`AppConfig` holds immutable configuration constants (`static const`) for OTP behavior:
 
 | Constant | Value | Description |
 |----------|-------|-------------|
@@ -114,7 +115,9 @@ Centralized sealed error hierarchy used by all notifiers and services:
 | `RateLimitError` | `retryAfter` | Rate-limited requests |
 | `NotFoundError` | `resource` | Missing resources |
 
-`error_mapper.dart` converts Supabase `AuthException` and Postgrest errors into the appropriate `AppError` subtype.
+The sealed base class `AppError` declares two getters implemented by every subtype: `message` (user-facing string, Spanish) and `code` (`String?`). Concrete codes: `'network'`, `'unauthorized'`, `'server'`, `'validation'`, `'permission'`, `'rate_limit'`, `'not_found'`.
+
+`error_mapper.dart` converts Supabase `AuthException` and Postgrest errors into the appropriate `AppError` subtype via the `ObjectX.toAppError()` extension ([S-CQ-008]: explicit switch on `AuthException.code`; unknown codes fall through to `ServerError`, never `UnauthorizedError`).
 
 ### Theme Context Extension
 
@@ -137,6 +140,7 @@ JuegaColorScheme.dark   // same fields, dark values
 | Constant | Value | Description |
 |----------|-------|-------------|
 | App identity (`appName`, `appTagline`, `appLocale`) | — | `Juega!` / see `appTagline` in l10n / `es_PE`, `en`, 16 more [CONST-001] |
+| `appVersion` | `'1.1.1+4'` | App version string; shown in the settings screen footer (`versionFooter` l10n string) [CONST-001] |
 | `gpsIntervalSeconds` | `2` | Conceptual GPS sampling [CONST-002] |
 | `minMovingSpeedKmh` | `5.0` | Threshold to consider user moving [CONST-002] |
 | `minDistanceFilterMeters` | `5` | Min GPS distance between points (tracking engine) [CONST-002] |
@@ -192,6 +196,7 @@ stacktrace
 - **Write strategy:** Entries written one-by-one to avoid OOM (no `join()`)
 - **Flush:** Periodic every 2s; `emergency()` flushes immediately
 - **Queue cap:** 200 entries max (oldest dropped)
+- **Instance cap:** 50 `AppLogger` instances max (`_maxInstances`); the factory evicts the oldest cached instance when the cap is reached (tags are reused via `putIfAbsent`)
 - **Crash persistence:** `markCrash()` writes a `.marker` file on crash; `init()` recovers it into `juega_crash.log`
 - **Thread safety:** `Lock` (`synchronized` package) guards flush
 - **Console output:** All levels via `debugPrint` — only in debug/profile mode
@@ -207,6 +212,7 @@ stacktrace
 | `emergency(msg, [error, stack])` | `void emergency(String, [Object?, StackTrace?])` | Tracking checkpoints — immediate flush |
 | `sync(msg)` | `void sync(String)` | Legacy alias for `emergency` |
 | `flushSync()` | `static void flushSync()` | Force-drain pending queue |
+| `dispose()` | `static void dispose()` | Shutdown: cancels the flush timer, drains pending entries to disk, closes the log file, and resets state |
 
 ### Usage Rules
 

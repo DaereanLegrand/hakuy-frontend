@@ -1,14 +1,17 @@
 # Juega! — Architecture Reference
 
-**Last Updated:** 2026-08-09 (full codebase audit)
+**Last Updated:** 2026-08-10 (full codebase audit)
 
 ## Data Flow Summary Table
 
 | Feature | Source of Truth | Frontend State | Backend Table | Realtime? |
 |---------|-----------------|----------------|---------------|-----------|
 | Auth | Supabase Auth | `AuthState` | `auth.users` | Implicit (onAuthStateChange) |
+| Current User | Supabase Auth | `User?` — `currentUserProvider` selects from `authProvider` (`lib/features/auth/providers/auth_provider.dart:296`) | — | No (implicit via auth listener) |
+| Friend Profile | Supabase DB | `Profile?` — `friendProfileProvider` (`FutureProvider.autoDispose.family`, `lib/features/social/providers/friend_profile_provider.dart:10`) | `profiles` | No |
 | Profile | Supabase DB | `ProfileScreenData` | `profiles` | No |
 | Tracking | Device Sensors | `TrackingState` | `rides`, `trail_segments` | No (local only) |
+| Pending Ride Recovery | In-memory (Riverpod) | `String?` — `pendingRecoveryRideIdProvider` (`NotifierProvider`, `lib/features/tracking/providers/recovery_provider.dart:11`) | — | No (local only) |
 | Map Data | Client-side from daily seed | `MapDataState` | `daily_prisma_seeds`, `pit_stops`, `user_prisma_collections` | No |
 | Map Trails | Supabase DB + Sensors | `TrackingState.points` | `public_trails` view | No |
 | Prisma Cooldowns | Supabase DB | `MapDataState.prismaCooldowns` | `user_prisma_collections` | No |
@@ -41,7 +44,7 @@ Flutter Request
 - **Select:** `USING` clause filters rows before returning
 - **Insert:** `WITH CHECK` ensures new rows satisfy conditions
 - **Update/Delete:** Implemented for `rides` (UPDATE, DELETE), `social_feed` (DELETE), `user_prisma_collections` (UPDATE)
-- **FORCE RLS:** Applied to 15 tables — enforcement cannot be bypassed by table owner or any role
+- **FORCE RLS:** Applied to 15 of the 16 tables — enforcement cannot be bypassed by table owner or any role (locked down in `20260607000001`). **Exception:** `rate_limits` (created `20260809000002`) has RLS but is **not** FORCE'd — it has no policies, privileges `REVOKE`d from `anon`/`authenticated` (migration header comment), and is reachable only via the `check_rate_limit` SECURITY DEFINER function.
 
 ### PostGIS Fog of War
 The `public_trails` view adds a spatial filter on top of RLS:
@@ -63,7 +66,8 @@ Even if a ride is public, segments inside a privacy zone are invisible at the SQ
 | **Global Error Handlers** | `FlutterError.onError` and `PlatformDispatcher.instance.onError` catch all unhandled errors, log to file, present visible error UI. |
 | **GPS** | Permission denial gracefully stops tracking. Stream errors caught in `onError` handler. |
 | **Barometer** | If unavailable, inner try-catch prevents crash; altitude stays 0, slope stays 0. Requires `NSMotionUsageDescription` in iOS `Info.plist`. |
-| **Network** | Supabase client auto-retries. Auth token auto-refreshes. |
+| **Error Mapping** | `ObjectX.toAppError()` (`lib/core/extensions/error_mapper.dart:10`) — extension on `Object` mapping `AuthException` (code-driven, gotrue 2.26.0 catalog) and `PostgrestException` (`PGRST301`→Unauthorized, `23503`/`23505`→Validation, `42501`→Permission, `28*`→Network, `42*`→Server), plus `FormatException`→Validation and `SocketException`/`HttpException`→Network; unknown codes fall through to `ServerError`. |
+| **Network** | No general HTTP/storage auto-retry: `StorageClientOptions.retryAttempts` defaults to `0` (supabase-2.14.0, `supabase_client_options.dart:34`) and the app's `Supabase.initialize` (`lib/shared/services/supabase_config.dart:36`) sets no retry options. Only the auth layer is resilient: `autoRefreshToken: true` (supabase_config.dart:41) with GoTrue's internal retry of token refresh on `AuthRetryableFetchException` (gotrue-2.26.0 `gotrue_client.dart:1293`). 
 | **DB Reads** | `try/catch` in notifiers; error string stored in state. |
 | **Avatar Upload** | Magic-byte validation (`UploadValidator`), isolate-first processing (`ImageProcessor`), exponential-backoff retry, cache-busted URLs; backend bucket has 5MB limit. |
 | **Theme Prefs** | If `SharedPreferences` fails, falls back to `auto`. |

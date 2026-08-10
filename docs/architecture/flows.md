@@ -5,7 +5,8 @@
 ## Authentication Flow
 
 ```
-User → SplashScreen (2200ms) → SupabaseConfig.currentUser == null → LoginScreen
+User → SplashScreen (2200ms) → isUserAuthenticated(SupabaseConfig.currentUser)? [OPT-002]
+    → false (null user, OR unconfirmed-email user) → signOut() → LoginScreen (splash_screen.dart:59-75)
     → Sign In    → signOut() (defensive clear) → AuthNotifier.signInWithEmail → Supabase Auth
                     → routeAfterAuth → onboarding? → OnboardingScreen → MapScreen
                     → routeAfterAuth → done → MapScreen (Main Shell)
@@ -22,7 +23,7 @@ User → SplashScreen (2200ms) → SupabaseConfig.currentUser == null → LoginS
 
 **Note:** The recovery check (`hasActiveRide()`) only runs in `SplashScreen._navigate()`. If a user signs in after a crash (rather than cold-starting the app), recovery is NOT triggered. The `isUserAuthenticated()` utility is defined in `lib/core/utils/auth_check.dart` [OPT-002].
 
-**Note:** The GoRouter redirect guard (`lib/core/utils/auth_check.dart` — `isUserAuthenticated()`) additionally checks `user.emailConfirmedAt != null`. A session with `User` object alone is insufficient — the email must be confirmed (or OTP-verified) to access auth-only routes.
+**Note:** The GoRouter redirect guard (`lib/core/utils/auth_check.dart` — `isUserAuthenticated()`) additionally checks `user.emailConfirmedAt != null`. A session with `User` object alone is insufficient — the email must be confirmed (or OTP-verified) to access auth-only routes, **except OAuth users** (Google/Apple): Supabase does not set `emailConfirmedAt` for OAuth providers, so any identity with `provider != 'email'` passes the gate without it (auth_check.dart:8-15).
 
 ### OTP Verification Flow (Detailed)
 
@@ -89,7 +90,7 @@ If the app is killed mid-ride (native iOS kill, crash, force-close):
 3. If an active ride is found, sets `pendingRecoveryRideIdProvider.state = 'recovery'` (or `'recovery_paused'` if `TrackingSecureStore.wasPaused()` — S-TRK-013)
 4. `MapScreen._checkRecovery()` [MAPS-022] detects the pending recovery and shows a dialog offering "Continue" or "Discard". The `'recovery_paused'` variant shows a different dialog title and message.
 5. Continue navigates to `/tracking`; `startTracking()` calls `_hydrateFromRecovery()` to load the persisted points **before** the iOS native buffer clear (S-TRK-001)
-6. Discard clears the secure-store flags; `TrackingNotifier.stopTracking()` clears them too. `discardRide()` only clears `lastRide` from in-memory state.
+6. Discard clears the secure-store flags; `TrackingNotifier.stopTracking()` clears them too. `discardRide()` clears `lastRide` from in-memory state AND calls `TrackingSecureStore.clearAll()` + `TrackingPointStore.clearPoints()` (tracking_engine.dart:948-956). The map's Discard button in the recovery dialog performs the same two clears directly (map_screen.dart:142-143).
 
 **Known gap:** the recovery check only runs on cold start (`SplashScreen._navigate()`). A fresh sign-in after a crash does not trigger recovery.
 
@@ -131,6 +132,7 @@ User taps Start → MapScreen._handleStartTracking() → LocationPermissionServi
 5. ThemeNotifier may toggle Beast Mode (global theme rebuild)
 6. MapScreen watches same trackingProvider for user dot + trail
 7. ThanosaTrailPainter receives new points via CustomPainter repaint
+8. `TrackingState.isMoving` (currentSpeedKmh ≥ minMovingSpeedKmh, tracking_engine.dart:64) exists but is UNUSED — legacy accessor retained (no consumer).
 
 ## Map Rendering Flow
 
@@ -138,14 +140,19 @@ User taps Start → MapScreen._handleStartTracking() → LocationPermissionServi
 MapScreen (ConsumerStatefulWidget)
   → FlutterMap
     ├─ VectorTileLayer (Protomaps darkV4/lightV4, self-hosted MVT)
+    ├─ CircleLayer 50m (prisma collection range) + 30m (pit-stop proximity) (map_screen.dart:662-689)
     ├─ _TrailLayer (CustomPaint → ThanosaTrailPainter)
     └─ MarkerLayer → _UserDot (pulse animation)
+    + Beast Mode edge-glow border overlay — Positioned.fill, pulsing boxShadow
+      (map_screen.dart:770-785)
 ```
 
 ### Follow Mode
 - `_followUser` tracks whether map auto-centers on user
 - Manual pan disables follow mode
 - Recenter button restores follow mode
+- Re-center only fires when the user's position moved ≥ 5m from the last centered
+  position — avoids registering post-frame callbacks on every rebuild (map_screen.dart:557-574)
 
 ### Trail Rendering (ThanosaTrailPainter)
 Per-point algorithm: dynamic buffer (speed×15, 100-800m) → age ratio → culling → pixel size lerp → quadratic opacity → color lerp by intensity → jitter scatter → offscreen culling → Beast glow via MaskFilter.blur → RRect draw
@@ -158,9 +165,15 @@ Per-point algorithm: dynamic buffer (speed×15, 100-800m) → age ratio → cull
 ```
 App startup (post-auth):
   → dailySeedProvider fetches today's seed from daily_prisma_seeds table
-    → If AsyncError → MapScreen listens via ref.listen and shows error dialog ("No se pudieron cargar los shards")
-    → If loaded (AsyncData) → seed becomes available for prisma generation
+    → Failure → caught INSIDE the provider (seed_provider.dart:34-37), warn-logged, returns null
+    → Loaded → seed (or null) becomes available for prisma generation
 ```
+**Dead code note:** `dailySeedProvider` wraps the query in a try/catch that swallows ALL
+exceptions and returns `null`, so the `FutureProvider<String?>` only ever completes
+`AsyncData(null)`. The `AsyncError` branch in MapScreen's `ref.listen`
+(map_screen.dart:532-535) and `_showSeedErrorDialog()` (map_screen.dart:105-113,
+guarded by `_shownSeedError` at :66) can never fire — flagged as unreachable dead
+code (pending decision).
 
 ### Client-Side Prisma Generation (Player Position)
 
@@ -201,6 +214,20 @@ First GPS fix:
     → Loads public_trails view once (lazy, never re-fetched)
 ```
 
+**Per-prisma attributes** (PrismaGenerator, prisma_generator.dart):
+  - Shape: drawn from 7 deterministic shapes — `cube`, `sphere`, `diamond`, `star`,
+    `crown`, `pyramid`, `hexagon` (:25-27)
+  - Rarity: single PRNG roll `r` per prisma (:68-80):
+      `r < 0.50` → bronce (50%)
+      `r < 0.85` → plata (35%)
+      `else`     → oro (15%)
+    (respawn hours per rarity: see Cooldown Lifecycle below)
+
+**Race guard:** if `refreshPrismasIfNeeded()` runs while `MapDataState` is still
+loading (`state` not yet AsyncData), the generated list is stashed in
+`_pendingPrismas` (map_data_provider.dart:166-169) and replayed when `build()`
+completes (:76-80) — the prisma set is never lost to the build race.
+
 ### Collection Trigger
 ```
 User within prismaCollectRadiusMeters (50m) of a visible prisma [CONST-006C]
@@ -228,7 +255,8 @@ User within prismaCollectRadiusMeters (50m) of a visible prisma [CONST-006C]
    → MapDataNotifier.collectPrisma(id, shardValue, respawnHours):
        1. Guard: _collecting dedup Set + cooldown check
        2. Optimistic: sets PrismaCooldown immediately (UI ghosts marker)
-       3. Single DB call → rpc('collect_prisma', params: {prismaId, shardValue, respawnHours})
+        3. Single DB call → rpc('collect_prisma', params: {p_prisma_id, p_shard_value, p_respawn_hours})
+          (map_data_provider.dart:307-309; migration 20260722000002)
           — prisma_id is a deterministic UUID computed client-side; the RPC performs the
           cooldown-guarded upsert AND the shard increment in one transaction
        4. Applies the returned authoritative new shard total via ProfileNotifier.applyShardTotal
@@ -237,7 +265,7 @@ User within prismaCollectRadiusMeters (50m) of a visible prisma [CONST-006C]
 
 ### Cooldown Lifecycle
 1. App load: `_fetchPrismaCooldowns()` [MAPD-014] queries `user_prisma_collections` and reads `respawn_hours` directly from the `user_prisma_collections` DB row (no PrismaItem lookup)
-2. `PrismaCooldown.isExpired` [MAPD-004] checks `DateTime.now().toUtc().isAfter(availableAt)`
+2. `PrismaCooldown.isExpired` [MAPD-004] checks `DateTime.now().toUtc().isAfter(availableAt)` — `availableAt` = `collectedAt + respawnHours` and `remaining` = `availableAt − now` (prisma_cooldown.dart:21,25). These getters power the locked-marker "Available in Xh Ym" countdown (map_screen.dart:311, 434-436).
 3. Cooldown: bronce=6h, plata=12h, oro=24h [CONST-007]
 4. After expiry → marker returns to pulsing state
 
@@ -353,16 +381,17 @@ RequestsScreen:
   → 3-tab layout: "Recibidas" (received), "Enviadas" (sent), "Invitaciones" (group invites)
   → Friend requests (received + sent) with accept/decline/cancel actions
   → Group invites with accept/decline
-  → Each tab shows a badge counter when items exist
-  → Calls refreshAll() on init to ensure up-to-date data
+  → Badge counters: "Recibidas" and "Invitaciones" tabs show a count badge when items exist; "Enviadas" has NO badge (requests_screen.dart:105-152)
+  → Init calls ref.invalidate(friendsGroupsProvider) to ensure up-to-date data (requests_screen.dart:31-33; refreshAll() exists but is unused — legacy)
 
 PublicProfileScreen:
   → SocialService.getUserProfile(userId)
   → Shows display_name, avatar_url
-  → Action button: Add Friend / Cancel / Unblock / Remove (based on FriendshipStatus)
+  → Action button (based on FriendshipStatus): Add Friend / Pendiente (disabled label — NO cancel action) / Remove Friend / Unblock (public_profile_screen.dart:153-224)
 
 Group Creation:
-  → GroupsTab "+" FAB → CreateGroupScreen
+  → GroupsTab inline CTA banner (top of list) or empty-state "Crear equipo" button
+    → CreateGroupScreen via Navigator.push(MaterialPageRoute(...)) — no FAB (groups_tab.dart:57-121)
     → Form: name, optional description
     → FriendsGroupsNotifier.createTeam(name, desc)
       → `create_group_atomic()` RPC → INSERT into groups + group_members (role=group_admin) atomically
@@ -387,7 +416,7 @@ Group Detail:
 ## Location Permission Flow
 
 ```
-Files involved: lib/shared/services/location_permission_service.dart, map_screen.dart, privacy_zones_screen.dart
+Files involved: lib/shared/services/location_permission_service.dart, map_screen.dart, privacy_zones_screen.dart, planned_route_editor_screen.dart
 
 App startup → MapScreen._initLocation()
   → LocationPermissionService.ensureForegroundPermission()
