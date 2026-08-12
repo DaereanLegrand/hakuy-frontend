@@ -414,7 +414,7 @@ All use `IS NULL` guard pattern to handle in-progress rides where fields are nul
 - Persist `_pointBuffer` to local storage (Hive/Isar) on EVERY `_emitState()` AND every GPS tick (write-ahead log)
 - On recovery, LOAD persisted points before the native clear
 - iOS: flush to file on every position, not every 10
-- On `applicationWillTerminate`: flush all pending positions
+- On `applicationWillTerminate` (observer `handleAppWillTerminate` in `AppDelegate.swift`): flush all pending positions
 
 ---
 

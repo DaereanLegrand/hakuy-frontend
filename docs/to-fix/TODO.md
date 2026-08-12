@@ -179,7 +179,7 @@
 - **Fix**: Three-layer persistence:
   - `TrackingPointStore` — file-based JSON persistence for `_pointBuffer` using `path_provider`
   - Dart side: persist on every `_emitState()`, first GPS tick (write-ahead log), and every 50-point threshold. `_hydrateFromRecovery()` loads persisted points and rebuilds distance/max-speed/elevation/kalman state. Persisted points cleared on `stopTracking()` and `discardRide()`.
-  - iOS native: flush to file on every `didUpdateLocations` batch (not every 10). Added `getRecoveryPositions()` method that loads from file without clearing. Added `applicationWillTerminate` observer for final flush.
+  - iOS native: flush to file on every `didUpdateLocations` batch (not every 10). Added `getRecoveryPositions()` method that loads from file without clearing. Added `applicationWillTerminate` observer (`handleAppWillTerminate` selector, `AppDelegate.swift`) for final flush.
   - Splash screen differentiates paused vs active recovery (`recovery_paused` / `recovery`).
   - Map screen discard handler clears `TrackingPointStore`.
 

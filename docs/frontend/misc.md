@@ -101,6 +101,7 @@ The tracking engine directly calls `themeProvider.notifier.setBeastMode()` throu
 - **CI:** No Android CI workflow — APK/AAB builds are performed locally via `flutter build apk --release` / `flutter build appbundle --release` with `--dart-define` for Supabase credentials.
 
 ### iOS App Store Compliance
+- **Minimum iOS version:** **14.0** — `IPHONEOS_DEPLOYMENT_TARGET` in `ios/Runner.xcodeproj/project.pbxproj` (all 3 build configs: Debug/Release/Profile). Raised from 13.0 on 2026-08-10 because `file_picker` 12.x requires iOS ≥ 14.0 (Flutter SPM Target Integrity check fails otherwise). The `ios/Podfile` platform line is commented out (inherits the target value).
 - **Privacy manifest:** `ios/Runner/PrivacyInfo.xcprivacy` declares 5 API categories (UserDefaults, FileTimestamp, SystemBootTime, DiskSpace, Location) with reasons and 7 collected data types (PreciseLocation, CoarseLocation, UserID, EmailAddress, Name, Photos, Fitness). `NSPrivacyTracking` set to `false`.
 - **CI (App Store):** `.github/workflows/build-ios.yml` manually dispatches App Store IPA builds. Uses Apple Distribution certificate (P12) + provisioning profile from GitHub Secrets. Exports `app-store` IPA via xcodebuild. Team: G4Z4T2RXP8.
 - **CI (Ad Hoc):** `.github/workflows/build-ios-adhoc.yml` manually dispatches ad-hoc IPA builds. Same pattern as App Store but with ad-hoc provisioning profile and exports `ad-hoc` IPA.

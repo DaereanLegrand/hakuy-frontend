@@ -13,7 +13,7 @@ import UIKit
     // [TRACK-030] Flush pending positions on terminate
     NotificationCenter.default.addObserver(
       self,
-      selector: #selector(applicationWillTerminate),
+      selector: #selector(handleAppWillTerminate),
       name: UIApplication.willTerminateNotification,
       object: nil
     )
@@ -21,7 +21,7 @@ import UIKit
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
-  @objc func applicationWillTerminate() {
+  @objc func handleAppWillTerminate() {
     LocationService.shared.flushToFile()
   }
 }
