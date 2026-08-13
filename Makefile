@@ -190,6 +190,9 @@ dev:
 		trap 'make ios-signing-restore 2>/dev/null' EXIT INT TERM HUP; \
 		TEAM=$$(grep -m1 'DEVELOPMENT_TEAM = ' ios/Runner.xcodeproj/project.pbxproj | awk '{print $$3}'); \
 		$(BREW_BUNDLE) exec ruby tools/ios_dev_signing.rb apply "$$TEAM"; \
+		if [ -n "$$TMUX" ]; then \
+			echo "⚠️  You are inside tmux — macOS Local Network (mDNS) grants do NOT propagate through the tmux server, so Dart VM discovery will fail with 'No route to host' (errno 65). Detach and run directly in the terminal: tmux detach, then make dev TARGET=ios."; \
+		fi; \
 		flutter run $(PUB_FLAG) -d "$$DEVICE" $(DART_DEFINES); \
 	elif [ "$(TARGET)" = "simulator" ]; then \
 		SIMULATOR=$$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1); \
