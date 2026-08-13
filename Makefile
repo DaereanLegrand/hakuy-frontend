@@ -1,7 +1,10 @@
-.PHONY: build dev install uninstall clean prepare-ios supabase-start supabase-stop supabase-status supabase-reset test-unit test-backend test-integration test-all
+.PHONY: build dev install uninstall clean prepare-ios ios-signing-restore supabase-start supabase-stop supabase-status supabase-reset test-unit test-backend test-integration test-all
 
 export PATH := /opt/homebrew/opt/openjdk@21/bin:/opt/homebrew/opt/ruby/bin:/Users/daerean/.local/share/gem/ruby/4.0.0/bin:$(PATH)
 export JAVA_HOME := /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+# Absolute bundler for the signing-patch step (dev TARGET=ios) — the PATH
+# export above covers `bundle`, but the slash-qualified binstub is safer.
+BREW_BUNDLE := /opt/homebrew/opt/ruby/bin/bundle
 
 APP_NAME := juega
 APK := build/app/outputs/flutter-apk/app-release.apk
@@ -175,13 +178,18 @@ dev:
 			flutter run $(PUB_FLAG) $(DART_DEFINES); \
 		fi; \
 	elif [ "$(TARGET)" = "ios" ]; then \
-		DEVICE=$$(idevice_id -l | head -1); \
+		DEVICE=$$(idevice_id -l 2>/dev/null | head -1); \
 		if [ -z "$$DEVICE" ]; then \
 			echo "❌  No iOS device connected."; \
 			exit 1; \
 		fi; \
 		echo "📱  Running on device: $$DEVICE"; \
 		make prepare-ios; \
+		make ios-signing-restore; \
+		cp ios/Runner.xcodeproj/project.pbxproj /tmp/juega-pbxproj.bak && \
+		trap 'make ios-signing-restore 2>/dev/null' EXIT INT TERM HUP; \
+		TEAM=$$(grep -m1 'DEVELOPMENT_TEAM = ' ios/Runner.xcodeproj/project.pbxproj | awk '{print $$3}'); \
+		$(BREW_BUNDLE) exec ruby tools/ios_dev_signing.rb apply "$$TEAM"; \
 		flutter run $(PUB_FLAG) -d "$$DEVICE" $(DART_DEFINES); \
 	elif [ "$(TARGET)" = "simulator" ]; then \
 		SIMULATOR=$$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1); \
@@ -331,6 +339,20 @@ uninstall:
 	else \
 		echo "❌  TARGET=$(TARGET) unknown for uninstall. Use: all, android, waydroid, ios, ios-adhoc, simulator."; \
 		exit 1; \
+	fi
+
+# Restore the iOS project's signing (the adhoc/Manual state) after a
+# `dev TARGET=ios` debug run patched it to Automatic signing (get-task-allow).
+# From the fixed backup when present, else from git HEAD — a killed flutter
+# run can never leave the debug patch in place (adb-free, commit-safe).
+ios-signing-restore:
+	@if [ -f /tmp/juega-pbxproj.bak ]; then \
+		cp /tmp/juega-pbxproj.bak ios/Runner.xcodeproj/project.pbxproj && \
+		rm -f /tmp/juega-pbxproj.bak && \
+		echo "✅  ios signing restored from backup"; \
+	else \
+		git checkout HEAD -- ios/Runner.xcodeproj/project.pbxproj && \
+		echo "✅  ios signing restored from HEAD (adhoc/Manual state)"; \
 	fi
 
 
