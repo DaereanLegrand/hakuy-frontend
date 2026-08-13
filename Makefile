@@ -62,7 +62,12 @@ build:
 		exit 1; \
 	fi
 	@set -a; . ./supabase/.env.local; set +a; \
-	if [ "$(TARGET)" = "ios-adhoc" ]; then \
+	if [ "$(TARGET)" = "all" ]; then \
+		for t in ios-adhoc android; do \
+			echo "━━━ build for $$t ━━━"; \
+			make build TARGET=$$t || true; \
+		done; \
+	elif [ "$(TARGET)" = "ios-adhoc" ]; then \
 		set -a; . ./fastlane/.env; set +a; \
 		./bin/fastlane ios adhoc_local && \
 		echo "✅  IPA: $(IPA_ADHOC)"; \
@@ -194,34 +199,45 @@ dev:
 
 # ── Install ───────────────────────────────────────────────────────────────────
 
-install:
-	@	UNAME=$$(uname); \
-	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
+ install:
+ 	@	UNAME=$$(uname); \
+ 	if [ "$(TARGET)" = "android" ] || [ "$(TARGET)" = "waydroid" ]; then \
+ 		if [ ! -f "$(APK)" ]; then \
+ 			echo "⚠️  APK not found at $(APK) — run 'make build TARGET=android' first (skipping install)."; \
+ 			exit 0; \
+ 		fi; \
+ 	fi; \
+ 	if [ "$(TARGET)" = "all" ]; then \
+ 		for t in android waydroid ios-adhoc simulator; do \
+ 			echo "━━━ install to $$t ━━━"; \
+ 			make install TARGET=$$t || true; \
+ 		done; \
+ 	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
 		$(call tunnel-android, adb -s localhost:$(TUNNEL_ANDROID_PORT) install -r $(APK)); \
 	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
 		$(call tunnel-waydroid, adb -s localhost:$(TUNNEL_WAYDROID_PORT) install -r $(APK)); \
 	elif [ "$(TARGET)" = "ios-adhoc" ] || [ "$(TARGET)" = "ios-adhoc-tf" ]; then \
 		if [ ! -f "$(IPA_ADHOC)" ]; then \
-			echo "❌  IPA not found at $(IPA_ADHOC). Run 'make build TARGET=$(TARGET)' first."; \
-			exit 1; \
+			echo "⚠️  IPA not found at $(IPA_ADHOC) — run 'make build TARGET=$(TARGET)' first (skipping install)."; \
+			exit 0; \
 		fi; \
-		DEVICE=$$(idevice_id -l | head -1); \
+		DEVICE=$$(idevice_id -l 2>/dev/null | head -1); \
 		if [ -z "$$DEVICE" ]; then \
-			echo "❌  No iOS device connected."; \
-			exit 1; \
+			echo "⚠️  no iOS device connected — skipped."; \
+			exit 0; \
 		fi; \
 		echo "📱  Installing to device: $$DEVICE"; \
 		ideviceinstaller -u "$$DEVICE" install "$(IPA_ADHOC)" && \
 		echo "✅  Installed $(IPA_ADHOC) to device"; \
 	elif [ "$(TARGET)" = "ios-release" ] || [ "$(TARGET)" = "ios-release-asc" ]; then \
 		if [ ! -f "$(IPA_RELEASE)" ]; then \
-			echo "❌  IPA not found at $(IPA_RELEASE). Run 'make build TARGET=$(TARGET)' first."; \
-			exit 1; \
+			echo "⚠️  IPA not found at $(IPA_RELEASE) — run 'make build TARGET=$(TARGET)' first (skipping install)."; \
+			exit 0; \
 		fi; \
-		DEVICE=$$(idevice_id -l | head -1); \
+		DEVICE=$$(idevice_id -l 2>/dev/null | head -1); \
 		if [ -z "$$DEVICE" ]; then \
-			echo "❌  No iOS device connected."; \
-			exit 1; \
+			echo "⚠️  no iOS device connected — skipped."; \
+			exit 0; \
 		fi; \
 		echo "📱  Installing to device: $$DEVICE"; \
 		ideviceinstaller -u "$$DEVICE" install "$(IPA_RELEASE)" && \
