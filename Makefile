@@ -29,20 +29,28 @@ DART_DEFINES = --dart-define=LOCAL=true \
 # LOCAL-network laptop (192.168.0.200 / laptop-local) is used whenever it is
 # pingable, otherwise the remote alias (laptop — e.g. Tailscale) — adb auth
 # only works over the LAN path.
+#
+# Port scheme: every (repo, target) pair uses its own LOCAL port so waydroid
+# AND android (emulator) can tunnel at the same time, and Juega (5555/5556)
+# and Vive (5565/5566) can tunnel concurrently from the same Mac. The
+# laptop-side device ports stay 5555 (emulator adbd / waydroid adbd).
+TUNNEL_ANDROID_PORT  ?= 5555
+TUNNEL_WAYDROID_PORT ?= 5556
+
 define tunnel-android
   HOST=$$(tools/pick_tunnel_host.sh); \
-  (trap 'adb disconnect localhost:5555; kill 0' EXIT; \
-   ssh -N -L 5555:127.0.0.1:5555 "$$HOST" & sleep 1; \
-   adb connect localhost:5555; \
+  (trap 'adb disconnect localhost:$(TUNNEL_ANDROID_PORT); kill 0' EXIT; \
+   ssh -N -L $(TUNNEL_ANDROID_PORT):127.0.0.1:5555 "$$HOST" & sleep 1; \
+   adb connect localhost:$(TUNNEL_ANDROID_PORT); \
    $(1))
 endef
 
 define tunnel-waydroid
   HOST=$$(tools/pick_tunnel_host.sh); \
   WIP=$$(ssh "$$HOST" "waydroid status | awk '/IP address/ {print \$$3}'"); \
-  (trap 'adb disconnect localhost:5555; kill 0' EXIT; \
-   ssh -N -L 5555:$$WIP:5555 "$$HOST" & sleep 1; \
-   adb connect localhost:5555; \
+  (trap 'adb disconnect localhost:$(TUNNEL_WAYDROID_PORT); kill 0' EXIT; \
+   ssh -N -L $(TUNNEL_WAYDROID_PORT):$$WIP:5555 "$$HOST" & sleep 1; \
+   adb connect localhost:$(TUNNEL_WAYDROID_PORT); \
    $(1))
 endef
 
@@ -147,9 +155,9 @@ dev:
 	@set -a; . ./supabase/.env.local; set +a; \
 	UNAME=$$(uname); \
 	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
-		$(call tunnel-android, flutter run $(PUB_FLAG) -d localhost:5555 $(DART_DEFINES)); \
+		$(call tunnel-android, flutter run $(PUB_FLAG) -d localhost:$(TUNNEL_ANDROID_PORT) $(DART_DEFINES)); \
 	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
-		$(call tunnel-waydroid, flutter run $(PUB_FLAG) -d localhost:5555 $(DART_DEFINES)); \
+		$(call tunnel-waydroid, flutter run $(PUB_FLAG) -d localhost:$(TUNNEL_WAYDROID_PORT) $(DART_DEFINES)); \
 	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
 		adb connect "$$IP:5555"; \
@@ -189,9 +197,9 @@ dev:
 install:
 	@	UNAME=$$(uname); \
 	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
-		$(call tunnel-android, adb -s localhost:5555 install -r $(APK)); \
+		$(call tunnel-android, adb -s localhost:$(TUNNEL_ANDROID_PORT) install -r $(APK)); \
 	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
-		$(call tunnel-waydroid, adb -s localhost:5555 install -r $(APK)); \
+		$(call tunnel-waydroid, adb -s localhost:$(TUNNEL_WAYDROID_PORT) install -r $(APK)); \
 	elif [ "$(TARGET)" = "ios-adhoc" ] || [ "$(TARGET)" = "ios-adhoc-tf" ]; then \
 		if [ ! -f "$(IPA_ADHOC)" ]; then \
 			echo "❌  IPA not found at $(IPA_ADHOC). Run 'make build TARGET=$(TARGET)' first."; \
@@ -237,9 +245,9 @@ install:
 clear-storage:
 	@UNAME=$$(uname); \
 	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
-		$(call tunnel-android, adb -s localhost:5555 shell pm clear com.qallariy.juega); \
+		$(call tunnel-android, adb -s localhost:$(TUNNEL_ANDROID_PORT) shell pm clear com.qallariy.juega); \
 	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
-		$(call tunnel-waydroid, adb -s localhost:5555 shell pm clear com.qallariy.juega); \
+		$(call tunnel-waydroid, adb -s localhost:$(TUNNEL_WAYDROID_PORT) shell pm clear com.qallariy.juega); \
 	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
 		adb connect "$$IP:5555" && adb -s "$$IP:5555" shell pm clear com.qallariy.juega; \
@@ -298,9 +306,9 @@ test-backend:
 test-integration:
 	@UNAME=$$(uname); \
 	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
-		$(call tunnel-android, flutter test integration_test/ -d localhost:5555); \
+		$(call tunnel-android, flutter test integration_test/ -d localhost:$(TUNNEL_ANDROID_PORT)); \
 	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
-		$(call tunnel-waydroid, flutter test integration_test/ -d localhost:5555); \
+		$(call tunnel-waydroid, flutter test integration_test/ -d localhost:$(TUNNEL_WAYDROID_PORT)); \
 	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
 		adb connect "$$IP:5555"; \
