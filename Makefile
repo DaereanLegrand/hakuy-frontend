@@ -39,8 +39,8 @@ TUNNEL_WAYDROID_PORT ?= 5556
 
 define tunnel-android
   HOST=$$(tools/pick_tunnel_host.sh); \
-  (trap 'adb disconnect localhost:$(TUNNEL_ANDROID_PORT); kill 0' EXIT; \
-   ssh -N -L $(TUNNEL_ANDROID_PORT):127.0.0.1:5555 "$$HOST" & sleep 1; \
+  (trap 'kill $$SSH_PID 2>/dev/null; adb disconnect localhost:$(TUNNEL_ANDROID_PORT) 2>/dev/null' EXIT; \
+   ssh -N -L $(TUNNEL_ANDROID_PORT):127.0.0.1:5555 "$$HOST" & SSH_PID=$$!; sleep 1; \
    adb connect localhost:$(TUNNEL_ANDROID_PORT); \
    $(1))
 endef
@@ -48,8 +48,8 @@ endef
 define tunnel-waydroid
   HOST=$$(tools/pick_tunnel_host.sh); \
   WIP=$$(ssh "$$HOST" "waydroid status | awk '/IP address/ {print \$$3}'"); \
-  (trap 'adb disconnect localhost:$(TUNNEL_WAYDROID_PORT); kill 0' EXIT; \
-   ssh -N -L $(TUNNEL_WAYDROID_PORT):$$WIP:5555 "$$HOST" & sleep 1; \
+  (trap 'kill $$SSH_PID 2>/dev/null; adb disconnect localhost:$(TUNNEL_WAYDROID_PORT) 2>/dev/null' EXIT; \
+   ssh -N -L $(TUNNEL_WAYDROID_PORT):$$WIP:5555 "$$HOST" & SSH_PID=$$!; sleep 1; \
    adb connect localhost:$(TUNNEL_WAYDROID_PORT); \
    $(1))
 endef
@@ -274,40 +274,44 @@ uninstall:
 	if [ "$(TARGET)" = "all" ]; then \
 		for t in android waydroid ios-adhoc simulator; do \
 			echo "━━━ uninstall from $$t ━━━"; \
-			make uninstall TARGET=$$t || echo "⚠️  $$t skipped/failed (no device?)"; \
+			make uninstall TARGET=$$t || true; \
 		done; \
 	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
-		$(call tunnel-android, adb -s localhost:$(TUNNEL_ANDROID_PORT) uninstall com.qallariy.juega); \
+		$(call tunnel-android, if adb -s localhost:$(TUNNEL_ANDROID_PORT) shell pm list packages com.qallariy.juega 2>/dev/null | grep -q com.qallariy.juega; then adb -s localhost:$(TUNNEL_ANDROID_PORT) uninstall com.qallariy.juega; else echo "⚠️  com.qallariy.juega not installed on android — nothing to do."; fi); \
 	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
-		$(call tunnel-waydroid, adb -s localhost:$(TUNNEL_WAYDROID_PORT) uninstall com.qallariy.juega); \
+		$(call tunnel-waydroid, if adb -s localhost:$(TUNNEL_WAYDROID_PORT) shell pm list packages com.qallariy.juega 2>/dev/null | grep -q com.qallariy.juega; then adb -s localhost:$(TUNNEL_WAYDROID_PORT) uninstall com.qallariy.juega; else echo "⚠️  com.qallariy.juega not installed on waydroid — nothing to do."; fi); \
 	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
-		adb connect "$$IP:5555" && adb -s "$$IP:5555" uninstall com.qallariy.juega; \
+		if [ -z "$$IP" ]; then echo "⚠️  waydroid not running — skipped."; else adb connect "$$IP:5555" && if adb -s "$$IP:5555" shell pm list packages com.qallariy.juega 2>/dev/null | grep -q com.qallariy.juega; then adb -s "$$IP:5555" uninstall com.qallariy.juega; else echo "⚠️  com.qallariy.juega not installed on waydroid — nothing to do."; fi; fi; \
 	elif [ "$(TARGET)" = "android" ]; then \
-		DEV=$$(adb devices | grep -o 'emulator-[0-9]*' | head -1); \
-		if [ -n "$$DEV" ]; then \
+		DEV=$$(adb devices | awk 'NR>1 && $$2=="device" {print $$1; exit}'); \
+		if [ -z "$$DEV" ]; then \
+			echo "⚠️  no Android device/emulator available — skipped."; \
+		elif adb -s "$$DEV" shell pm list packages com.qallariy.juega 2>/dev/null | grep -q com.qallariy.juega; then \
 			adb -s "$$DEV" uninstall com.qallariy.juega; \
 		else \
-			adb -d uninstall com.qallariy.juega; \
+			echo "⚠️  com.qallariy.juega not installed on $$DEV — nothing to do."; \
 		fi; \
 	elif [ "$(TARGET)" = "ios" ] || [ "$(TARGET)" = "ios-adhoc" ]; then \
-		DEVICE=$$(idevice_id -l | head -1); \
+		DEVICE=$$(idevice_id -l 2>/dev/null | head -1); \
 		if [ -z "$$DEVICE" ]; then \
-			echo "❌  No iOS device connected."; \
-			exit 1; \
+			echo "⚠️  no iOS device connected — skipped."; \
+		else \
+			echo "📱  Uninstalling com.qallariy.juega from device: $$DEVICE"; \
+			ideviceinstaller -u "$$DEVICE" uninstall com.qallariy.juega && \
+			echo "✅  Uninstalled com.qallariy.juega from device $$DEVICE"; \
 		fi; \
-		echo "📱  Uninstalling com.qallariy.juega from device: $$DEVICE"; \
-		ideviceinstaller -u "$$DEVICE" uninstall com.qallariy.juega && \
-		echo "✅  Uninstalled com.qallariy.juega from device $$DEVICE"; \
 	elif [ "$(TARGET)" = "simulator" ]; then \
 		DEV=$$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1); \
 		if [ -z "$$DEV" ]; then \
-			echo "❌  No booted simulator. Boot one first."; \
-			exit 1; \
+			echo "⚠️  no booted simulator — skipped."; \
+		elif ! xcrun simctl get_app_container "$$DEV" com.qallariy.juega >/dev/null 2>&1; then \
+			echo "⚠️  com.qallariy.juega not installed on simulator — nothing to do."; \
+		else \
+			echo "📱  Uninstalling com.qallariy.juega from simulator: $$DEV"; \
+			xcrun simctl uninstall "$$DEV" com.qallariy.juega && \
+			echo "✅  Uninstalled com.qallariy.juega from simulator $$DEV"; \
 		fi; \
-		echo "📱  Uninstalling com.qallariy.juega from simulator: $$DEV"; \
-		xcrun simctl uninstall "$$DEV" com.qallariy.juega && \
-		echo "✅  Uninstalled com.qallariy.juega from simulator $$DEV"; \
 	else \
 		echo "❌  TARGET=$(TARGET) unknown for uninstall. Use: all, android, waydroid, ios, ios-adhoc, simulator."; \
 		exit 1; \
