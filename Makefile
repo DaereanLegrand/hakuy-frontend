@@ -25,17 +25,23 @@ DART_DEFINES = --dart-define=LOCAL=true \
                --dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"
 
 # ── SSH Tunnel Helpers (macOS → laptop) ─────────────────────────────────
+# The SSH host is resolved at runtime by tools/pick_tunnel_host.sh: the
+# LOCAL-network laptop (192.168.0.200 / laptop-local) is used whenever it is
+# pingable, otherwise the remote alias (laptop — e.g. Tailscale) — adb auth
+# only works over the LAN path.
 define tunnel-android
+  HOST=$$(tools/pick_tunnel_host.sh); \
   (trap 'adb disconnect localhost:5555; kill 0' EXIT; \
-   ssh -N -L 5555:127.0.0.1:5555 laptop & sleep 1; \
+   ssh -N -L 5555:127.0.0.1:5555 "$$HOST" & sleep 1; \
    adb connect localhost:5555; \
    $(1))
 endef
 
 define tunnel-waydroid
-  WIP=$$(ssh laptop "waydroid status | awk '/IP address/ {print \$$3}'"); \
+  HOST=$$(tools/pick_tunnel_host.sh); \
+  WIP=$$(ssh "$$HOST" "waydroid status | awk '/IP address/ {print \$$3}'"); \
   (trap 'adb disconnect localhost:5555; kill 0' EXIT; \
-   ssh -N -L 5555:$$WIP:5555 laptop & sleep 1; \
+   ssh -N -L 5555:$$WIP:5555 "$$HOST" & sleep 1; \
    adb connect localhost:5555; \
    $(1))
 endef
@@ -128,6 +134,10 @@ prepare-ios:
 	echo "✅  Device support ready"
 
 # ── Dev ───────────────────────────────────────────────────────────────────────
+# NOTE: the ios branch calls `make prepare-ios` with a LITERAL `make`, not
+# $(MAKE) — GNU make -n EXECUTES recipe lines containing $(MAKE) (recursive-
+# make tracing), which would run prepare-ios under any dry-run (same lesson
+# as Vive's opt-008 gate).
 
 dev:
 	@if [ ! -f supabase/.env.local ]; then \
@@ -158,7 +168,7 @@ dev:
 			exit 1; \
 		fi; \
 		echo "📱  Running on device: $$DEVICE"; \
-		$(MAKE) prepare-ios; \
+		make prepare-ios; \
 		flutter run $(PUB_FLAG) -d "$$DEVICE" $(DART_DEFINES); \
 	elif [ "$(TARGET)" = "simulator" ]; then \
 		SIMULATOR=$$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1); \
@@ -264,7 +274,8 @@ supabase-status:
 
 supabase-reset:
 	cd supabase && docker compose down && \
-	rm -rf volumes/db/data volumes/storage && \
+	rm -rf volumes/storage && \
+	docker volume rm supabase_db-data 2>/dev/null || true && \
 	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d --wait && \
 	sh migrate.sh
 
