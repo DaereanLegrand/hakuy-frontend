@@ -1,4 +1,4 @@
-.PHONY: build dev install clean prepare-ios supabase-start supabase-stop supabase-status supabase-reset test-unit test-backend test-integration test-all
+.PHONY: build dev install uninstall clean prepare-ios supabase-start supabase-stop supabase-status supabase-reset test-unit test-backend test-integration test-all
 
 export PATH := /opt/homebrew/opt/openjdk@21/bin:/opt/homebrew/opt/ruby/bin:/Users/daerean/.local/share/gem/ruby/4.0.0/bin:$(PATH)
 export JAVA_HOME := /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
@@ -260,6 +260,53 @@ clear-storage:
 		fi; \
 	else \
 		adb shell pm clear com.qallariy.juega; \
+	fi
+
+# Uninstall the app from the targeted device(s). TARGET=all uninstalls from
+# every reachable device: android (emulator), waydroid (tunnel), ios-adhoc
+# (physical iPhone), simulator. Individual targets work like install/clear.
+uninstall:
+	@UNAME=$$(uname); \
+	if [ "$(TARGET)" = "all" ]; then \
+		for t in android waydroid ios-adhoc simulator; do \
+			echo "━━━ uninstall from $$t ━━━"; \
+			make uninstall TARGET=$$t || echo "⚠️  $$t skipped/failed (no device?)"; \
+		done; \
+	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
+		$(call tunnel-android, adb -s localhost:$(TUNNEL_ANDROID_PORT) uninstall com.qallariy.juega); \
+	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
+		$(call tunnel-waydroid, adb -s localhost:$(TUNNEL_WAYDROID_PORT) uninstall com.qallariy.juega); \
+	elif [ "$(TARGET)" = "waydroid" ]; then \
+		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
+		adb connect "$$IP:5555" && adb -s "$$IP:5555" uninstall com.qallariy.juega; \
+	elif [ "$(TARGET)" = "android" ]; then \
+		DEV=$$(adb devices | grep -o 'emulator-[0-9]*' | head -1); \
+		if [ -n "$$DEV" ]; then \
+			adb -s "$$DEV" uninstall com.qallariy.juega; \
+		else \
+			adb -d uninstall com.qallariy.juega; \
+		fi; \
+	elif [ "$(TARGET)" = "ios" ] || [ "$(TARGET)" = "ios-adhoc" ]; then \
+		DEVICE=$$(idevice_id -l | head -1); \
+		if [ -z "$$DEVICE" ]; then \
+			echo "❌  No iOS device connected."; \
+			exit 1; \
+		fi; \
+		echo "📱  Uninstalling com.qallariy.juega from device: $$DEVICE"; \
+		ideviceinstaller -u "$$DEVICE" uninstall com.qallariy.juega && \
+		echo "✅  Uninstalled com.qallariy.juega from device $$DEVICE"; \
+	elif [ "$(TARGET)" = "simulator" ]; then \
+		DEV=$$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1); \
+		if [ -z "$$DEV" ]; then \
+			echo "❌  No booted simulator. Boot one first."; \
+			exit 1; \
+		fi; \
+		echo "📱  Uninstalling com.qallariy.juega from simulator: $$DEV"; \
+		xcrun simctl uninstall "$$DEV" com.qallariy.juega && \
+		echo "✅  Uninstalled com.qallariy.juega from simulator $$DEV"; \
+	else \
+		echo "❌  TARGET=$(TARGET) unknown for uninstall. Use: all, android, waydroid, ios, ios-adhoc, simulator."; \
+		exit 1; \
 	fi
 
 
