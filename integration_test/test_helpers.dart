@@ -8,7 +8,7 @@ import 'package:http/http.dart' as http;
 /// Test configuration — mirrors supabase/.env.local
 const _supabaseUrl = String.fromEnvironment(
   'SUPABASE_URL',
-  defaultValue: 'http://127.0.0.1:54321',
+  defaultValue: 'http://127.0.0.1:53886',
 );
 const _anonKey = String.fromEnvironment(
   'SUPABASE_ANON_KEY',
@@ -116,7 +116,7 @@ Future<void> deleteFromTable(String table, String column, String value) async {
 
 /// Gets a fresh OTP code from Mailpit for the given email.
 Future<String> getOtpFromMailpit(String email) async {
-  final uri = Uri.parse('http://127.0.0.1:54324/api/v1/messages');
+  final uri = Uri.parse('http://127.0.0.1:53384/api/v1/messages');
   final resp = await http.get(uri);
   if (resp.statusCode != 200) {
     throw Exception('Mailpit not reachable: ${resp.statusCode}');

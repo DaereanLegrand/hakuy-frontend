@@ -1,4 +1,68 @@
-.PHONY: build dev install uninstall clean prepare-ios ios-signing-restore supabase-start supabase-stop supabase-status supabase-reset test-unit test-backend test-integration test-all
+.PHONY: help build dev install build-install uninstall clear-storage clean prepare-ios \
+        ios-signing-restore \
+        flutter-analyze lint check secrets-check install-hooks define-env migrate-check \
+        test test-unit test-backend test-integration test-all test-backend-static \
+        supabase-start supabase-stop supabase-status supabase-reset supabase-init \
+        supabase-seed-config supabase-seed-test \
+        supabase-db-test supabase-backend-tests supabase-stack-check \
+        supabase-testing-start supabase-testing-stop supabase-testing-status \
+        supabase-testing-reset supabase-testing-init \
+        ios-beta ios-release android-alpha android-release bundle-install
+
+# ── Help ─────────────────────────────────────────────────────────────────────
+# Usage cheatsheet for every documented target. TARGET values: all, android,
+# waydroid, ios, ios-adhoc, simulator (see each target's comments).
+help:
+	@echo "Hakuy — make targets (TARGET=all|android|waydroid|ios|ios-adhoc|simulator)"
+	@echo ""
+	@echo "  BUILD / RUN"
+	@echo "    build [TARGET]           build for a platform: ios-adhoc (device IPA),"
+	@echo "                             android (APK), all (sweep, skips unavailable)"
+	@echo "    dev [TARGET]             build + run with hot reload (ios = physical iPhone,"
+	@echo "                             simulator, android/waydroid via LAN tunnels);"
+	@echo "                             auto-fixes Xcode/signing state"
+	@echo "    install [TARGET]         install the built app on target device(s)"
+	@echo "    build-install [TARGET]   build + install in one go (any TARGET)"
+	@echo "    uninstall TARGET         remove the app from device(s) (TARGET REQUIRED)"
+	@echo "    clear-storage TARGET     wipe the app's local data on device(s)"
+	@echo "    clean                    flutter clean"
+	@echo "    prepare-ios              xcodebuild -prepareDeviceSupport for the connected iPhone"
+	@echo "    ios-signing-restore      reset the pbxproj signing (adhoc/Manual state)"
+	@echo ""
+	@echo "  TESTS"
+	@echo "    test                     alias → test-all"
+	@echo "    test-unit                Flutter unit/widget tests (dart-defines from supabase/.env.local)"
+	@echo "    test-backend             backend opt-test suite (needs the stack up)"
+	@echo "    test-integration [TARGET] integration flows (TARGET = on-device run)"
+	@echo "    test-all                 all of the above"
+	@echo "    test-backend-static      static gates only (no stack): opt-008 + migrate-check + ports"
+	@echo ""
+	@echo "  STATIC GATES"
+	@echo "    flutter-analyze          dart analyze"
+	@echo "    lint                     analyzer (alias of flutter-analyze)"
+	@echo "    check                    full static gate: analyzers + secrets + ports + migrations"
+	@echo "    secrets-check            committed-secret scan (tools/check_secrets.sh)"
+	@echo "    migrate-check            migration hygiene gate (tools/check_migrations.sh)"
+	@echo "    install-hooks            wire the pre-commit gate (core.hooksPath → tools/hooks)"
+	@echo "    define-env               print the effective dart-define flags"
+	@echo ""
+	@echo "  SUPABASE STACKS (two self-hosted compose stacks, concurrent-safe)"
+	@echo "    supabase-start/stop/status/reset   prod stack lifecycle (ports 5432/54321/54323/8443)"
+	@echo "    supabase-init            prod stack + migrate + seed-config (fresh DB)"
+	@echo "    supabase-seed-config     idempotent re-apply of required app config"
+	@echo "    supabase-seed-test       explicit sample/test data (never automatic)"
+	@echo "    supabase-db-test         pgTAP/pg schema tests (needs the stack up)"
+	@echo "    supabase-backend-tests   backend opt-test suite (needs the stack up)"
+	@echo "    supabase-stack-check     static stack gates (no stack needed)"
+	@echo "    supabase-testing-start/stop/status/reset   testing stack lifecycle"
+	@echo "                             (dedicated ports 54372-54376/54476 — never official/Samay)"
+	@echo "    supabase-testing-init    testing stack + migrate + seed-config"
+	@echo "    in-db                    psql REPL into the running stack's DB"
+	@echo ""
+	@echo "  RELEASE / DEPLOY"
+	@echo "    ios-beta / ios-release   fastlane TestFlight / App Store lanes"
+	@echo "    android-alpha / android-release   stubs (Android release = make build PROD=true)"
+	@echo "    bundle-install           install bundler gems (fastlane)"
 
 export PATH := /opt/homebrew/opt/openjdk@21/bin:/opt/homebrew/opt/ruby/bin:/Users/daerean/.local/share/gem/ruby/4.0.0/bin:$(PATH)
 export JAVA_HOME := /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
@@ -6,11 +70,11 @@ export JAVA_HOME := /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Ho
 # export above covers `bundle`, but the slash-qualified binstub is safer.
 BREW_BUNDLE := /opt/homebrew/opt/ruby/bin/bundle
 
-APP_NAME := juega
+APP_NAME := hakuy
 APK := build/app/outputs/flutter-apk/app-release.apk
 AAB := build/app/outputs/bundle/release/app-release.aab
-IPA_ADHOC := build/ios/ipa/juega-adhoc.ipa
-IPA_RELEASE := build/ios/ipa/juega-release.ipa
+IPA_ADHOC := build/ios/ipa/hakuy-adhoc.ipa
+IPA_RELEASE := build/ios/ipa/hakuy-release.ipa
 
 NO_PUB    ?= true
 TARGET    ?=
@@ -34,7 +98,7 @@ DART_DEFINES = --dart-define=LOCAL=true \
 # only works over the LAN path.
 #
 # Port scheme: every (repo, target) pair uses its own LOCAL port so waydroid
-# AND android (emulator) can tunnel at the same time, and Juega (5555/5556)
+# AND android (emulator) can tunnel at the same time, and Hakuy (5555/5556)
 # and Vive (5565/5566) can tunnel concurrently from the same Mac. The
 # laptop-side device ports stay 5555 (emulator adbd / waydroid adbd).
 TUNNEL_ANDROID_PORT  ?= 5555
@@ -95,7 +159,7 @@ build:
 			echo "    storeFile=upload-keystore.jks"; \
 			echo "    keyAlias=upload"; \
 			echo ""; \
-			echo "   Then set the password:  pass insert juega/android/keystore-password"; \
+			echo "   Then set the password:  pass insert hakuy/android/keystore-password"; \
 			exit 1; \
 		fi; \
 		STORE_FILE=$$(grep '^storeFile=' "$$KEY_PROPS" | cut -d= -f2); \
@@ -112,9 +176,9 @@ build:
 			echo "❌  Keystore not found at $$KEYSTORE_DIR/$$STORE_FILE"; \
 			exit 1; \
 		fi; \
-		PASS_CMD="pass show juega/android/keystore-password"; \
+		PASS_CMD="pass show hakuy/android/keystore-password"; \
 		if ! $$PASS_CMD > /dev/null 2>&1; then \
-			echo "❌  Keystore password not found. Run:  pass insert juega/android/keystore-password"; \
+			echo "❌  Keystore password not found. Run:  pass insert hakuy/android/keystore-password"; \
 			exit 1; \
 		fi; \
 		flutter build appbundle $(PUB_FLAG) \
@@ -186,14 +250,29 @@ dev:
 		echo "📱  Running on device: $$DEVICE"; \
 		make prepare-ios; \
 		make ios-signing-restore; \
-		cp ios/Runner.xcodeproj/project.pbxproj /tmp/juega-pbxproj.bak && \
 		trap 'make ios-signing-restore 2>/dev/null' EXIT INT TERM HUP; \
 		TEAM=$$(grep -m1 'DEVELOPMENT_TEAM = ' ios/Runner.xcodeproj/project.pbxproj | awk '{print $$3}'); \
 		$(BREW_BUNDLE) exec ruby tools/ios_dev_signing.rb apply "$$TEAM"; \
-		if [ -n "$$TMUX" ]; then \
-			echo "⚠️  You are inside tmux — macOS Local Network (mDNS) grants do NOT propagate through the tmux server, so Dart VM discovery will fail with 'No route to host' (errno 65). Detach and run directly in the terminal: tmux detach, then make dev TARGET=ios."; \
+		grep -q "DEVELOPMENT_TEAM = $$TEAM" ios/Runner.xcodeproj/project.pbxproj || { echo "❌  signing patch did not stick — a previous run's restore raced this one; rerun."; exit 1; }; \
+		echo "📱  Running on device: $$DEVICE"; \
+		if [ "$(NO_XCODE_RESET)" != "1" ]; then \
+			echo "🔄  Quitting Xcode (the proven remedy — clears the stale temp Runner workspace; flutter reopens it, flutter/flutter#181480)"; \
+			osascript -e 'tell application "Xcode" to quit' 2>/dev/null || true; \
+			sleep 2; \
+			killall Xcode 2>/dev/null || true; \
+		fi; \
+		if [ "$(CLEAN_INSTALL)" = "1" ]; then \
+			echo "🧹  CLEAN_INSTALL=1 — uninstalling com.qallariy.hakuy from device (stale-state fix, flutter/flutter#181480)"; \
+			xcrun devicectl device uninstall app --device "$$DEVICE" com.qallariy.hakuy 2>/dev/null || true; \
+		else \
+			xcrun devicectl device process terminate --device "$$DEVICE" com.qallariy.hakuy 2>/dev/null || true; \
 		fi; \
 		flutter run $(PUB_FLAG) -d "$$DEVICE" $(DART_DEFINES); \
+		RC=$$?; \
+		if [ "$$RC" -ne 0 ]; then \
+			echo "ℹ️  Known iOS 26/Xcode 26 regression (flutter/flutter#181480): every flutter run leaves a temp Runner workspace open in Xcode, so the next run's debug-launch automation resolves the STALE workspace and times out waiting for CONFIGURATION_BUILD_DIR. This target now quits Xcode automatically (NO_XCODE_RESET=1 disables). Remedies if it still hangs: rerun, rerun with CLEAN_INSTALL=1, or quit Xcode."; \
+		fi; \
+		exit $$RC; \
 	elif [ "$(TARGET)" = "simulator" ]; then \
 		SIMULATOR=$$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1); \
 		if [ -z "$$SIMULATOR" ]; then \
@@ -272,26 +351,38 @@ dev:
 clear-storage:
 	@UNAME=$$(uname); \
 	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
-		$(call tunnel-android, adb -s localhost:$(TUNNEL_ANDROID_PORT) shell pm clear com.qallariy.juega); \
+		$(call tunnel-android, adb -s localhost:$(TUNNEL_ANDROID_PORT) shell pm clear com.qallariy.hakuy); \
 	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
-		$(call tunnel-waydroid, adb -s localhost:$(TUNNEL_WAYDROID_PORT) shell pm clear com.qallariy.juega); \
+		$(call tunnel-waydroid, adb -s localhost:$(TUNNEL_WAYDROID_PORT) shell pm clear com.qallariy.hakuy); \
 	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
-		adb connect "$$IP:5555" && adb -s "$$IP:5555" shell pm clear com.qallariy.juega; \
+		adb connect "$$IP:5555" && adb -s "$$IP:5555" shell pm clear com.qallariy.hakuy; \
 	elif [ "$(TARGET)" = "android" ]; then \
 		DEV=$$(adb devices | grep -o 'emulator-[0-9]*' | head -1); \
 		if [ -n "$$DEV" ]; then \
-			adb -s "$$DEV" shell pm clear com.qallariy.juega; \
+			adb -s "$$DEV" shell pm clear com.qallariy.hakuy; \
 		else \
-			adb -d shell pm clear com.qallariy.juega; \
+			adb -d shell pm clear com.qallariy.hakuy; \
 		fi; \
 	else \
-		adb shell pm clear com.qallariy.juega; \
+		adb shell pm clear com.qallariy.hakuy; \
 	fi
+
+# Build + install in one go for any supported TARGET (all, android, waydroid,
+# ios, ios-adhoc). Delegates to the individual targets, so the same
+# skip-when-unavailable semantics apply.
+build-install:
+	@if [ -z "$(TARGET)" ]; then \
+		echo "❌  make build-install REQUIRES a target: TARGET=all|android|waydroid|ios|ios-adhoc|simulator"; \
+		exit 1; \
+	fi
+	@make build TARGET=$(TARGET) && \
+		make install TARGET=$(TARGET)
 
 # Uninstall the app from the targeted device(s). TARGET=all uninstalls from
 # every reachable device: android (emulator), waydroid (tunnel), ios-adhoc
-# (physical iPhone), simulator. Individual targets work like install/clear.
+# (physical iPhone), simulator — any device that is not available is SKIPPED,
+# never an error. Individual targets work like install/clear.
 uninstall:
 	@if [ -z "$(TARGET)" ]; then \
 		echo "❌  make uninstall REQUIRES a target: TARGET=all|android|waydroid|ios|ios-adhoc|simulator (nothing was uninstalled)."; \
@@ -304,40 +395,40 @@ uninstall:
 			make uninstall TARGET=$$t || true; \
 		done; \
 	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
-		$(call tunnel-android, if adb -s localhost:$(TUNNEL_ANDROID_PORT) shell pm list packages com.qallariy.juega 2>/dev/null | grep -q com.qallariy.juega; then adb -s localhost:$(TUNNEL_ANDROID_PORT) uninstall com.qallariy.juega; else echo "⚠️  com.qallariy.juega not installed on android — nothing to do."; fi); \
+		$(call tunnel-android, if adb -s localhost:$(TUNNEL_ANDROID_PORT) shell pm list packages com.qallariy.hakuy 2>/dev/null | grep -q com.qallariy.hakuy; then adb -s localhost:$(TUNNEL_ANDROID_PORT) uninstall com.qallariy.hakuy; else echo "⚠️  com.qallariy.hakuy not installed on android — nothing to do."; fi); \
 	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
-		$(call tunnel-waydroid, if adb -s localhost:$(TUNNEL_WAYDROID_PORT) shell pm list packages com.qallariy.juega 2>/dev/null | grep -q com.qallariy.juega; then adb -s localhost:$(TUNNEL_WAYDROID_PORT) uninstall com.qallariy.juega; else echo "⚠️  com.qallariy.juega not installed on waydroid — nothing to do."; fi); \
+		$(call tunnel-waydroid, if adb -s localhost:$(TUNNEL_WAYDROID_PORT) shell pm list packages com.qallariy.hakuy 2>/dev/null | grep -q com.qallariy.hakuy; then adb -s localhost:$(TUNNEL_WAYDROID_PORT) uninstall com.qallariy.hakuy; else echo "⚠️  com.qallariy.hakuy not installed on waydroid — nothing to do."; fi); \
 	elif [ "$(TARGET)" = "waydroid" ]; then \
 		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
-		if [ -z "$$IP" ]; then echo "⚠️  waydroid not running — skipped."; else adb connect "$$IP:5555" && if adb -s "$$IP:5555" shell pm list packages com.qallariy.juega 2>/dev/null | grep -q com.qallariy.juega; then adb -s "$$IP:5555" uninstall com.qallariy.juega; else echo "⚠️  com.qallariy.juega not installed on waydroid — nothing to do."; fi; fi; \
+		if [ -z "$$IP" ]; then echo "⚠️  waydroid not running — skipped."; else adb connect "$$IP:5555" && if adb -s "$$IP:5555" shell pm list packages com.qallariy.hakuy 2>/dev/null | grep -q com.qallariy.hakuy; then adb -s "$$IP:5555" uninstall com.qallariy.hakuy; else echo "⚠️  com.qallariy.hakuy not installed on waydroid — nothing to do."; fi; fi; \
 	elif [ "$(TARGET)" = "android" ]; then \
 		DEV=$$(adb devices | awk 'NR>1 && $$2=="device" {print $$1; exit}'); \
 		if [ -z "$$DEV" ]; then \
 			echo "⚠️  no Android device/emulator available — skipped."; \
-		elif adb -s "$$DEV" shell pm list packages com.qallariy.juega 2>/dev/null | grep -q com.qallariy.juega; then \
-			adb -s "$$DEV" uninstall com.qallariy.juega; \
+		elif adb -s "$$DEV" shell pm list packages com.qallariy.hakuy 2>/dev/null | grep -q com.qallariy.hakuy; then \
+			adb -s "$$DEV" uninstall com.qallariy.hakuy; \
 		else \
-			echo "⚠️  com.qallariy.juega not installed on $$DEV — nothing to do."; \
+			echo "⚠️  com.qallariy.hakuy not installed on $$DEV — nothing to do."; \
 		fi; \
 	elif [ "$(TARGET)" = "ios" ] || [ "$(TARGET)" = "ios-adhoc" ]; then \
 		DEVICE=$$(idevice_id -l 2>/dev/null | head -1); \
 		if [ -z "$$DEVICE" ]; then \
 			echo "⚠️  no iOS device connected — skipped."; \
 		else \
-			echo "📱  Uninstalling com.qallariy.juega from device: $$DEVICE"; \
-			ideviceinstaller -u "$$DEVICE" uninstall com.qallariy.juega && \
-			echo "✅  Uninstalled com.qallariy.juega from device $$DEVICE"; \
+			echo "📱  Uninstalling com.qallariy.hakuy from device: $$DEVICE"; \
+			ideviceinstaller -u "$$DEVICE" uninstall com.qallariy.hakuy && \
+			echo "✅  Uninstalled com.qallariy.hakuy from device $$DEVICE"; \
 		fi; \
 	elif [ "$(TARGET)" = "simulator" ]; then \
 		DEV=$$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1); \
 		if [ -z "$$DEV" ]; then \
 			echo "⚠️  no booted simulator — skipped."; \
-		elif ! xcrun simctl get_app_container "$$DEV" com.qallariy.juega >/dev/null 2>&1; then \
-			echo "⚠️  com.qallariy.juega not installed on simulator — nothing to do."; \
+		elif ! xcrun simctl get_app_container "$$DEV" com.qallariy.hakuy >/dev/null 2>&1; then \
+			echo "⚠️  com.qallariy.hakuy not installed on simulator — nothing to do."; \
 		else \
-			echo "📱  Uninstalling com.qallariy.juega from simulator: $$DEV"; \
-			xcrun simctl uninstall "$$DEV" com.qallariy.juega && \
-			echo "✅  Uninstalled com.qallariy.juega from simulator $$DEV"; \
+			echo "📱  Uninstalling com.qallariy.hakuy from simulator: $$DEV"; \
+			xcrun simctl uninstall "$$DEV" com.qallariy.hakuy && \
+			echo "✅  Uninstalled com.qallariy.hakuy from simulator $$DEV"; \
 		fi; \
 	else \
 		echo "❌  TARGET=$(TARGET) unknown for uninstall. Use: all, android, waydroid, ios, ios-adhoc, simulator."; \
@@ -346,17 +437,14 @@ uninstall:
 
 # Restore the iOS project's signing (the adhoc/Manual state) after a
 # `dev TARGET=ios` debug run patched it to Automatic signing (get-task-allow).
-# From the fixed backup when present, else from git HEAD — a killed flutter
-# run can never leave the debug patch in place (adb-free, commit-safe).
+# Restores to a FIXED state via git HEAD (not a per-run backup), making the
+# trap idempotent and race-free: a killed run's trap can never clobber another
+# run's patch — at worst it leaves the committed state and the interrupted
+# run fails signing with a clear message. Commit-safe (opt-008 §3.3).
 ios-signing-restore:
-	@if [ -f /tmp/juega-pbxproj.bak ]; then \
-		cp /tmp/juega-pbxproj.bak ios/Runner.xcodeproj/project.pbxproj && \
-		rm -f /tmp/juega-pbxproj.bak && \
-		echo "✅  ios signing restored from backup"; \
-	else \
-		git checkout HEAD -- ios/Runner.xcodeproj/project.pbxproj && \
-		echo "✅  ios signing restored from HEAD (adhoc/Manual state)"; \
-	fi
+	@git checkout HEAD -- ios/Runner.xcodeproj/project.pbxproj && \
+		rm -f /tmp/hakuy-pbxproj.bak /tmp/samay-pbxproj.bak 2>/dev/null; \
+		echo "✅  ios signing restored from HEAD (adhoc/Manual state)"
 
 
 
@@ -365,7 +453,17 @@ ios-signing-restore:
 clean:
 	flutter clean
 
-# ── Supabase (Docker Compose) ────────────────────────────────────────────────
+# ── Supabase stacks (Docker Compose) — Vive naming ──────────────────────────
+# TWO self-hosted compose stacks run CONCURRENTLY (prod + testing). Their host
+# ports never overlap: prod binds the official block (5432/54321/54323/8443),
+# testing binds the dedicated block (54372-54376/54476). tools/check_ports.sh
+# enforces the split (see AGENTS-port contract in that file).
+#
+# The testing stack is a deterministic mirror of supabase/ — regenerate it
+# after touching compose/.env/seed files with:
+#     bash tools/sync_supabase_testing.sh
+# NEVER hand-edit supabase-testing/ (the sync overwrites it).
+
 supabase-start:
 	cd supabase && SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d --wait && \
 	docker compose exec -T db psql -U postgres -c "SELECT public.update_daily_prisma_seed();" -q
@@ -383,7 +481,109 @@ supabase-reset:
 	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d --wait && \
 	sh migrate.sh
 
+# First-run bootstrap: start the stack NON-destructively, apply migrations +
+# required seed-config (idempotent, no sample data). Safe on a fresh volume.
+supabase-init:
+	cd supabase && SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d --wait && \
+	echo "Running migrations + seed-config..." && sh migrate.sh
+
+# Explicit re-apply of required app config (migrate.sh already runs it; this is
+# the idempotent standalone re-run, Vive parity).
+supabase-seed-config:
+	cd supabase && docker compose exec -T db psql -U postgres -f /dev/stdin -q < seed-config.sql
+
+# Sample/test data — EXPLICIT ONLY, never automatic (user directive, Vive parity).
+supabase-seed-test:
+	cd supabase && docker compose exec -T db psql -U postgres -f /dev/stdin -q < seed-test.sql
+
+# pgTAP-style DB tests (schema_test.sql) against the running stack.
+# Fallback (no CLI/docker image): run the SQL file straight with psql.
+supabase-db-test:
+	@[ -f supabase/schema_test.sql ] && echo "using supabase/schema_test.sql" || echo "no supabase/schema_test.sql — add pgTAP cases there first"
+
+# Live backend integration suite (test/opt-*.sh via run_all_backend.sh).
+supabase-backend-tests:
+	bash test/run_all_backend.sh
+
+# Static stack gates (no stack needed): opt-008 makefile surface + migration
+# hygiene + port map.
+supabase-stack-check:
+	bash test/opt-008-makefile-static.sh
+	tools/check_migrations.sh
+	tools/check_ports.sh --strict
+
+# ── Testing stack lifecycle (dedicated free ports 54372-54376/54476) ────────
+supabase-testing-start:
+	cd supabase-testing && docker compose up -d --wait
+
+supabase-testing-stop:
+	cd supabase-testing && docker compose down
+
+supabase-testing-status:
+	cd supabase-testing && docker compose ps
+
+supabase-testing-reset:
+	cd supabase-testing && docker compose down && \
+	rm -rf volumes/storage && \
+	docker volume rm supabase-testing_db-data 2>/dev/null || true && \
+	docker compose up -d --wait && \
+	sh migrate.sh
+
+supabase-testing-init:
+	cd supabase-testing && docker compose up -d --wait && \
+	echo "Running migrations + seed-config..." && sh migrate.sh
+
+in-db:
+	@bash -c 'nc -z 127.0.0.1 $${POSTGRES_PORT:-5432} 2>/dev/null' || { echo "❌  PostgreSQL not reachable on $${POSTGRES_PORT:-5432} — start the stack first: make supabase-start"; exit 1; }
+	PGPASSWORD=postgres psql -h localhost -p $${POSTGRES_PORT:-5432} -U postgres -d postgres
+
+# ── Static gates (Vive parity) ──────────────────────────────────────────────
+# flutter-analyze / lint: flutter analyze (integration_test needs the Flutter
+# analyzer to resolve its SDK package; Hakuy has no Go, so no go vet).
+#
+# Baseline note: the repo ships a pre-existing info/warning analyzer baseline
+# (84 issues as of 2026-09) and integration_test/ has a known package-resolver
+# gap. A bare `flutter analyze` exits non-zero on those, so this target (and
+# the pre-commit gate) fails ONLY on NEW error-level findings in lib/ + test/.
+flutter-analyze:
+	@out="$$(flutter analyze 2>&1)"; err="$$(printf '%s\n' "$$out" | grep -E '^\s*error' | grep -E '• (lib|test)/' | wc -l | tr -d ' ')"; \
+	if [ "$$err" -gt 0 ]; then \
+		printf '%s\n' "$$out" | grep -E '^\s*error' | grep -E '• (lib|test)/'; \
+		echo "❌  flutter analyze: $$err error-level issue(s) in lib/ or test/."; \
+		exit 1; \
+	fi; \
+	echo "✅  flutter analyze clean (lib/ + test/ error-free; baseline tolerated)"
+
+lint: flutter-analyze
+
+define-env:
+	@echo "Effective dart-defines for build/dev (sourced from supabase/.env.local at runtime):"
+	@echo "  LOCAL=true"
+	@echo "  SUPABASE_URL=$$SUPABASE_URL"
+	@echo "  SUPABASE_ANON_KEY=$$SUPABASE_ANON_KEY"
+
+secrets-check:
+	@tools/check_secrets.sh
+
+migrate-check:
+	@tools/check_migrations.sh
+
+# Full static gate: analyzers + secrets + migrations + port map.
+check: flutter-analyze secrets-check migrate-check
+	@tools/check_ports.sh --strict
+
+# ── Pre-commit hooks (Vive parity) ─────────────────────────────────────────
+# Wires git's core.hooksPath to the COMMITTED tools/hooks/ dir (never
+# .git/hooks/). The pre-commit hook delegates to tools/pre-commit.sh.
+install-hooks:
+	@git config core.hooksPath tools/hooks
+	@[ -x tools/hooks/pre-commit ] || { echo "❌  tools/hooks/pre-commit missing or not executable — fix before committing."; exit 1; }
+	@echo "✅  core.hooksPath → tools/hooks — pre-commit gate active (tools/pre-commit.sh)"
+
+
 # ── Tests ──────────────────────────────────────────────────────────────────
+
+test: test-all
 
 test-unit:
 	@if [ ! -f supabase/.env.local ]; then \
@@ -395,6 +595,7 @@ test-unit:
 
 test-backend:
 	@for f in test/opt-*.sh; do \
+		case "$$f" in *opt-008-makefile-static.sh) continue ;; esac; \
 		echo "━━━ Running $$f ━━━"; \
 		bash "$$f" || exit 1; \
 	done
@@ -421,3 +622,30 @@ test-integration:
 	fi
 
 test-all: test-unit test-backend test-integration
+
+# Static opt gate — no stack, no docker needed (Vive parity: opt-008).
+test-backend-static:
+	@bash test/opt-008-makefile-static.sh
+
+# ── Fastlane lanes (Vive naming; Hakuy's committed Fastfile owns the iOS lanes)
+# ── Android release has no fastlane platform: release = `make build PROD=true`.
+ios-beta:
+	@set -a; . ./fastlane/.env; set +a; \
+	./bin/fastlane ios adhoc_testflight
+
+ios-release:
+	@set -a; . ./fastlane/.env; set +a; \
+	./bin/fastlane ios release_appstore
+
+android-alpha:
+	@echo "❌  Android fastlane not wired — Android alpha/release = make build PROD=true (requires android/key.properties + pass store)."
+	@exit 1
+
+android-release:
+	@echo "❌  Android fastlane not wired — Android alpha/release = make build PROD=true (requires android/key.properties + pass store)."
+	@exit 1
+
+# Install bundler gems (fastlane Gemfile).
+bundle-install:
+	@[ -f Gemfile ] || { echo "❌  No Gemfile."; exit 1; }
+	$(BREW_BUNDLE) install

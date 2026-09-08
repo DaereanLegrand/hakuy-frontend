@@ -14,7 +14,7 @@ class SupabaseConfig {
   // [SUPA-002] Credentials injected via --dart-define
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'http://127.0.0.1:54321',
+    defaultValue: 'http://127.0.0.1:53886',
   );
 
   static const String supabaseAnonKey = String.fromEnvironment(
@@ -51,7 +51,7 @@ class SupabaseConfig {
   // [SUPA-004] Returns the appropriate Supabase URL based on environment.
   static String get effectiveUrl {
     if (isLocal) return supabaseUrl;
-    if (supabaseUrl != 'http://127.0.0.1:54321') return supabaseUrl;
+    if (supabaseUrl != 'http://127.0.0.1:53886') return supabaseUrl;
     throw StateError(
       'SUPABASE_URL is not configured for production. '
       'Set SUPABASE_URL via --dart-define or .env.local, or set LOCAL=true for development.',
