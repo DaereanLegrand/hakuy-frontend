@@ -10,7 +10,7 @@ const _kThemePreferenceKey = SharedPrefsKeys.themePreference;
 // ── State ─────────────────────────────────────────────────────────────────────
 // [THEME-001]
 class ThemeState {
-  final JuegaThemeMode userPreference;
+  final HakuyThemeMode userPreference;
   final bool beastModeActive;
 
   const ThemeState({
@@ -19,18 +19,18 @@ class ThemeState {
   });
 
   /// Effective theme considering Beast Mode override
-  JuegaThemeMode get effectiveTheme {
-    if (beastModeActive) return JuegaThemeMode.beast;
-    if (userPreference == JuegaThemeMode.auto) {
+  HakuyThemeMode get effectiveTheme {
+    if (beastModeActive) return HakuyThemeMode.beast;
+    if (userPreference == HakuyThemeMode.auto) {
       final hour = DateTime.now().hour;
       // Day: 6am → 7pm, Night otherwise
-      return (hour >= 6 && hour < 19) ? JuegaThemeMode.light : JuegaThemeMode.dark;
+      return (hour >= 6 && hour < 19) ? HakuyThemeMode.light : HakuyThemeMode.dark;
     }
     return userPreference;
   }
 
   ThemeState copyWith({
-    JuegaThemeMode? userPreference,
+    HakuyThemeMode? userPreference,
     bool? beastModeActive,
   }) =>
       ThemeState(
@@ -46,14 +46,14 @@ class ThemeNotifier extends AsyncNotifier<ThemeState> {
   Future<ThemeState> build() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_kThemePreferenceKey) ?? 'auto';
-    final pref = JuegaThemeMode.values.firstWhere(
+    final pref = HakuyThemeMode.values.firstWhere(
       (e) => e.name == raw,
-      orElse: () => JuegaThemeMode.auto,
+      orElse: () => HakuyThemeMode.auto,
     );
     return ThemeState(userPreference: pref, beastModeActive: false);
   }
 
-  Future<void> setPreference(JuegaThemeMode mode) async {
+  Future<void> setPreference(HakuyThemeMode mode) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kThemePreferenceKey, mode.name);
     state = AsyncData(ThemeState(
@@ -76,10 +76,10 @@ class ThemeNotifier extends AsyncNotifier<ThemeState> {
     final current = state.asData?.value;
     if (current == null) return;
     final next = switch (current.userPreference) {
-      JuegaThemeMode.auto  => JuegaThemeMode.light,
-      JuegaThemeMode.light => JuegaThemeMode.dark,
-      JuegaThemeMode.dark  => JuegaThemeMode.auto,
-      JuegaThemeMode.beast => JuegaThemeMode.auto, // unreachable via toggle
+      HakuyThemeMode.auto  => HakuyThemeMode.light,
+      HakuyThemeMode.light => HakuyThemeMode.dark,
+      HakuyThemeMode.dark  => HakuyThemeMode.auto,
+      HakuyThemeMode.beast => HakuyThemeMode.auto, // unreachable via toggle
     };
     setPreference(next);
   }
@@ -97,9 +97,9 @@ final activeThemeDataProvider = Provider((ref) {
   final state = ref.watch(themeProvider).asData?.value;
   if (state == null) return AppTheme.light;
   return switch (state.effectiveTheme) {
-    JuegaThemeMode.light => AppTheme.light,
-    JuegaThemeMode.dark  => AppTheme.dark,
-    JuegaThemeMode.beast => AppTheme.beast,
-    JuegaThemeMode.auto  => AppTheme.light,
+    HakuyThemeMode.light => AppTheme.light,
+    HakuyThemeMode.dark  => AppTheme.dark,
+    HakuyThemeMode.beast => AppTheme.beast,
+    HakuyThemeMode.auto  => AppTheme.light,
   };
 });

@@ -4,13 +4,13 @@ platform :ios do
   desc "Build ad-hoc IPA locally (no upload)"
   lane :adhoc_local do
     flutter_build("ad-hoc")
-    rename_ipa("juega-adhoc")
+    rename_ipa("hakuy-adhoc")
   end
 
   desc "Build IPA (app-store export method) and upload to TestFlight"
   lane :adhoc_testflight do
     flutter_build("app-store", "94cdc9df-595c-4923-a31e-01e90ca113d6")
-    rename_ipa("juega-adhoc")
+    rename_ipa("hakuy-adhoc")
     api_key = app_store_connect_api_key(
       key_id: ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"],
       issuer_id: ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"],
@@ -18,20 +18,20 @@ platform :ios do
     )
     upload_to_testflight(
       api_key: api_key,
-      ipa: "build/ios/ipa/juega-adhoc.ipa"
+      ipa: "build/ios/ipa/hakuy-adhoc.ipa"
     )
   end
 
   desc "Build app-store IPA locally (no upload)"
   lane :release_local do
     flutter_build("app-store")
-    rename_ipa("juega-release")
+    rename_ipa("hakuy-release")
   end
 
   desc "Build app-store IPA and upload to App Store Connect"
   lane :release_appstore do
     flutter_build("app-store")
-    rename_ipa("juega-release")
+    rename_ipa("hakuy-release")
     api_key = app_store_connect_api_key(
       key_id: ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"],
       issuer_id: ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"],
@@ -65,7 +65,7 @@ platform :ios do
       plist += <<~XML
         <key>provisioningProfiles</key>
         <dict>
-          <key>com.qallariy.juega</key>
+          <key>com.qallariy.hakuy</key>
           <string>#{provisioning_uuid}</string>
         </dict>
       XML
@@ -75,6 +75,6 @@ platform :ios do
   end
 
   def rename_ipa(name)
-    sh("mv ../build/ios/ipa/juega.ipa ../build/ios/ipa/#{name}.ipa")
+    sh("mv ../build/ios/ipa/hakuy.ipa ../build/ios/ipa/#{name}.ipa")
   end
 end

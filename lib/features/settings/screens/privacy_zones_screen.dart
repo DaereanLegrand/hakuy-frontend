@@ -3,7 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
@@ -13,9 +13,9 @@ import '../../../core/utils/app_logger.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/models/privacy_zone.dart';
-import '../../../shared/widgets/juega_alert_dialog.dart';
+import '../../../shared/widgets/hakuy_alert_dialog.dart';
 import '../providers/privacy_zone_provider.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
 final _log = AppLogger('PrivacyZonesScreen');
 
@@ -77,8 +77,8 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) {
-        final cColors = context.juegaColors;
-        return JuegaAlertDialog(
+        final cColors = context.hakuyColors;
+        return HakuyAlertDialog(
           title: l10n.newZoneTitle,
           content: StatefulBuilder(
             builder: (ctx, setDialogState) => Column(
@@ -161,7 +161,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final zonesAsync = ref.watch(privacyZoneProvider);
     final zones = zonesAsync.whenOrNull(data: (z) => z) ?? [];
 
@@ -229,7 +229,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addZone,
         backgroundColor: colors.accent,
-        foregroundColor: JuegaColors.darkPrimary,
+        foregroundColor: HakuyColors.darkPrimary,
         icon: const Icon(Icons.add_location_alt_outlined),
         label: Text(l10n.addZone),
       ),
@@ -238,7 +238,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
 
   Future<void> _confirmDelete(PrivacyZone zone) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await JuegaAlertDialog.show(
+    final confirmed = await HakuyAlertDialog.show(
       context,
       title: l10n.deleteZone,
       message: l10n.confirmDeleteZone(zone.name),
@@ -259,7 +259,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
 // [PRIV-009]
 class _PrivacyZoneCard extends StatelessWidget {
   final PrivacyZone zone;
-  final JuegaColorScheme colors;
+  final HakuyColorScheme colors;
   final VoidCallback onDelete;
 
   const _PrivacyZoneCard({
@@ -307,7 +307,7 @@ class _PrivacyZoneCard extends StatelessWidget {
               ),
             ),
             IconButton(
-              icon: Icon(Icons.delete_outline, color: JuegaColors.error, size: AppIconSizes.md + 4),
+              icon: Icon(Icons.delete_outline, color: HakuyColors.error, size: AppIconSizes.md + 4),
               onPressed: onDelete,
             ),
           ],

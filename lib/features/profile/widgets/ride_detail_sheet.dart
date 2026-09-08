@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
@@ -11,15 +11,15 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../../shared/widgets/premium_card.dart';
-import '../../../shared/widgets/juega_error_view.dart';
-import '../../../shared/widgets/juega_alert_dialog.dart';
+import '../../../shared/widgets/hakuy_error_view.dart';
+import '../../../shared/widgets/hakuy_alert_dialog.dart';
 import '../../../features/social/widgets/ride_route_preview.dart';
 import '../providers/profile_provider.dart';
 import '../../../shared/models/ride_item.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
-import 'package:juega/core/constants/supabase_schema.dart';
-import 'package:juega/core/constants/app_constants.dart';
-import 'package:juega/shared/utils/time_obfuscation.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
+import 'package:hakuy/core/constants/supabase_schema.dart';
+import 'package:hakuy/core/constants/app_constants.dart';
+import 'package:hakuy/shared/utils/time_obfuscation.dart';
 import '../../social/providers/friend_profile_provider.dart';
 
 void showRideDetail(BuildContext context, WidgetRef ref, String rideId, {bool isOwner = false}) {
@@ -87,7 +87,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
 
     return Dialog(
       backgroundColor: colors.surface,
@@ -110,7 +110,7 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent> {
                   ),
                 )
               : _error != null
-                  ? JuegaErrorView(message: _error!, onRetry: _fetch)
+                  ? HakuyErrorView(message: _error!, onRetry: _fetch)
                   : _ride == null
                       ? _NotFoundView(colors: colors)
                       : _RideContent(
@@ -182,7 +182,7 @@ class _RideContent extends StatelessWidget {
   final List<String>? photoUrls;
   final bool isOwner;
   final WidgetRef ref;
-  final JuegaColorScheme colors;
+  final HakuyColorScheme colors;
   final VoidCallback onRefresh;
 
   const _RideContent({
@@ -297,10 +297,10 @@ class _RideContent extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _DialogButton(label: l10n.delete, icon: Icons.delete_outline, color: JuegaColors.error,
+                child: _DialogButton(label: l10n.delete, icon: Icons.delete_outline, color: HakuyColors.error,
                   onTap: () async {
                     final navigator = Navigator.of(context);
-                    final conf = await JuegaAlertDialog.show(
+                    final conf = await HakuyAlertDialog.show(
                       context,
                       title: l10n.confirmDeleteRide,
                       message: l10n.deletePermanentWarning,
@@ -330,7 +330,7 @@ void _showFullScreenImage(BuildContext context, List<String> urls, int initial) 
   showDialog(
     context: context,
     builder: (ctx) => Dialog(
-      backgroundColor: JuegaColors.darkBackground,
+      backgroundColor: HakuyColors.darkBackground,
       insetPadding: EdgeInsets.zero,
       child: Stack(
         children: [
@@ -344,7 +344,7 @@ void _showFullScreenImage(BuildContext context, List<String> urls, int initial) 
           Positioned(top: AppSpacing.md, right: AppSpacing.md,
             child: GestureDetector(
               onTap: () => Navigator.of(ctx).pop(),
-              child: const Icon(Icons.close, color: JuegaColors.darkPrimary, size: 28),
+              child: const Icon(Icons.close, color: HakuyColors.darkPrimary, size: 28),
             ),
           ),
         ],
@@ -354,7 +354,7 @@ void _showFullScreenImage(BuildContext context, List<String> urls, int initial) 
 }
 
 class _NotFoundView extends StatelessWidget {
-  final JuegaColorScheme colors;
+  final HakuyColorScheme colors;
   const _NotFoundView({required this.colors});
 
   @override
@@ -377,8 +377,8 @@ Future<void> _showEditRideDialog(BuildContext context, WidgetRef ref, String rid
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) {
-      final cColors = context.juegaColors;
-      return JuegaAlertDialog(
+      final cColors = context.hakuyColors;
+      return HakuyAlertDialog(
         title: l10n.editRideTitle,
         content: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 300),
@@ -427,7 +427,7 @@ class _DetailStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     return Expanded(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(value, style: AppTypography.bodyLarge(colors.primary)),
@@ -454,7 +454,7 @@ class _DialogButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm + 4),
           decoration: BoxDecoration(
-            color: filled ? color.withValues(alpha: 0.1) : JuegaColors.transparent,
+            color: filled ? color.withValues(alpha: 0.1) : HakuyColors.transparent,
             border: Border.all(color: color.withValues(alpha: filled ? 0.0 : 0.4)),
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),

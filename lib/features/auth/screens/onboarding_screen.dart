@@ -3,7 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_durations.dart';
@@ -91,7 +91,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void _select(String field, int index) {
     setState(() => _answers[field] = index);
     if (field == SupabaseSchema.colThemePreference) {
-      const modes = [JuegaThemeMode.auto, JuegaThemeMode.light, JuegaThemeMode.dark];
+      const modes = [HakuyThemeMode.auto, HakuyThemeMode.light, HakuyThemeMode.dark];
       ref.read(themeProvider.notifier).setPreference(modes[index]);
     }
   }
@@ -159,7 +159,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final bg     = colors.background;
     final accent = colors.accent;
 
@@ -243,7 +243,7 @@ class _OnboardingPage extends StatelessWidget {
   final _OnboardingStep step;
   final int? selectedIndex;
   final void Function(int) onSelect;
-  final JuegaColorScheme colors;
+  final HakuyColorScheme colors;
   final Color accent;
 
   const _OnboardingPage({

@@ -9,13 +9,13 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get appName => 'Juega!';
+  String get appName => 'Hakuy';
 
   @override
   String get appTagline => '너의 흔적을 불태워라.';
 
   @override
-  String get serviceNotificationTitle => 'Juega';
+  String get serviceNotificationTitle => 'Hakuy';
 
   @override
   String get serviceNotificationContent => '경로를 기록하는 중...';
@@ -253,7 +253,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String versionFooter(String version) {
-    return 'Juega! $version 🦅';
+    return 'Hakuy $version 🦅';
   }
 
   @override
@@ -633,7 +633,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get privacyPolicyLoadError => '개인정보 처리방침을 불러올 수 없었어요.';
 
   @override
-  String get feedTitle => 'Juega!';
+  String get feedTitle => 'Hakuy';
 
   @override
   String get feedSubtitle => '커뮤니티 활동';
@@ -978,7 +978,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get mapHudTitle => 'Juega!';
+  String get mapHudTitle => 'Hakuy';
 
   @override
   String get rideTitleShort => '짧은 라이드';

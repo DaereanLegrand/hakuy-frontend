@@ -1,4 +1,4 @@
-# Juega! — Shared Layer & State Management
+# Hakuy — Shared Layer & State Management
 
 > **Last Updated:** 2026-08-10 (full codebase audit)
 
@@ -26,9 +26,9 @@ Spherical Web Mercator (EPSG:3857) conversions for meter-based geometry math (eq
 
 ### Supabase Configuration (`lib/shared/services/supabase_config.dart` [SUPA-*])
 `SupabaseConfig` [SUPA-000] is the central initialization and accessor for the Supabase client.
-- **Environment:** `LOCAL` dart-define flag [SUPA-001], `SUPABASE_URL` (defaults to `http://127.0.0.1:54321`), `SUPABASE_ANON_KEY` injected via dart-define [SUPA-002]
+- **Environment:** `LOCAL` dart-define flag [SUPA-001], `SUPABASE_URL` (defaults to `http://127.0.0.1:53886`), `SUPABASE_ANON_KEY` injected via dart-define [SUPA-002]
 - **Initialization:** `initialize()` [SUPA-003] — `Supabase.initialize(url, anonKey, authOptions: pkce + autoRefreshToken, realtimeClientOptions: RealtimeLogLevel.info)`. Runtime check for empty `SUPABASE_ANON_KEY`.
-- **`effectiveUrl`** [SUPA-004] — returns appropriate URL based on environment (local vs production). **Edge behavior:** raises `StateError` on production misconfig — when `!isLocal` and `SUPABASE_URL` is still the default `http://127.0.0.1:54321` (supabase_config.dart:55-58)
+- **`effectiveUrl`** [SUPA-004] — returns appropriate URL based on environment (local vs production). **Edge behavior:** raises `StateError` on production misconfig — when `!isLocal` and `SUPABASE_URL` is still the default `http://127.0.0.1:53886` (supabase_config.dart:55-58)
 - **Accessors:** `client` [SUPA-005], `currentUser` [SUPA-006], `currentSession` [SUPA-007]
 - `normalizeStorageUrl(rawUrl)` [SUPA-008] — rewrites Supabase storage URLs to the current `effectiveUrl`. Accepts URLs from any previous Supabase instance (local IP, old host) and normalizes the origin while preserving the storage path; **returns `''` for `null`/empty input** (supabase_config.dart:75). Used by `ProfileNotifier.fetchProfile()`, and upstream in `SocialFeedNotifier` and `LeaderboardNotifier` before calling the respective `.fromJson()` methods.
 
@@ -42,7 +42,7 @@ Abstract static class wrapping `Geolocator` permission checks and requests with 
 - Used by `MapScreen._handleStartTracking()`, `PrivacyZonesScreen._addZone()`, `PlannedRouteEditorScreen` (planned_route_editor_screen.dart:101), and all features that need location
 
 ### iOS Native Location Service (`lib/shared/services/ios_location_service.dart`)
-MethodChannel bridge (`com.qallariy.juega/location`) to the native Swift `LocationService` (in `AppDelegate.swift`):
+MethodChannel bridge (`com.qallariy.hakuy/location`) to the native Swift `LocationService` (in `AppDelegate.swift`):
 - `start()` — initiates native `CLLocationManager` with `kCLLocationAccuracyBestForNavigation`, background updates, `fitness` activity type. **Also clears the native position buffer**: `LocationService.start()` calls `positions.removeAll()` + `saveToFileUnsafe()` (AppDelegate.swift:55-56), so crash-recovered points must be drained via `getRecoveryPositions()` first
 - `stop()` — stops the native location manager
 - `getPositions()` → `List<IosLocationPoint>` — drains buffered positions from the native side (JSON file on disk, flushed **every batch**; wrapped in a 5s timeout — S-TRK-004)
@@ -87,7 +87,7 @@ Reusable `StatefulWidget` for displaying static legal documents. Accepts constru
 Reusable glassmorphism container: `ClipRRect` → `BackdropFilter` (Gaussian blur) → `Container` with semi-transparent surface, 1px border at 20% opacity, optional custom gradient/shadow/padding. Defaults: `blur=10`, `opacity=0.05`, `borderRadius=20`.
 
 ### Action Button (`lib/shared/widgets/action_button.dart`)
-`JuegaActionButton`: Primary (filled) or secondary (outlined), optional icon, loading state with `CircularProgressIndicator`, `flutter_animate` shimmer effect.
+`HakuyActionButton`: Primary (filled) or secondary (outlined), optional icon, loading state with `CircularProgressIndicator`, `flutter_animate` shimmer effect.
 
 ### Data Models (`lib/shared/models/`)
 Freezed models (JSON via `fromJson` factory or json_serializable where noted). Defaults are `@Default` values unless noted as fromJson fallbacks:
@@ -106,11 +106,11 @@ Freezed models (JSON via `fromJson` factory or json_serializable where noted). D
 ### Shared Widgets (`lib/shared/widgets/` [OPT-011])
 Reusable themed UI primitives shared across features:
 
-- **JuegaAlertDialog** (`juega_alert_dialog.dart`): static `show(BuildContext, {title, message, content, cancelText, confirmText, isDestructive, barrierDismissible, onConfirmAction, constraints, insetPadding})` → `Future<bool?>` (35-67) — confirms with `true`, cancels with `false`/`null`; `onConfirmAction` fires after `Navigator.pop(ctx, true)`
-- **JuegaBottomSheet** (`juega_bottom_sheet.dart`): static `show<T>(BuildContext, {child, maxHeight})` → `Future<T?>` (17-35) — themed modal sheet with drag-handle bar and rounded top; default `maxHeight` = **85% of screen height** (44)
-- **JuegaErrorBanner** (`juega_error_banner.dart`): inline warning banner with `message`, optional `onRetry` button, `isDismissible` (default false). **Caveat:** when `isDismissible=true` it renders a close `IconButton` whose `onPressed` is an **empty closure (58-65) — a no-op dismiss**; nothing is actually dismissed
-- **JuegaErrorView** (`juega_error_view.dart`): full-screen error state with `message`, optional `errorCode` (rendered as `Error: $errorCode`), optional `onRetry` button
-- **JuegaLoadingOverlay** (`juega_loading_overlay.dart`): `isLoading` + optional `message`; renders nothing when `isLoading == false`, otherwise a dimmed scrim with a PremiumCard-wrapped `CircularProgressIndicator`
+- **HakuyAlertDialog** (`hakuy_alert_dialog.dart`): static `show(BuildContext, {title, message, content, cancelText, confirmText, isDestructive, barrierDismissible, onConfirmAction, constraints, insetPadding})` → `Future<bool?>` (35-67) — confirms with `true`, cancels with `false`/`null`; `onConfirmAction` fires after `Navigator.pop(ctx, true)`
+- **HakuyBottomSheet** (`hakuy_bottom_sheet.dart`): static `show<T>(BuildContext, {child, maxHeight})` → `Future<T?>` (17-35) — themed modal sheet with drag-handle bar and rounded top; default `maxHeight` = **85% of screen height** (44)
+- **HakuyErrorBanner** (`hakuy_error_banner.dart`): inline warning banner with `message`, optional `onRetry` button, `isDismissible` (default false). **Caveat:** when `isDismissible=true` it renders a close `IconButton` whose `onPressed` is an **empty closure (58-65) — a no-op dismiss**; nothing is actually dismissed
+- **HakuyErrorView** (`hakuy_error_view.dart`): full-screen error state with `message`, optional `errorCode` (rendered as `Error: $errorCode`), optional `onRetry` button
+- **HakuyLoadingOverlay** (`hakuy_loading_overlay.dart`): `isLoading` + optional `message`; renders nothing when `isLoading == false`, otherwise a dimmed scrim with a PremiumCard-wrapped `CircularProgressIndicator`
 
 ## State Management Architecture
 

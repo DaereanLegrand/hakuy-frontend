@@ -1,15 +1,15 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/main_shell.dart';
-import '../../../shared/widgets/juega_alert_dialog.dart';
-import '../../../shared/widgets/juega_bottom_sheet.dart';
+import '../../../shared/widgets/hakuy_alert_dialog.dart';
+import '../../../shared/widgets/hakuy_bottom_sheet.dart';
 import '../../../shared/models/vgroup.dart';
 import '../../../shared/models/group_member.dart';
 import '../services/social_service.dart';
@@ -54,7 +54,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
 
   Future<void> _showMemberActions(GroupMember member) async {
     final l10n = AppLocalizations.of(context);
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final accent = colors.accent;
 
     if (member.userId == _service.uid) return;
@@ -80,7 +80,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
 
     if (actions.isEmpty) return;
 
-    final result = await JuegaBottomSheet.show<String>(
+    final result = await HakuyBottomSheet.show<String>(
       context,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -109,7 +109,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final bg     = colors.background;
     final accent = colors.accent;
     final muted  = colors.textMuted;
@@ -161,7 +161,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                       const Spacer(),
                       TextButton.icon(
                         onPressed: () async {
-                          final confirm = await JuegaAlertDialog.show(
+                          final confirm = await HakuyAlertDialog.show(
                             context,
                             title: l10n.confirmLeaveTeam,
                             message: l10n.confirmLeaveTeamMsg(widget.groupName),

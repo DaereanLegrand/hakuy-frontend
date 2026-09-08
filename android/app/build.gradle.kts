@@ -17,7 +17,7 @@ fun getSigningProperties(): Properties? {
 
 fun getSigningPassword(): String? {
     return try {
-        val process = ProcessBuilder("pass", "show", "juega/android/keystore-password")
+        val process = ProcessBuilder("pass", "show", "hakuy/android/keystore-password")
             .redirectErrorStream(true)
             .start()
         val output = process.inputStream.bufferedReader().readText().trim()
@@ -28,7 +28,7 @@ fun getSigningPassword(): String? {
 }
 
 android {
-    namespace = "com.qallariy.juega"
+    namespace = "com.qallariy.hakuy"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -42,7 +42,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.qallariy.juega"
+        applicationId = "com.qallariy.hakuy"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

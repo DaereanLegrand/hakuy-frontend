@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
@@ -47,7 +47,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final bg     = colors.background;
     final accent = colors.accent;
     final muted  = colors.textMuted;
@@ -112,8 +112,8 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                 ),
                 child: Center(
                   child: _loading
-                      ? const SizedBox(width: AppSpacing.lg, height: AppSpacing.lg, child: CircularProgressIndicator(color: JuegaColors.darkPrimary, strokeWidth: 2))
-                      : Text(l10n.createTeam, style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
+                      ? const SizedBox(width: AppSpacing.lg, height: AppSpacing.lg, child: CircularProgressIndicator(color: HakuyColors.darkPrimary, strokeWidth: 2))
+                      : Text(l10n.createTeam, style: AppTypography.labelLarge(HakuyColors.darkPrimary)),
                 ),
               ),
             ),

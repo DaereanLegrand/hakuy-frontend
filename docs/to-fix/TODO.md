@@ -1,4 +1,4 @@
-# Juega Security & Quality Audit — TODO
+# Hakuy Security & Quality Audit — TODO
 
 **Generated**: 2026-07-23
 **Branch**: `fixes`

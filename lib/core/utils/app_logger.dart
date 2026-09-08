@@ -23,8 +23,8 @@ class AppLogger {
   static bool _initialized = false;
   static final Lock _lock = Lock();
 
-  static const String _logFilename = 'juega_debug.log';
-  static const String _crashLogFilename = 'juega_crash.log';
+  static const String _logFilename = 'hakuy_debug.log';
+  static const String _crashLogFilename = 'hakuy_crash.log';
   static const Duration _flushInterval = Duration(seconds: 2);
   static const int _maxQueueSize = 200;
   static const int _maxInstances = 50;
@@ -88,7 +88,7 @@ class AppLogger {
   }
 
   static void _checkCrashMarker(String dirPath) {
-    final marker = File('$dirPath/juega_crash.marker');
+    final marker = File('$dirPath/hakuy_crash.marker');
     if (!marker.existsSync()) return;
     try {
       final content = marker.readAsStringSync();
@@ -108,7 +108,7 @@ class AppLogger {
 
   static Future<void> markCrash(String error) async {
     if (_dirPath == null) return;
-    final marker = File('$_dirPath/juega_crash.marker');
+    final marker = File('$_dirPath/hakuy_crash.marker');
     try {
       await marker.writeAsString(error);
     } catch (_) {}

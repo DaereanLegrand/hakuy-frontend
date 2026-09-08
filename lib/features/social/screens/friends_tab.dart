@@ -1,9 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
@@ -30,7 +30,7 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final friendsAsync = ref.watch(friendsGroupsProvider);
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final accent = colors.accent;
     final muted  = colors.textMuted;
 
@@ -207,12 +207,12 @@ class _ActionTile extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: JuegaColors.error,
+                    color: HakuyColors.error,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     '$badge',
-                    style: AppTypography.labelSmall(JuegaColors.darkPrimary),
+                    style: AppTypography.labelSmall(HakuyColors.darkPrimary),
                   ),
                 ),
               ),
@@ -242,7 +242,7 @@ class _FriendListTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final accent = colors.accent;
     final text  = colors.primary;
     final muted = colors.textMuted;
@@ -283,7 +283,7 @@ class _FriendListTile extends ConsumerWidget {
                 if (v == 'remove') onRemove();
               },
               itemBuilder: (_) => [
-                PopupMenuItem(value: 'remove', child: Text(l10n.removeFriend, style: AppTypography.bodyMedium(JuegaColors.error))),
+                PopupMenuItem(value: 'remove', child: Text(l10n.removeFriend, style: AppTypography.bodyMedium(HakuyColors.error))),
               ],
             ),
           ],

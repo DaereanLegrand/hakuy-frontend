@@ -4,10 +4,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/error_mapper.dart';
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_durations.dart';
@@ -16,8 +16,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/widgets/premium_card.dart';
-import '../../../shared/widgets/juega_alert_dialog.dart';
-import '../../../shared/widgets/juega_error_banner.dart';
+import '../../../shared/widgets/hakuy_alert_dialog.dart';
+import '../../../shared/widgets/hakuy_error_banner.dart';
 import '../../../shared/services/reverse_geocode_service.dart';
 import '../../../shared/models/ride_summary.dart';
 import '../../profile/widgets/ride_detail_sheet.dart';
@@ -270,7 +270,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
   Future<void> _confirmDiscard() async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await JuegaAlertDialog.show(
+    final confirmed = await HakuyAlertDialog.show(
       context,
       title: l10n.confirmDiscardRide,
       message: l10n.discardWarning,
@@ -286,7 +286,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final trackingAsync = ref.watch(trackingProvider);
     final ride = trackingAsync.whenOrNull(data: (s) => s.lastRide);
     final l10n  = AppLocalizations.of(context);
@@ -321,12 +321,12 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                Icon(Icons.error_outline, size: 48, color: JuegaColors.error),
+                Icon(Icons.error_outline, size: 48, color: HakuyColors.error),
                 const SizedBox(height: AppSpacing.md),
                 Text(l10n.errorSavingRide,
                     style: AppTypography.bodyMedium(colors.textMuted)),
                 const SizedBox(height: AppSpacing.sm),
-                JuegaErrorBanner(message: _autoSaveError!),
+                HakuyErrorBanner(message: _autoSaveError!),
                 const SizedBox(height: AppSpacing.lg),
                 _ActionButton(label: l10n.publish, icon: Icons.public,
                   color: colors.accent, filled: true, loading: _savingPublish, onTap: _anySaving ? null : _publish),
@@ -335,7 +335,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                   color: colors.textMuted, filled: false, loading: _savingPrivate, onTap: _anySaving ? null : _savePrivate),
                 const SizedBox(height: AppSpacing.sm + 4),
                 _ActionButton(label: l10n.discard, icon: Icons.delete_outline,
-                  color: JuegaColors.error, filled: false, loading: false, onTap: _anySaving ? null : _confirmDiscard),
+                  color: HakuyColors.error, filled: false, loading: false, onTap: _anySaving ? null : _confirmDiscard),
               ],
             ),
           ),
@@ -468,9 +468,9 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                                     child: Container(
                                       width: 22, height: 22,
                                       decoration: BoxDecoration(
-                                        color: JuegaColors.error, shape: BoxShape.circle,
+                                        color: HakuyColors.error, shape: BoxShape.circle,
                                       ),
-                                      child: const Icon(Icons.close, size: 14, color: JuegaColors.darkPrimary),
+                                      child: const Icon(Icons.close, size: 14, color: HakuyColors.darkPrimary),
                                     ),
                                   ),
                                 ),
@@ -515,7 +515,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
               const SizedBox(height: 32),
 
               if (_error != null) ...[
-                JuegaErrorBanner(message: _error!),
+                HakuyErrorBanner(message: _error!),
                 const SizedBox(height: AppSpacing.lg),
               ],
 
@@ -526,7 +526,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                 color: colors.textMuted, filled: false, loading: _savingPrivate, onTap: _anySaving ? null : _savePrivate),
               const SizedBox(height: AppSpacing.sm + 4),
               _ActionButton(label: l10n.discard, icon: Icons.delete_outline,
-                color: JuegaColors.error, filled: false, loading: false, onTap: _anySaving ? null : _confirmDiscard),
+                color: HakuyColors.error, filled: false, loading: false, onTap: _anySaving ? null : _confirmDiscard),
             ],
           ),
         ),
@@ -568,15 +568,15 @@ class _ActionButton extends StatelessWidget {
                 SizedBox(
                   width: 18, height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2,
-                    color: filled ? JuegaColors.darkPrimary : color,
+                    color: filled ? HakuyColors.darkPrimary : color,
                   ),
                 ).animate(onPlay: (c) => c.repeat()).rotate(duration: AppDurations.shimmer),
                 const SizedBox(width: AppSpacing.sm + 4),
               ] else ...[
-                Icon(icon, color: filled ? JuegaColors.darkPrimary : color, size: AppIconSizes.md),
+                Icon(icon, color: filled ? HakuyColors.darkPrimary : color, size: AppIconSizes.md),
                 const SizedBox(width: 10),
               ],
-              Text(label, style: AppTypography.labelLarge(filled ? JuegaColors.darkPrimary : color)),
+              Text(label, style: AppTypography.labelLarge(filled ? HakuyColors.darkPrimary : color)),
             ],
           ),
         ),

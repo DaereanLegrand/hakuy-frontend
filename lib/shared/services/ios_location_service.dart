@@ -2,7 +2,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/services.dart';
 
 final class IosLocationService {
-  static const _channel = MethodChannel('com.qallariy.juega/location');
+  static const _channel = MethodChannel('com.qallariy.hakuy/location');
 
   static bool get isSupported => Platform.isIOS;
 

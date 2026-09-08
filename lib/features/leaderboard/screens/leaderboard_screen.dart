@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 import '../../../shared/models/leaderboard_entry.dart';
 import '../../../core/extensions/error_mapper.dart';
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
@@ -39,7 +39,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
     final leaderboardAsync = ref.watch(leaderboardProvider);
 
@@ -153,7 +153,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
 
 class _Podium extends StatelessWidget {
   final List<LeaderboardEntry> entries;
-  final JuegaColorScheme colors;
+  final HakuyColorScheme colors;
   final LeaderboardCategory category;
 
   const _Podium({required this.entries, required this.colors, required this.category});
@@ -163,18 +163,18 @@ class _Podium extends StatelessWidget {
     final List<_PodiumColumn> podiumColumns;
     if (entries.length == 1) {
       podiumColumns = [
-        _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, colors: colors, category: category),
+        _PodiumColumn(entry: entries[0], height: 120.0, color: HakuyColors.prismaLegendary, colors: colors, category: category),
       ];
     } else if (entries.length == 2) {
       podiumColumns = [
-        _PodiumColumn(entry: entries[1], height: 90.0, color: JuegaColors.prismaPlata, colors: colors, category: category),
-        _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, colors: colors, category: category),
+        _PodiumColumn(entry: entries[1], height: 90.0, color: HakuyColors.prismaPlata, colors: colors, category: category),
+        _PodiumColumn(entry: entries[0], height: 120.0, color: HakuyColors.prismaLegendary, colors: colors, category: category),
       ];
     } else {
       podiumColumns = [
-        _PodiumColumn(entry: entries[1], height: 90.0, color: JuegaColors.prismaPlata, colors: colors, category: category),
-        _PodiumColumn(entry: entries[0], height: 120.0, color: JuegaColors.prismaLegendary, colors: colors, category: category),
-        _PodiumColumn(entry: entries[2], height: 70.0, color: JuegaColors.prismaBronce, colors: colors, category: category),
+        _PodiumColumn(entry: entries[1], height: 90.0, color: HakuyColors.prismaPlata, colors: colors, category: category),
+        _PodiumColumn(entry: entries[0], height: 120.0, color: HakuyColors.prismaLegendary, colors: colors, category: category),
+        _PodiumColumn(entry: entries[2], height: 70.0, color: HakuyColors.prismaBronce, colors: colors, category: category),
       ];
     }
 
@@ -192,7 +192,7 @@ class _PodiumColumn extends StatelessWidget {
   final LeaderboardEntry entry;
   final double height;
   final Color color;
-  final JuegaColorScheme colors;
+  final HakuyColorScheme colors;
   final LeaderboardCategory category;
 
   const _PodiumColumn({
@@ -269,7 +269,7 @@ class _PodiumColumn extends StatelessWidget {
 
 class _LeaderboardRow extends StatelessWidget {
   final LeaderboardEntry entry;
-  final JuegaColorScheme colors;
+  final HakuyColorScheme colors;
   final LeaderboardCategory category;
 
   const _LeaderboardRow({required this.entry, required this.colors, required this.category});

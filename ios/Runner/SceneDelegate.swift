@@ -13,7 +13,7 @@ class SceneDelegate: FlutterSceneDelegate {
     guard let controller = window?.rootViewController as? FlutterViewController else { return }
 
     let channel = FlutterMethodChannel(
-      name: "com.qallariy.juega/location",
+      name: "com.qallariy.hakuy/location",
       binaryMessenger: controller.binaryMessenger
     )
 

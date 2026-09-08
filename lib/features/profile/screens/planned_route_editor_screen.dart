@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/services/retry_vector_tile_provider.dart';
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
@@ -22,8 +22,8 @@ import '../../../core/theme/theme_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../providers/planned_route_provider.dart';
 import '../../../shared/models/planned_route.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
-import 'package:juega/core/constants/shared_prefs_keys.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
+import 'package:hakuy/core/constants/shared_prefs_keys.dart';
 
 class PlannedRouteEditorScreen extends ConsumerStatefulWidget {
   final String? routeId;
@@ -240,7 +240,7 @@ class _PlannedRouteEditorScreenState
       _descController.text = _existingDesc ?? '';
     }
 
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
     final distanceKm = PlannedRoute.calculateTotalDistanceKm(_points);
     final distanceStr = distanceKm.toStringAsFixed(2);
@@ -390,12 +390,12 @@ class _PlannedRouteEditorScreenState
                               shadows: distance == 0
                                   ? [
                                       const Shadow(
-                                        color: JuegaColors.error,
+                                        color: HakuyColors.error,
                                         blurRadius: 28,
                                         offset: Offset.zero,
                                       ),
                                       const Shadow(
-                                        color: JuegaColors.error,
+                                        color: HakuyColors.error,
                                         blurRadius: 56,
                                         offset: Offset.zero,
                                       ),
@@ -453,7 +453,7 @@ class _PlannedRouteEditorScreenState
   @override
   Widget build(BuildContext context) {
     final themeAsync = ref.watch(themeProvider);
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
     final bg = colors.background;
     final text = colors.primary;
@@ -485,10 +485,10 @@ class _PlannedRouteEditorScreenState
       Color color;
       String letter;
       if (isStart) {
-        color = JuegaColors.success;
+        color = HakuyColors.success;
         letter = 'S';
       } else if (isEnd) {
-        color = JuegaColors.error;
+        color = HakuyColors.error;
         letter = 'E';
       } else {
         color = accent;
@@ -507,7 +507,7 @@ class _PlannedRouteEditorScreenState
               decoration: BoxDecoration(
                 color: color,
                 shape: BoxShape.circle,
-                border: Border.all(color: JuegaColors.darkPrimary, width: 2),
+                border: Border.all(color: HakuyColors.darkPrimary, width: 2),
                 boxShadow: [
                   BoxShadow(
                       color: color.withValues(alpha: 0.4),
@@ -518,7 +518,7 @@ class _PlannedRouteEditorScreenState
                 child: Text(
                   letter,
                   style: const TextStyle(
-                      color: JuegaColors.darkPrimary,
+                      color: HakuyColors.darkPrimary,
                       fontWeight: FontWeight.bold,
                       fontSize: 12),
                 ),
@@ -700,7 +700,7 @@ class _PlannedRouteEditorScreenState
                       label:
                           _points.last.label == 'end' ? l10n.endPoint : l10n.setEnd,
                       color: _points.last.label == 'end'
-                          ? JuegaColors.success
+                          ? HakuyColors.success
                           : accent,
                       onTap: _setEndPoint,
                     ),

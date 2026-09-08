@@ -1,4 +1,4 @@
-# Juega! — Assets, Build & Implementation Details
+# Hakuy — Assets, Build & Implementation Details
 
 > **Last Updated:** 2026-08-09 (full codebase audit)
 
@@ -14,7 +14,7 @@ assets:
   - assets/legal/
 ```
 
-Audio, Lottie animation, and font asset directories exist on disk but most files have not been committed yet. The `assets/fonts/` directory is reserved for bundled font files. The `assets/legal/` directory contains `eula.txt` (End User License Agreement, Spanish) and `privacy_policy.txt` (Privacy Policy, Spanish), both loaded by their respective screens via `LegalTextScreen`. The privacy policy is also hosted at `https://juega-privacy.qallariy.lat/` for App Store and Play Store dashboards.
+Audio, Lottie animation, and font asset directories exist on disk but most files have not been committed yet. The `assets/fonts/` directory is reserved for bundled font files. The `assets/legal/` directory contains `eula.txt` (End User License Agreement, Spanish) and `privacy_policy.txt` (Privacy Policy, Spanish), both loaded by their respective screens via `LegalTextScreen`. The privacy policy is also hosted at `https://hakuy-privacy.qallariy.lat/` for App Store and Play Store dashboards.
 
 ## Build & Development Workflow
 
@@ -93,10 +93,10 @@ The tracking engine directly calls `themeProvider.notifier.setBeastMode()` throu
 - **Pit stops:** Displayed on map with tappable detail sheets; no GPS proximity **check-in** logic exists yet (no `PitStop` check-in is triggered by position), but `MapScreen` renders a **30 m** `CircleLayer` (the inner circle of the concentric range rings, commented in code as "pit-stop proximity range", `map_screen.dart:676-689`). Note the inconsistency: the rendered circle is hardcoded at `radius: 30` while `pitStopCheckInRadiusMeters = 50.0` (used as default fallback for `radius_m` in `PitStop.fromJson`) — both values are kept as-is in code, only the visual is drawn.
 
 ### Text Scale Clamping
-`JuegaApp` wraps the child in `MediaQuery` with `textScaler` (`0.85`–`1.15`) to prevent layout breakage on extreme accessibility font sizes.
+`HakuyApp` wraps the child in `MediaQuery` with `textScaler` (`0.85`–`1.15`) to prevent layout breakage on extreme accessibility font sizes.
 
 ### Android Production Configuration
-- **Release signing:** `android/app/build.gradle.kts` reads keystore path/alias from `android/key.properties` (gitignored) and password from `pass show juega/android/keystore-password`. Falls back to debug signing if either is unavailable.
+- **Release signing:** `android/app/build.gradle.kts` reads keystore path/alias from `android/key.properties` (gitignored) and password from `pass show hakuy/android/keystore-password`. Falls back to debug signing if either is unavailable.
 - **Network security:** `android/app/src/main/res/xml/network_security_config.xml` blocks cleartext traffic globally, allowing it only for `localhost`, `127.0.0.1`, and `10.0.2.2` (emulator). Referenced in `AndroidManifest.xml` via `android:networkSecurityConfig`.
 - **CI:** No Android CI workflow — APK/AAB builds are performed locally via `flutter build apk --release` / `flutter build appbundle --release` with `--dart-define` for Supabase credentials.
 

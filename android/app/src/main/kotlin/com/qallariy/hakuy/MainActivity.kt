@@ -1,4 +1,4 @@
-package com.qallariy.juega
+package com.qallariy.hakuy
 
 import io.flutter.embedding.android.FlutterActivity
 

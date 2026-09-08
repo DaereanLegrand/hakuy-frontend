@@ -9,13 +9,13 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appName => 'Juega!';
+  String get appName => 'Hakuy';
 
   @override
   String get appTagline => 'Brenn deine Spur.';
 
   @override
-  String get serviceNotificationTitle => 'Juega';
+  String get serviceNotificationTitle => 'Hakuy';
 
   @override
   String get serviceNotificationContent => 'Zeichne deine Route auf...';
@@ -260,7 +260,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String versionFooter(String version) {
-    return 'Juega! $version 🦅';
+    return 'Hakuy $version 🦅';
   }
 
   @override
@@ -647,7 +647,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Datenschutzerklärung konnte nicht geladen werden.';
 
   @override
-  String get feedTitle => 'Juega!';
+  String get feedTitle => 'Hakuy';
 
   @override
   String get feedSubtitle => 'Community-Aktivität';
@@ -997,7 +997,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get mapHudTitle => 'Juega!';
+  String get mapHudTitle => 'Hakuy';
 
   @override
   String get rideTitleShort => 'Kurze';

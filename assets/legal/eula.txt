@@ -5,7 +5,7 @@ Actualizado: 02 de junio de 2026
 
 Este EULA se celebra entre usted ("Usuario") y Qallariy ("Desarrollador"),
 y no con Apple Inc., Google LLC ni ninguna otra tienda de aplicaciones.
-El Desarrollador es el único responsable de la aplicación "Juega!"
+El Desarrollador es el único responsable de la aplicación "Hakuy"
 ("Aplicación").
 
 1. LICENCIA
@@ -35,7 +35,7 @@ EN NINGÚN CASO EL DESARROLLADOR SERÁ RESPONSABLE POR DAÑOS DIRECTOS,
 INDIRECTOS, INCIDENTALES, ESPECIALES O CONSECUENTES DERIVADOS DEL USO O
 LA IMPOSIBILIDAD DE USO DE LA APLICACIÓN, INCLUYENDO LESIONES FÍSICAS
 DURANTE ACTIVIDADES DEPORTIVAS, PÉRDIDA DE DATOS O INTERRUPCIÓN DEL
-SERVICIO. Juega! utiliza GPS y sensores del dispositivo para registrar
+SERVICIO. Hakuy utiliza GPS y sensores del dispositivo para registrar
 actividades físicas. Los datos de localización, altitud y velocidad
 pueden ser imprecisos. El Usuario es responsable de su propia seguridad.
 

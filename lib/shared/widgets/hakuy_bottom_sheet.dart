@@ -1,14 +1,14 @@
 // [OPT-011] Reusable themed bottom sheet
 import 'package:flutter/material.dart';
-import '../../core/extensions/juega_theme_context.dart';
+import '../../core/extensions/hakuy_theme_context.dart';
 import '../../core/design_tokens/app_radius.dart';
 import '../../core/design_tokens/app_spacing.dart';
 
-class JuegaBottomSheet extends StatelessWidget {
+class HakuyBottomSheet extends StatelessWidget {
   final Widget child;
   final double? maxHeight;
 
-  const JuegaBottomSheet({
+  const HakuyBottomSheet({
     super.key,
     required this.child,
     this.maxHeight,
@@ -19,7 +19,7 @@ class JuegaBottomSheet extends StatelessWidget {
     required Widget child,
     double? maxHeight,
   }) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     return showModalBottomSheet<T>(
       context: context,
       backgroundColor: colors.surface,
@@ -27,7 +27,7 @@ class JuegaBottomSheet extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xxl)),
       ),
       isScrollControlled: true,
-      builder: (_) => JuegaBottomSheet(
+      builder: (_) => HakuyBottomSheet(
         maxHeight: maxHeight,
         child: child,
       ),
@@ -36,7 +36,7 @@ class JuegaBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = context.juegaColors.textMuted;
+    final muted = context.hakuyColors.textMuted;
 
     return SafeArea(
       child: Container(

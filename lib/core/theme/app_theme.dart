@@ -6,39 +6,39 @@ import 'app_typography.dart';
 import '../design_tokens/app_radius.dart';
 import '../design_tokens/app_spacing.dart';
 
-enum JuegaThemeMode { auto, light, dark, beast }
+enum HakuyThemeMode { auto, light, dark, beast }
 
 class AppTheme {
   AppTheme._();
 
   static final ColorScheme _lightScheme = const ColorScheme.light(
-    surface: JuegaColors.lightSurface,
-    primary: JuegaColors.lightPrimary,
-    secondary: JuegaColors.lightAccent,
-    error: JuegaColors.error,
-    onPrimary: JuegaColors.lightBackground,
-    onSecondary: JuegaColors.lightBackground,
-    onSurface: JuegaColors.lightPrimary,
+    surface: HakuyColors.lightSurface,
+    primary: HakuyColors.lightPrimary,
+    secondary: HakuyColors.lightAccent,
+    error: HakuyColors.error,
+    onPrimary: HakuyColors.lightBackground,
+    onSecondary: HakuyColors.lightBackground,
+    onSurface: HakuyColors.lightPrimary,
   );
 
   static final ColorScheme _darkScheme = const ColorScheme.dark(
-    surface: JuegaColors.darkSurface,
-    primary: JuegaColors.darkPrimary,
-    secondary: JuegaColors.darkAccentBright,
-    error: JuegaColors.error,
-    onPrimary: JuegaColors.darkBackground,
-    onSecondary: JuegaColors.darkBackground,
-    onSurface: JuegaColors.darkPrimary,
+    surface: HakuyColors.darkSurface,
+    primary: HakuyColors.darkPrimary,
+    secondary: HakuyColors.darkAccentBright,
+    error: HakuyColors.error,
+    onPrimary: HakuyColors.darkBackground,
+    onSecondary: HakuyColors.darkBackground,
+    onSurface: HakuyColors.darkPrimary,
   );
 
   static final ColorScheme _beastScheme = const ColorScheme.dark(
-    surface: JuegaColors.beastSurface,
-    primary: JuegaColors.darkPrimary,
-    secondary: JuegaColors.beastAccent,
-    error: JuegaColors.error,
-    onPrimary: JuegaColors.darkBackground,
-    onSecondary: JuegaColors.darkBackground,
-    onSurface: JuegaColors.darkPrimary,
+    surface: HakuyColors.beastSurface,
+    primary: HakuyColors.darkPrimary,
+    secondary: HakuyColors.beastAccent,
+    error: HakuyColors.error,
+    onPrimary: HakuyColors.darkBackground,
+    onSecondary: HakuyColors.darkBackground,
+    onSurface: HakuyColors.darkPrimary,
   );
 
   static ThemeData _buildTheme({
@@ -52,7 +52,7 @@ class AppTheme {
     required Color textMuted,
     required Color bottomNavSelected,
     required SystemUiOverlayStyle overlayStyle,
-    required JuegaThemeExtension themeExtension,
+    required HakuyThemeExtension themeExtension,
   }) {
     return ThemeData(
       useMaterial3: true,
@@ -147,42 +147,42 @@ class AppTheme {
   static ThemeData get light => _buildTheme(
         brightness: Brightness.light,
         colorScheme: _lightScheme,
-        background: JuegaColors.lightBackground,
-        surface: JuegaColors.lightSurface,
-        primary: JuegaColors.lightPrimary,
-        accent: JuegaColors.lightAccent,
-        border: JuegaColors.lightBorder,
-        textMuted: JuegaColors.lightTextMuted,
-        bottomNavSelected: JuegaColors.lightPrimary,
+        background: HakuyColors.lightBackground,
+        surface: HakuyColors.lightSurface,
+        primary: HakuyColors.lightPrimary,
+        accent: HakuyColors.lightAccent,
+        border: HakuyColors.lightBorder,
+        textMuted: HakuyColors.lightTextMuted,
+        bottomNavSelected: HakuyColors.lightPrimary,
         overlayStyle: SystemUiOverlayStyle.dark,
-        themeExtension: JuegaThemeExtension.light,
+        themeExtension: HakuyThemeExtension.light,
       );
 
   static ThemeData get dark => _buildTheme(
         brightness: Brightness.dark,
         colorScheme: _darkScheme,
-        background: JuegaColors.darkBackground,
-        surface: JuegaColors.darkSurface,
-        primary: JuegaColors.darkPrimary,
-        accent: JuegaColors.darkAccentBright,
-        border: JuegaColors.darkBorder,
-        textMuted: JuegaColors.darkTextMuted,
-        bottomNavSelected: JuegaColors.darkAccentBright,
+        background: HakuyColors.darkBackground,
+        surface: HakuyColors.darkSurface,
+        primary: HakuyColors.darkPrimary,
+        accent: HakuyColors.darkAccentBright,
+        border: HakuyColors.darkBorder,
+        textMuted: HakuyColors.darkTextMuted,
+        bottomNavSelected: HakuyColors.darkAccentBright,
         overlayStyle: SystemUiOverlayStyle.light,
-        themeExtension: JuegaThemeExtension.dark,
+        themeExtension: HakuyThemeExtension.dark,
       );
 
   static ThemeData get beast => _buildTheme(
         brightness: Brightness.dark,
         colorScheme: _beastScheme,
-        background: JuegaColors.darkBackground,
-        surface: JuegaColors.beastSurface,
-        primary: JuegaColors.darkPrimary,
-        accent: JuegaColors.beastAccent,
-        border: JuegaColors.darkBorder,
-        textMuted: JuegaColors.darkTextMuted,
-        bottomNavSelected: JuegaColors.beastAccent,
+        background: HakuyColors.darkBackground,
+        surface: HakuyColors.beastSurface,
+        primary: HakuyColors.darkPrimary,
+        accent: HakuyColors.beastAccent,
+        border: HakuyColors.darkBorder,
+        textMuted: HakuyColors.darkTextMuted,
+        bottomNavSelected: HakuyColors.beastAccent,
         overlayStyle: SystemUiOverlayStyle.light,
-        themeExtension: JuegaThemeExtension.beast,
+        themeExtension: HakuyThemeExtension.beast,
       );
 }

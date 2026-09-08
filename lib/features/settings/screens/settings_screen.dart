@@ -3,7 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
@@ -20,7 +20,7 @@ import 'debug_log_screen.dart';
 import 'eula_screen.dart';
 import 'privacy_policy_screen.dart';
 import 'privacy_zones_screen.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -46,15 +46,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final themeAsync = ref.watch(themeProvider);
     final l10n = AppLocalizations.of(context);
 
-    final themePrefLabel = switch (themeAsync.whenOrNull(data: (t) => t.userPreference) ?? JuegaThemeMode.auto) {
-      JuegaThemeMode.auto  => l10n.themeAuto,
-      JuegaThemeMode.light => l10n.themeLightShort,
-      JuegaThemeMode.dark  => l10n.themeDarkShort,
-      JuegaThemeMode.beast => l10n.themeAutoShort,
+    final themePrefLabel = switch (themeAsync.whenOrNull(data: (t) => t.userPreference) ?? HakuyThemeMode.auto) {
+      HakuyThemeMode.auto  => l10n.themeAuto,
+      HakuyThemeMode.light => l10n.themeLightShort,
+      HakuyThemeMode.dark  => l10n.themeDarkShort,
+      HakuyThemeMode.beast => l10n.themeAutoShort,
     };
 
     final profileAsync = ref.watch(profileProvider);
@@ -144,8 +144,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Divider(color: colors.border, height: 1),
                 _SettingsRow(label: l10n.signOut, value: '',
                     icon: Icons.logout, colors: colors,
-                    rowAccent: JuegaColors.error,
-                    rowText: JuegaColors.error,
+                    rowAccent: HakuyColors.error,
+                    rowText: HakuyColors.error,
                     onTap: () async {
                   await ref.read(authProvider.notifier).signOut();
                   if (context.mounted) context.go('/login');
@@ -200,7 +200,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
 class _SectionHeader extends StatelessWidget {
   final String label;
-  final JuegaColorScheme colors;
+  final HakuyColorScheme colors;
   const _SectionHeader({required this.label, required this.colors});
 
   @override
@@ -211,7 +211,7 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _SettingsCard extends StatelessWidget {
-  final JuegaColorScheme colors;
+  final HakuyColorScheme colors;
   final List<Widget> children;
 
   const _SettingsCard({
@@ -234,7 +234,7 @@ class _SettingsRow extends StatelessWidget {
   final String label;
   final String value;
   final IconData icon;
-  final JuegaColorScheme colors;
+  final HakuyColorScheme colors;
   final VoidCallback onTap;
   final Color? rowAccent;
   final Color? rowText;

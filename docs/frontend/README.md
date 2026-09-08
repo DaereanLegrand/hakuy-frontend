@@ -1,4 +1,4 @@
-# Juega! — Frontend Overview
+# Hakuy — Frontend Overview
 
 > **Version:** 1.1.1+4
 > **Dart SDK:** ^3.5.0
@@ -6,7 +6,7 @@
 
 ## Overview
 
-Juega! is a cross-platform mobile app built with **Flutter** for cyclists and runners worldwide. Features include real-time GPS tracking, interactive maps with a "Thanos pixel-dissolve" trail renderer, gamified prisma collection, and a dynamic theme system with intensity-reactive **Beast Mode**.
+Hakuy is a cross-platform mobile app built with **Flutter** for cyclists and runners worldwide. Features include real-time GPS tracking, interactive maps with a "Thanos pixel-dissolve" trail renderer, gamified prisma collection, and a dynamic theme system with intensity-reactive **Beast Mode**.
 
 The codebase follows a **feature-first** structure with a shared core layer. State management uses **Flutter Riverpod** (v3, `AsyncNotifier` patterns). Navigation uses **GoRouter** (v17). Backend is consumed through **Supabase Flutter** (v2.8.x).
 
@@ -110,7 +110,7 @@ lib/
 │   ├── errors/
 │   │   └── app_error.dart              # Custom error types
 │   ├── extensions/
-│   │   ├── juega_theme_context.dart   # BuildContext theme extensions
+│   │   ├── hakuy_theme_context.dart   # BuildContext theme extensions
 │   │   └── error_mapper.dart          # Error mapping utilities
 │   ├── router/
 │   │   └── app_router.dart            # GoRouter + auth guards
@@ -118,7 +118,7 @@ lib/
 │   │   ├── app_colors.dart            # Color palettes [COLOR-*]
 │   │   ├── app_theme.dart             # ThemeData builders
 │   │   ├── app_typography.dart        # Text styles
-│   │   ├── app_theme_extension.dart   # JuegaThemeExtension
+│   │   ├── app_theme_extension.dart   # HakuyThemeExtension
 │   │   └── theme_provider.dart        # Theme state + persistence [THEME-*]
 │   └── utils/
 │       ├── app_logger.dart            # Centralized logging
@@ -185,11 +185,11 @@ lib/
         ├── main_shell.dart                  # Shell route with bottom nav
         ├── premium_card.dart                # Glassmorphism container
         ├── action_button.dart               # Primary/secondary button
-        ├── juega_alert_dialog.dart          # Styled alert dialog
-        ├── juega_bottom_sheet.dart          # Styled bottom sheet
-        ├── juega_error_banner.dart          # Inline error banner
-        ├── juega_error_view.dart            # Full-page error view
-        └── juega_loading_overlay.dart       # Loading overlay widget
+        ├── hakuy_alert_dialog.dart          # Styled alert dialog
+        ├── hakuy_bottom_sheet.dart          # Styled bottom sheet
+        ├── hakuy_error_banner.dart          # Inline error banner
+        ├── hakuy_error_view.dart            # Full-page error view
+        └── hakuy_loading_overlay.dart       # Loading overlay widget
 ```
 
 ---

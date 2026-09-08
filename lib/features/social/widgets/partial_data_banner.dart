@@ -27,17 +27,17 @@ class PartialDataBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       decoration: BoxDecoration(
-        color: JuegaColors.warning.withValues(alpha: 0.08),
+        color: HakuyColors.warning.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded, color: JuegaColors.warning, size: 18),
+          const Icon(Icons.warning_amber_rounded, color: HakuyColors.warning, size: 18),
           const SizedBox(width: AppSpacing.sm + 4),
           Expanded(
             child: Text(
               message,
-              style: AppTypography.bodySmall(JuegaColors.warning),
+              style: AppTypography.bodySmall(HakuyColors.warning),
             ),
           ),
         ],

@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
-/// Juega! typography system using Space Grotesk + Inter
+/// Hakuy typography system using Space Grotesk + Inter
 class AppTypography {
   AppTypography._();
 
   static TextStyle _grotesk({
     required double size,
     FontWeight weight = FontWeight.w400,
-    Color color = JuegaColors.lightPrimary,
+    Color color = HakuyColors.lightPrimary,
     double? height,
     double letterSpacing = 0,
   }) =>
@@ -24,7 +24,7 @@ class AppTypography {
   static TextStyle _inter({
     required double size,
     FontWeight weight = FontWeight.w400,
-    Color color = JuegaColors.lightPrimary,
+    Color color = HakuyColors.lightPrimary,
     double? height,
     double letterSpacing = 0,
   }) =>

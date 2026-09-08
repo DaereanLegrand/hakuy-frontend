@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Juega! unified color palette
+/// Hakuy unified color palette
 // [COLOR-001]
-class JuegaColors {
-  JuegaColors._();
+class HakuyColors {
+  HakuyColors._();
 
   // [COLOR-002]
   // ── Light Theme (Clásico/Día) ──────────────────────────────
@@ -78,7 +78,7 @@ class JuegaColors {
   static const Color feedAccentEpic     = Color(0xFF7B1FA2);
 }
 
-class JuegaColorScheme {
+class HakuyColorScheme {
   final Color background;
   final Color surface;
   final Color primary;
@@ -88,7 +88,7 @@ class JuegaColorScheme {
   final Color error;
   final Color success;
 
-  const JuegaColorScheme({
+  const HakuyColorScheme({
     required this.background,
     required this.surface,
     required this.primary,
@@ -99,25 +99,25 @@ class JuegaColorScheme {
     required this.success,
   });
 
-  static const JuegaColorScheme light = JuegaColorScheme(
-    background: JuegaColors.lightBackground,
-    surface: JuegaColors.lightSurface,
-    primary: JuegaColors.lightPrimary,
-    accent: JuegaColors.lightAccent,
-    border: JuegaColors.lightBorder,
-    textMuted: JuegaColors.lightTextMuted,
-    error: JuegaColors.error,
-    success: JuegaColors.success,
+  static const HakuyColorScheme light = HakuyColorScheme(
+    background: HakuyColors.lightBackground,
+    surface: HakuyColors.lightSurface,
+    primary: HakuyColors.lightPrimary,
+    accent: HakuyColors.lightAccent,
+    border: HakuyColors.lightBorder,
+    textMuted: HakuyColors.lightTextMuted,
+    error: HakuyColors.error,
+    success: HakuyColors.success,
   );
 
-  static const JuegaColorScheme dark = JuegaColorScheme(
-    background: JuegaColors.darkBackground,
-    surface: JuegaColors.darkSurface,
-    primary: JuegaColors.darkPrimary,
-    accent: JuegaColors.darkAccent,
-    border: JuegaColors.darkBorder,
-    textMuted: JuegaColors.darkTextMuted,
-    error: JuegaColors.error,
-    success: JuegaColors.success,
+  static const HakuyColorScheme dark = HakuyColorScheme(
+    background: HakuyColors.darkBackground,
+    surface: HakuyColors.darkSurface,
+    primary: HakuyColors.darkPrimary,
+    accent: HakuyColors.darkAccent,
+    border: HakuyColors.darkBorder,
+    textMuted: HakuyColors.darkTextMuted,
+    error: HakuyColors.error,
+    success: HakuyColors.success,
   );
 }

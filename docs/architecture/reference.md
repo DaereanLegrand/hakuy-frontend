@@ -1,4 +1,4 @@
-# Juega! — Architecture Reference
+# Hakuy — Architecture Reference
 
 **Last Updated:** 2026-08-10 (full codebase audit)
 
@@ -62,7 +62,7 @@ Even if a ride is public, segments inside a privacy zone are invisible at the SQ
 
 | Layer | Strategy |
 |-------|----------|
-| **AppLogger** | Centralized logging to console + file (`juega_debug.log`). In release, DEBUG/INFO are compiled out — only WARN/ERROR/EMERGENCY are enqueued and flushed every 2s. `emergency()` flushes immediately; `flushSync()` force-drains. Crash recovery: `markCrash()` writes a `.marker` file (`juega_crash.marker`) at crash time; on next launch, `_checkCrashMarker()` recovers it into `juega_crash.log`. |
+| **AppLogger** | Centralized logging to console + file (`hakuy_debug.log`). In release, DEBUG/INFO are compiled out — only WARN/ERROR/EMERGENCY are enqueued and flushed every 2s. `emergency()` flushes immediately; `flushSync()` force-drains. Crash recovery: `markCrash()` writes a `.marker` file (`hakuy_crash.marker`) at crash time; on next launch, `_checkCrashMarker()` recovers it into `hakuy_crash.log`. |
 | **Global Error Handlers** | `FlutterError.onError` and `PlatformDispatcher.instance.onError` catch all unhandled errors, log to file, present visible error UI. |
 | **GPS** | Permission denial gracefully stops tracking. Stream errors caught in `onError` handler. |
 | **Barometer** | If unavailable, inner try-catch prevents crash; altitude stays 0, slope stays 0. Requires `NSMotionUsageDescription` in iOS `Info.plist`. |

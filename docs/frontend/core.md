@@ -1,4 +1,4 @@
-# Juega! — Core Layer
+# Hakuy — Core Layer
 
 > **Last Updated:** 2026-08-09 (full codebase audit)
 
@@ -40,11 +40,11 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 ## Theme System
 
 ### Colors (`lib/core/theme/app_colors.dart` [COLOR-*])
-`JuegaColors` [COLOR-001] defines three palettes as static `Color` constants plus trail, nation, prisma, and shared colors.
+`HakuyColors` [COLOR-001] defines three palettes as static `Color` constants plus trail, nation, prisma, and shared colors.
 
 **Light Theme (Clásico/Día):** [COLOR-002] Background `#F5F0E8`, Surface `#FDFBF7`, SurfaceAlt `#EDE8DD`, Primary `#1A1A1A`, Secondary `#3D3D3D`, Accent `#C9A84C`, AccentSoft `#E8D5A3`, Border `#D4CCBB`, Text Muted `#7A7469`
 
-**Dark Theme (Dracula/Noche):** [COLOR-003] Background `#000000`, Surface `#080808`, SurfaceAlt `#111111`, Primary `#FFFFFF`, Secondary `#999999`, Accent `#8B0000` (`darkAccentBright`), Border `#1A1A1A`, Text Muted `#666666`. Note: `accentGlow` (in `JuegaThemeExtension`) uses `#5C0000` (`darkAccent`) — a darker variant of accent used for glow effects only.
+**Dark Theme (Dracula/Noche):** [COLOR-003] Background `#000000`, Surface `#080808`, SurfaceAlt `#111111`, Primary `#FFFFFF`, Secondary `#999999`, Accent `#8B0000` (`darkAccentBright`), Border `#1A1A1A`, Text Muted `#666666`. Note: `accentGlow` (in `HakuyThemeExtension`) uses `#5C0000` (`darkAccent`) — a darker variant of accent used for glow effects only.
 
 **Beast Mode (Override):** [COLOR-004] Always dark, Background `#000000`, Surface `#0A0A0A`, Accent `#FF0000`, Glow `#66FF0000`, Edge `#CC0000`
 
@@ -64,9 +64,9 @@ Wraps `map`, `feed`, `leaderboard`, `profile`, `settings` with `MainShell` (bott
 - 15 style categories: `displayLarge/Medium`, `headlineLarge/Medium/Small`, `labelLarge/Medium/Small`, `bodyLarge/Medium/Small`, `hudLarge` (52px), `hudMedium` (28px), `hudUnit` (14px), `otpInputText` (30px)
 
 ### Theme Data (`lib/core/theme/app_theme.dart`)
-- `JuegaThemeMode` enum with four values: `auto`, `light`, `dark`, `beast` (defined at the top of `app_theme.dart`)
+- `HakuyThemeMode` enum with four values: `auto`, `light`, `dark`, `beast` (defined at the top of `app_theme.dart`)
 - `AppTheme.light`, `AppTheme.dark`, `AppTheme.beast` (fresh call to `_buildTheme()` with Beast parameters)
-- `JuegaThemeExtension` extends `ThemeExtension` for custom attributes (`trailColorLow/High`, `accentGlow`, `surfaceAlt`, `textMuted`, `isBeastMode`)
+- `HakuyThemeExtension` extends `ThemeExtension` for custom attributes (`trailColorLow/High`, `accentGlow`, `surfaceAlt`, `textMuted`, `isBeastMode`)
 
 ### Theme Provider (`lib/core/theme/theme_provider.dart` [THEME-*])
 - **State:** `ThemeState` [THEME-001] — `userPreference` (`auto`/`light`/`dark`/`beast`) + `beastModeActive`, with `copyWith()` and an `effectiveTheme` getter (applies the Beast Mode override and resolves `auto` by hour; see below)
@@ -121,16 +121,16 @@ The sealed base class `AppError` declares two getters implemented by every subty
 
 ### Theme Context Extension
 
-`JuegaThemeContext` on `BuildContext` provides:
+`HakuyThemeContext` on `BuildContext` provides:
 - `context.isDark` — replaces `Theme.of(context).brightness == Brightness.dark`
-- `context.isBeastMode` — checks if the custom `JuegaThemeExtension.isBeastMode` is true
-- `context.juegaColors` — returns `JuegaColorScheme` (light/dark), replaces `isDark ? JuegaColors.darkX : JuegaColors.lightX` ternaries
-- `context.juegaText` — shorthand for `Theme.of(context).textTheme`
+- `context.isBeastMode` — checks if the custom `HakuyThemeExtension.isBeastMode` is true
+- `context.hakuyColors` — returns `HakuyColorScheme` (light/dark), replaces `isDark ? HakuyColors.darkX : HakuyColors.lightX` ternaries
+- `context.hakuyText` — shorthand for `Theme.of(context).textTheme`
 
-`JuegaColorScheme` (in `app_colors.dart`) bundles all theme colors into a single object:
+`HakuyColorScheme` (in `app_colors.dart`) bundles all theme colors into a single object:
 ```dart
-JuegaColorScheme.light  // background, surface, primary, accent, border, textMuted, error, success
-JuegaColorScheme.dark   // same fields, dark values
+HakuyColorScheme.light  // background, surface, primary, accent, border, textMuted, error, success
+HakuyColorScheme.dark   // same fields, dark values
 ```
 
 ## Constants (`lib/core/constants/app_constants.dart` [CONST-*])
@@ -139,7 +139,7 @@ JuegaColorScheme.dark   // same fields, dark values
 
 | Constant | Value | Description |
 |----------|-------|-------------|
-| App identity (`appName`, `appTagline`, `appLocale`) | — | `Juega!` / see `appTagline` in l10n / `es_PE`, `en`, 16 more [CONST-001] |
+| App identity (`appName`, `appTagline`, `appLocale`) | — | `Hakuy` / see `appTagline` in l10n / `es_PE`, `en`, 16 more [CONST-001] |
 | `appVersion` | `'1.1.1+4'` | App version string; shown in the settings screen footer (`versionFooter` l10n string) [CONST-001] |
 | `gpsIntervalSeconds` | `2` | Conceptual GPS sampling [CONST-002] |
 | `minMovingSpeedKmh` | `5.0` | Threshold to consider user moving [CONST-002] |
@@ -192,12 +192,12 @@ stacktrace
 **In production:** only ERROR, WARN, and EMERGENCY persist to disk — INFO and DEBUG are zero-cost no-ops.
 
 ### Architecture
-- **File output:** `<Documents>/juega_debug.log` via `path_provider`
+- **File output:** `<Documents>/hakuy_debug.log` via `path_provider`
 - **Write strategy:** Entries written one-by-one to avoid OOM (no `join()`)
 - **Flush:** Periodic every 2s; `emergency()` flushes immediately
 - **Queue cap:** 200 entries max (oldest dropped)
 - **Instance cap:** 50 `AppLogger` instances max (`_maxInstances`); the factory evicts the oldest cached instance when the cap is reached (tags are reused via `putIfAbsent`)
-- **Crash persistence:** `markCrash()` writes a `.marker` file on crash; `init()` recovers it into `juega_crash.log`
+- **Crash persistence:** `markCrash()` writes a `.marker` file on crash; `init()` recovers it into `hakuy_crash.log`
 - **Thread safety:** `Lock` (`synchronized` package) guards flush
 - **Console output:** All levels via `debugPrint` — only in debug/profile mode
 
@@ -218,7 +218,7 @@ stacktrace
 
 ```dart
 // ✅ Import
-import 'package:juega/core/utils/app_logger.dart';
+import 'package:hakuy/core/utils/app_logger.dart';
 
 // ✅ Field declaration (top of class)
 final _log = AppLogger('ComponentName');

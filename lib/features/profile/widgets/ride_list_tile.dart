@@ -9,7 +9,7 @@ import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
 import '../../../shared/models/ride_item.dart';
 import '../../../shared/widgets/premium_card.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
 class RideListTile extends StatelessWidget {
   final RideItem ride;
@@ -62,7 +62,7 @@ class RideListTile extends StatelessWidget {
                 ),
                 child: Icon(
                   beast ? Icons.local_fire_department : Icons.directions_bike,
-                  color: beast ? JuegaColors.beastAccent : accent,
+                  color: beast ? HakuyColors.beastAccent : accent,
                   size: 22,
                 ),
               ),

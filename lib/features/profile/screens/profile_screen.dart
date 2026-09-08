@@ -5,7 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
@@ -21,9 +21,9 @@ import '../widgets/ride_list_tile.dart';
 import '../widgets/planned_route_list_tile.dart';
 import '../../../shared/widgets/main_shell.dart';
 import '../../../shared/widgets/premium_card.dart';
-import '../../../shared/widgets/juega_alert_dialog.dart';
+import '../../../shared/widgets/hakuy_alert_dialog.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 import '../../../shared/models/planned_route.dart';
 import '../../../core/theme/app_colors.dart';
 
@@ -92,7 +92,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final controller = TextEditingController(text: current);
     final newName = await showDialog<String>(
       context: context,
-      builder: (ctx) => JuegaAlertDialog(
+      builder: (ctx) => HakuyAlertDialog(
         title: l10n.editName,
         content: TextField(
           controller: controller, autofocus: true,
@@ -118,7 +118,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _confirmDeletePlannedRoute(String id, String name) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await JuegaAlertDialog.show(
+    final confirmed = await HakuyAlertDialog.show(
       context,
       title: l10n.deleteRoute,
       message: l10n.confirmDeleteRoute(name),
@@ -146,7 +146,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     List<PlannedRoute> plannedRoutes,
     User? user,
     AppLocalizations l10n,
-    JuegaColorScheme colors,
+    HakuyColorScheme colors,
   ) {
     final profile = data.profile;
     final stats = data.rideStats;
@@ -391,7 +391,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
     final bg     = colors.background;
 

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_durations.dart';
@@ -74,14 +74,14 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final trackingAsync = ref.watch(trackingProvider);
     final state = trackingAsync.whenOrNull(data: (s) => s);
-    final ext    = Theme.of(context).extension<JuegaThemeExtension>()!;
+    final ext    = Theme.of(context).extension<HakuyThemeExtension>()!;
     final isBeast = ext.isBeastMode;
 
-    final bg     = isBeast ? JuegaColors.beastBackground : colors.background;
-    final accent = isBeast ? JuegaColors.beastAccent : colors.accent;
+    final bg     = isBeast ? HakuyColors.beastBackground : colors.background;
+    final accent = isBeast ? HakuyColors.beastAccent : colors.accent;
     final muted  = colors.textMuted;
     final l10n   = AppLocalizations.of(context);
 
@@ -97,7 +97,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
                     colors: [
-                      JuegaColors.beastAccent.withValues(alpha: 0.1),
+                      HakuyColors.beastAccent.withValues(alpha: 0.1),
                       Colors.transparent,
                     ],
                     radius: 0.8,
@@ -135,11 +135,11 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                     Text(
                       (state?.currentSpeedKmh ?? 0).toStringAsFixed(1),
                       style: AppTypography.hudLarge(
-                        isBeast ? JuegaColors.beastAccent : accent,
+                        isBeast ? HakuyColors.beastAccent : accent,
                       ),
                     ).animate(key: ValueKey((state?.currentSpeedKmh ?? 0).toInt()))
                         .scale(begin: const Offset(0.9, 0.9), duration: AppDurations.buttonPress, curve: Curves.easeOutBack)
-                        .shimmer(duration: AppDurations.fast + 850.ms, color: (isBeast ? JuegaColors.beastAccent : accent).withValues(alpha: 0.2)),
+                        .shimmer(duration: AppDurations.fast + 850.ms, color: (isBeast ? HakuyColors.beastAccent : accent).withValues(alpha: 0.2)),
                     Text(l10n.speedUnit, style: AppTypography.hudUnit(muted)),
                   ],
                 ),
@@ -229,10 +229,10 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.warning_amber_rounded, color: JuegaColors.warning, size: 20),
+                                  const Icon(Icons.warning_amber_rounded, color: HakuyColors.warning, size: 20),
                                   const SizedBox(width: AppSpacing.sm + 4),
                                   Expanded(
-                                    child: Text(trackingAsync.error!.toAppError().message, style: AppTypography.bodySmall(JuegaColors.warning)),
+                                    child: Text(trackingAsync.error!.toAppError().message, style: AppTypography.bodySmall(HakuyColors.warning)),
                                   ),
                                 ],
                               ),
@@ -244,12 +244,12 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm + 4),
                                     decoration: BoxDecoration(
-                                      border: Border.all(color: JuegaColors.warning),
+                                      border: Border.all(color: HakuyColors.warning),
                                       borderRadius: BorderRadius.circular(AppRadius.md),
                                     ),
                                     child: Center(
                                       child: Text(l10n.retryLabel,
-                                        style: AppTypography.labelMedium(JuegaColors.warning)),
+                                        style: AppTypography.labelMedium(HakuyColors.warning)),
                                     ),
                                   ),
                                 ),
@@ -270,9 +270,9 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md + 4),
                       decoration: BoxDecoration(
-                        color: JuegaColors.error,
+                        color: HakuyColors.error,
                         borderRadius: BorderRadius.circular(AppRadius.xl),
-                        border: Border.all(color: JuegaColors.error, width: 2),
+                        border: Border.all(color: HakuyColors.error, width: 2),
                       ),
                       child: Center(
                         child: _isStopping
@@ -284,19 +284,19 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
                                     height: 18,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: JuegaColors.darkPrimary,
+                                      color: HakuyColors.darkPrimary,
                                     ),
                                   ),
                                   const SizedBox(width: AppSpacing.sm),
                                   Text(
                                     l10n.finishing,
-                                    style: AppTypography.labelLarge(JuegaColors.darkPrimary),
+                                    style: AppTypography.labelLarge(HakuyColors.darkPrimary),
                                   ),
                                 ],
                               )
                             : Text(
                                 l10n.finishRoute,
-                                style: AppTypography.labelLarge(JuegaColors.darkPrimary),
+                                style: AppTypography.labelLarge(HakuyColors.darkPrimary),
                               ),
                       ),
                     ),

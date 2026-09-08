@@ -6,7 +6,7 @@ import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 
 import '../../../core/constants/supabase_schema.dart';
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_theme_extension.dart';
@@ -73,9 +73,9 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final themeAsync = ref.watch(themeProvider);
-    final ext = Theme.of(context).extension<JuegaThemeExtension>()!;
+    final ext = Theme.of(context).extension<HakuyThemeExtension>()!;
 
     if (_loading) {
       return Center(

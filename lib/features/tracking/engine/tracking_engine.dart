@@ -11,13 +11,13 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:juega/core/constants/supabase_schema.dart';
-import 'package:juega/shared/services/tracking_secure_store.dart';
-import 'package:juega/shared/utils/elevation_accumulator.dart';
-import 'package:juega/shared/utils/image_processor.dart';
-import 'package:juega/shared/utils/input_sanitizer.dart';
-import 'package:juega/shared/utils/line_simplifier.dart';
-import 'package:juega/shared/utils/upload_validator.dart';
+import 'package:hakuy/core/constants/supabase_schema.dart';
+import 'package:hakuy/shared/services/tracking_secure_store.dart';
+import 'package:hakuy/shared/utils/elevation_accumulator.dart';
+import 'package:hakuy/shared/utils/image_processor.dart';
+import 'package:hakuy/shared/utils/input_sanitizer.dart';
+import 'package:hakuy/shared/utils/line_simplifier.dart';
+import 'package:hakuy/shared/utils/upload_validator.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/extensions/error_mapper.dart';

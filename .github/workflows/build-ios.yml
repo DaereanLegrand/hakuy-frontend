@@ -106,7 +106,7 @@ jobs:
               <string>Apple Distribution</string>
               <key>provisioningProfiles</key>
               <dict>
-                  <key>com.qallariy.juega</key>
+                  <key>com.qallariy.hakuy</key>
                   <string>$PROVISIONING_PROFILE_UUID</string>
               </dict>
           </dict>
@@ -120,12 +120,12 @@ jobs:
 
           echo "IPA contents:"
           ls -la build/ios/ipa/
-          mv build/ios/ipa/*.ipa build/ios/ipa/Juega.ipa
+          mv build/ios/ipa/*.ipa build/ios/ipa/Hakuy.ipa
 
       - name: Upload IPA
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: juega-ipa
-          path: build/ios/ipa/Juega.ipa
+          name: hakuy-ipa
+          path: build/ios/ipa/Hakuy.ipa
           retention-days: 7

@@ -1,17 +1,17 @@
 // [OPT-011] Full-screen error view
 import 'package:flutter/material.dart';
-import '../../core/extensions/juega_theme_context.dart';
+import '../../core/extensions/hakuy_theme_context.dart';
 import '../../core/design_tokens/app_spacing.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../generated/l10n/app_localizations.dart';
 
-class JuegaErrorView extends StatelessWidget {
+class HakuyErrorView extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
   final String? errorCode;
 
-  const JuegaErrorView({
+  const HakuyErrorView({
     super.key,
     required this.message,
     this.onRetry,
@@ -20,7 +20,7 @@ class JuegaErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -31,7 +31,7 @@ class JuegaErrorView extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Text(
             message,
-            style: AppTypography.bodySmall(JuegaColors.warning),
+            style: AppTypography.bodySmall(HakuyColors.warning),
             textAlign: TextAlign.center,
           ),
           if (errorCode != null) ...[

@@ -32,7 +32,7 @@ class LocationService: NSObject, CLLocationManagerDelegate {
     static let shared = LocationService()
 
     private let manager = CLLocationManager()
-    private let queue = DispatchQueue(label: "com.qallariy.juega.location")
+    private let queue = DispatchQueue(label: "com.qallariy.hakuy.location")
     private var positions: [[String: Any]] = []
     private let fileURL: URL
 

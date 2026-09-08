@@ -1,10 +1,10 @@
-# Juega! — Architecture Overview
+# Hakuy — Architecture Overview
 
 > **Last Updated:** 2026-08-09 (full codebase audit)
 
 ## System Overview
 
-Juega! follows a **client-server architecture** with a thick client (Flutter) and a managed backend (Supabase). The frontend is organized into **feature slices** on top of a **core layer**. The backend is **PostgreSQL/PostGIS** with Supabase-managed auth, storage, and realtime.
+Hakuy follows a **client-server architecture** with a thick client (Flutter) and a managed backend (Supabase). The frontend is organized into **feature slices** on top of a **core layer**. The backend is **PostgreSQL/PostGIS** with Supabase-managed auth, storage, and realtime.
 
 > **Note:** Realtime (WebSocket) is configured client-side but **no feature subscribes to channels yet**; Edge Functions (Deno) are enabled but none are deployed. Both are future work.
 

@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
-import '../../../shared/widgets/juega_alert_dialog.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
+import '../../../shared/widgets/hakuy_alert_dialog.dart';
 
 class DebugLogScreen extends StatefulWidget {
   const DebugLogScreen({super.key});
@@ -34,7 +34,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
     setState(() => _loading = true);
     try {
       final dir = await getApplicationDocumentsDirectory();
-      final file = File('${dir.path}/juega_debug.log');
+      final file = File('${dir.path}/hakuy_debug.log');
       if (await file.exists()) {
         _content = await file.readAsString();
       } else {
@@ -50,7 +50,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
     final l10n = AppLocalizations.of(context);
     try {
       final dir = await getApplicationDocumentsDirectory();
-      final file = File('${dir.path}/juega_debug.log');
+      final file = File('${dir.path}/hakuy_debug.log');
       if (await file.exists()) {
         final content = await file.readAsString();
         await Clipboard.setData(ClipboardData(text: content));
@@ -71,7 +71,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
 
   Future<void> _clearLog() async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await JuegaAlertDialog.show(
+    final confirmed = await HakuyAlertDialog.show(
       context,
       title: l10n.clearLog,
       message: l10n.confirmClearLog,
@@ -84,7 +84,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
 
     try {
       final dir = await getApplicationDocumentsDirectory();
-      final file = File('${dir.path}/juega_debug.log');
+      final file = File('${dir.path}/hakuy_debug.log');
       if (await file.exists()) {
         await file.delete();
       }
@@ -101,7 +101,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -115,7 +115,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
             onPressed: _content.isNotEmpty ? _exportLog : null,
           ),
           IconButton(
-            icon: Icon(Icons.delete_outline, color: JuegaColors.error),
+            icon: Icon(Icons.delete_outline, color: HakuyColors.error),
             tooltip: l10n.clear,
             onPressed: _content.isNotEmpty ? _clearLog : null,
           ),
@@ -138,7 +138,7 @@ class _DebugLogScreenState extends State<DebugLogScreen> {
       floatingActionButton: FloatingActionButton.small(
         backgroundColor: colors.accent,
         onPressed: _loadLog,
-        child: const Icon(Icons.refresh, color: JuegaColors.darkPrimary),
+        child: const Icon(Icons.refresh, color: HakuyColors.darkPrimary),
       ),
     );
   }

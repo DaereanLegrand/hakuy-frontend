@@ -63,14 +63,14 @@ class FeedItem with _$FeedItem {
       case 'prisma_earned':
         final rarity = payload['rarity'] as String? ?? 'common';
         switch (rarity) {
-          case 'rare': return JuegaColors.feedAccentRare;
-          case 'epic': return JuegaColors.feedAccentEpic;
-          case 'legendary': return JuegaColors.prismaLegendary;
-          default: return JuegaColors.feedAccentCommon;
+          case 'rare': return HakuyColors.feedAccentRare;
+          case 'epic': return HakuyColors.feedAccentEpic;
+          case 'legendary': return HakuyColors.prismaLegendary;
+          default: return HakuyColors.feedAccentCommon;
         }
       case 'ride_complete':
       default:
-        return JuegaColors.lightAccent;
+        return HakuyColors.lightAccent;
     }
   }
 }

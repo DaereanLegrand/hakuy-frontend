@@ -9,13 +9,13 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get appName => 'Juega!';
+  String get appName => 'Hakuy';
 
   @override
   String get appTagline => 'अपनी छाप जलाओ।';
 
   @override
-  String get serviceNotificationTitle => 'Juega';
+  String get serviceNotificationTitle => 'Hakuy';
 
   @override
   String get serviceNotificationContent => 'तुम्हारा रूट रिकॉर्ड हो रहा है...';
@@ -259,7 +259,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String versionFooter(String version) {
-    return 'Juega! $version 🦅';
+    return 'Hakuy $version 🦅';
   }
 
   @override
@@ -641,7 +641,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get privacyPolicyLoadError => 'गोपनीयता नीति लोड नहीं हो सकी।';
 
   @override
-  String get feedTitle => 'Juega!';
+  String get feedTitle => 'Hakuy';
 
   @override
   String get feedSubtitle => 'समुदाय की गतिविधि';
@@ -989,7 +989,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get mapHudTitle => 'Juega!';
+  String get mapHudTitle => 'Hakuy';
 
   @override
   String get rideTitleShort => 'छोटी राइड';

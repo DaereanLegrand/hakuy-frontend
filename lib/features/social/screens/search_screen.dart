@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_durations.dart';
@@ -61,7 +61,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final bg     = colors.background;
     final accent = colors.accent;
     final muted  = colors.textMuted;
@@ -157,7 +157,7 @@ class _SearchResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final text   = colors.primary;
     final accent = colors.accent;
 
@@ -196,7 +196,7 @@ class _SearchResultTile extends StatelessWidget {
 
   Widget _buildActionButton(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final accent = context.juegaColors.accent;
+    final accent = context.hakuyColors.accent;
 
     final status = user.friendshipStatus;
     if (status == null) {
@@ -236,14 +236,14 @@ class _SearchResultTile extends StatelessWidget {
         if (user.friendshipRequesterId == service.uid) {
           return _SmallButton(
             label: l10n.unblock,
-            color: JuegaColors.error,
+            color: HakuyColors.error,
             onTap: () async {
               await service.unblockUser(user.id);
               onAction(null);
             },
           );
         }
-        return _SmallButton(label: l10n.blockedStatus, color: JuegaColors.error, onTap: null);
+        return _SmallButton(label: l10n.blockedStatus, color: HakuyColors.error, onTap: null);
     }
   }
 }

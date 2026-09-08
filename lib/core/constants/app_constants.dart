@@ -1,10 +1,10 @@
-/// Global constants for Juega!
+/// Global constants for Hakuy
 /// [CONST-000] Constants file — all app-wide immutable configuration values.
 class AppConstants {
   AppConstants._();
 
   // [CONST-001] App identity
-  static const String appName = 'Juega!';
+  static const String appName = 'Hakuy';
   static const String appVersion = '1.1.1+4';
   // Tagline is now in l10n (app_localizations) — see appTagline in arb
   static const String appLocale = 'es_PE';

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/extensions/juega_theme_context.dart';
+import '../../core/extensions/hakuy_theme_context.dart';
 import '../../core/design_tokens/app_spacing.dart';
 import '../../core/design_tokens/app_radius.dart';
 import '../../core/design_tokens/app_durations.dart';
 import '../../core/design_tokens/app_icons.dart';
 
-class JuegaActionButton extends StatelessWidget {
+class HakuyActionButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
   final bool isPrimary;
@@ -16,7 +16,7 @@ class JuegaActionButton extends StatelessWidget {
   final IconData? icon;
   final Color? color;
 
-  const JuegaActionButton({
+  const HakuyActionButton({
     super.key,
     required this.label,
     this.onTap,
@@ -28,7 +28,7 @@ class JuegaActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final accent = color ?? colors.accent;
     final textStyle = AppTypography.labelLarge(
       isPrimary ? colors.background : accent,
@@ -45,7 +45,7 @@ class JuegaActionButton extends StatelessWidget {
             vertical: AppSpacing.buttonPadding,
           ),
           decoration: BoxDecoration(
-            color: isPrimary ? accent : JuegaColors.transparent,
+            color: isPrimary ? accent : HakuyColors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.button),
             border: isPrimary ? null : Border.all(color: accent, width: 1.5),
             boxShadow: isPrimary
@@ -69,7 +69,7 @@ class JuegaActionButton extends StatelessWidget {
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      isPrimary ? JuegaColors.lightBackground : accent,
+                      isPrimary ? HakuyColors.lightBackground : accent,
                     ),
                   ),
                 )
@@ -87,7 +87,7 @@ class JuegaActionButton extends StatelessWidget {
     ).animate(onPlay: (controller) => controller.repeat(reverse: true))
      .shimmer(
        duration: AppDurations.shimmer,
-       color: JuegaColors.lightBackground.withValues(alpha: 0.1),
+       color: HakuyColors.lightBackground.withValues(alpha: 0.1),
        delay: AppDurations.shimmerDelay,
      );
   }

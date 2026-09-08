@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
@@ -309,7 +309,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
@@ -394,7 +394,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                     l10n.otpAttemptsRemaining('$_remainingAttempts'),
                     style: AppTypography.bodySmall(
                       _remainingAttempts <= 1
-                          ? JuegaColors.error
+                          ? HakuyColors.error
                           : colors.textMuted,
                     ),
                     textAlign: TextAlign.center,
@@ -405,7 +405,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.otpTooManyAttempts(_formatCooldown(_cooldownRemainingSec)),
-                    style: AppTypography.bodySmall(JuegaColors.warning),
+                    style: AppTypography.bodySmall(HakuyColors.warning),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -414,7 +414,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                   const SizedBox(height: AppSpacing.sm + 4),
                   Text(
                     _error!,
-                    style: AppTypography.bodySmall(JuegaColors.error),
+                    style: AppTypography.bodySmall(HakuyColors.error),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -442,7 +442,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: Text(
                       l10n.otpResendLimit(_cooldownLabel),
-                      style: AppTypography.bodySmall(JuegaColors.warning),
+                      style: AppTypography.bodySmall(HakuyColors.warning),
                       textAlign: TextAlign.center,
                     ),
                   ),

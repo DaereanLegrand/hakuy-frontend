@@ -1,4 +1,4 @@
-# Juega! v1.0.2
+# Hakuy v1.0.2
 
 Gamified fitness tracker for cyclists & runners worldwide.
 

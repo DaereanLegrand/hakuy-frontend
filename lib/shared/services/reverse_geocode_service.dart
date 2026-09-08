@@ -80,7 +80,7 @@ class ReverseGeocodeService {
     try {
       final response = await http.get(
         Uri.parse(url),
-        headers: {'User-Agent': 'Juega/1.0'},
+        headers: {'User-Agent': 'Hakuy/1.0'},
       );
       if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
         return response.bodyBytes;

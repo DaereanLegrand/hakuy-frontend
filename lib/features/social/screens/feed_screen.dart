@@ -2,9 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
@@ -67,7 +67,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with TickerProviderStat
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final bg     = colors.background;
     final muted  = colors.textMuted;
     final accent = colors.accent;
@@ -228,7 +228,7 @@ class _FeedContent extends ConsumerWidget {
                             : const SizedBox.shrink();
                       }
                       final item = items[i];
-                      final colors = context.juegaColors;
+                      final colors = context.hakuyColors;
                       return _FeedCard(
                         item: item,
                         colors: colors,
@@ -252,7 +252,7 @@ class _FeedContent extends ConsumerWidget {
 
 class _FeedCard extends ConsumerWidget {
   final FeedItem item;
-  final JuegaColorScheme colors;
+  final HakuyColorScheme colors;
   final Color accent;
   final VoidCallback? onTapRide;
 
@@ -357,7 +357,7 @@ class _FeedCard extends ConsumerWidget {
                     _IconButton(icon: Icons.chat_bubble_outline, label: '0', muted: muted),
                     const Spacer(),
                     if (item.type == 'prisma_earned')
-                      JuegaActionButton(
+                      HakuyActionButton(
                         label: l10n.viewPrisma,
                         onTap: () {},
                         color: cardAccent,

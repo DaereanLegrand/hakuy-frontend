@@ -71,7 +71,7 @@ class PlannedRouteListTile extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: onDelete,
-                child: Icon(Icons.delete_outline, size: 18, color: JuegaColors.error),
+                child: Icon(Icons.delete_outline, size: 18, color: HakuyColors.error),
               ),
               const SizedBox(width: AppSpacing.sm),
               Icon(Icons.chevron_right, size: AppIconSizes.md, color: muted),

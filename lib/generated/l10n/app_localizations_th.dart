@@ -9,13 +9,13 @@ class AppLocalizationsTh extends AppLocalizations {
   AppLocalizationsTh([String locale = 'th']) : super(locale);
 
   @override
-  String get appName => 'Juega!';
+  String get appName => 'Hakuy';
 
   @override
   String get appTagline => 'เผาเส้นทางของคุณ';
 
   @override
-  String get serviceNotificationTitle => 'Juega';
+  String get serviceNotificationTitle => 'Hakuy';
 
   @override
   String get serviceNotificationContent => 'กำลังบันทึกเส้นทางของคุณ...';
@@ -258,7 +258,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String versionFooter(String version) {
-    return 'Juega! $version 🦅';
+    return 'Hakuy $version 🦅';
   }
 
   @override
@@ -641,7 +641,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get privacyPolicyLoadError => 'ไม่สามารถโหลดนโยบายความเป็นส่วนตัวได้';
 
   @override
-  String get feedTitle => 'Juega!';
+  String get feedTitle => 'Hakuy';
 
   @override
   String get feedSubtitle => 'กิจกรรมของชุมชน';
@@ -989,7 +989,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get mapHudTitle => 'Juega!';
+  String get mapHudTitle => 'Hakuy';
 
   @override
   String get rideTitleShort => 'สั้น';

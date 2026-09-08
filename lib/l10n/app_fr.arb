@@ -1,7 +1,7 @@
 {
   "@@locale": "fr",
-  "@@context": "Juega! — Français",
-  "appName": "Juega!",
+  "@@context": "Hakuy — Français",
+  "appName": "Hakuy",
   "@appName": {
     "description": "Application name"
   },
@@ -9,7 +9,7 @@
   "@appTagline": {
     "description": "App tagline shown on splash screen"
   },
-  "serviceNotificationTitle": "Juega",
+  "serviceNotificationTitle": "Hakuy",
   "@serviceNotificationTitle": {
     "description": "Foreground service notification title"
   },
@@ -332,7 +332,7 @@
   "@view": {
     "description": "View action label"
   },
-    "versionFooter": "Juega! {version} 🦅",
+    "versionFooter": "Hakuy {version} 🦅",
     "@versionFooter": {
       "description": "Version and location footer",
       "placeholders": {
@@ -861,7 +861,7 @@
   "@privacyPolicyLoadError": {
     "description": "Error when privacy policy fails to load"
   },
-  "feedTitle": "Juega!",
+  "feedTitle": "Hakuy",
   "@feedTitle": {
     "description": "Feed screen header title"
   },
@@ -1343,7 +1343,7 @@
       }
     }
   },
-  "mapHudTitle": "Juega!",
+  "mapHudTitle": "Hakuy",
   "@mapHudTitle": {
     "description": "Map screen HUD header"
   },

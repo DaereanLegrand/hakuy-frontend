@@ -6,7 +6,7 @@ import '../../../shared/models/planned_route.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../../shared/utils/input_sanitizer.dart';
 import '../../auth/providers/auth_provider.dart';
-import 'package:juega/core/constants/supabase_schema.dart';
+import 'package:hakuy/core/constants/supabase_schema.dart';
 
 final _log = AppLogger('PlannedRoutes');
 

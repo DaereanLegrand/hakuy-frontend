@@ -1,4 +1,4 @@
-# Juega! — Feature Layers
+# Hakuy — Feature Layers
 
 > **Last Updated:** 2026-08-09 (full codebase audit — 2026-07/08 security fixes applied)
 
@@ -61,7 +61,7 @@
 - **ProfileScreen** — SliverAppBar with expanding header, Hero-tagged avatar (tap to pick via `file_picker`), editable display name, stats row (km/mes, shards, carreras), "Rutas creadas" section with planned route list or empty state prompt, "+" button to create new route, prisma gallery (placeholder), recent activity (placeholder)
 - **PlannedRouteEditorScreen** (`screens/planned_route_editor_screen.dart`) — Full-screen map-based route editor. Uses `flutter_map` with self-hosted Protomaps vector tiles wrapped in `RetryVectorTileProvider` (3 retries, 5min cooldown), custom markers, polylines, and PremiumCard top/bottom control bars. Supports both create and edit modes (via optional `routeId` query parameter). Navigated from ProfileScreen "+" button or tapping a planned route.
   - **Waypoints:** Tap map to add points — first tap creates Start (green "S"), subsequent taps insert numbered waypoints before an existing End marker (red "E") so the end marker is never duplicated. Undo last point and set end point via bottom controls bar.
-  - **Save dialog:** Custom full-width `Dialog` (92% screen width, clamped 340–520px) replacing the previous `JuegaAlertDialog`. Shows route distance (`PlannedRoute.calculateTotalDistanceKm`), estimated time based on selected speed, and a horizontal `PageView` speed picker (1–80 km/h, default 15). The speed selector uses an opacity ladder (selected bold 1.0, adjacent 0.8, further 0.6, rest 0.3) with font size cascade (24→19→17→15) and a red glow `Shadow` effect on the selected item.
+  - **Save dialog:** Custom full-width `Dialog` (92% screen width, clamped 340–520px) replacing the previous `HakuyAlertDialog`. Shows route distance (`PlannedRoute.calculateTotalDistanceKm`), estimated time based on selected speed, and a horizontal `PageView` speed picker (1–80 km/h, default 15). The speed selector uses an opacity ladder (selected bold 1.0, adjacent 0.8, further 0.6, rest 0.3) with font size cascade (24→19→17→15) and a red glow `Shadow` effect on the selected item.
   - **Create mode:** map centers on the user's cached/GPS position via a one-shot `Geolocator.getCurrentPosition()` call (`_initUserPosition()`, planned_route_editor_screen.dart:104) + cached position (`_loadCachedPosition()`). There is NO live position stream — the map does not follow the user.
   - **Edit mode:** map centers on the route's first waypoint (`_loadExisting()`), ignoring GPS/cached position movements. A floating `my_location` button in the bottom-left corner allows recentering on the user's GPS position at any time (visible in both modes when `_userPosition` is available).
 
@@ -108,7 +108,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **TrackingScreen** (`screens/tracking_screen.dart` [TRACK-023]) — Full-screen HUD: altitude + elapsed top bar, speedometer with `flutter_animate` shimmer, cockpit card (distance, slope, intensity meter), error banner with retry, stop button ("FINALIZAR RUTA"). Auto-start guard prevents restart on back-nav.
   - `_stop()` [TRACK-025] — stops tracking, navigates to `/ride-summary` (if lastRide exists) or pops to map
   - `_retrySave()` [TRACK-026] — retries stopTracking after a previous error
-- **RideSummaryScreen** (`screens/ride_summary_screen.dart` [TRACK-027]) — Post-ride summary with name/description fields, photo picker, stats grid, error banner, three actions (Publicar, Guardar para mí, Descartar). **Auto-save flow** (S-CQ-004): `_initAutoSave` awaits `profileProvider.future` so the ride is never dropped while the profile is loading; `_publish`/`_savePrivate` share the same try/catch parity (S-CQ-014). **Dedicated auto-save-error screen:** if `_initAutoSave` fails, `build()` renders a full-screen error scaffold ("¡Carrera completada!" + error icon + `JuegaErrorBanner`) with Publish / Save-for-me / Discard retry actions (ride_summary_screen.dart:310-344) — the ride is never silently dropped. **Auto-title generator:** `_generateSimpleTitle()` combines `_distancePrefix` (<5 km / ≤20 km / >20 km — `rideTitleShort/Medium/Long`) with `_timePhrase` hour buckets (midnight <1h, early-morning <6h, morning <12h, noon <14h, afternoon <17h, evening <19h, night — ride_summary_screen.dart:163-179).
+- **RideSummaryScreen** (`screens/ride_summary_screen.dart` [TRACK-027]) — Post-ride summary with name/description fields, photo picker, stats grid, error banner, three actions (Publicar, Guardar para mí, Descartar). **Auto-save flow** (S-CQ-004): `_initAutoSave` awaits `profileProvider.future` so the ride is never dropped while the profile is loading; `_publish`/`_savePrivate` share the same try/catch parity (S-CQ-014). **Dedicated auto-save-error screen:** if `_initAutoSave` fails, `build()` renders a full-screen error scaffold ("¡Carrera completada!" + error icon + `HakuyErrorBanner`) with Publish / Save-for-me / Discard retry actions (ride_summary_screen.dart:310-344) — the ride is never silently dropped. **Auto-title generator:** `_generateSimpleTitle()` combines `_distancePrefix` (<5 km / ≤20 km / >20 km — `rideTitleShort/Medium/Long`) with `_timePhrase` hour buckets (midnight <1h, early-morning <6h, morning <12h, noon <14h, afternoon <17h, evening <19h, night — ride_summary_screen.dart:163-179).
 
 ### Providers
 - `trackingProvider` [TRACK-022] — `AsyncNotifierProvider<TrackingNotifier, TrackingState>`
@@ -149,7 +149,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
 - **MapScreen** [MAPS-001], `_MapScreenState` [MAPS-002]. On mount, a post-frame callback refreshes prisma cooldowns, **invalidates `profileProvider`** (map_screen.dart:74-76), and runs `_checkRecovery()`.
 - **Radar circles (around the user):** outer **50m** `CircleLayer` = prisma collection range (`prismaCollectRadiusMeters`, map_screen.dart:662-675); inner **30m** `CircleLayer` = pit-stop proximity range (:676-689). Both use `useRadiusInMeter: true`.
 - **Follow mode:** `_followUser` recentering only fires when `Geolocator.distanceBetween(_lastMovedToPosition, current) >= 5.0m` (map_screen.dart:557-574) — avoids registering post-frame callbacks on every rebuild.
-- **Beast Mode edge glow:** while Beast Mode is active, a 4px `Border.all(JuegaColors.beastEdge)` overlay fills the screen with a repeating reverse `boxShadow` pulse (map_screen.dart:770-785, `IgnorePointer` so it never blocks map interaction).
+- **Beast Mode edge glow:** while Beast Mode is active, a 4px `Border.all(HakuyColors.beastEdge)` overlay fills the screen with a repeating reverse `boxShadow` pulse (map_screen.dart:770-785, `IgnorePointer` so it never blocks map interaction).
 - **Recovery dialog (`_checkRecovery` [MAPS-022]):** the Discard action also clears `TrackingPointStore` (in addition to `TrackingSecureStore`) so no stale persisted points survive (map_screen.dart:143).
 - **Basemap:** Self-hosted vector tiles via `VectorTileLayer` (`vector_map_tiles`) using `RetryVectorTileProvider` wrapping `NetworkVectorTileProvider` pointed at `https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt`. The retry provider adds 3 retries at 1s intervals per tile, then a 5min cooldown before attempting the tile again. Uses `ProtomapsThemes.darkV4()` / `lightV4()` for styling. Theme keyed to `ref.watch(themeProvider)` via `ValueKey` so tiles re-render on dark/light toggle. Max zoom 15 (data limit) with `maximumZoom: 19` for on-device scaling.
 - **Core methods:**
@@ -167,7 +167,7 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
   - `_showPitStopSheet(pitStop)` [MAPS-012] — pit-stop details in bottom sheet
   - `_buildPublicTrailPolylines()` [MAPS-013] — groups trail segments by ride_id
   - `_checkRecovery()` [MAPS-022] — on mount, offers to continue/discard crashed session
-- **Key inline widgets:** `_ShardCounter` [MAPS-014] — the diamond icon turns `JuegaColors.prismaLegendary` while the bounce animation runs (map_screen.dart:893). `_MapControlPill` [MAPS-015] — theme toggle + layers button; the layers button is **currently a no-op** (`onPressed: () {}`, map_screen.dart:937-941). `_FloatingMapButton` [MAPS-016], `_StartStopButton` [MAPS-017], `_UserDot` [MAPS-018], `_PitStopMarker` [MAPS-019], `_PrismaMarker` [MAPS-020] — per-rarity pulse duration: bronce **3s** / plata **2s** / oro **1s** (map_screen.dart:1139-1146). `_TrailLayer` [MAPS-021]
+- **Key inline widgets:** `_ShardCounter` [MAPS-014] — the diamond icon turns `HakuyColors.prismaLegendary` while the bounce animation runs (map_screen.dart:893). `_MapControlPill` [MAPS-015] — theme toggle + layers button; the layers button is **currently a no-op** (`onPressed: () {}`, map_screen.dart:937-941). `_FloatingMapButton` [MAPS-016], `_StartStopButton` [MAPS-017], `_UserDot` [MAPS-018], `_PitStopMarker` [MAPS-019], `_PrismaMarker` [MAPS-020] — per-rarity pulse duration: bronce **3s** / plata **2s** / oro **1s** (map_screen.dart:1139-1146). `_TrailLayer` [MAPS-021]
 
 ### Trail Painter (`painters/trail_painter.dart`)
 `ThanosaTrailPainter` extends `CustomPainter`:
@@ -199,7 +199,7 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
   - The embedded `RideRoutePreview` mini-map renders for EVERY card type (from `payload['ride_id']`), including `prisma_earned` cards where the ride_id is typically empty (feed_screen.dart:337-340)
   - On init (`initState` post-frame callback) `FeedScreen` invalidates `friendsGroupsProvider` so the tab badges refresh (feed_screen.dart:45-47)
   - **Badges:** The Amigos tab shows a red badge counting pending received friend requests + group invites. The `MainShell` nav bar also shows a badge on the Feed icon when the user is on a different tab and has pending requests/invites.
-  - The `accentColor` getter maps `ride_complete` → `JuegaColors.lightAccent`, `prisma_earned` → rarity-based colors (`feedAccentCommon`, `feedAccentRare`, `feedAccentEpic`, `prismaLegendary`).
+  - The `accentColor` getter maps `ride_complete` → `HakuyColors.lightAccent`, `prisma_earned` → rarity-based colors (`feedAccentCommon`, `feedAccentRare`, `feedAccentEpic`, `prismaLegendary`).
 
 ### Social Models (`lib/shared/models/` [SOC-001])
 - `FriendshipStatus` enum: `pending`, `accepted`, `blocked`
@@ -292,7 +292,7 @@ Data-access layer abstracting Supabase queries for friendships, groups, and user
 - **Privacy Section:** Route public default (cycles `always_private`/`ask_every_time`/`public`, persists to DB), **time obfuscation (fully wired)** — cycles 15/30/60 min and persists `time_obfuscation_minutes` via `updateProfile`. At **display time** `TimeObfuscation` is applied using the **ride/post author's** `timeObfuscationMinutes` setting: `ride_detail_sheet.dart` (non-owner view only) obfuscates the ride start time (ride_detail_sheet.dart:204-216) and `feed_screen.dart` obfuscates each item's `createdAt` (feed_screen.dart:266-276) — both with a deterministic per-ride/item seed (FNV-1a `stabilitySeed`). The author's profile is loaded via `friendProfileProvider`; when it cannot be loaded (or the user is viewing their own ride), the app falls back to `AppConstants.defaultTimeObfuscationMinutes` (30) / exact timestamps respectively (S-APP-002). Privacy zones (`PrivacyZonesScreen`)
 - **Account Section:** Team assignment (placeholder), Sign Out → `/login`
 - **Legal Section:** "Términos de uso" → pushes `EulaScreen`, "Política de privacidad" → pushes `PrivacyPolicyScreen`
-- **Depuración Section:** Link to `DebugLogScreen` — reads `juega_debug.log`, supports copy-to-clipboard and clearing
+- **Depuración Section:** Link to `DebugLogScreen` — reads `hakuy_debug.log`, supports copy-to-clipboard and clearing
 - **Version Footer:** localized in `versionFooter` l10n key
 
 ### Legal Text Screen (`legal_text_screen.dart`)

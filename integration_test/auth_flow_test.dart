@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:juega/core/router/app_router.dart';
-import 'package:juega/core/theme/theme_provider.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/core/router/app_router.dart';
+import 'package:hakuy/core/theme/theme_provider.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'test_helpers.dart';
@@ -48,7 +48,7 @@ void main() {
     // Initialize Supabase for the app to use
     try {
       await Supabase.initialize(
-        url: 'http://127.0.0.1:54321',
+        url: 'http://127.0.0.1:53886',
         publishableKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdEDwNnnxkLXYs5N6C8E50',
         authOptions: const FlutterAuthClientOptions(
           authFlowType: AuthFlowType.pkce,
@@ -166,7 +166,7 @@ void main() {
 
       // Verify login screen Spanish strings
       expect(find.text('Bienvenido de vuelta.'), findsOneWidget);
-      expect(find.text('Juega!'), findsOneWidget);
+      expect(find.text('Hakuy'), findsOneWidget);
       expect(find.text('Iniciar sesión'), findsOneWidget);
       expect(find.text('O'), findsOneWidget);
       expect(find.text('Continuar con Google'), findsOneWidget);

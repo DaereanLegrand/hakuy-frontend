@@ -1,13 +1,13 @@
-# Juega! — Project Navigation Instructions
+# Hakuy — Project Navigation Instructions
 
 > **For:** New developers, LLMs, and anyone analyzing this codebase.  
 > **Last Updated:** 2026-08-10
 
 ---
 
-## 1. What is Juega?
+## 1. What is Hakuy?
 
-Juega! is a gamified fitness tracking app for cyclists and runners worldwide. Users record GPS rides, discover and collect **prismas** (collectible tokens on the map), compete on monthly leaderboards, and share activity in a social feed.
+Hakuy is a gamified fitness tracking app for cyclists and runners worldwide. Users record GPS rides, discover and collect **prismas** (collectible tokens on the map), compete on monthly leaderboards, and share activity in a social feed.
 
 - **Platform:** Flutter (Dart) cross-platform mobile app
 - **Backend:** Supabase (PostgreSQL 17 + PostGIS)
@@ -19,7 +19,7 @@ Juega! is a gamified fitness tracking app for cyclists and runners worldwide. Us
 ## 2. Repository Layout
 
 ```
-$(pwd) = /Users/daerean/Codes/apps/Juega
+$(pwd) = /Users/daerean/Codes/apps/Hakuy
 
 lib/                               # Flutter application source
 ├── main.dart                       # Entry point
@@ -37,14 +37,14 @@ lib/                               # Flutter application source
 │   │   ├── app_elevation.dart
 │   │   └── app_icons.dart
 │   ├── extensions/
-│   │   ├── juega_theme_context.dart # BuildContext extension (juegaColors, isDark)
+│   │   ├── hakuy_theme_context.dart # BuildContext extension (hakuyColors, isDark)
 │   │   └── error_mapper.dart          # Maps exceptions to AppError
 │   ├── router/
 │   │   └── app_router.dart          # GoRouter routes + auth guards
 │   ├── theme/
-│   │   ├── app_colors.dart          # Color palettes [COLOR-*] + JuegaColorScheme
+│   │   ├── app_colors.dart          # Color palettes [COLOR-*] + HakuyColorScheme
 │   │   ├── app_theme.dart           # ThemeData builders
-│   │   ├── app_theme_extension.dart # JuegaThemeExtension (custom theme attrs)
+│   │   ├── app_theme_extension.dart # HakuyThemeExtension (custom theme attrs)
 │   │   ├── app_typography.dart      # Text styles
 │   │   └── theme_provider.dart      # Theme state + persistence [THEME-*]
 │   ├── utils/
@@ -179,12 +179,12 @@ lib/                               # Flutter application source
     └── widgets/
         ├── main_shell.dart                # ShellRoute wrapper with bottom nav
         ├── premium_card.dart              # Glassmorphism container
-        ├── action_button.dart             # JuegaActionButton
-        ├── juega_alert_dialog.dart        # Reusable themed dialog [OPT-011]
-        ├── juega_bottom_sheet.dart        # Reusable themed bottom sheet [OPT-011]
-        ├── juega_error_banner.dart        # Reusable error banner [OPT-011]
-        ├── juega_error_view.dart          # Full-screen error view [OPT-011]
-        └── juega_loading_overlay.dart     # Loading overlay [OPT-011]
+        ├── action_button.dart             # HakuyActionButton
+        ├── hakuy_alert_dialog.dart        # Reusable themed dialog [OPT-011]
+        ├── hakuy_bottom_sheet.dart        # Reusable themed bottom sheet [OPT-011]
+        ├── hakuy_error_banner.dart        # Reusable error banner [OPT-011]
+        ├── hakuy_error_view.dart          # Full-screen error view [OPT-011]
+        └── hakuy_loading_overlay.dart     # Loading overlay [OPT-011]
 
 supabase/                            # Backend (Docker Compose)
 ├── .env                              # Secrets, URLs, SMTP, ports
@@ -257,7 +257,7 @@ test/                                # Unit tests
 ├── core/
 │   └── design_tokens/ (spacing, radius, durations, icons, elevation)
 │   └── errors/ (app_error, error_mapper)
-│   └── extensions/ (juega_theme_context)
+│   └── extensions/ (hakuy_theme_context)
 │   └── theme/ (theme_provider)
 │   └── utils/ (auth_check)
 ├── map/
@@ -292,7 +292,7 @@ docs/                                # Documentation
 └── to-fix/ (README, TODO, IMPLEMENTATION_PLAN)  # Security & quality audit tracker (complete)
 ```
 
-> **AI tooling:** `.opencode/agents/*.md` — generic agent library (184 files, not Juega-specific); `.agents/skills/` — 2 project skills (`supabase`, `supabase-postgres-best-practices`); `skills-lock.json` (root) — pinned skill sources + hashes.
+> **AI tooling:** `.opencode/agents/*.md` — generic agent library (184 files, not Hakuy-specific); `.agents/skills/` — 2 project skills (`supabase`, `supabase-postgres-best-practices`); `skills-lock.json` (root) — pinned skill sources + hashes.
 >
 > **TODO.md** (root) — all 3 items completed: password recovery, English l10n, and prettified email templates (`supabase/volumes/auth/templates/confirmation.html` + `recovery.html`).
 
@@ -465,12 +465,12 @@ make test-all           # Run all test suites
 flutter analyze         # Static analysis
 ```
 
-> **Prereqs:** `build` and `dev` source `supabase/.env.local` and fail without it (Makefile:46,133). `build PROD=true` additionally requires `android/key.properties` and the keystore password from `pass show juega/android/keystore-password` (Makefile:67-95). Makefile vars: `NO_PUB` (default `true`, skips `flutter pub get`), `PROD` (default `false`, AAB + signed release), `TARGET` (device/build variant), `SKIP_STRIP` (default `false`, keep unstripped native libs if strip fails).
+> **Prereqs:** `build` and `dev` source `supabase/.env.local` and fail without it (Makefile:46,133). `build PROD=true` additionally requires `android/key.properties` and the keystore password from `pass show hakuy/android/keystore-password` (Makefile:67-95). Makefile vars: `NO_PUB` (default `true`, skips `flutter pub get`), `PROD` (default `false`, AAB + signed release), `TARGET` (device/build variant), `SKIP_STRIP` (default `false`, keep unstripped native libs if strip fails).
 
 DB access:
 ```bash
 # Through Supavisor (session mode, port 5432 — password from supabase/.env POSTGRES_PASSWORD)
-psql "postgresql://postgres.juega:<password>@127.0.0.1:5432/postgres"
+psql "postgresql://postgres.hakuy:<password>@127.0.0.1:53882/postgres"
 
 # Direct (inside container)
 cd supabase && docker compose exec db psql -U postgres
@@ -634,7 +634,7 @@ _log.error('Failed: $e');  // Loses stack trace, harder to parse
 
 ### Implementation Details
 
-- **File output:** `<Documents>/juega_debug.log` — only ERROR, WARN, EMERGENCY persist to disk in production
+- **File output:** `<Documents>/hakuy_debug.log` — only ERROR, WARN, EMERGENCY persist to disk in production
 - **Console output:** All levels via `debugPrint` — only in debug/profile mode
 - **Flush:** Periodic every 2 seconds; `emergency()` flushes immediately
 - **Queue:** 200 entries max, oldest dropped first

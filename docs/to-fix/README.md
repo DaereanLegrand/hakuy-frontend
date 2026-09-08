@@ -1,4 +1,4 @@
-# To-Fix: Juega Security & Quality Audit
+# To-Fix: Hakuy Security & Quality Audit
 
 **Generated**: 2026-07-21
 **Scope**: Full adversarial code review — Flutter (Dart), Supabase (SQL/RPCs/RLS), iOS native
@@ -1052,7 +1052,7 @@ for (final uid in _selectedIds) {
 
 ### OPT-005 App Logger
 - **Test**: `test/opt-005-applogger.sh`
-- **Verifies**: Logger's dual-write strategy (enqueue + flush vs sync write); log file name constants exist (`juega_debug.log`, `juega_crash.log`); crash marker (`juega_crash.marker`) created on error; flush timer/queue management; no raw `e.toString()` in log output.
+- **Verifies**: Logger's dual-write strategy (enqueue + flush vs sync write); log file name constants exist (`hakuy_debug.log`, `hakuy_crash.log`); crash marker (`hakuy_crash.marker`) created on error; flush timer/queue management; no raw `e.toString()` in log output.
 - **Status**: ✅ DONE — `lib/core/utils/app_logger.dart`; S-CQ-011 (commit `391ac82`) added `flushSync()` + `markCrash()` before `exit(0)`.
 
 ### OPT-006 Design Tokens

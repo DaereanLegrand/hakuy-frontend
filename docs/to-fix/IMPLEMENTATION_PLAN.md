@@ -1,4 +1,4 @@
-# Juega Security & Quality Audit — Implementation Plan
+# Hakuy Security & Quality Audit — Implementation Plan
 
 **Generated:** 2026-08-02
 **Branch:** `fixes`

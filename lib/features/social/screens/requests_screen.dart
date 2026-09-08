@@ -1,9 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
@@ -44,7 +44,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
     final l10n = AppLocalizations.of(context);
     final friendsAsync = ref.watch(friendsGroupsProvider);
     final state = friendsAsync.asData?.value ?? const FriendsGroupsState();
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final bg     = colors.background;
     final accent = colors.accent;
     final muted  = colors.textMuted;
@@ -219,12 +219,12 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                   child: Container(
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
-                      color: JuegaColors.error.withValues(alpha: 0.1),
+                      color: HakuyColors.error.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                     ),
                     child: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.error))
-                        : const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: HakuyColors.error))
+                        : const Icon(Icons.close, color: HakuyColors.error, size: AppIconSizes.md),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -237,12 +237,12 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                   child: Container(
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
-                      color: JuegaColors.success.withValues(alpha: 0.1),
+                      color: HakuyColors.success.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                     ),
                     child: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.success))
-                        : const Icon(Icons.check, color: JuegaColors.success, size: AppIconSizes.md),
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: HakuyColors.success))
+                        : const Icon(Icons.check, color: HakuyColors.success, size: AppIconSizes.md),
                   ),
                 ),
               ],
@@ -310,12 +310,12 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                   child: Container(
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
-                      color: JuegaColors.error.withValues(alpha: 0.1),
+                      color: HakuyColors.error.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                     ),
                     child: ref.read(friendsGroupsProvider.notifier).isProcessing(r.friendshipId)
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.error))
-                        : const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: HakuyColors.error))
+                        : const Icon(Icons.close, color: HakuyColors.error, size: AppIconSizes.md),
                   ),
                 ),
               ],
@@ -376,12 +376,12 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                   child: Container(
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
-                      color: JuegaColors.error.withValues(alpha: 0.1),
+                      color: HakuyColors.error.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                     ),
                     child: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.error))
-                        : const Icon(Icons.close, color: JuegaColors.error, size: AppIconSizes.md),
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: HakuyColors.error))
+                        : const Icon(Icons.close, color: HakuyColors.error, size: AppIconSizes.md),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -394,12 +394,12 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> with TickerProv
                   child: Container(
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
-                      color: JuegaColors.success.withValues(alpha: 0.1),
+                      color: HakuyColors.success.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppRadius.sm + 2),
                     ),
                     child: ref.read(friendsGroupsProvider.notifier).isProcessing(inv.membershipId)
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: JuegaColors.success))
-                        : const Icon(Icons.check, color: JuegaColors.success, size: AppIconSizes.md),
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: HakuyColors.success))
+                        : const Icon(Icons.check, color: HakuyColors.success, size: AppIconSizes.md),
                   ),
                 ),
               ],

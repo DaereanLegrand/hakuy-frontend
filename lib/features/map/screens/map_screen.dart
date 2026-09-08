@@ -12,7 +12,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 import '../../../shared/models/pit_stop.dart';
 import '../../../shared/models/prisma_item.dart';
 import '../../../shared/models/prisma_cooldown.dart';
@@ -21,7 +21,7 @@ import '../../../shared/services/tracking_secure_store.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/shared_prefs_keys.dart';
 import '../../../core/router/app_router.dart';
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_durations.dart';
@@ -40,8 +40,8 @@ import '../providers/seed_provider.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/services/retry_vector_tile_provider.dart';
 import '../../../shared/widgets/premium_card.dart';
-import '../../../shared/widgets/juega_alert_dialog.dart';
-import '../../../shared/widgets/juega_bottom_sheet.dart';
+import '../../../shared/widgets/hakuy_alert_dialog.dart';
+import '../../../shared/widgets/hakuy_bottom_sheet.dart';
 
 final _log = AppLogger('MapScreen');
 
@@ -104,7 +104,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   void _showSeedErrorDialog() {
     final l10n = AppLocalizations.of(context);
-    JuegaAlertDialog.show(
+    HakuyAlertDialog.show(
       context,
       title: l10n.seedErrorTitle,
       message: l10n.seedErrorMessage,
@@ -126,14 +126,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: context.juegaColors.surface,
+        backgroundColor: context.hakuyColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         title: Text(wasPaused ? l10n.recoveryPaused : l10n.recoveryInProgress,
-          style: AppTypography.headlineSmall(context.juegaColors.primary)),
+          style: AppTypography.headlineSmall(context.hakuyColors.primary)),
         content: Text(wasPaused
             ? l10n.recoveryPausedMsg
             : l10n.recoveryInProgressMsg,
-          style: AppTypography.bodyMedium(context.juegaColors.textMuted)),
+          style: AppTypography.bodyMedium(context.hakuyColors.textMuted)),
         actions: [
           TextButton(
             onPressed: () async {
@@ -143,7 +143,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               await TrackingPointStore.clearPoints();
             },
             child: Text(l10n.discard,
-              style: AppTypography.labelMedium(JuegaColors.error)),
+              style: AppTypography.labelMedium(HakuyColors.error)),
           ),
           TextButton(
             onPressed: () {
@@ -151,7 +151,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               if (mounted) context.push(Routes.tracking);
             },
             child: Text(l10n.continueAction,
-              style: AppTypography.labelMedium(context.juegaColors.accent)),
+              style: AppTypography.labelMedium(context.hakuyColors.accent)),
           ),
         ],
       ),
@@ -235,7 +235,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   void _showLocationDeniedDialog() {
     final l10n = AppLocalizations.of(context);
-    JuegaAlertDialog.show(
+    HakuyAlertDialog.show(
       context,
       title: l10n.locationRequiredTitle,
       message: l10n.locationRequiredMsg,
@@ -247,7 +247,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   void _showBackgroundUpgradeDialog() {
     final l10n = AppLocalizations.of(context);
-    JuegaAlertDialog.show(
+    HakuyAlertDialog.show(
       context,
       title: l10n.backgroundLocationTitle,
       message: l10n.backgroundLocationMsg,
@@ -384,13 +384,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   // [MAPS-010] _showPrismaSheet — shows a bottom sheet with prisma details, distance, and cooldown status.
   void _showPrismaSheet(PrismaItem prisma, {PrismaCooldown? cooldown, required double distanceM}) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final text   = colors.primary;
     final muted  = colors.textMuted;
     final isLocked = cooldown != null && !cooldown.isExpired;
     final l10n = AppLocalizations.of(context);
 
-    JuegaBottomSheet.show(
+    HakuyBottomSheet.show(
       context,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -462,13 +462,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   // [MAPS-012] _showPitStopSheet — shows pit-stop details in a bottom sheet.
   void _showPitStopSheet(PitStop pit) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final text   = colors.primary;
     final muted  = colors.textMuted;
     final accent = colors.accent;
     final l10n = AppLocalizations.of(context);
 
-    JuegaBottomSheet.show(
+    HakuyBottomSheet.show(
       context,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -539,10 +539,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final trackingState = ref.watch(trackingProvider);
     final mapDataState  = ref.watch(mapDataProvider);
     final themeData     = Theme.of(context);
-    final ext           = themeData.extension<JuegaThemeExtension>()!;
+    final ext           = themeData.extension<HakuyThemeExtension>()!;
     final isDark        = themeData.brightness == Brightness.dark;
     final isBeast       = ext.isBeastMode;
-    final colors        = context.juegaColors;
+    final colors        = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
 
     // Real user coordinates only — null when no GPS permission or no fix.
@@ -716,7 +716,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       width: 32,
                       height: 32,
                       child: _UserDot(
-                        color: isBeast ? JuegaColors.beastAccent : colors.accent,
+                        color: isBeast ? HakuyColors.beastAccent : colors.accent,
                         isBeast: isBeast,
                       ),
                     ),
@@ -739,12 +739,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         Text(
                           l10n.mapHudTitle,
                           style: AppTypography.headlineLarge(
-                            isBeast ? JuegaColors.beastAccent : colors.accent,
+                            isBeast ? HakuyColors.beastAccent : colors.accent,
                           ),
                         ),
                         if (isBeast) ...[
                           const SizedBox(width: AppSpacing.sm),
-                          Text(l10n.beastBadge, style: TextStyle(color: JuegaColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
+                          Text(l10n.beastBadge, style: TextStyle(color: HakuyColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
                         ],
                       ],
                     ),
@@ -774,13 +774,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 child: Container(
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: JuegaColors.beastEdge.withValues(alpha: 0.3),
+                      color: HakuyColors.beastEdge.withValues(alpha: 0.3),
                       width: 4,
                     ),
                   ),
                 ).animate(onPlay: (c) => c.repeat(reverse: true))
-                 .boxShadow(begin: BoxShadow(color: JuegaColors.beastAccent.withValues(alpha: 0.05), blurRadius: 10), 
-                            end: BoxShadow(color: JuegaColors.beastAccent.withValues(alpha: 0.2), blurRadius: 30)),
+                 .boxShadow(begin: BoxShadow(color: HakuyColors.beastAccent.withValues(alpha: 0.05), blurRadius: 10), 
+                            end: BoxShadow(color: HakuyColors.beastAccent.withValues(alpha: 0.2), blurRadius: 30)),
               ),
             ),
 
@@ -818,7 +818,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   List<PublicTrailSegment>? _cachedPublicTrailSegments;
   List<Polyline>? _cachedPublicTrailPolylines;
 
-  List<Polyline> _buildPublicTrailPolylines(List<PublicTrailSegment> segments, JuegaThemeExtension ext) {
+  List<Polyline> _buildPublicTrailPolylines(List<PublicTrailSegment> segments, HakuyThemeExtension ext) {
     if (identical(segments, _cachedPublicTrailSegments) && _cachedPublicTrailPolylines != null) {
       return _cachedPublicTrailPolylines!;
     }
@@ -850,7 +850,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 // [MAPS-014] _ShardCounter — premium card showing prisma_shards with spring-bounce animation on increase.
 class _ShardCounter extends StatefulWidget {
   final int count;
-  final JuegaColorScheme colors;
+  final HakuyColorScheme colors;
   const _ShardCounter({required this.count, required this.colors});
 
   @override
@@ -890,7 +890,7 @@ class _ShardCounterState extends State<_ShardCounter> with SingleTickerProviderS
   @override
   Widget build(BuildContext context) {
     final isBouncing = _controller.isAnimating;
-    final iconColor = isBouncing ? JuegaColors.prismaLegendary : widget.colors.accent;
+    final iconColor = isBouncing ? HakuyColors.prismaLegendary : widget.colors.accent;
     final textColor = widget.colors.primary;
 
     return AnimatedBuilder(
@@ -915,7 +915,7 @@ class _ShardCounterState extends State<_ShardCounter> with SingleTickerProviderS
 class _MapControlPill extends StatelessWidget {
   final bool isDark;
   final bool isBeast;
-  final JuegaColorScheme colors;
+  final HakuyColorScheme colors;
   final VoidCallback onToggleTheme;
 
   const _MapControlPill({required this.isDark, required this.isBeast, required this.colors, required this.onToggleTheme});
@@ -953,7 +953,7 @@ class _FloatingMapButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     return GestureDetector(
       onTap: onTap,
       child: PremiumCard(
@@ -976,7 +976,7 @@ class _StartStopButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isActive = status == TrackingStatus.active;
-    final color = isBeast ? JuegaColors.beastAccent : (isActive ? JuegaColors.error : JuegaColors.lightAccent);
+    final color = isBeast ? HakuyColors.beastAccent : (isActive ? HakuyColors.error : HakuyColors.lightAccent);
 
     return GestureDetector(
       onTap: onTap,
@@ -992,7 +992,7 @@ class _StartStopButton extends StatelessWidget {
         ),
         child: Icon(
           isActive ? Icons.stop_rounded : Icons.play_arrow_rounded,
-          color: JuegaColors.darkPrimary,
+          color: HakuyColors.darkPrimary,
           size: 40,
         ),
       ).animate(onPlay: (c) => c.repeat(reverse: true))
@@ -1013,7 +1013,7 @@ class _UserDot extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        border: Border.all(color: JuegaColors.darkPrimary, width: 3),
+        border: Border.all(color: HakuyColors.darkPrimary, width: 3),
         boxShadow: [
           BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 10, spreadRadius: 2),
         ],
@@ -1033,7 +1033,7 @@ class _PitStopMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isRanked = type == 'ranked';
-    final color = isRanked ? JuegaColors.prismaLegendary : JuegaColors.lightAccent;
+    final color = isRanked ? HakuyColors.prismaLegendary : HakuyColors.lightAccent;
     return GestureDetector(
       onTap: onTap,
       child: Column(
@@ -1044,14 +1044,14 @@ class _PitStopMarker extends StatelessWidget {
             decoration: BoxDecoration(
               color: color,
               shape: BoxShape.circle,
-              border: Border.all(color: JuegaColors.darkPrimary, width: 2),
+              border: Border.all(color: HakuyColors.darkPrimary, width: 2),
               boxShadow: [
                 BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 8),
               ],
             ),
             child: Icon(
               isRanked ? Icons.emoji_events : Icons.local_cafe,
-              color: JuegaColors.darkPrimary,
+              color: HakuyColors.darkPrimary,
               size: AppIconSizes.sm + 2,
             ),
           ),
@@ -1129,10 +1129,10 @@ class _PrismaMarkerState extends State<_PrismaMarker> with SingleTickerProviderS
 
   Color get _baseColor {
     switch (widget.rarity) {
-      case 'bronce': return JuegaColors.prismaBronce;
-      case 'plata':  return JuegaColors.prismaPlata;
-      case 'oro':    return JuegaColors.prismaOro;
-      default:       return JuegaColors.prismaBronce;
+      case 'bronce': return HakuyColors.prismaBronce;
+      case 'plata':  return HakuyColors.prismaPlata;
+      case 'oro':    return HakuyColors.prismaOro;
+      default:       return HakuyColors.prismaBronce;
     }
   }
 

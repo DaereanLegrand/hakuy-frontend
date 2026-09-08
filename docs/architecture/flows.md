@@ -1,4 +1,4 @@
-# Juega! — Data Flows
+# Hakuy — Data Flows
 
 **Last Updated:** 2026-08-09 (full codebase audit — 2026-07/08 security fixes applied)
 
@@ -32,7 +32,7 @@ Register:
   1. LoginScreen (signup mode) → AuthNotifier.sendOtp(email)
      → calls Supabase.auth.signInWithOtp(email: email, shouldCreateUser: true)
      → creates auth user if new (triggers handle_new_user → INSERT profiles)
-     → sends 6-digit OTP via Purelymail SMTP (juegaverif@qallariy.lat)
+     → sends 6-digit OTP via Purelymail SMTP (hakuyverif@qallariy.lat)
      → NO session created yet (user is NOT authenticated)
      → client-side 120s resend cooldown starts (AnimationController)
   2. Push OtpVerificationScreen via `Navigator.push(MaterialPageRoute(...))`
@@ -71,7 +71,7 @@ Rate-limit state (client-side, SharedPreferences, keys hashed with SHA-256 of th
 ```
 LoginScreen "¿Olvidaste tu contraseña?" → /forgot-password
   → ForgotPasswordScreen: email form → AuthNotifier.resetPasswordForEmail(email)
-    → Supabase sends recovery email via Purelymail SMTP (juegaverif@qallariy.lat)
+    → Supabase sends recovery email via Purelymail SMTP (hakuyverif@qallariy.lat)
     → Success: check icon + "Link enviado" snackbar
     → Error: inline error text
 User clicks recovery link in email → /reset-password (type=recovery, GoTrue auto-handles)
@@ -201,7 +201,7 @@ Every GPS position update:
                   → For each cell (cx, cy) and index i in 0..1:
                       combinedSeed = fnv1a32(seed) hashed with cx, cy, i
                       PRNG seeded → deterministic position in cell, rarity, shard, shape, UUID
-                      UUID = uuid_v5(namespace, "juega:$seed:$cx:$cy:$i") — same on all clients (seed is the actual hex seed value)
+                      UUID = uuid_v5(namespace, "hakuy:$seed:$cx:$cy:$i") — same on all clients (seed is the actual hex seed value)
                       (FNV-1a 32-bit replaces String.hashCode — stable across SDKs, S-CQ-013)
                   → Filters prismas >1000m from user
                   → Returns List<PrismaItem>

@@ -207,7 +207,7 @@ Future<void> main() async {
   } catch (_) {}
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: JuegaColors.transparent,
+    statusBarColor: HakuyColors.transparent,
     statusBarIconBrightness: Brightness.dark,
   ));
 
@@ -260,7 +260,7 @@ Future<void> main() async {
       autoStartOnBoot: false,
       isForegroundMode: true,
       foregroundServiceNotificationId: 888,
-      initialNotificationTitle: 'Juega',
+      initialNotificationTitle: 'Hakuy',
       initialNotificationContent: _notificationStringForLocale(Platform.localeName),
       foregroundServiceTypes: [AndroidForegroundType.location],
     ),
@@ -273,13 +273,13 @@ Future<void> main() async {
 
   runApp(
     const ProviderScope(
-      child: JuegaApp(),
+      child: HakuyApp(),
     ),
   );
 }
 
-class JuegaApp extends ConsumerWidget {
-  const JuegaApp({super.key});
+class HakuyApp extends ConsumerWidget {
+  const HakuyApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -287,7 +287,7 @@ class JuegaApp extends ConsumerWidget {
     final themeData = ref.watch(activeThemeDataProvider);
 
     return MaterialApp.router(
-      title: 'Juega!',
+      title: 'Hakuy',
       debugShowCheckedModeBanner: false,
       theme: themeData,
       routerConfig: router,

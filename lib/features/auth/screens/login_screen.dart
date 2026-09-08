@@ -3,7 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
@@ -79,7 +79,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
@@ -147,7 +147,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     if (_error != null)
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.sm),
-                        child: Text(_error!, style: AppTypography.bodySmall(JuegaColors.error)),
+                        child: Text(_error!, style: AppTypography.bodySmall(HakuyColors.error)),
                       ),
                     const SizedBox(height: AppSpacing.lg),
                     SizedBox(

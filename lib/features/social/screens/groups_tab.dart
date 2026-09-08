@@ -1,9 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
@@ -27,7 +27,7 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final friendsAsync = ref.watch(friendsGroupsProvider);
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final accent = colors.accent;
     final muted  = colors.textMuted;
 
@@ -69,7 +69,7 @@ class _GroupsTabState extends ConsumerState<GroupsTab> {
                               color: accent,
                               borderRadius: BorderRadius.circular(AppRadius.card),
                             ),
-                            child: Text(l10n.createTeam, style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
+                            child: Text(l10n.createTeam, style: AppTypography.labelLarge(HakuyColors.darkPrimary)),
                           ),
                         ),
                       ],
@@ -158,7 +158,7 @@ class _GroupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final text  = colors.primary;
     final muted = colors.textMuted;
     final accent = colors.accent;

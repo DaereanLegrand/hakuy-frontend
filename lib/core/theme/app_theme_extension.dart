@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 @immutable
-class JuegaThemeExtension extends ThemeExtension<JuegaThemeExtension> {
+class HakuyThemeExtension extends ThemeExtension<HakuyThemeExtension> {
   final Color trailColorLow;
   final Color trailColorHigh;
   final Color accentGlow;
@@ -10,7 +10,7 @@ class JuegaThemeExtension extends ThemeExtension<JuegaThemeExtension> {
   final Color textMuted;
   final bool isBeastMode;
 
-  const JuegaThemeExtension({
+  const HakuyThemeExtension({
     required this.trailColorLow,
     required this.trailColorHigh,
     required this.accentGlow,
@@ -19,35 +19,35 @@ class JuegaThemeExtension extends ThemeExtension<JuegaThemeExtension> {
     required this.isBeastMode,
   });
 
-  static const light = JuegaThemeExtension(
-    trailColorLow: JuegaColors.trailLightLow,
-    trailColorHigh: JuegaColors.trailLightHigh,
-    accentGlow: JuegaColors.lightAccentSoft,
-    surfaceAlt: JuegaColors.lightSurfaceAlt,
-    textMuted: JuegaColors.lightTextMuted,
+  static const light = HakuyThemeExtension(
+    trailColorLow: HakuyColors.trailLightLow,
+    trailColorHigh: HakuyColors.trailLightHigh,
+    accentGlow: HakuyColors.lightAccentSoft,
+    surfaceAlt: HakuyColors.lightSurfaceAlt,
+    textMuted: HakuyColors.lightTextMuted,
     isBeastMode: false,
   );
 
-  static const dark = JuegaThemeExtension(
-    trailColorLow: JuegaColors.trailDarkLow,
-    trailColorHigh: JuegaColors.trailDarkHigh,
-    accentGlow: JuegaColors.darkAccent,
-    surfaceAlt: JuegaColors.darkSurfaceAlt,
-    textMuted: JuegaColors.darkTextMuted,
+  static const dark = HakuyThemeExtension(
+    trailColorLow: HakuyColors.trailDarkLow,
+    trailColorHigh: HakuyColors.trailDarkHigh,
+    accentGlow: HakuyColors.darkAccent,
+    surfaceAlt: HakuyColors.darkSurfaceAlt,
+    textMuted: HakuyColors.darkTextMuted,
     isBeastMode: false,
   );
 
-  static const beast = JuegaThemeExtension(
-    trailColorLow: JuegaColors.trailDarkHigh,
-    trailColorHigh: JuegaColors.trailBeast,
-    accentGlow: JuegaColors.beastAccentGlow,
-    surfaceAlt: JuegaColors.beastSurface,
-    textMuted: JuegaColors.darkTextMuted,
+  static const beast = HakuyThemeExtension(
+    trailColorLow: HakuyColors.trailDarkHigh,
+    trailColorHigh: HakuyColors.trailBeast,
+    accentGlow: HakuyColors.beastAccentGlow,
+    surfaceAlt: HakuyColors.beastSurface,
+    textMuted: HakuyColors.darkTextMuted,
     isBeastMode: true,
   );
 
   @override
-  JuegaThemeExtension copyWith({
+  HakuyThemeExtension copyWith({
     Color? trailColorLow,
     Color? trailColorHigh,
     Color? accentGlow,
@@ -55,7 +55,7 @@ class JuegaThemeExtension extends ThemeExtension<JuegaThemeExtension> {
     Color? textMuted,
     bool? isBeastMode,
   }) =>
-      JuegaThemeExtension(
+      HakuyThemeExtension(
         trailColorLow: trailColorLow ?? this.trailColorLow,
         trailColorHigh: trailColorHigh ?? this.trailColorHigh,
         accentGlow: accentGlow ?? this.accentGlow,
@@ -65,9 +65,9 @@ class JuegaThemeExtension extends ThemeExtension<JuegaThemeExtension> {
       );
 
   @override
-  JuegaThemeExtension lerp(JuegaThemeExtension? other, double t) {
+  HakuyThemeExtension lerp(HakuyThemeExtension? other, double t) {
     if (other == null) return this;
-    return JuegaThemeExtension(
+    return HakuyThemeExtension(
       trailColorLow: Color.lerp(trailColorLow, other.trailColorLow, t)!,
       trailColorHigh: Color.lerp(trailColorHigh, other.trailColorHigh, t)!,
       accentGlow: Color.lerp(accentGlow, other.accentGlow, t)!,

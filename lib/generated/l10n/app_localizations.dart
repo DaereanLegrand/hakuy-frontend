@@ -133,7 +133,7 @@ abstract class AppLocalizations {
   /// Application name
   ///
   /// In es, this message translates to:
-  /// **'Juega!'**
+  /// **'Hakuy'**
   String get appName;
 
   /// App tagline shown on splash screen
@@ -145,7 +145,7 @@ abstract class AppLocalizations {
   /// Foreground service notification title
   ///
   /// In es, this message translates to:
-  /// **'Juega'**
+  /// **'Hakuy'**
   String get serviceNotificationTitle;
 
   /// Foreground service notification content while tracking
@@ -607,7 +607,7 @@ abstract class AppLocalizations {
   /// Version and location footer
   ///
   /// In es, this message translates to:
-  /// **'Juega! {version} 🦅'**
+  /// **'Hakuy {version} 🦅'**
   String versionFooter(String version);
 
   /// Default display name fallback
@@ -1321,7 +1321,7 @@ abstract class AppLocalizations {
   /// Feed screen header title
   ///
   /// In es, this message translates to:
-  /// **'Juega!'**
+  /// **'Hakuy'**
   String get feedTitle;
 
   /// Feed screen subtitle
@@ -1969,7 +1969,7 @@ abstract class AppLocalizations {
   /// Map screen HUD header
   ///
   /// In es, this message translates to:
-  /// **'Juega!'**
+  /// **'Hakuy'**
   String get mapHudTitle;
 
   /// Auto-generated ride title prefix — short ride (<5km)

@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:juega/generated/l10n/app_localizations.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
-import '../../../core/extensions/juega_theme_context.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_durations.dart';
@@ -117,7 +117,7 @@ class _InviteScreenState extends State<InviteScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
     final bg     = colors.background;
     final accent = colors.accent;
     final muted  = colors.textMuted;
@@ -171,8 +171,8 @@ class _InviteScreenState extends State<InviteScreen> {
                     ),
                     child: Center(
                       child: _loading
-                          ? const SizedBox(width: AppSpacing.lg, height: AppSpacing.lg, child: CircularProgressIndicator(color: JuegaColors.darkPrimary, strokeWidth: 2))
-                          : Text(l10n.inviteButton('${_selectedIds.length}'), style: AppTypography.labelLarge(JuegaColors.darkPrimary)),
+                          ? const SizedBox(width: AppSpacing.lg, height: AppSpacing.lg, child: CircularProgressIndicator(color: HakuyColors.darkPrimary, strokeWidth: 2))
+                          : Text(l10n.inviteButton('${_selectedIds.length}'), style: AppTypography.labelLarge(HakuyColors.darkPrimary)),
                     ),
                   ),
                 ),
@@ -232,7 +232,7 @@ class _InviteScreenState extends State<InviteScreen> {
                               color: selected ? accent : Colors.transparent,
                               border: Border.all(color: selected ? accent : muted, width: 2),
                             ),
-                            child: selected ? const Icon(Icons.check, color: JuegaColors.darkPrimary, size: 14) : null,
+                            child: selected ? const Icon(Icons.check, color: HakuyColors.darkPrimary, size: 14) : null,
                           ),
                         ],
                       ),

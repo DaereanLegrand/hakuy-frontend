@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../../core/extensions/juega_theme_context.dart';
+import '../../core/extensions/hakuy_theme_context.dart';
 import '../../core/design_tokens/app_radius.dart';
 import '../../core/design_tokens/app_spacing.dart';
 
@@ -28,7 +28,7 @@ class PremiumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.juegaColors;
+    final colors = context.hakuyColors;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),

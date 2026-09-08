@@ -83,7 +83,7 @@ class PrismaGenerator {
 
           final id = _uuid.v5(
             _idNamespace,
-            'juega:$seed:$cx:$cy:$i',
+            'hakuy:$seed:$cx:$cy:$i',
           );
 
           results.add(PrismaItem(

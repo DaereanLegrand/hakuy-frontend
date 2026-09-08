@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Juega</string>
+	<string>Hakuy</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>juega</string>
+	<string>hakuy</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -67,18 +67,18 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Juega necesita acceder a tu ubicación para mostrar tu posición en el mapa y registrar tus rutas.</string>
+	<string>Hakuy necesita acceder a tu ubicación para mostrar tu posición en el mapa y registrar tus rutas.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Juega necesita acceder a tu ubicación en segundo plano para registrar tus rutas mientras entrenas.</string>
+	<string>Hakuy necesita acceder a tu ubicación en segundo plano para registrar tus rutas mientras entrenas.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
 	</array>
 	<key>NSMotionUsageDescription</key>
-	<string>Juega usa el barómetro para medir la altitud durante tus rutas.</string>
+	<string>Hakuy usa el barómetro para medir la altitud durante tus rutas.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Juega necesita acceder a tu galería para agregar fotos a tus rutas y actualizar tu avatar.</string>
+	<string>Hakuy necesita acceder a tu galería para agregar fotos a tus rutas y actualizar tu avatar.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Juega necesita acceso a la cámara para tomar fotos para tus rutas y avatar.</string>
+	<string>Hakuy necesita acceso a la cámara para tomar fotos para tus rutas y avatar.</string>
 </dict>
 </plist>
