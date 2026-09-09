@@ -12,6 +12,7 @@ import '../../features/auth/screens/forgot_password_screen.dart';
 import '../../features/auth/screens/reset_password_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
 import '../../features/map/screens/map_screen.dart';
+import '../../features/alleycat/screens/alleycat_home_screen.dart';
 import '../../features/tracking/screens/tracking_screen.dart';
 import '../../features/tracking/screens/ride_summary_screen.dart';
 import '../../features/social/screens/feed_screen.dart';
@@ -34,6 +35,7 @@ abstract class Routes {
   static const leaderboard  = '/leaderboard';
   static const settings     = '/settings';
   static const plannedRouteEditor    = '/planned-route-editor';
+  static const alleycat              = '/alleycat';
   static const forgotPassword        = '/forgot-password';
   static const resetPassword         = '/reset-password';
 }
@@ -119,6 +121,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => PlannedRouteEditorScreen(
           routeId: state.uri.queryParameters['routeId'],
         ),
+      ),
+      GoRoute(
+        path: Routes.alleycat,
+        builder: (_, __) => const AlleyCatHomeScreen(),
       ),
       // ── Bottom Nav Shell ──────────────────────────────────
       ShellRoute(

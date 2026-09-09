@@ -20,6 +20,11 @@ abstract class SupabaseSchema {
   static const String groups = 'groups';
   static const String groupMembers = 'group_members';
   static const String monthlyLeaderboard = 'monthly_leaderboard';
+  // [ALLC-001] AlleyCat events (GPS scavenger-hunt time trials)
+  static const String alleycatEvents = 'alleycat_events';
+  static const String alleycatCheckpoints = 'alleycat_checkpoints';
+  static const String alleycatRuns = 'alleycat_runs';
+  static const String alleycatVisits = 'alleycat_visits';
 
   // ── Views ───────────────────────────────────────────────────────────────────
 
@@ -46,6 +51,12 @@ abstract class SupabaseSchema {
   static const String promoteNextAdmin = 'promote_next_admin';
   // [S-SOC-007] Rate-limited user search RPC (server-side fixed-window limit)
   static const String searchUsers = 'search_users';
+  // [ALLC-002] AlleyCat server-authoritative RPCs
+  static const String alleycatStart = 'alleycat_start';
+  static const String alleycatCheckIn = 'alleycat_check_in';
+  static const String alleycatFinish = 'alleycat_finish';
+  static const String alleycatDnf = 'alleycat_dnf';
+  static const String alleycatLinkRide = 'alleycat_link_ride';
 
   // ── Columns (profiles) ──────────────────────────────────────────────────────
 
@@ -61,6 +72,8 @@ abstract class SupabaseSchema {
   static const String colTimeObfuscationMinutes = 'time_obfuscation_minutes';
   static const String colIsPublicByDefault = 'is_public_by_default';
   static const String colOnboardingComplete = 'onboarding_complete';
+  // [ALLC-001] Operator-managed admin flag (never self-assignable).
+  static const String colIsAdmin = 'is_admin';
   static const String colCreatedAt = 'created_at';
   static const String colUpdatedAt = 'updated_at';
 
@@ -165,4 +178,31 @@ abstract class SupabaseSchema {
 
   static const String bucketAvatars = 'avatars';
   static const String bucketRidePhotos = 'ride_photos';
+
+  // ── Columns (alleycat_events) ──────────────────────────────────────────────
+
+  static const String colStartsAt = 'starts_at';
+  static const String colEndsAt = 'ends_at';
+
+  // ── Columns (alleycat_checkpoints) ─────────────────────────────────────────
+
+  static const String colEventId = 'event_id';
+  static const String colSortOrder = 'sort_order';
+  static const String colIsStart = 'is_start';
+
+  // ── Columns (alleycat_runs) ────────────────────────────────────────────────
+
+  static const String colRunId = 'run_id';
+  static const String colFinishedAt = 'finished_at';
+  static const String colTotalSeconds = 'total_seconds';
+
+  // ── Columns (alleycat_visits) ──────────────────────────────────────────────
+
+  static const String colCheckpointId = 'checkpoint_id';
+  static const String colLatitude = 'latitude';
+  static const String colLongitude = 'longitude';
+  static const String colAccuracyM = 'accuracy_m';
+  static const String colDistanceToTargetM = 'distance_to_target_m';
+  static const String colIsFinish = 'is_finish';
+  static const String colVerifiedAt = 'verified_at';
 }

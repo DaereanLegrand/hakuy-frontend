@@ -47,6 +47,29 @@ class AppConstants {
   /// Radius to trigger casual pit-stop check-in (meters)
   static const double pitStopCheckInRadiusMeters = 50.0;
 
+  // [ALLC-001] AlleyCat event guard rails (mirrored server-side in the RPCs)
+  /// Maximum accepted GPS accuracy for a GPS-verified stamp (meters).
+  static const double alleycatMaxAccuracyMeters = 100.0;
+  /// Minimum seconds between two stamps of the same run (anti-replay).
+  static const int alleycatMinCheckInGapSeconds = 10;
+  /// Plausible travel speed cap between stamps (km/h).
+  static const double alleycatMaxSpeedKmh = 90.0;
+  /// Client fallback radius when a checkpoint row is missing radius_m.
+  static const double alleycatCheckpointRadiusMeters = 50.0;
+  /// How often the run screen rescans GPS against checkpoint radii (seconds).
+  static const int alleycatScanIntervalSeconds = 5;
+  /// How often the run screen auto-retries a rejected stamp (seconds).
+  static const int alleycatRetryDelaySeconds = 8;
+  /// Horizontal fit padding around the selection frame (left/right, px).
+  static const double topHalfHUDMapFitHorizontal = 34.0;
+  /// Fit padding below the top HUD so markers never hide under it (px).
+  static const double topHalfHUDMapFitTop = 130.0;
+  /// Extra fit padding added on top of the panel height, so markers never sit
+  /// on the carousel's edge (px).
+  static const double topHalfHUDMapFitBottomExtra = 34.0;
+  /// Selection frame max zoom.
+  static const double topHalfHUDMapFitMaxZoom = 18.0;
+
   // [CONST-006] Prisma economy — shard values are deterministically generated
   // by PrismaGenerator from the daily seed. Ranges: bronce 40-60, plata 100-120,
   // oro 180-200. These constants are retained as reference floor values only.

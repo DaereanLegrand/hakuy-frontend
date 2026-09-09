@@ -34,6 +34,7 @@ import '../../../core/utils/app_logger.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../tracking/providers/recovery_provider.dart';
 import '../../profile/providers/profile_provider.dart';
+import '../../alleycat/widgets/alleycat_bolt.dart';
 import '../painters/trail_painter.dart';
 import '../providers/map_data_provider.dart';
 import '../providers/seed_provider.dart';
@@ -729,39 +730,61 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  PremiumCard(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                    borderRadius: AppRadius.card,
-                    child: Row(
-                      children: [
-                        Text(
-                          l10n.mapHudTitle,
-                          style: AppTypography.headlineLarge(
-                            isBeast ? HakuyColors.beastAccent : colors.accent,
-                          ),
+                  Row(
+                    children: [
+                      PremiumCard(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                        borderRadius: AppRadius.card,
+                        child: Row(
+                          children: [
+                            Text(
+                              l10n.mapHudTitle,
+                              style: AppTypography.headlineLarge(
+                                isBeast ? HakuyColors.beastAccent : colors.accent,
+                              ),
+                            ),
+                            if (isBeast) ...[
+                              const SizedBox(width: AppSpacing.sm),
+                              Text(l10n.beastBadge, style: TextStyle(color: HakuyColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
+                            ],
+                          ],
                         ),
-                        if (isBeast) ...[
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(l10n.beastBadge, style: TextStyle(color: HakuyColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
-                        ],
-                      ],
+                      ),
+                      const Spacer(),
+                      // Shard counter — bounces on change
+                      _ShardCounter(
+                        count: prismaShards,
+                        colors: colors,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      _MapControlPill(
+                        isDark: isDark,
+                        isBeast: isBeast,
+                        colors: colors,
+                        onToggleTheme: () => ref.read(themeProvider.notifier).togglePreference(),
+                      ),
+                    ],
+                  ),
+                  // [ALLC-024] AlleyCat entry point lives on the main map,
+                  // top-right with the same edge spacing as the Start/Stop
+                  // circle. Hidden while a ride is in progress so the rally
+                  // flow can't fight the tracking engine.
+                  if ((trackingState.whenOrNull(data: (s) => s.status) ?? TrackingStatus.idle) ==
+                      TrackingStatus.idle) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.xs),
+                        child: _AlleyCatEntryButton(
+                          onTap: () => context.push(Routes.alleycat),
+                        ),
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  // Shard counter — bounces on change
-                  _ShardCounter(
-                    count: prismaShards,
-                    colors: colors,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  _MapControlPill(
-                    isDark: isDark,
-                    isBeast: isBeast,
-                    colors: colors,
-                    onToggleTheme: () => ref.read(themeProvider.notifier).togglePreference(),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -905,6 +928,42 @@ class _ShardCounterState extends State<_ShardCounter> with SingleTickerProviderS
             const SizedBox(width: AppSpacing.xs + 2),
             Text('${widget.count}', style: AppTypography.labelLarge(textColor)),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// [ALLC-024] _AlleyCatEntryButton — round ⚡ button that opens the AlleyCat
+// hub. Mirrors the Start/Stop circle language but floats top-right under the
+// HUD with the same edge inset (AppSpacing.lg - 4).
+class _AlleyCatEntryButton extends StatelessWidget {
+  final VoidCallback onTap;
+  const _AlleyCatEntryButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.hakuyColors;
+    return Tooltip(
+      message: 'AlleyCat',
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            color: colors.surface.withValues(alpha: 0.9),
+            shape: BoxShape.circle,
+            border: Border.all(color: colors.accent.withValues(alpha: 0.5), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: colors.accent.withValues(alpha: 0.18),
+                blurRadius: 12,
+                spreadRadius: 1,
+              ),
+            ],
+          ),
+          child: const Center(child: AlleyCatBolt(size: 26)),
         ),
       ),
     );

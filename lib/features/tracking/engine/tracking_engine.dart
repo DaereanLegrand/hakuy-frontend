@@ -799,6 +799,10 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     String description = '',
     List<({String name, Uint8List bytes})> photos = const [],
     bool force = false,
+    // [ALLC-017] Optional competition tagging + post-save hook (used by the
+    // AlleyCat flow to mark the ride and link it back to the run).
+    bool isCompetition = false,
+    Future<void> Function(String rideId)? onRideSaved,
   }) async {
     final safeName = InputSanitizer.sanitize(name, maxLength: 100);
     final safeDescription = InputSanitizer.sanitize(description, maxLength: 250);
@@ -818,7 +822,13 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
         if (privacyDefault == 'always_private') {
           _log.info('makeRidePublic: privacy default is always_private — downgrading to private save');
-          await saveRidePrivate(name: safeName, description: safeDescription, photos: photos);
+          await saveRidePrivate(
+            name: safeName,
+            description: safeDescription,
+            photos: photos,
+            isCompetition: isCompetition,
+            onRideSaved: onRideSaved,
+          );
           return;
         }
         if (privacyDefault == 'ask_every_time') {
@@ -852,7 +862,8 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         'avg_speed_kmh': ride.avgSpeedKmh,
         'max_speed_kmh': ride.maxSpeedKmh,
         'elevation_gain_m': ride.elevationGainM,
-        'status': 'casual',
+        'status': isCompetition ? 'completed' : 'casual',
+        'is_competition': isCompetition,
         'beast_mode_triggered': ride.beastModeTriggered,
         'expires_at': expiresAt.toIso8601String(),
         'name': safeName,
@@ -870,6 +881,14 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         durationS: ride.durationSeconds, isPublic: true,
       );
 
+      if (onRideSaved != null) {
+        try {
+          await onRideSaved(rideId);
+        } catch (e) {
+          _log.warn('makeRidePublic: onRideSaved callback failed (ride kept)', e);
+        }
+      }
+
       state = AsyncData(state.asData!.value.copyWith(clearLastRide: true, points: const []));
       _log.info('Ride published: $rideId');
     } catch (e, st) {
@@ -886,6 +905,9 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     String name = '',
     String description = '',
     List<({String name, Uint8List bytes})> photos = const [],
+    // [ALLC-017] See makeRidePublic.
+    bool isCompetition = false,
+    Future<void> Function(String rideId)? onRideSaved,
   }) async {
     final safeName = InputSanitizer.sanitize(name, maxLength: 100);
     final safeDescription = InputSanitizer.sanitize(description, maxLength: 250);
@@ -921,7 +943,8 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         'avg_speed_kmh': ride.avgSpeedKmh,
         'max_speed_kmh': ride.maxSpeedKmh,
         'elevation_gain_m': ride.elevationGainM,
-        'status': 'casual',
+        'status': isCompetition ? 'completed' : 'casual',
+        'is_competition': isCompetition,
         'beast_mode_triggered': ride.beastModeTriggered,
         'expires_at': expiresAt.toIso8601String(),
         'name': safeName,
@@ -930,6 +953,14 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
       await _uploadRidePhotos(rideId, photos, photoPaths);
       await _insertAllSegments(rideId, ride.points);
+
+      if (onRideSaved != null) {
+        try {
+          await onRideSaved(rideId);
+        } catch (e) {
+          _log.warn('saveRidePrivate: onRideSaved callback failed (ride kept)', e);
+        }
+      }
 
       state = AsyncData(state.asData!.value.copyWith(clearLastRide: true, points: const []));
       _log.info('Ride saved privately: $rideId');

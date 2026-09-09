@@ -1800,5 +1800,197 @@
   "friendRequestsNotLoaded": "Algunas solicitudes de amistad no se cargaron por un error del servidor.",
   "@friendRequestsNotLoaded": {
     "description": "Banner shown when some friend requests failed to load due to a server error"
+  },
+
+  "alleycatTitle": "AlleyCat",
+  "@alleycatTitle": {
+    "description": "Title of the AlleyCat GPS scavenger-hunt minigame"
+  },
+  "alleycatTagline": "Carrera de sellos GPS: visita todas las estaciones y vuelve al inicio. ¡El más rápido gana!",
+  "@alleycatTagline": {
+    "description": "Short explanation of the AlleyCat game"
+  },
+  "alleycatLoadError": "No se pudieron cargar los eventos AlleyCat.",
+  "@alleycatLoadError": {
+    "description": "Error shown when the event list fails to load"
+  },
+  "alleycatNoEvents": "Aún no hay eventos AlleyCat. ¡Vuelve pronto!",
+  "@alleycatNoEvents": {
+    "description": "Empty state when there are no AlleyCat events"
+  },
+  "alleycatLive": "En vivo",
+  "@alleycatLive": {
+    "description": "Chip for an open AlleyCat event"
+  },
+  "alleycatFinished": "Finalizado",
+  "@alleycatFinished": {
+    "description": "Chip for a finished AlleyCat event"
+  },
+  "alleycatNotOpen": "No abierto",
+  "@alleycatNotOpen": {
+    "description": "Chip for a non-open (draft/cancelled) AlleyCat event"
+  },
+  "alleycatStations": "{count} estaciones",
+  "@alleycatStations": {
+    "description": "Event card subtitle showing the number of checkpoints",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "alleycatMyRunActive": "Mi carrera en curso",
+  "@alleycatMyRunActive": {
+    "description": "Badge on an event card while the user has an active run"
+  },
+  "alleycatMyRunFinished": "Mi mejor tiempo: {time}",
+  "@alleycatMyRunFinished": {
+    "description": "Badge on an event card showing the user's best finished time",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "alleycatMyRunAbandoned": "Carrera abandonada",
+  "@alleycatMyRunAbandoned": {
+    "description": "Badge on an event card when the user abandoned their run"
+  },
+  "alleycatGoHome": "Volver",
+  "@alleycatGoHome": {
+    "description": "Button to leave the event detail screen"
+  },
+  "alleycatManifest": "Manifiesto del rally",
+  "@alleycatManifest": {
+    "description": "Section header listing the event checkpoints"
+  },
+  "alleycatRankTitle": "Clasificación",
+  "@alleycatRankTitle": {
+    "description": "Section header of the event leaderboard"
+  },
+  "alleycatJoin": "Registrarme (estoy en la salida)",
+  "@alleycatJoin": {
+    "description": "Primary button to join and start an AlleyCat run"
+  },
+  "alleycatJoinHint": "Debes estar físicamente en la estación de salida para comenzar.",
+  "@alleycatJoinHint": {
+    "description": "Hint below the join button"
+  },
+  "alleycatContinue": "Continuar mi carrera",
+  "@alleycatContinue": {
+    "description": "Button to resume an active AlleyCat run"
+  },
+  "alleycatNotNearStart": "Estás a {meters} km de la salida. Acércate a la zona de salida.",
+  "@alleycatNotNearStart": {
+    "description": "Warning when joining away from the start checkpoint",
+    "placeholders": {
+      "meters": { "type": "String" }
+    }
+  },
+  "alleycatStartFailed": "No se pudo registrar la salida: {error}",
+  "@alleycatStartFailed": {
+    "description": "Error when the start RPC fails",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "alleycatLocationDenied": "Se necesita acceso a tu ubicación para participar en el rally.",
+  "@alleycatLocationDenied": {
+    "description": "Message when location permission is denied"
+  },
+  "alleycatStationsShort": "Sellos:",
+  "@alleycatStationsShort": {
+    "description": "Short label before the visited/total counter on the run screen"
+  },
+  "alleycatBackToStart": "¡Ya sellaste todo! Vuelve al inicio para terminar.",
+  "@alleycatBackToStart": {
+    "description": "Hint when all checkpoints are visited and the user must return to start"
+  },
+  "alleycatRemainingStations": "Te faltan estaciones por sellar.",
+  "@alleycatRemainingStations": {
+    "description": "Message when the finish attempt happens with remaining stations"
+  },
+  "alleycatBackToStartHint": "El reloj corre. Vuelve al punto de salida al terminar.",
+  "@alleycatBackToStartHint": {
+    "description": "Persistent hint at the bottom of the run screen"
+  },
+  "alleycatAbandon": "Abandonar",
+  "@alleycatAbandon": {
+    "description": "Button/confirm to abandon an AlleyCat run"
+  },
+  "alleycatAbandonTitle": "¿Abandonar la carrera?",
+  "@alleycatAbandonTitle": {
+    "description": "Dialog title before abandoning"
+  },
+  "alleycatAbandonMsg": "Perderás el tiempo acumulado y no saldrás en la clasificación.",
+  "@alleycatAbandonMsg": {
+    "description": "Dialog message before abandoning"
+  },
+  "alleycatRideSavedNote": "Recorrido guardado. ¡Buen rally!",
+  "@alleycatRideSavedNote": {
+    "description": "Snackbar after the recorded ride is saved/published"
+  },
+  "alleycatResultTitle": "¡Rally terminado!",
+  "@alleycatResultTitle": {
+    "description": "Celebration message when the run finishes"
+  },
+  "alleycatStampDone": "Sello: {name}",
+  "@alleycatStampDone": {
+    "description": "Confirmation when a checkpoint stamp verifies",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "alleycatStampTooSoon": "Muy rápido entre sellos. Sigue y reintenta.",
+  "@alleycatStampTooSoon": {
+    "description": "Message when a stamp is rejected for being too soon"
+  },
+  "alleycatStampTooFast": "Movimiento no plausible detectado.",
+  "@alleycatStampTooFast": {
+    "description": "Message when a stamp is rejected by the speed sanity check"
+  },
+  "alleycatStampOutside": "Sigue acercándote a la estación.",
+  "@alleycatStampOutside": {
+    "description": "Message when a stamp attempt is outside the checkpoint radius"
+  },
+  "alleycatStampAccuracy": "Señal GPS imprecisa. Acércate más.",
+  "@alleycatStampAccuracy": {
+    "description": "Message when GPS accuracy is too low to stamp"
+  },
+  "alleycatStampError": "No se pudo verificar el sello. Reintentando…",
+  "@alleycatStampError": {
+    "description": "Generic message when a stamp RPC fails"
+  },
+  "alleycatStats": "{participants} participantes · {finished} finalistas",
+  "@alleycatStats": {
+    "description": "Leaderboard summary line",
+    "placeholders": {
+      "participants": { "type": "int" },
+      "finished": { "type": "int" }
+    }
+  },
+  "alleycatNoFinishers": "Aún no hay finalistas en este rally.",
+  "@alleycatNoFinishers": {
+    "description": "Empty leaderboard message"
+  },
+  "alleycatInicioMeta": "Inicio / Meta",
+  "@alleycatInicioMeta": {
+    "description": "Label shown next to the start/finish checkpoint"
+  },
+  "alleycatStationsListTitle": "Estaciones del rally",
+  "@alleycatStationsListTitle": {
+    "description": "Title of the event map bottom panel listing the checkpoints"
+  },
+  "alleycatLocationUnavailable": "No se pudo obtener tu posición. Verifica tu GPS e inténtalo de nuevo.",
+  "@alleycatLocationUnavailable": {
+    "description": "Shown when registering cannot get a GPS fix (edge case)"
+  },
+  "alleycatCannotLeave": "No puedes salir a mitad del rally: termina el recorrido o espera a que cierre el evento.",
+  "@alleycatCannotLeave": {
+    "description": "Shown when the rider tries to leave an active run while the event is live"
+  },
+  "alleycatEventEnded": "El rally ha terminado. Tu recorrido ya no cuenta para la clasificación, pero puedes guardarlo.",
+  "@alleycatEventEnded": {
+    "description": "Message when the event window closes while a run is active"
+  },
+  "alleycatSaveAndExit": "Guardar recorrido y salir",
+  "@alleycatSaveAndExit": {
+    "description": "Button that saves the recorded ride and leaves a closed event run"
   }
 }

@@ -2229,6 +2229,264 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Algunas solicitudes de amistad no se cargaron por un error del servidor.'**
   String get friendRequestsNotLoaded;
+
+  /// Title of the AlleyCat GPS scavenger-hunt minigame
+  ///
+  /// In es, this message translates to:
+  /// **'AlleyCat'**
+  String get alleycatTitle;
+
+  /// Short explanation of the AlleyCat game
+  ///
+  /// In es, this message translates to:
+  /// **'Carrera de sellos GPS: visita todas las estaciones y vuelve al inicio. ¡El más rápido gana!'**
+  String get alleycatTagline;
+
+  /// Error shown when the event list fails to load
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los eventos AlleyCat.'**
+  String get alleycatLoadError;
+
+  /// Empty state when there are no AlleyCat events
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay eventos AlleyCat. ¡Vuelve pronto!'**
+  String get alleycatNoEvents;
+
+  /// Chip for an open AlleyCat event
+  ///
+  /// In es, this message translates to:
+  /// **'En vivo'**
+  String get alleycatLive;
+
+  /// Chip for a finished AlleyCat event
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizado'**
+  String get alleycatFinished;
+
+  /// Chip for a non-open (draft/cancelled) AlleyCat event
+  ///
+  /// In es, this message translates to:
+  /// **'No abierto'**
+  String get alleycatNotOpen;
+
+  /// Event card subtitle showing the number of checkpoints
+  ///
+  /// In es, this message translates to:
+  /// **'{count} estaciones'**
+  String alleycatStations(int count);
+
+  /// Badge on an event card while the user has an active run
+  ///
+  /// In es, this message translates to:
+  /// **'Mi carrera en curso'**
+  String get alleycatMyRunActive;
+
+  /// Badge on an event card showing the user's best finished time
+  ///
+  /// In es, this message translates to:
+  /// **'Mi mejor tiempo: {time}'**
+  String alleycatMyRunFinished(String time);
+
+  /// Badge on an event card when the user abandoned their run
+  ///
+  /// In es, this message translates to:
+  /// **'Carrera abandonada'**
+  String get alleycatMyRunAbandoned;
+
+  /// Button to leave the event detail screen
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get alleycatGoHome;
+
+  /// Section header listing the event checkpoints
+  ///
+  /// In es, this message translates to:
+  /// **'Manifiesto del rally'**
+  String get alleycatManifest;
+
+  /// Section header of the event leaderboard
+  ///
+  /// In es, this message translates to:
+  /// **'Clasificación'**
+  String get alleycatRankTitle;
+
+  /// Primary button to join and start an AlleyCat run
+  ///
+  /// In es, this message translates to:
+  /// **'Registrarme (estoy en la salida)'**
+  String get alleycatJoin;
+
+  /// Hint below the join button
+  ///
+  /// In es, this message translates to:
+  /// **'Debes estar físicamente en la estación de salida para comenzar.'**
+  String get alleycatJoinHint;
+
+  /// Button to resume an active AlleyCat run
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar mi carrera'**
+  String get alleycatContinue;
+
+  /// Warning when joining away from the start checkpoint
+  ///
+  /// In es, this message translates to:
+  /// **'Estás a {meters} km de la salida. Acércate a la zona de salida.'**
+  String alleycatNotNearStart(String meters);
+
+  /// Error when the start RPC fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo registrar la salida: {error}'**
+  String alleycatStartFailed(String error);
+
+  /// Message when location permission is denied
+  ///
+  /// In es, this message translates to:
+  /// **'Se necesita acceso a tu ubicación para participar en el rally.'**
+  String get alleycatLocationDenied;
+
+  /// Short label before the visited/total counter on the run screen
+  ///
+  /// In es, this message translates to:
+  /// **'Sellos:'**
+  String get alleycatStationsShort;
+
+  /// Hint when all checkpoints are visited and the user must return to start
+  ///
+  /// In es, this message translates to:
+  /// **'¡Ya sellaste todo! Vuelve al inicio para terminar.'**
+  String get alleycatBackToStart;
+
+  /// Message when the finish attempt happens with remaining stations
+  ///
+  /// In es, this message translates to:
+  /// **'Te faltan estaciones por sellar.'**
+  String get alleycatRemainingStations;
+
+  /// Persistent hint at the bottom of the run screen
+  ///
+  /// In es, this message translates to:
+  /// **'El reloj corre. Vuelve al punto de salida al terminar.'**
+  String get alleycatBackToStartHint;
+
+  /// Button/confirm to abandon an AlleyCat run
+  ///
+  /// In es, this message translates to:
+  /// **'Abandonar'**
+  String get alleycatAbandon;
+
+  /// Dialog title before abandoning
+  ///
+  /// In es, this message translates to:
+  /// **'¿Abandonar la carrera?'**
+  String get alleycatAbandonTitle;
+
+  /// Dialog message before abandoning
+  ///
+  /// In es, this message translates to:
+  /// **'Perderás el tiempo acumulado y no saldrás en la clasificación.'**
+  String get alleycatAbandonMsg;
+
+  /// Snackbar after the recorded ride is saved/published
+  ///
+  /// In es, this message translates to:
+  /// **'Recorrido guardado. ¡Buen rally!'**
+  String get alleycatRideSavedNote;
+
+  /// Celebration message when the run finishes
+  ///
+  /// In es, this message translates to:
+  /// **'¡Rally terminado!'**
+  String get alleycatResultTitle;
+
+  /// Confirmation when a checkpoint stamp verifies
+  ///
+  /// In es, this message translates to:
+  /// **'Sello: {name}'**
+  String alleycatStampDone(String name);
+
+  /// Message when a stamp is rejected for being too soon
+  ///
+  /// In es, this message translates to:
+  /// **'Muy rápido entre sellos. Sigue y reintenta.'**
+  String get alleycatStampTooSoon;
+
+  /// Message when a stamp is rejected by the speed sanity check
+  ///
+  /// In es, this message translates to:
+  /// **'Movimiento no plausible detectado.'**
+  String get alleycatStampTooFast;
+
+  /// Message when a stamp attempt is outside the checkpoint radius
+  ///
+  /// In es, this message translates to:
+  /// **'Sigue acercándote a la estación.'**
+  String get alleycatStampOutside;
+
+  /// Message when GPS accuracy is too low to stamp
+  ///
+  /// In es, this message translates to:
+  /// **'Señal GPS imprecisa. Acércate más.'**
+  String get alleycatStampAccuracy;
+
+  /// Generic message when a stamp RPC fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo verificar el sello. Reintentando…'**
+  String get alleycatStampError;
+
+  /// Leaderboard summary line
+  ///
+  /// In es, this message translates to:
+  /// **'{participants} participantes · {finished} finalistas'**
+  String alleycatStats(int participants, int finished);
+
+  /// Empty leaderboard message
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay finalistas en este rally.'**
+  String get alleycatNoFinishers;
+
+  /// Label shown next to the start/finish checkpoint
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio / Meta'**
+  String get alleycatInicioMeta;
+
+  /// Title of the event map bottom panel listing the checkpoints
+  ///
+  /// In es, this message translates to:
+  /// **'Estaciones del rally'**
+  String get alleycatStationsListTitle;
+
+  /// Shown when registering cannot get a GPS fix (edge case)
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo obtener tu posición. Verifica tu GPS e inténtalo de nuevo.'**
+  String get alleycatLocationUnavailable;
+
+  /// Shown when the rider tries to leave an active run while the event is live
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes salir a mitad del rally: termina el recorrido o espera a que cierre el evento.'**
+  String get alleycatCannotLeave;
+
+  /// Message when the event window closes while a run is active
+  ///
+  /// In es, this message translates to:
+  /// **'El rally ha terminado. Tu recorrido ya no cuenta para la clasificación, pero puedes guardarlo.'**
+  String get alleycatEventEnded;
+
+  /// Button that saves the recorded ride and leaves a closed event run
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar recorrido y salir'**
+  String get alleycatSaveAndExit;
 }
 
 class _AppLocalizationsDelegate

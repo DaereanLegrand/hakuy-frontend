@@ -27,7 +27,17 @@ import '../../social/providers/social_feed_provider.dart';
 
 // [TRACK-027]
 class RideSummaryScreen extends ConsumerStatefulWidget {
-  const RideSummaryScreen({super.key});
+  // [ALLC-017] Optional competition tagging + run-link hook. The AlleyCat flow
+  // pushes this screen (instead of routing) so the ride can be marked as a
+  // competition ride and linked back to the run after the user picks privacy.
+  final bool isCompetition;
+  final Future<void> Function(String rideId)? onRideSaved;
+
+  const RideSummaryScreen({
+    super.key,
+    this.isCompetition = false,
+    this.onRideSaved,
+  });
 
   @override
   ConsumerState<RideSummaryScreen> createState() => _RideSummaryScreenState();
@@ -93,9 +103,17 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
     try {
       if (privacyDefault == 'public') {
-        await ref.read(trackingProvider.notifier).makeRidePublic(name: title);
+        await ref.read(trackingProvider.notifier).makeRidePublic(
+          name: title,
+          isCompetition: widget.isCompetition,
+          onRideSaved: widget.onRideSaved,
+        );
       } else {
-        await ref.read(trackingProvider.notifier).saveRidePrivate(name: title);
+        await ref.read(trackingProvider.notifier).saveRidePrivate(
+          name: title,
+          isCompetition: widget.isCompetition,
+          onRideSaved: widget.onRideSaved,
+        );
       }
 
       if (!mounted) return;
@@ -213,6 +231,8 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
         description: desc,
         photos: _photos,
         force: true,
+        isCompetition: widget.isCompetition,
+        onRideSaved: widget.onRideSaved,
       );
     } catch (e, st) {
       // [S-CQ-014] Engine methods set AsyncError internally without rethrowing
@@ -242,7 +262,13 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
     setState(() { _savingPrivate = true; _uploadingPhotos = _photos.isNotEmpty; });
     try {
-      await ref.read(trackingProvider.notifier).saveRidePrivate(name: name, description: desc, photos: _photos);
+      await ref.read(trackingProvider.notifier).saveRidePrivate(
+        name: name,
+        description: desc,
+        photos: _photos,
+        isCompetition: widget.isCompetition,
+        onRideSaved: widget.onRideSaved,
+      );
     } catch (e, st) {
       // [S-CQ-014] Engine methods set AsyncError internally without rethrowing
       // today; if a future refactor changes that, keep the UI error path safe.
