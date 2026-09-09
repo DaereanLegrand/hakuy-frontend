@@ -274,13 +274,19 @@ dev:
 		fi; \
 		exit $$RC; \
 	elif [ "$(TARGET)" = "simulator" ]; then \
-		SIMULATOR=$$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1); \
-		if [ -z "$$SIMULATOR" ]; then \
-			echo "❌  No booted simulator found. Open Simulator.app first."; \
-			exit 1; \
+		DEVS=$$(xcrun simctl list devices booted | awk -F '[()]' '/Booted/ {print $$2}'); \
+		if [ -z "$$DEVS" ]; then \
+			DEV=$$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ {print $$2; exit}'); \
+			xcrun simctl boot "$$DEV"; \
+			open -a Simulator; \
+		elif [ $$(echo "$$DEVS" | wc -l | tr -d ' ') -eq 1 ]; then \
+			DEV=$$DEVS; \
+		else \
+			echo "$$DEVS" | gum choose --header "Pick a simulator:" > /tmp/_sim_pick && \
+			DEV=$$(cat /tmp/_sim_pick); \
 		fi; \
-		echo "📱  Running on simulator: $$SIMULATOR"; \
-		flutter run $(PUB_FLAG) -d "$$SIMULATOR" $(DART_DEFINES); \
+		echo "📱  Running on simulator: $$DEV"; \
+		flutter run $(PUB_FLAG) -d "$$DEV" $(DART_DEFINES); \
 	elif [ -n "$(TARGET)" ]; then \
 		flutter run $(PUB_FLAG) -d "$(TARGET)" $(DART_DEFINES); \
 	else \
@@ -420,15 +426,23 @@ uninstall:
 			echo "✅  Uninstalled com.qallariy.hakuy from device $$DEVICE"; \
 		fi; \
 	elif [ "$(TARGET)" = "simulator" ]; then \
-		DEV=$$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1); \
-		if [ -z "$$DEV" ]; then \
+		DEVS=$$(xcrun simctl list devices booted | awk -F '[()]' '/Booted/ {print $$2}'); \
+		if [ -z "$$DEVS" ]; then \
 			echo "⚠️  no booted simulator — skipped."; \
-		elif ! xcrun simctl get_app_container "$$DEV" com.qallariy.hakuy >/dev/null 2>&1; then \
-			echo "⚠️  com.qallariy.hakuy not installed on simulator — nothing to do."; \
 		else \
-			echo "📱  Uninstalling com.qallariy.hakuy from simulator: $$DEV"; \
-			xcrun simctl uninstall "$$DEV" com.qallariy.hakuy && \
-			echo "✅  Uninstalled com.qallariy.hakuy from simulator $$DEV"; \
+			if [ $$(echo "$$DEVS" | wc -l | tr -d ' ') -eq 1 ]; then \
+				DEV=$$DEVS; \
+			else \
+				echo "$$DEVS" | gum choose --header "Pick a simulator:" > /tmp/_sim_pick && \
+				DEV=$$(cat /tmp/_sim_pick); \
+			fi; \
+			if ! xcrun simctl get_app_container "$$DEV" com.qallariy.hakuy >/dev/null 2>&1; then \
+				echo "⚠️  com.qallariy.hakuy not installed on simulator — nothing to do."; \
+			else \
+				echo "📱  Uninstalling com.qallariy.hakuy from simulator: $$DEV"; \
+				xcrun simctl uninstall "$$DEV" com.qallariy.hakuy && \
+				echo "✅  Uninstalled com.qallariy.hakuy from simulator $$DEV"; \
+			fi; \
 		fi; \
 	else \
 		echo "❌  TARGET=$(TARGET) unknown for uninstall. Use: all, android, waydroid, ios, ios-adhoc, simulator."; \
