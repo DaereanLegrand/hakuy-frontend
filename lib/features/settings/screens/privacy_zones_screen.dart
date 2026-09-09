@@ -11,6 +11,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../shared/services/geolocator_settings.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/models/privacy_zone.dart';
 import '../../../shared/widgets/hakuy_alert_dialog.dart';
@@ -58,7 +59,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
     Position pos;
     try {
       pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
+        locationSettings: mapLocationSettings(
           accuracy: LocationAccuracy.bestForNavigation,
         ),
       );

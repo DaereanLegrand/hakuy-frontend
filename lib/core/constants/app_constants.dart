@@ -50,23 +50,50 @@ class AppConstants {
   // [ALLC-001] AlleyCat event guard rails (mirrored server-side in the RPCs)
   /// Maximum accepted GPS accuracy for a GPS-verified stamp (meters).
   static const double alleycatMaxAccuracyMeters = 100.0;
+
   /// Minimum seconds between two stamps of the same run (anti-replay).
   static const int alleycatMinCheckInGapSeconds = 10;
+
   /// Plausible travel speed cap between stamps (km/h).
   static const double alleycatMaxSpeedKmh = 90.0;
+
   /// Client fallback radius when a checkpoint row is missing radius_m.
   static const double alleycatCheckpointRadiusMeters = 50.0;
+
   /// How often the run screen rescans GPS against checkpoint radii (seconds).
   static const int alleycatScanIntervalSeconds = 5;
+
   /// How often the run screen auto-retries a rejected stamp (seconds).
   static const int alleycatRetryDelaySeconds = 8;
+
+  // [LIVE-001] App-wide live position — the single shared GPS source that the
+  // home map and the AlleyCat event map both consume (one geolocator stream
+  // for the whole app; mock providers like Waydroid can starve extra streams).
+  /// Distance filter (m) for the shared live-position stream. 0 = paint every
+  /// provider fix as it arrives (no displacement gating), like navigation apps.
+  static const int livePositionDistanceFilterMeters = 0;
+
+  /// Bounded timeout for the seed one-shot fix (seconds).
+  static const int livePositionFixTimeoutSeconds = 6;
+
+  /// Minimum rider movement (m) before the AlleyCat follow camera pans.
+  static const double alleycatFollowMinMoveMeters = 2.0;
+
+  /// When the rider is farther than this from the selected station, the
+  /// AlleyCat follow camera frames the rider alone (the station is a soft
+  /// goal — never enforced).
+  static const double alleycatSoftGoalMaxDistanceMeters = 1500.0;
+
   /// Horizontal fit padding around the selection frame (left/right, px).
   static const double topHalfHUDMapFitHorizontal = 34.0;
+
   /// Fit padding below the top HUD so markers never hide under it (px).
   static const double topHalfHUDMapFitTop = 130.0;
+
   /// Extra fit padding added on top of the panel height, so markers never sit
   /// on the carousel's edge (px).
   static const double topHalfHUDMapFitBottomExtra = 34.0;
+
   /// Selection frame max zoom.
   static const double topHalfHUDMapFitMaxZoom = 18.0;
 
@@ -80,8 +107,10 @@ class AppConstants {
   // [CONST-006B] Prisma client-side generation (RADIUS-driven)
   /// View radius (meters) within which prismas are rendered on the map.
   static const double prismaViewRadius = 1000.0;
+
   /// Regenerate prismas when user moves beyond RADIUS/2.
   static const double prismaRefreshThreshold = prismaViewRadius / 2;
+
   /// World grid cell size (meters) for deterministic prisma cell addressing.
   static const double prismaCellSize = 500.0;
 

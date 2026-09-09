@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -10,7 +9,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:hakuy/generated/l10n/app_localizations.dart';
 import '../../../shared/models/pit_stop.dart';
@@ -19,7 +17,6 @@ import '../../../shared/models/prisma_cooldown.dart';
 import '../../../shared/models/public_trail_segment.dart';
 import '../../../shared/services/tracking_secure_store.dart';
 import '../../../core/constants/app_constants.dart';
-import '../../../core/constants/shared_prefs_keys.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -39,7 +36,9 @@ import '../painters/trail_painter.dart';
 import '../providers/map_data_provider.dart';
 import '../providers/seed_provider.dart';
 import '../../../shared/services/location_permission_service.dart';
+import '../../../shared/services/live_position_provider.dart';
 import '../../../shared/services/retry_vector_tile_provider.dart';
+import '../../../shared/utils/map_camera_animator.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/hakuy_alert_dialog.dart';
 import '../../../shared/widgets/hakuy_bottom_sheet.dart';
@@ -55,12 +54,17 @@ class MapScreen extends ConsumerStatefulWidget {
 }
 
 // [MAPS-002] _MapScreenState — manages GPS position, proximity checks, prisma collection, and map follow mode.
-class _MapScreenState extends ConsumerState<MapScreen> {
+class _MapScreenState extends ConsumerState<MapScreen>
+    with SingleTickerProviderStateMixin {
   final _mapController = MapController();
+  MapCameraAnimator? _cameraAnimInstance;
+
+  MapCameraAnimator get _cameraAnim =>
+      _cameraAnimInstance ??=
+          MapCameraAnimator(vsync: this, controller: _mapController);
   bool _followUser = true;
   LatLng? _gpsPosition;
   LatLng? _lastMovedToPosition;
-  StreamSubscription<Position>? _positionSub;
 
   // Tracks prisma IDs currently playing the coin-flip collect animation
   final Set<String> _collectingPrismaIds = {};
@@ -69,7 +73,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   void initState() {
     super.initState();
-    _initializeLocation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _log.info('postFrameCallback: refreshing cooldowns');
       ref.read(mapDataProvider.notifier).fetchCooldowns();
@@ -78,29 +81,28 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     });
   }
 
-  // [MAPS-003B] _initializeLocation — loads cached position first so _gpsPosition
-  // has a fallback while waiting for the real GPS fix. This prevents the seed
-  // provider from resolving before any position is available.
-  Future<void> _initializeLocation() async {
-    try {
-      await _loadCachedPosition();
-      await _initLocation();
-      // Final catch-all: once we have a position (cached or GPS) and the seed
-      // is resolved, generate prismas. This covers the case where both had
-      // become ready at different times and no other path caught the moment.
-      await _generatePrismasIfReady();
-    } catch (_) {}
+  // [LIVE-001] React to the shared live position: run the prisma/trail/
+  // proximity side effects the old per-screen GPS stream used to run. The
+  // camera follow uses the (cheap) build-time mirror instead.
+  void _handleLiveFix(LatLng latLng) {
+    final seed = ref.read(dailySeedProvider).whenOrNull(data: (s) => s);
+    if (seed != null) {
+      ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(latLng, seed);
+    } else {
+      _log.info('live position: seed not loaded yet, skipping prisma refresh');
+    }
+    ref.read(mapDataProvider.notifier).refreshPublicTrailsIfNeeded();
+    _checkProximity(latLng);
   }
 
-  // [MAPS-003C] _generatePrismasIfReady — catch-all that awaits the daily seed
-  // and generates prismas once both a position and the seed are available.
-  Future<void> _generatePrismasIfReady() async {
-    if (_gpsPosition == null) return;
+  // Current camera zoom (fallback when the map isn't laid out yet) — used so
+  // follow pans without resetting the zoom the user chose.
+  double _mapCurrentZoom() {
     try {
-      final seed = await ref.read(dailySeedProvider.future);
-      if (seed == null) return;
-      ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(_gpsPosition!, seed);
+      final z = _mapController.camera.zoom;
+      if (z >= 3 && z <= AppConstants.topHalfHUDMapFitMaxZoom) return z;
     } catch (_) {}
+    return AppConstants.defaultMapZoom;
   }
 
   void _showSeedErrorDialog() {
@@ -159,55 +161,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
-  // [MAPS-003] _initLocation — requests foreground GPS permission via shared service, then seeds position and starts stream.
-  Future<void> _initLocation() async {
-    final granted = await LocationPermissionService.ensureForegroundPermission();
-    if (!granted) return;
-    await _getCurrentPosition();
-    if (_gpsPosition != null) {
-      final seed = ref.read(dailySeedProvider).whenOrNull(data: (s) => s);
-      if (seed != null) {
-        ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(_gpsPosition!, seed);
-      }
-    }
-    _startPositionStream();
-  }
-
-  Future<void> _loadCachedPosition() async {
-    final prefs = await SharedPreferences.getInstance();
-    final lat = prefs.getDouble(SharedPrefsKeys.cachedLat);
-    final lng = prefs.getDouble(SharedPrefsKeys.cachedLng);
-
-    // A partial write (only lat or only lng) is unusable; clear it.
-    if (lat == null || lng == null) {
-      if (lat != null || lng != null) {
-        await prefs.remove(SharedPrefsKeys.cachedLat);
-        await prefs.remove(SharedPrefsKeys.cachedLng);
-      }
-      return;
-    }
-
-    if (!mounted) return;
-
-    final cached = LatLng(lat, lng);
-    setState(() => _gpsPosition = cached);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _mapController.move(cached, AppConstants.defaultMapZoom);
-    });
-    // Seed may already be loaded (cached from previous session) — generate
-    // prismas immediately from cached position instead of waiting for GPS fix
-    final seed = ref.read(dailySeedProvider).whenOrNull(data: (s) => s);
-    if (seed != null) {
-      ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(cached, seed);
-    }
-  }
-
-  Future<void> _saveCachedPosition(LatLng pos) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(SharedPrefsKeys.cachedLat, pos.latitude);
-    await prefs.setDouble(SharedPrefsKeys.cachedLng, pos.longitude);
-  }
-
   // [MAPS-004] _handleStartTracking — gates navigation to tracking behind background permission check.
   Future<void> _handleStartTracking() async {
     final perm = await Geolocator.checkPermission();
@@ -255,49 +208,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       cancelText: l10n.cancel,
       confirmText: l10n.openSettings,
       onConfirmAction: () => Geolocator.openLocationSettings(),
-    );
-  }
-
-  // [MAPS-005] _getCurrentPosition — gets a single GPS fix to seed the map position.
-  Future<void> _getCurrentPosition() async {
-    try {
-      final pos = await Geolocator.getCurrentPosition();
-      if (mounted) {
-        final latLng = LatLng(pos.latitude, pos.longitude);
-        setState(() => _gpsPosition = latLng);
-        _saveCachedPosition(latLng);
-      }
-    } catch (_) {
-      // GPS unavailable — keep null
-    }
-  }
-
-  // [MAPS-006] _startPositionStream — subscribes to GPS updates, triggers prisma generation and proximity checks.
-  void _startPositionStream() {
-    _positionSub = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.bestForNavigation,
-        distanceFilter: AppConstants.mapGpsDistanceFilterMeters,
-      ),
-    ).listen(
-      (pos) {
-        if (mounted) {
-          final latLng = LatLng(pos.latitude, pos.longitude);
-          setState(() => _gpsPosition = latLng);
-          _saveCachedPosition(latLng);
-          final seed = ref.read(dailySeedProvider).whenOrNull(data: (s) => s);
-          if (seed != null) {
-            ref.read(mapDataProvider.notifier).refreshPrismasIfNeeded(latLng, seed);
-          } else {
-            _log.info('GPS stream: seed not loaded yet, skipping prisma refresh');
-          }
-          ref.read(mapDataProvider.notifier).refreshPublicTrailsIfNeeded();
-          _checkProximity(latLng);
-        }
-      },
-      onError: (e) {
-        // Stream error (e.g. permission revoked) — silently stop updating
-      },
     );
   }
 
@@ -449,7 +359,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   void dispose() {
     _log.info('destroyed');
-    _positionSub?.cancel();
+    _cameraAnimInstance?.dispose();
     _mapController.dispose();
     super.dispose();
   }
@@ -546,6 +456,27 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final colors        = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
 
+    // [LIVE-001] Mirror the app-wide live position (single shared GPS stream —
+    // this screen no longer opens its own). Side effects run after the frame.
+    final liveFix = ref.watch(livePositionProvider);
+    if (liveFix != null) {
+      final liveLatLng = LatLng(liveFix.latitude, liveFix.longitude);
+      final current = _gpsPosition;
+      final moved = current == null ||
+          Geolocator.distanceBetween(
+            current.latitude,
+            current.longitude,
+            liveLatLng.latitude,
+            liveLatLng.longitude,
+          ) >= 1.0;
+      if (moved) {
+        _gpsPosition = liveLatLng;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleLiveFix(liveLatLng);
+        });
+      }
+    }
+
     // Real user coordinates only — null when no GPS permission or no fix.
     final trackingPoints = trackingState.whenOrNull(data: (s) => s.points) ?? <dynamic>[];
     final LatLng? realUserLatLng = trackingPoints.isNotEmpty
@@ -566,9 +497,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           ) >= 5.0) {
         _lastMovedToPosition = realUserLatLng;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          _mapController.move(
+          // Follow pans to the rider but keeps the user's current zoom —
+          // position updates never reset the zoom.
+          _cameraAnim.animateTo(
             realUserLatLng,
-            trackingPoints.isNotEmpty ? AppConstants.trackingMapZoom : AppConstants.defaultMapZoom,
+            _mapCurrentZoom(),
+            duration: const Duration(milliseconds: 400),
           );
         });
       }

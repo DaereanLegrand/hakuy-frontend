@@ -18,6 +18,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../features/tracking/engine/tracking_engine.dart';
 import '../../../features/tracking/screens/ride_summary_screen.dart';
+import '../../../shared/services/geolocator_settings.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../providers/alleycat_providers.dart';
 import '../providers/alleycat_run_provider.dart';
@@ -95,7 +96,12 @@ class _AlleyCatRunScreenState extends ConsumerState<AlleyCatRunScreen> {
     if (_gettingFix) return _pos;
     _gettingFix = true;
     try {
-      final p = await Geolocator.getCurrentPosition();
+      final p = await Geolocator.getCurrentPosition(
+        locationSettings: mapLocationSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+          timeLimit: const Duration(seconds: 10),
+        ),
+      );
       _pos = LatLng(p.latitude, p.longitude);
     } catch (e) {
       _log.warn('currentPosition one-shot failed', e);

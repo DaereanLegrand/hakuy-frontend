@@ -26,6 +26,7 @@ import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/ride_summary.dart';
 import '../../../shared/models/speed_entry.dart';
 import '../../../shared/models/track_point.dart';
+import '../../../shared/services/geolocator_settings.dart';
 import '../../../shared/services/ios_location_service.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../social/providers/social_feed_provider.dart';
@@ -590,7 +591,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       }
     } else {
       _positionSub = Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(
+        locationSettings: mapLocationSettings(
           accuracy: LocationAccuracy.bestForNavigation,
           distanceFilter: AppConstants.minDistanceFilterMeters,
         ),

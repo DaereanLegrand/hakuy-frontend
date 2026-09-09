@@ -10,6 +10,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../shared/services/geolocator_settings.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/services/retry_vector_tile_provider.dart';
 import '../../../core/extensions/hakuy_theme_context.dart';
@@ -101,7 +102,11 @@ class _PlannedRouteEditorScreenState
     final granted = await LocationPermissionService.ensureForegroundPermission();
     if (!granted || !mounted) return;
     try {
-      final pos = await Geolocator.getCurrentPosition();
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: mapLocationSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+        ),
+      );
       if (mounted) {
         final latLng = LatLng(pos.latitude, pos.longitude);
         setState(() => _userPosition = latLng);
