@@ -24,6 +24,8 @@ sealed class AlleyCatCheckpoint with _$AlleyCatCheckpoint {
     @JsonKey(name: 'sort_order') required int sortOrder,
     @JsonKey(name: 'is_start') required bool isStart,
     @JsonKey(name: 'is_active') @Default(true) bool isActive,
+    // [ALLC-QR] NULL = inherit the event's `qr_enabled`.
+    @JsonKey(name: 'qr_required') bool? qrRequired,
   }) = _AlleyCatCheckpoint;
 
   factory AlleyCatCheckpoint.fromJson(Map<String, dynamic> json) {
@@ -38,6 +40,7 @@ sealed class AlleyCatCheckpoint with _$AlleyCatCheckpoint {
       sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
       isStart: json['is_start'] as bool? ?? false,
       isActive: json['is_active'] as bool? ?? true,
+      qrRequired: json['qr_required'] as bool?,
     );
   }
 }

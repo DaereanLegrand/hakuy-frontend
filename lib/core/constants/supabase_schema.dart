@@ -25,6 +25,12 @@ abstract class SupabaseSchema {
   static const String alleycatCheckpoints = 'alleycat_checkpoints';
   static const String alleycatRuns = 'alleycat_runs';
   static const String alleycatVisits = 'alleycat_visits';
+  // [ALLC-ROLE] RBAC + per-event staff + QR check-in tables.
+  static const String userRoles = 'user_roles';
+  static const String adminAuditLog = 'admin_audit_log';
+  static const String alleycatEventStaff = 'alleycat_event_staff';
+  static const String alleycatArrivals = 'alleycat_arrivals';
+  static const String alleycatQrKeys = 'alleycat_qr_keys';
 
   // ── Views ───────────────────────────────────────────────────────────────────
 
@@ -57,6 +63,18 @@ abstract class SupabaseSchema {
   static const String alleycatFinish = 'alleycat_finish';
   static const String alleycatDnf = 'alleycat_dnf';
   static const String alleycatLinkRide = 'alleycat_link_ride';
+  // [ALLC-ROLE] Admin event/checkpoint/staff RPCs.
+  static const String alleycatCreateEvent = 'alleycat_create_event';
+  static const String alleycatUpdateEvent = 'alleycat_update_event';
+  static const String alleycatPublishEvent = 'alleycat_publish_event';
+  static const String alleycatUpsertCheckpoint = 'alleycat_upsert_checkpoint';
+  static const String alleycatDeleteCheckpoint = 'alleycat_delete_checkpoint';
+  static const String alleycatAssignStaff = 'alleycat_assign_staff';
+  static const String alleycatRemoveStaff = 'alleycat_remove_staff';
+  // [ALLC-QR] Arrival + rotating QR check-in RPCs.
+  static const String alleycatArrive = 'alleycat_arrive';
+  static const String alleycatGetCheckpointCode = 'alleycat_get_checkpoint_code';
+  static const String alleycatScanCheckpoint = 'alleycat_scan_checkpoint';
 
   // [ALLC-SEC-005] Authoritative clock for client offset calibration.
   static const String serverTime = 'server_time';
@@ -75,8 +93,6 @@ abstract class SupabaseSchema {
   static const String colTimeObfuscationMinutes = 'time_obfuscation_minutes';
   static const String colIsPublicByDefault = 'is_public_by_default';
   static const String colOnboardingComplete = 'onboarding_complete';
-  // [ALLC-001] Operator-managed admin flag (never self-assignable).
-  static const String colIsAdmin = 'is_admin';
   static const String colCreatedAt = 'created_at';
   static const String colUpdatedAt = 'updated_at';
 
@@ -186,12 +202,23 @@ abstract class SupabaseSchema {
 
   static const String colStartsAt = 'starts_at';
   static const String colEndsAt = 'ends_at';
+  // [ALLC-QR] Event-level master switch: true = every checkpoint requires a
+  // staff QR scan to confirm (per-checkpoint `qr_required` overrides).
+  static const String colQrEnabled = 'qr_enabled';
 
   // ── Columns (alleycat_checkpoints) ─────────────────────────────────────────
 
   static const String colEventId = 'event_id';
   static const String colSortOrder = 'sort_order';
   static const String colIsStart = 'is_start';
+  // [ALLC-QR] NULL = inherit the event's `qr_enabled`.
+  static const String colQrRequired = 'qr_required';
+
+  // ── Columns (alleycat_event_staff) ─────────────────────────────────────────
+
+  static const String colScope = 'scope';
+  static const String colGrantedBy = 'granted_by';
+  static const String colGrantedAt = 'granted_at';
 
   // ── Columns (alleycat_runs) ────────────────────────────────────────────────
 
@@ -208,4 +235,7 @@ abstract class SupabaseSchema {
   static const String colDistanceToTargetM = 'distance_to_target_m';
   static const String colIsFinish = 'is_finish';
   static const String colVerifiedAt = 'verified_at';
+  // [ALLC-QR] Arrival (GPS) vs confirmation (staff scan) split.
+  static const String colArrivedAt = 'arrived_at';
+  static const String colConfirmedByUserId = 'confirmed_by_user_id';
 }

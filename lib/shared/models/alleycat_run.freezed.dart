@@ -22,6 +22,8 @@ mixin _$AlleyCatRun {
   double? get distanceM;
   double? get elevationGainM;
   String? get rideId;
+  DateTime? get arrivedAt;
+  String? get confirmedByUserId;
   String? get eventId;
   String? get eventName;
   int? get checkpointCount;
@@ -52,6 +54,10 @@ mixin _$AlleyCatRun {
             (identical(other.elevationGainM, elevationGainM) ||
                 other.elevationGainM == elevationGainM) &&
             (identical(other.rideId, rideId) || other.rideId == rideId) &&
+            (identical(other.arrivedAt, arrivedAt) ||
+                other.arrivedAt == arrivedAt) &&
+            (identical(other.confirmedByUserId, confirmedByUserId) ||
+                other.confirmedByUserId == confirmedByUserId) &&
             (identical(other.eventId, eventId) || other.eventId == eventId) &&
             (identical(other.eventName, eventName) ||
                 other.eventName == eventName) &&
@@ -72,6 +78,8 @@ mixin _$AlleyCatRun {
       distanceM,
       elevationGainM,
       rideId,
+      arrivedAt,
+      confirmedByUserId,
       eventId,
       eventName,
       checkpointCount,
@@ -79,7 +87,7 @@ mixin _$AlleyCatRun {
 
   @override
   String toString() {
-    return 'AlleyCatRun(runId: $runId, status: $status, startedAt: $startedAt, finishedAt: $finishedAt, totalSeconds: $totalSeconds, distanceM: $distanceM, elevationGainM: $elevationGainM, rideId: $rideId, eventId: $eventId, eventName: $eventName, checkpointCount: $checkpointCount, remaining: $remaining)';
+    return 'AlleyCatRun(runId: $runId, status: $status, startedAt: $startedAt, finishedAt: $finishedAt, totalSeconds: $totalSeconds, distanceM: $distanceM, elevationGainM: $elevationGainM, rideId: $rideId, arrivedAt: $arrivedAt, confirmedByUserId: $confirmedByUserId, eventId: $eventId, eventName: $eventName, checkpointCount: $checkpointCount, remaining: $remaining)';
   }
 }
 
@@ -98,6 +106,8 @@ abstract mixin class $AlleyCatRunCopyWith<$Res> {
       double? distanceM,
       double? elevationGainM,
       String? rideId,
+      DateTime? arrivedAt,
+      String? confirmedByUserId,
       String? eventId,
       String? eventName,
       int? checkpointCount,
@@ -124,6 +134,8 @@ class _$AlleyCatRunCopyWithImpl<$Res> implements $AlleyCatRunCopyWith<$Res> {
     Object? distanceM = freezed,
     Object? elevationGainM = freezed,
     Object? rideId = freezed,
+    Object? arrivedAt = freezed,
+    Object? confirmedByUserId = freezed,
     Object? eventId = freezed,
     Object? eventName = freezed,
     Object? checkpointCount = freezed,
@@ -161,6 +173,14 @@ class _$AlleyCatRunCopyWithImpl<$Res> implements $AlleyCatRunCopyWith<$Res> {
       rideId: freezed == rideId
           ? _self.rideId
           : rideId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      arrivedAt: freezed == arrivedAt
+          ? _self.arrivedAt
+          : arrivedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      confirmedByUserId: freezed == confirmedByUserId
+          ? _self.confirmedByUserId
+          : confirmedByUserId // ignore: cast_nullable_to_non_nullable
               as String?,
       eventId: freezed == eventId
           ? _self.eventId
@@ -282,6 +302,8 @@ extension AlleyCatRunPatterns on AlleyCatRun {
             double? distanceM,
             double? elevationGainM,
             String? rideId,
+            DateTime? arrivedAt,
+            String? confirmedByUserId,
             String? eventId,
             String? eventName,
             int? checkpointCount,
@@ -301,6 +323,8 @@ extension AlleyCatRunPatterns on AlleyCatRun {
             _that.distanceM,
             _that.elevationGainM,
             _that.rideId,
+            _that.arrivedAt,
+            _that.confirmedByUserId,
             _that.eventId,
             _that.eventName,
             _that.checkpointCount,
@@ -334,6 +358,8 @@ extension AlleyCatRunPatterns on AlleyCatRun {
             double? distanceM,
             double? elevationGainM,
             String? rideId,
+            DateTime? arrivedAt,
+            String? confirmedByUserId,
             String? eventId,
             String? eventName,
             int? checkpointCount,
@@ -352,6 +378,8 @@ extension AlleyCatRunPatterns on AlleyCatRun {
             _that.distanceM,
             _that.elevationGainM,
             _that.rideId,
+            _that.arrivedAt,
+            _that.confirmedByUserId,
             _that.eventId,
             _that.eventName,
             _that.checkpointCount,
@@ -382,6 +410,8 @@ extension AlleyCatRunPatterns on AlleyCatRun {
             double? distanceM,
             double? elevationGainM,
             String? rideId,
+            DateTime? arrivedAt,
+            String? confirmedByUserId,
             String? eventId,
             String? eventName,
             int? checkpointCount,
@@ -400,6 +430,8 @@ extension AlleyCatRunPatterns on AlleyCatRun {
             _that.distanceM,
             _that.elevationGainM,
             _that.rideId,
+            _that.arrivedAt,
+            _that.confirmedByUserId,
             _that.eventId,
             _that.eventName,
             _that.checkpointCount,
@@ -422,6 +454,8 @@ class _AlleyCatRun implements AlleyCatRun {
       this.distanceM,
       this.elevationGainM,
       this.rideId,
+      this.arrivedAt,
+      this.confirmedByUserId,
       this.eventId,
       this.eventName,
       this.checkpointCount,
@@ -443,6 +477,10 @@ class _AlleyCatRun implements AlleyCatRun {
   final double? elevationGainM;
   @override
   final String? rideId;
+  @override
+  final DateTime? arrivedAt;
+  @override
+  final String? confirmedByUserId;
   @override
   final String? eventId;
   @override
@@ -478,6 +516,10 @@ class _AlleyCatRun implements AlleyCatRun {
             (identical(other.elevationGainM, elevationGainM) ||
                 other.elevationGainM == elevationGainM) &&
             (identical(other.rideId, rideId) || other.rideId == rideId) &&
+            (identical(other.arrivedAt, arrivedAt) ||
+                other.arrivedAt == arrivedAt) &&
+            (identical(other.confirmedByUserId, confirmedByUserId) ||
+                other.confirmedByUserId == confirmedByUserId) &&
             (identical(other.eventId, eventId) || other.eventId == eventId) &&
             (identical(other.eventName, eventName) ||
                 other.eventName == eventName) &&
@@ -498,6 +540,8 @@ class _AlleyCatRun implements AlleyCatRun {
       distanceM,
       elevationGainM,
       rideId,
+      arrivedAt,
+      confirmedByUserId,
       eventId,
       eventName,
       checkpointCount,
@@ -505,7 +549,7 @@ class _AlleyCatRun implements AlleyCatRun {
 
   @override
   String toString() {
-    return 'AlleyCatRun(runId: $runId, status: $status, startedAt: $startedAt, finishedAt: $finishedAt, totalSeconds: $totalSeconds, distanceM: $distanceM, elevationGainM: $elevationGainM, rideId: $rideId, eventId: $eventId, eventName: $eventName, checkpointCount: $checkpointCount, remaining: $remaining)';
+    return 'AlleyCatRun(runId: $runId, status: $status, startedAt: $startedAt, finishedAt: $finishedAt, totalSeconds: $totalSeconds, distanceM: $distanceM, elevationGainM: $elevationGainM, rideId: $rideId, arrivedAt: $arrivedAt, confirmedByUserId: $confirmedByUserId, eventId: $eventId, eventName: $eventName, checkpointCount: $checkpointCount, remaining: $remaining)';
   }
 }
 
@@ -526,6 +570,8 @@ abstract mixin class _$AlleyCatRunCopyWith<$Res>
       double? distanceM,
       double? elevationGainM,
       String? rideId,
+      DateTime? arrivedAt,
+      String? confirmedByUserId,
       String? eventId,
       String? eventName,
       int? checkpointCount,
@@ -552,6 +598,8 @@ class __$AlleyCatRunCopyWithImpl<$Res> implements _$AlleyCatRunCopyWith<$Res> {
     Object? distanceM = freezed,
     Object? elevationGainM = freezed,
     Object? rideId = freezed,
+    Object? arrivedAt = freezed,
+    Object? confirmedByUserId = freezed,
     Object? eventId = freezed,
     Object? eventName = freezed,
     Object? checkpointCount = freezed,
@@ -589,6 +637,14 @@ class __$AlleyCatRunCopyWithImpl<$Res> implements _$AlleyCatRunCopyWith<$Res> {
       rideId: freezed == rideId
           ? _self.rideId
           : rideId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      arrivedAt: freezed == arrivedAt
+          ? _self.arrivedAt
+          : arrivedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      confirmedByUserId: freezed == confirmedByUserId
+          ? _self.confirmedByUserId
+          : confirmedByUserId // ignore: cast_nullable_to_non_nullable
               as String?,
       eventId: freezed == eventId
           ? _self.eventId

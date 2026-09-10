@@ -21,6 +21,7 @@ mixin _$AlleyCatEvent {
   DateTime get endsAt;
   String get status;
   bool get isActive;
+  bool get qrEnabled;
 
   /// Create a copy of AlleyCatEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -44,16 +45,18 @@ mixin _$AlleyCatEvent {
             (identical(other.endsAt, endsAt) || other.endsAt == endsAt) &&
             (identical(other.status, status) || other.status == status) &&
             (identical(other.isActive, isActive) ||
-                other.isActive == isActive));
+                other.isActive == isActive) &&
+            (identical(other.qrEnabled, qrEnabled) ||
+                other.qrEnabled == qrEnabled));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType, id, name, description, startsAt, endsAt, status, isActive);
+  int get hashCode => Object.hash(runtimeType, id, name, description, startsAt,
+      endsAt, status, isActive, qrEnabled);
 
   @override
   String toString() {
-    return 'AlleyCatEvent(id: $id, name: $name, description: $description, startsAt: $startsAt, endsAt: $endsAt, status: $status, isActive: $isActive)';
+    return 'AlleyCatEvent(id: $id, name: $name, description: $description, startsAt: $startsAt, endsAt: $endsAt, status: $status, isActive: $isActive, qrEnabled: $qrEnabled)';
   }
 }
 
@@ -70,7 +73,8 @@ abstract mixin class $AlleyCatEventCopyWith<$Res> {
       DateTime startsAt,
       DateTime endsAt,
       String status,
-      bool isActive});
+      bool isActive,
+      bool qrEnabled});
 }
 
 /// @nodoc
@@ -93,6 +97,7 @@ class _$AlleyCatEventCopyWithImpl<$Res>
     Object? endsAt = null,
     Object? status = null,
     Object? isActive = null,
+    Object? qrEnabled = null,
   }) {
     return _then(_self.copyWith(
       id: null == id
@@ -122,6 +127,10 @@ class _$AlleyCatEventCopyWithImpl<$Res>
       isActive: null == isActive
           ? _self.isActive
           : isActive // ignore: cast_nullable_to_non_nullable
+              as bool,
+      qrEnabled: null == qrEnabled
+          ? _self.qrEnabled
+          : qrEnabled // ignore: cast_nullable_to_non_nullable
               as bool,
     ));
   }
@@ -218,8 +227,15 @@ extension AlleyCatEventPatterns on AlleyCatEvent {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
-    TResult Function(String id, String name, String? description,
-            DateTime startsAt, DateTime endsAt, String status, bool isActive)?
+    TResult Function(
+            String id,
+            String name,
+            String? description,
+            DateTime startsAt,
+            DateTime endsAt,
+            String status,
+            bool isActive,
+            bool qrEnabled)?
         $default, {
     required TResult orElse(),
   }) {
@@ -227,7 +243,7 @@ extension AlleyCatEventPatterns on AlleyCatEvent {
     switch (_that) {
       case _AlleyCatEvent() when $default != null:
         return $default(_that.id, _that.name, _that.description, _that.startsAt,
-            _that.endsAt, _that.status, _that.isActive);
+            _that.endsAt, _that.status, _that.isActive, _that.qrEnabled);
       case _:
         return orElse();
     }
@@ -248,15 +264,22 @@ extension AlleyCatEventPatterns on AlleyCatEvent {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(String id, String name, String? description,
-            DateTime startsAt, DateTime endsAt, String status, bool isActive)
+    TResult Function(
+            String id,
+            String name,
+            String? description,
+            DateTime startsAt,
+            DateTime endsAt,
+            String status,
+            bool isActive,
+            bool qrEnabled)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _AlleyCatEvent():
         return $default(_that.id, _that.name, _that.description, _that.startsAt,
-            _that.endsAt, _that.status, _that.isActive);
+            _that.endsAt, _that.status, _that.isActive, _that.qrEnabled);
     }
   }
 
@@ -274,15 +297,22 @@ extension AlleyCatEventPatterns on AlleyCatEvent {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
-    TResult? Function(String id, String name, String? description,
-            DateTime startsAt, DateTime endsAt, String status, bool isActive)?
+    TResult? Function(
+            String id,
+            String name,
+            String? description,
+            DateTime startsAt,
+            DateTime endsAt,
+            String status,
+            bool isActive,
+            bool qrEnabled)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _AlleyCatEvent() when $default != null:
         return $default(_that.id, _that.name, _that.description, _that.startsAt,
-            _that.endsAt, _that.status, _that.isActive);
+            _that.endsAt, _that.status, _that.isActive, _that.qrEnabled);
       case _:
         return null;
     }
@@ -299,7 +329,8 @@ class _AlleyCatEvent implements AlleyCatEvent {
       required this.startsAt,
       required this.endsAt,
       required this.status,
-      required this.isActive});
+      required this.isActive,
+      this.qrEnabled = false});
 
   @override
   final String id;
@@ -315,6 +346,9 @@ class _AlleyCatEvent implements AlleyCatEvent {
   final String status;
   @override
   final bool isActive;
+  @override
+  @JsonKey()
+  final bool qrEnabled;
 
   /// Create a copy of AlleyCatEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -338,16 +372,18 @@ class _AlleyCatEvent implements AlleyCatEvent {
             (identical(other.endsAt, endsAt) || other.endsAt == endsAt) &&
             (identical(other.status, status) || other.status == status) &&
             (identical(other.isActive, isActive) ||
-                other.isActive == isActive));
+                other.isActive == isActive) &&
+            (identical(other.qrEnabled, qrEnabled) ||
+                other.qrEnabled == qrEnabled));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType, id, name, description, startsAt, endsAt, status, isActive);
+  int get hashCode => Object.hash(runtimeType, id, name, description, startsAt,
+      endsAt, status, isActive, qrEnabled);
 
   @override
   String toString() {
-    return 'AlleyCatEvent(id: $id, name: $name, description: $description, startsAt: $startsAt, endsAt: $endsAt, status: $status, isActive: $isActive)';
+    return 'AlleyCatEvent(id: $id, name: $name, description: $description, startsAt: $startsAt, endsAt: $endsAt, status: $status, isActive: $isActive, qrEnabled: $qrEnabled)';
   }
 }
 
@@ -366,7 +402,8 @@ abstract mixin class _$AlleyCatEventCopyWith<$Res>
       DateTime startsAt,
       DateTime endsAt,
       String status,
-      bool isActive});
+      bool isActive,
+      bool qrEnabled});
 }
 
 /// @nodoc
@@ -389,6 +426,7 @@ class __$AlleyCatEventCopyWithImpl<$Res>
     Object? endsAt = null,
     Object? status = null,
     Object? isActive = null,
+    Object? qrEnabled = null,
   }) {
     return _then(_AlleyCatEvent(
       id: null == id
@@ -418,6 +456,10 @@ class __$AlleyCatEventCopyWithImpl<$Res>
       isActive: null == isActive
           ? _self.isActive
           : isActive // ignore: cast_nullable_to_non_nullable
+              as bool,
+      qrEnabled: null == qrEnabled
+          ? _self.qrEnabled
+          : qrEnabled // ignore: cast_nullable_to_non_nullable
               as bool,
     ));
   }

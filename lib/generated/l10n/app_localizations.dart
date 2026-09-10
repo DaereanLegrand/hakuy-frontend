@@ -2517,6 +2517,816 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar recorrido y salir'**
   String get alleycatSaveAndExit;
+
+  /// Title of the AlleyCat admin console
+  ///
+  /// In es, this message translates to:
+  /// **'AlleyCat · Admin'**
+  String get alleycatAdminTitle;
+
+  /// Button to create a new AlleyCat event
+  ///
+  /// In es, this message translates to:
+  /// **'Crear evento'**
+  String get alleycatAdminCreateEvent;
+
+  /// Admin event list load failure
+  ///
+  /// In es, this message translates to:
+  /// **'Error al cargar los eventos.\n{error}'**
+  String alleycatAdminEventsLoadError(String error);
+
+  /// Empty admin event list
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay eventos.'**
+  String get alleycatAdminNoEvents;
+
+  /// Chip on an event card when QR is enabled
+  ///
+  /// In es, this message translates to:
+  /// **'QR activo'**
+  String get alleycatAdminQrActive;
+
+  /// Admin event status chip: live
+  ///
+  /// In es, this message translates to:
+  /// **'EN VIVO'**
+  String get alleycatAdminStatusLive;
+
+  /// Admin event status chip: finished
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizado'**
+  String get alleycatAdminStatusFinished;
+
+  /// Admin event status chip: cancelled
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelado'**
+  String get alleycatAdminStatusCancelled;
+
+  /// Admin event status chip: draft
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador'**
+  String get alleycatAdminStatusDraft;
+
+  /// Validation: event/checkpoint name is required
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre es obligatorio.'**
+  String get alleycatAdminNameRequired;
+
+  /// Validation: name length
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre supera los 80 caracteres.'**
+  String get alleycatAdminNameTooLong;
+
+  /// Validation: description length
+  ///
+  /// In es, this message translates to:
+  /// **'La descripción supera los 250 caracteres.'**
+  String get alleycatAdminDescriptionTooLong;
+
+  /// Validation: event window missing
+  ///
+  /// In es, this message translates to:
+  /// **'Define la fecha de inicio y fin.'**
+  String get alleycatAdminDatesRequired;
+
+  /// Validation: event window ordering
+  ///
+  /// In es, this message translates to:
+  /// **'El fin debe ser después del inicio.'**
+  String get alleycatAdminEndAfterStart;
+
+  /// Snack when creating an event fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo crear el evento. Revisa los datos.'**
+  String get alleycatAdminCreateFailed;
+
+  /// Snack when saving an event fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el evento.'**
+  String get alleycatAdminSaveFailed;
+
+  /// Dialog title before publishing an event
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar evento'**
+  String get alleycatAdminPublishTitle;
+
+  /// Dialog message before publishing an event
+  ///
+  /// In es, this message translates to:
+  /// **'El evento pasará a estado EN VIVO. El QR quedará bloqueado.'**
+  String get alleycatAdminPublishMessage;
+
+  /// Confirm/action label to publish an event
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar'**
+  String get alleycatAdminPublish;
+
+  /// Dialog title before deleting a checkpoint
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar estación'**
+  String get alleycatAdminDeleteCheckpointTitle;
+
+  /// Dialog message before deleting a checkpoint
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar \"{name}\"? Esta acción no se puede deshacer.'**
+  String alleycatAdminDeleteCheckpointMessage(String name);
+
+  /// Snack when deleting a checkpoint fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo eliminar la estación.'**
+  String get alleycatAdminDeleteCheckpointFailed;
+
+  /// Dialog title before removing a staff member
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar staff'**
+  String get alleycatAdminRemoveStaffTitle;
+
+  /// Dialog message before removing a staff member
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar a {name} del evento?'**
+  String alleycatAdminRemoveStaffMessage(String name);
+
+  /// Confirm/action label to remove a staff member
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get alleycatAdminRemove;
+
+  /// Snack when removing a staff member fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo quitar al staff.'**
+  String get alleycatAdminRemoveStaffFailed;
+
+  /// Shared event fetch failure message
+  ///
+  /// In es, this message translates to:
+  /// **'Error al cargar el evento.\n{error}'**
+  String alleycatEventLoadError(String error);
+
+  /// Shown when an event id resolves to nothing
+  ///
+  /// In es, this message translates to:
+  /// **'Evento no encontrado.'**
+  String get alleycatEventNotFound;
+
+  /// Event editor title in create mode
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo evento'**
+  String get alleycatAdminNewEvent;
+
+  /// Event editor title in edit mode
+  ///
+  /// In es, this message translates to:
+  /// **'Editar evento'**
+  String get alleycatAdminEditEvent;
+
+  /// Title/action label for scanning QR codes
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear'**
+  String get alleycatScanTitle;
+
+  /// Event/checkpoint name field label
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get alleycatAdminNameLabel;
+
+  /// Event/checkpoint description field label
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción (opcional)'**
+  String get alleycatAdminDescriptionLabel;
+
+  /// Event start field label
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio'**
+  String get alleycatAdminStartLabel;
+
+  /// Event end field label
+  ///
+  /// In es, this message translates to:
+  /// **'Fin'**
+  String get alleycatAdminEndLabel;
+
+  /// QR switch subtitle while editable
+  ///
+  /// In es, this message translates to:
+  /// **'Los corredores necesitan un escaneo de staff.'**
+  String get alleycatAdminQrStaffScanHint;
+
+  /// QR switch subtitle when locked
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueado: el evento ya no es borrador.'**
+  String get alleycatAdminQrLockedHint;
+
+  /// Note explaining when the QR switch can be changed
+  ///
+  /// In es, this message translates to:
+  /// **'El QR se define al crear el evento o mientras está en borrador.'**
+  String get alleycatAdminQrLockedNote;
+
+  /// Save button in event edit mode
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get alleycatAdminSaveChanges;
+
+  /// Hint shown while creating an event
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda el evento para poder agregar estaciones y staff.'**
+  String get alleycatAdminSaveEventHint;
+
+  /// Section header for the checkpoint list
+  ///
+  /// In es, this message translates to:
+  /// **'Estaciones'**
+  String get alleycatAdminStationsSection;
+
+  /// Checkpoint list load failure
+  ///
+  /// In es, this message translates to:
+  /// **'Error al cargar estaciones.\n{error}'**
+  String alleycatCheckpointsLoadError(String error);
+
+  /// Empty checkpoint list
+  ///
+  /// In es, this message translates to:
+  /// **'Sin estaciones todavía.'**
+  String get alleycatAdminNoStations;
+
+  /// Section header for the staff list
+  ///
+  /// In es, this message translates to:
+  /// **'Staff'**
+  String get alleycatAdminStaffSection;
+
+  /// Staff list load failure
+  ///
+  /// In es, this message translates to:
+  /// **'Error al cargar staff: {error}'**
+  String alleycatAdminStaffLoadError(String error);
+
+  /// Empty staff list
+  ///
+  /// In es, this message translates to:
+  /// **'Sin staff asignado.'**
+  String get alleycatAdminNoStaff;
+
+  /// Add button tooltip
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar'**
+  String get alleycatAdminAdd;
+
+  /// Shown when an event date is not set
+  ///
+  /// In es, this message translates to:
+  /// **'Sin definir'**
+  String get alleycatAdminNoDate;
+
+  /// Checkpoint summary line in the admin editor
+  ///
+  /// In es, this message translates to:
+  /// **'Radio {radius} m · orden {order} · {qr}'**
+  String alleycatAdminCheckpointMeta(int radius, int order, String qr);
+
+  /// Inline QR label: inherits the event switch
+  ///
+  /// In es, this message translates to:
+  /// **'QR hereda'**
+  String get alleycatQrInheritInline;
+
+  /// Inline QR label: requires a staff scan
+  ///
+  /// In es, this message translates to:
+  /// **'requiere QR'**
+  String get alleycatQrRequireInline;
+
+  /// Inline QR label: QR disabled
+  ///
+  /// In es, this message translates to:
+  /// **'sin QR'**
+  String get alleycatQrDisableInline;
+
+  /// Staff scope option: all checkpoints
+  ///
+  /// In es, this message translates to:
+  /// **'Toda la prueba'**
+  String get alleycatAdminScopeAll;
+
+  /// Staff scope option: a single checkpoint
+  ///
+  /// In es, this message translates to:
+  /// **'Estación'**
+  String get alleycatAdminScopeStation;
+
+  /// Staff row showing the assigned checkpoint name
+  ///
+  /// In es, this message translates to:
+  /// **'Estación: {name}'**
+  String alleycatAdminScopeStationNamed(String name);
+
+  /// Snack after publishing an event
+  ///
+  /// In es, this message translates to:
+  /// **'Evento publicado.'**
+  String get alleycatAdminEventPublished;
+
+  /// Snack when publishing fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo publicar el evento.'**
+  String get alleycatAdminPublishFailed;
+
+  /// Checkpoint editor title in edit mode
+  ///
+  /// In es, this message translates to:
+  /// **'Editar estación'**
+  String get alleycatAdminEditStation;
+
+  /// Checkpoint editor title in create mode
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva estación'**
+  String get alleycatAdminNewStation;
+
+  /// Validation: checkpoint location required
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una ubicación para la estación.'**
+  String get alleycatAdminStationLocationRequired;
+
+  /// Validation: checkpoint sort order
+  ///
+  /// In es, this message translates to:
+  /// **'El orden debe ser un número.'**
+  String get alleycatAdminStationOrderInvalid;
+
+  /// Snack when saving a checkpoint fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la estación. Revisa los datos.'**
+  String get alleycatAdminStationSaveFailed;
+
+  /// Checkpoint radius label
+  ///
+  /// In es, this message translates to:
+  /// **'Radio: {meters} m'**
+  String alleycatAdminRadiusLabel(int meters);
+
+  /// Checkpoint sort-order field label
+  ///
+  /// In es, this message translates to:
+  /// **'Orden'**
+  String get alleycatAdminOrderLabel;
+
+  /// Switch marking a checkpoint as start/finish
+  ///
+  /// In es, this message translates to:
+  /// **'Es la salida / meta'**
+  String get alleycatAdminIsStart;
+
+  /// Section label for the checkpoint QR override
+  ///
+  /// In es, this message translates to:
+  /// **'QR en esta estación'**
+  String get alleycatAdminQrOnStation;
+
+  /// Save button in the checkpoint editor
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar estación'**
+  String get alleycatAdminSaveStation;
+
+  /// Shown when a checkpoint has no location yet
+  ///
+  /// In es, this message translates to:
+  /// **'Sin ubicación'**
+  String get alleycatAdminNoLocation;
+
+  /// Checkpoint QR segmented option: inherit
+  ///
+  /// In es, this message translates to:
+  /// **'Hereda'**
+  String get alleycatQrInheritShort;
+
+  /// Checkpoint QR label: required
+  ///
+  /// In es, this message translates to:
+  /// **'Requiere QR'**
+  String get alleycatQrRequired;
+
+  /// Checkpoint QR label: disabled
+  ///
+  /// In es, this message translates to:
+  /// **'Sin QR'**
+  String get alleycatQrDisabled;
+
+  /// Checkpoint picker QR label: inherited from the event
+  ///
+  /// In es, this message translates to:
+  /// **'QR heredado'**
+  String get alleycatQrInherited;
+
+  /// Location picker sheet title
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir ubicación'**
+  String get alleycatAdminPickLocation;
+
+  /// Location picker mode: pasted link
+  ///
+  /// In es, this message translates to:
+  /// **'Enlace'**
+  String get alleycatAdminLinkTab;
+
+  /// Location picker mode: raw coordinates
+  ///
+  /// In es, this message translates to:
+  /// **'lat,lng'**
+  String get alleycatAdminCoordsTab;
+
+  /// Location picker mode: map crosshair
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa'**
+  String get alleycatAdminMapTab;
+
+  /// Location picker link-mode instructions
+  ///
+  /// In es, this message translates to:
+  /// **'Pega un enlace de Google Maps o unas coordenadas.'**
+  String get alleycatAdminLinkHint;
+
+  /// Location picker coordinates-mode instructions
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe las coordenadas separadas por coma.'**
+  String get alleycatAdminCoordsHint;
+
+  /// Validation: empty location input
+  ///
+  /// In es, this message translates to:
+  /// **'Pega un enlace o unas coordenadas.'**
+  String get alleycatAdminPastePrompt;
+
+  /// Validation: location input could not be parsed
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron leer las coordenadas.'**
+  String get alleycatAdminResolveFailed;
+
+  /// Location picker permission denial
+  ///
+  /// In es, this message translates to:
+  /// **'Permiso de ubicación denegado.'**
+  String get alleycatAdminLocationDenied;
+
+  /// Location picker GPS failure
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo obtener tu ubicación.'**
+  String get alleycatAdminLocationUnavailable;
+
+  /// Resolved coordinates preview
+  ///
+  /// In es, this message translates to:
+  /// **'Coordenadas: {coords}'**
+  String alleycatAdminCoordinates(String coords);
+
+  /// Location picker resolve button
+  ///
+  /// In es, this message translates to:
+  /// **'Resolver'**
+  String get alleycatAdminResolve;
+
+  /// Location picker use button
+  ///
+  /// In es, this message translates to:
+  /// **'Usar'**
+  String get alleycatAdminUse;
+
+  /// Location picker map-mode instructions
+  ///
+  /// In es, this message translates to:
+  /// **'Centra el mapa bajo la cruz y confirma.'**
+  String get alleycatAdminMapHint;
+
+  /// Confirm the map crosshair location
+  ///
+  /// In es, this message translates to:
+  /// **'Usar esta ubicación'**
+  String get alleycatAdminUseThisLocation;
+
+  /// Snack when staff assignment fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo asignar al staff.'**
+  String get alleycatAdminAssignStaffFailed;
+
+  /// Staff scope dialog title
+  ///
+  /// In es, this message translates to:
+  /// **'Alcance para {username}'**
+  String alleycatAdminScopeDialogTitle(String username);
+
+  /// Staff scope dialog option: a single checkpoint
+  ///
+  /// In es, this message translates to:
+  /// **'Una estación'**
+  String get alleycatAdminScopeOneStation;
+
+  /// Assign staff confirm button
+  ///
+  /// In es, this message translates to:
+  /// **'Asignar'**
+  String get alleycatAdminAssign;
+
+  /// Staff picker title
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar staff'**
+  String get alleycatAdminAddStaff;
+
+  /// Staff picker search field hint
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por usuario…'**
+  String get alleycatAdminSearchUserHint;
+
+  /// Staff picker empty state
+  ///
+  /// In es, this message translates to:
+  /// **'Busca un usuario para asignarlo al evento.'**
+  String get alleycatAdminSearchUserPrompt;
+
+  /// Camera permission rationale
+  ///
+  /// In es, this message translates to:
+  /// **'Necesitamos acceso a la cámara para escanear el código QR del corredor.'**
+  String get alleycatScanCameraRationale;
+
+  /// Camera permission settings dialog title
+  ///
+  /// In es, this message translates to:
+  /// **'Permiso de cámara'**
+  String get alleycatScanCameraSettingsTitle;
+
+  /// Camera permission settings dialog body
+  ///
+  /// In es, this message translates to:
+  /// **'La cámara está bloqueada. Ábrela en Ajustes para escanear códigos QR.'**
+  String get alleycatScanCameraSettingsBody;
+
+  /// Camera permission settings dialog action
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir Ajustes'**
+  String get alleycatScanCameraSettingsAction;
+
+  /// Scanner GPS fix failure
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo obtener tu ubicación. Intenta de nuevo.'**
+  String get alleycatScanLocationError;
+
+  /// Scanner transport failure / error result
+  ///
+  /// In es, this message translates to:
+  /// **'Error de conexión. Intenta de nuevo.'**
+  String get alleycatScanNetworkError;
+
+  /// Scanner camera unavailable panel
+  ///
+  /// In es, this message translates to:
+  /// **'Cámara no disponible'**
+  String get alleycatScanCameraUnavailable;
+
+  /// Scanner camera denied panel
+  ///
+  /// In es, this message translates to:
+  /// **'Permiso de cámara denegado'**
+  String get alleycatScanCameraDenied;
+
+  /// Scanner torch on tooltip
+  ///
+  /// In es, this message translates to:
+  /// **'Encender linterna'**
+  String get alleycatScanTorchOn;
+
+  /// Scanner torch off tooltip
+  ///
+  /// In es, this message translates to:
+  /// **'Apagar linterna'**
+  String get alleycatScanTorchOff;
+
+  /// Scanner overlay title when no checkpoint name is provided
+  ///
+  /// In es, this message translates to:
+  /// **'Escanea el código QR'**
+  String get alleycatScanPrompt;
+
+  /// Scanner overlay hint
+  ///
+  /// In es, this message translates to:
+  /// **'Apunta al código QR de la llegada del corredor.'**
+  String get alleycatScanHint;
+
+  /// Scanner processing banner
+  ///
+  /// In es, this message translates to:
+  /// **'Procesando…'**
+  String get alleycatScanProcessing;
+
+  /// Confirmation shown after a staff scan / on the participant QR
+  ///
+  /// In es, this message translates to:
+  /// **'Check-in confirmado'**
+  String get alleycatCheckInConfirmed;
+
+  /// Scan result: checkpoint was already confirmed
+  ///
+  /// In es, this message translates to:
+  /// **'Ya estaba confirmado'**
+  String get alleycatScanAlreadyConfirmed;
+
+  /// Scan result: rider has not arrived
+  ///
+  /// In es, this message translates to:
+  /// **'El corredor no ha llegado a esta estación'**
+  String get alleycatScanNotArrived;
+
+  /// Scan result: invalid QR code
+  ///
+  /// In es, this message translates to:
+  /// **'Código inválido'**
+  String get alleycatScanInvalidCode;
+
+  /// Scan result: caller is not staff
+  ///
+  /// In es, this message translates to:
+  /// **'No eres staff de este evento'**
+  String get alleycatScanNotStaff;
+
+  /// Scan result / QR state: event window closed
+  ///
+  /// In es, this message translates to:
+  /// **'El evento está cerrado'**
+  String get alleycatScanEventClosed;
+
+  /// Scan result: code outside the ±1 window
+  ///
+  /// In es, this message translates to:
+  /// **'El código está fuera de ventana'**
+  String get alleycatScanNotInWindow;
+
+  /// Staff scanner entry when the caller has no staff scope
+  ///
+  /// In es, this message translates to:
+  /// **'No eres staff de este evento.'**
+  String get alleycatStaffNotStaff;
+
+  /// Staff entry for a non-QR event
+  ///
+  /// In es, this message translates to:
+  /// **'Este evento no usa QR'**
+  String get alleycatStaffQrDisabledTitle;
+
+  /// Staff entry for a non-QR event (body)
+  ///
+  /// In es, this message translates to:
+  /// **'Las estaciones se confirman por GPS, no hace falta escanear.'**
+  String get alleycatStaffQrDisabledBody;
+
+  /// Checkpoint picker empty state
+  ///
+  /// In es, this message translates to:
+  /// **'No hay estaciones para escanear.'**
+  String get alleycatScanNoCheckpoints;
+
+  /// Checkpoint summary line in the staff picker
+  ///
+  /// In es, this message translates to:
+  /// **'Radio {radius} m · {qr}'**
+  String alleycatCheckpointMeta(int radius, String qr);
+
+  /// QR sheet: participant has not arrived yet
+  ///
+  /// In es, this message translates to:
+  /// **'Debes llegar primero'**
+  String get alleycatQrMustArrive;
+
+  /// QR sheet: approach the checkpoint
+  ///
+  /// In es, this message translates to:
+  /// **'Acércate a {checkpoint} para generar tu código de check-in.'**
+  String alleycatQrApproach(String checkpoint);
+
+  /// QR sheet: event closed caption
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no se pueden confirmar estaciones.'**
+  String get alleycatQrEventClosedCaption;
+
+  /// QR sheet: QR disabled for this checkpoint
+  ///
+  /// In es, this message translates to:
+  /// **'Check-in QR desactivado'**
+  String get alleycatQrDisabledTitle;
+
+  /// QR sheet: QR disabled caption
+  ///
+  /// In es, this message translates to:
+  /// **'Esta estación no requiere escaneo QR.'**
+  String get alleycatQrDisabledCaption;
+
+  /// QR sheet: instructions while the rotating code is shown
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra este código al staff para confirmar tu llegada.'**
+  String get alleycatQrShowStaff;
+
+  /// Label under the pulsating check-in QR glyph
+  ///
+  /// In es, this message translates to:
+  /// **'Check-in'**
+  String get alleycatQrCheckIn;
+
+  /// Compact finish-QR button label
+  ///
+  /// In es, this message translates to:
+  /// **'QR meta'**
+  String get alleycatQrFinishShort;
+
+  /// Finish-QR button label
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar QR de meta'**
+  String get alleycatQrFinish;
+
+  /// Arrival row before the arrival time is known
+  ///
+  /// In es, this message translates to:
+  /// **'Check-in QR pendiente'**
+  String get alleycatQrPending;
+
+  /// Arrival row with the GPS arrival time
+  ///
+  /// In es, this message translates to:
+  /// **'Llegada {time} · Check-in QR'**
+  String alleycatQrArrivalWithTime(String time);
+
+  /// Home header admin console tooltip
+  ///
+  /// In es, this message translates to:
+  /// **'Admin'**
+  String get alleycatAdminEntry;
+
+  /// Home header staff scanner tooltip
+  ///
+  /// In es, this message translates to:
+  /// **'Staff'**
+  String get alleycatStaffEntry;
+
+  /// Bottom sheet listing the events the user works as staff
+  ///
+  /// In es, this message translates to:
+  /// **'Eventos de staff'**
+  String get alleycatStaffEvents;
+
+  /// Fallback event name when the joined name is missing
+  ///
+  /// In es, this message translates to:
+  /// **'Evento'**
+  String get alleycatEventFallback;
+
+  /// Fallback display name when removing a staff member with no profile name
+  ///
+  /// In es, this message translates to:
+  /// **'este usuario'**
+  String get alleycatAdminThisUser;
 }
 
 class _AppLocalizationsDelegate

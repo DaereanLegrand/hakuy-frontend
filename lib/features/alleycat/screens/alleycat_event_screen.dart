@@ -39,6 +39,7 @@ import '../../tracking/screens/ride_summary_screen.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../providers/alleycat_providers.dart';
 import '../providers/alleycat_run_provider.dart';
+import '../qr/alleycat_qr_sheet.dart';
 import '../utils/alleycat_camera_math.dart';
 import '../widgets/alleycat_bolt.dart';
 
@@ -158,15 +159,33 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     if (currentRoute != null && !currentRoute.isCurrent) return;
     final run = _runForThisEvent();
     if (run == null || run.finished || run.abandoned || _finishing) return;
+    final notifier = ref.read(alleycatRunProvider.notifier);
     final target = nearestTarget(run, fix.latitude, fix.longitude);
     if (target != null) {
-      ref.read(alleycatRunProvider.notifier).checkInAt(
-            target.id,
-            fix.latitude,
-            fix.longitude,
-            accuracyM: fix.accuracy,
-            mock: fix.isMocked,
-          );
+      // [ALLC-QR-002] GPS arrival (never the legacy `alleycat_check_in`). For
+      // non-QR events this also auto-confirms server-side; for QR events it
+      // only registers the arrival and unlocks the rotating code.
+      unawaited(notifier.arriveAt(
+        target.id,
+        fix.latitude,
+        fix.longitude,
+        accuracyM: fix.accuracy,
+        mock: fix.isMocked,
+      ));
+    }
+    // [ALLC-QR-002] The start line is excluded from `nearestTarget`, but a QR
+    // event still needs an `alleycat_arrive` there to generate the start QR
+    // (`alleycat_start` only auto-stamps the visit, never an arrival).
+    if (run.qrEnabled &&
+        !run.arrivedIds.contains(run.startCheckpoint.id) &&
+        isAtStart(run, fix.latitude, fix.longitude)) {
+      unawaited(notifier.arriveAt(
+        run.startCheckpoint.id,
+        fix.latitude,
+        fix.longitude,
+        accuracyM: fix.accuracy,
+        mock: fix.isMocked,
+      ));
     }
     // A stamp (or a prior lap) may have completed the set — finish when back
     // at the start.
@@ -208,6 +227,9 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     if (_integrityBlocked) return;
     final run = _runForThisEvent();
     if (run == null || !run.allVisited) return;
+    // [ALLC-QR-002] QR events are finished by a staff scan at the start line,
+    // never by GPS (`alleycat_finish` refuses them with `qr_required`).
+    if (run.qrEnabled) return;
     if (!isAtStart(run, pos.latitude, pos.longitude)) return;
     final notifier = ref.read(alleycatRunProvider.notifier);
     if (!notifier.shouldTryFinish(pos.latitude, pos.longitude)) return;
@@ -320,7 +342,12 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
             startedAtUtc: myRun.startedAt?.toUtc() ?? DateTime.now().toUtc(),
             visited: _visitedAt.keys.toSet(),
             visitTimes: _visitedAt,
+            qrEnabled: widget.event.qrEnabled,
           );
+      // [ALLC-QR-002] Pick up GPS arrivals (and any staff confirmations that
+      // landed before this screen opened) so the QR state machine resumes.
+      await ref.read(alleycatRunProvider.notifier).refreshFromServer();
+      if (!mounted) return;
       // [ALLC-036] Re-opening the map on a live run resumes ride recording.
       await _startTrackingRide();
     } catch (e, st) {
@@ -384,12 +411,20 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
       final rows = (await SupabaseConfig.client
           .from(SupabaseSchema.alleycatVisits)
           .select(
-              '${SupabaseSchema.colCheckpointId},${SupabaseSchema.colVerifiedAt}')
+              '${SupabaseSchema.colCheckpointId},${SupabaseSchema.colVerifiedAt},'
+              '${SupabaseSchema.colConfirmedByUserId}')
           .eq(SupabaseSchema.colRunId, runId)
           .eq(SupabaseSchema.colIsFinish, false)) as List<dynamic>?;
       final stamps = <String, DateTime>{};
       for (final r in rows ?? []) {
         if (r is! Map<String, dynamic>) continue;
+        // [ALLC-QR-002] For QR events only a staff-confirmed row counts; the
+        // start's GPS-registration row (`confirmed_by_user_id IS NULL`) must
+        // not be shown as a confirmed check-in.
+        if (widget.event.qrEnabled &&
+            r[SupabaseSchema.colConfirmedByUserId] == null) {
+          continue;
+        }
         final id = r[SupabaseSchema.colCheckpointId];
         final raw = r[SupabaseSchema.colVerifiedAt];
         final at = DateTime.tryParse(raw is String ? raw : '');
@@ -425,6 +460,62 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
       if (t != null) return t;
     }
     return _visitedAt[cpId];
+  }
+
+  // ── QR state machine (participant) ───────────────────────────────────────────
+
+  DateTime? _arrivalTimeOf(String cpId) =>
+      _runForThisEvent()?.arrivalTimes[cpId];
+
+  // "arrived, QR-required, not confirmed" → the pulsating QR affordance.
+  bool _needsQrCheckIn(String cpId) {
+    final run = _runForThisEvent();
+    if (run == null || !run.qrEnabled) return false;
+    return run.uiStatusFor(cpId) == AlleyCatCheckpointUiStatus.arrivedQrPending;
+  }
+
+  // [ALLC-QR-002] Finish affordance: every non-start station confirmed and the
+  // rider back inside the start radius. The start QR re-opens as the finish
+  // code (the staff scanner infers the finish phase).
+  bool _shouldShowFinishQr() {
+    final run = _runForThisEvent();
+    if (run == null || !run.qrEnabled || run.finished || run.abandoned) {
+      return false;
+    }
+    if (!run.allStationsConfirmed) return false;
+    final pos = _userPos;
+    if (pos == null) return false;
+    return isAtStart(run, pos.latitude, pos.longitude);
+  }
+
+  // Opens the rotating-code sheet for one checkpoint, then converges from the
+  // server (a staff scan may have confirmed it — or ended the run — meanwhile).
+  Future<void> _openCheckpointQr(String checkpointId, String checkpointName) async {
+    final run = _runForThisEvent();
+    if (run == null) return;
+    await showAlleyCatQrSheet(
+      context,
+      ref,
+      runId: run.runId,
+      checkpointId: checkpointId,
+      checkpointName: checkpointName,
+    );
+    if (!mounted) return;
+    await ref.read(alleycatRunProvider.notifier).refreshFromServer();
+  }
+
+  Future<void> _openFinishQr() async {
+    final run = _runForThisEvent();
+    if (run == null) return;
+    await _openCheckpointQr(run.startCheckpoint.id, run.startCheckpoint.name);
+  }
+
+  // Compact HH:MM (device-local) for an arrival stamp.
+  String _arrivalLabel(DateTime utc) {
+    final local = utc.toLocal();
+    final h = local.hour.toString().padLeft(2, '0');
+    final m = local.minute.toString().padLeft(2, '0');
+    return '$h:$m';
   }
 
   AlleyCatRunState? _runForThisEvent() {
@@ -763,8 +854,21 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
             eventName: widget.event.name,
             checkpoints: cps,
             startedAtUtc: startedAt.toUtc(),
+            qrEnabled: widget.event.qrEnabled,
           );
       _log.info('run started: $runId');
+
+      // [ALLC-QR-002] Register the GPS arrival at the start line immediately so
+      // the start QR is available without waiting for the next live fix.
+      if (widget.event.qrEnabled) {
+        unawaited(ref.read(alleycatRunProvider.notifier).arriveAt(
+              startCp.id,
+              fix.latitude,
+              fix.longitude,
+              accuracyM: fix.accuracy,
+              mock: fix.isMocked,
+            ));
+      }
 
       // [ALLC-036] Start recording the ride and stay on the map — the map +
       // carousel ARE the live run HUD (no separate run screen).
@@ -820,6 +924,16 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     // [ALLC-033] Rebuild live when the run provider stamps a station (active
     // run on this map, or a scan done by the run screen underneath).
     ref.watch(alleycatRunProvider);
+
+    // [ALLC-QR-002] A staff finish scan flips the server run to `finished` and
+    // `refreshFromServer` mirrors it here; run the normal save/summary exit.
+    ref.listen<AlleyCatRunState?>(alleycatRunProvider, (prev, next) {
+      if (next == null || next.eventId != e.id || !next.qrEnabled) return;
+      if (!next.finished || _finishHandled || _finishing) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_completeRide());
+      });
+    });
 
     // [ALLC-SEC-004] Anti-cheat gate (PROD builds only).
     final integrity = ref.watch(locationIntegrityProvider);
@@ -1159,6 +1273,12 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     AppLocalizations l10n,
     HakuyColorScheme colors,
   ) {
+    // [ALLC-QR-002] Selected station's QR state drives the compact affordance.
+    final selectedCp = checkpoints.isEmpty
+        ? null
+        : checkpoints[_selected.clamp(0, checkpoints.length - 1)];
+    final finishQr = _shouldShowFinishQr();
+    final showQr = !finishQr && selectedCp != null && _needsQrCheckIn(selectedCp.id);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => _setExpanded(true),
@@ -1181,6 +1301,22 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                 ],
               ),
             ),
+            if (finishQr) ...[
+              _FinishQrButton(
+                colors: colors,
+                compact: true,
+                onTap: _openFinishQr,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+            ] else if (showQr) ...[
+              _QrCheckInBadge(
+                colors: colors,
+                compact: true,
+                onTap: () => _openCheckpointQr(
+                    selectedCp.id, selectedCp.name),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+            ],
             _PrimaryCta(
                 myRun: myRun,
                 loading: myRunLoading,
@@ -1203,6 +1339,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     AppLocalizations l10n,
     HakuyColorScheme colors,
   ) {
+    final finishQr = _shouldShowFinishQr();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1256,6 +1393,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
               },
               itemBuilder: (context, i) {
                 final cp = checkpoints[i];
+                final arrivalAt = _arrivalTimeOf(cp.id);
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
@@ -1275,7 +1413,11 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                     distanceM: _distanceTo(cp),
                     insideRadius: _insideRadius(cp),
                     isVisited: _isVisitedCp(cp.id),
+                    needsQr: _needsQrCheckIn(cp.id),
+                    arrivalLabel:
+                        arrivalAt == null ? null : _arrivalLabel(arrivalAt),
                     stampLabel: _stampLabel(cp, l10n),
+                    onQrTap: () => _openCheckpointQr(cp.id, cp.name),
                     l10n: l10n,
                     colors: colors,
                   ),
@@ -1292,6 +1434,15 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                 child: Text('${_selected + 1} / ${checkpoints.length}',
                     style: AppTypography.labelMedium(colors.textMuted)),
               ),
+              if (finishQr) ...[
+                Flexible(
+                  child: _FinishQrButton(
+                    colors: colors,
+                    onTap: _openFinishQr,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+              ],
               _PrimaryCta(
                 myRun: myRun,
                 loading: myRunLoading,
@@ -1497,7 +1648,11 @@ class _StationCard extends StatelessWidget {
   final double? distanceM;
   final bool insideRadius;
   final bool isVisited;
+  // [ALLC-QR-002] Arrived (GPS) but not confirmed → pulsating QR affordance.
+  final bool needsQr;
+  final String? arrivalLabel;
   final String? stampLabel;
+  final VoidCallback onQrTap;
   final AppLocalizations l10n;
   final HakuyColorScheme colors;
 
@@ -1507,7 +1662,10 @@ class _StationCard extends StatelessWidget {
     required this.distanceM,
     required this.insideRadius,
     required this.isVisited,
+    required this.needsQr,
+    required this.arrivalLabel,
     required this.stampLabel,
+    required this.onQrTap,
     required this.l10n,
     required this.colors,
   });
@@ -1562,6 +1720,15 @@ class _StationCard extends StatelessWidget {
                     // Grey scrim over a visited station's photo.
                     if (visited && cp.imageUrl != null)
                       Container(color: muted.withValues(alpha: 0.45)),
+                    // [ALLC-QR-002] Arrived but awaiting a staff scan: the
+                    // pulsating QR is the primary call to action.
+                    if (needsQr && !visited)
+                      Center(
+                        child: _QrCheckInBadge(
+                          colors: colors,
+                          onTap: onQrTap,
+                        ),
+                      ),
                     // Visited stamp: golden check + split time (or PARTIDA)
                     // over the image. Sized up so it reads clearly on a photo.
                     if (visited && stampLabel != null)
@@ -1626,12 +1793,18 @@ class _StationCard extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: AppSpacing.sm),
-                          _DistanceRow(
-                            distanceM: distanceM,
-                            insideRadius: insideRadius,
-                            isVisited: visited,
-                            colors: colors,
-                          ),
+                          if (needsQr && !visited)
+                            _ArrivalRow(
+                              arrivalLabel: arrivalLabel,
+                              colors: colors,
+                            )
+                          else
+                            _DistanceRow(
+                              distanceM: distanceM,
+                              insideRadius: insideRadius,
+                              isVisited: visited,
+                              colors: colors,
+                            ),
                         ],
                       ),
                     ),
@@ -1692,6 +1865,194 @@ class _DistanceRow extends StatelessWidget {
         const SizedBox(width: AppSpacing.xs),
         Text(text, style: AppTypography.labelMedium(color)),
       ],
+    );
+  }
+}
+
+// [ALLC-QR-002] Compact arrival stamp shown while a QR station is arrived but
+// not yet staff-confirmed (replaces the distance row).
+class _ArrivalRow extends StatelessWidget {
+  final String? arrivalLabel;
+  final HakuyColorScheme colors;
+
+  const _ArrivalRow({required this.arrivalLabel, required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final label = arrivalLabel == null
+        ? l10n.alleycatQrPending
+        : l10n.alleycatQrArrivalWithTime(arrivalLabel!);
+    return Row(
+      children: [
+        Icon(Icons.access_time, size: 14, color: colors.accent),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.labelMedium(colors.accent),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// [ALLC-QR-002] Pulsating QR glyph. Tapping it opens the rotating-code sheet
+// for the checkpoint it belongs to. Compact form is used in the collapsed bar.
+class _QrCheckInBadge extends StatefulWidget {
+  final HakuyColorScheme colors;
+  final VoidCallback onTap;
+  final bool compact;
+
+  const _QrCheckInBadge({
+    required this.colors,
+    required this.onTap,
+    this.compact = false,
+  });
+
+  @override
+  State<_QrCheckInBadge> createState() => _QrCheckInBadgeState();
+}
+
+class _QrCheckInBadgeState extends State<_QrCheckInBadge>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat(reverse: true);
+  late final Animation<double> _scale = Tween<double>(begin: 0.94, end: 1.08)
+      .animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = widget.colors;
+    final onAccent = alleycatOnColor(colors.accent);
+    if (widget.compact) {
+      return GestureDetector(
+        onTap: widget.onTap,
+        behavior: HitTestBehavior.opaque,
+        child: ScaleTransition(
+          scale: _scale,
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: colors.accent,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: colors.accent.withValues(alpha: 0.45),
+                  blurRadius: 12,
+                  spreadRadius: 1,
+                ),
+              ],
+            ),
+            child: Icon(Icons.qr_code_2, color: onAccent, size: 22),
+          ),
+        ),
+      );
+    }
+    return GestureDetector(
+      onTap: widget.onTap,
+      behavior: HitTestBehavior.opaque,
+      child: ScaleTransition(
+        scale: _scale,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: colors.accent,
+                border: Border.all(color: onAccent, width: 3),
+                boxShadow: [
+                  BoxShadow(
+                    color: colors.accent.withValues(alpha: 0.5),
+                    blurRadius: 16,
+                    spreadRadius: 2,
+                  ),
+                ],
+              ),
+              child: Icon(Icons.qr_code_2, size: 38, color: onAccent),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              AppLocalizations.of(context).alleycatQrCheckIn,
+              style: AppTypography.labelMedium(onAccent)
+                  .copyWith(fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// [ALLC-QR-002] Prominent finish affordance: at the start line, once every
+// station is confirmed, the participant shows the start QR again; the staff
+// scanner infers it is the finish code.
+class _FinishQrButton extends StatelessWidget {
+  final HakuyColorScheme colors;
+  final VoidCallback onTap;
+  final bool compact;
+
+  const _FinishQrButton({
+    required this.colors,
+    required this.onTap,
+    this.compact = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final onAccent = alleycatOnColor(colors.accent);
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? AppSpacing.sm : AppSpacing.md,
+          vertical: compact ? AppSpacing.xs : AppSpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: colors.accent,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          boxShadow: [
+            BoxShadow(
+              color: colors.accent.withValues(alpha: 0.4),
+              blurRadius: 12,
+              spreadRadius: 1,
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.qr_code_2, size: compact ? 16 : 20, color: onAccent),
+            const SizedBox(width: AppSpacing.xs),
+            Flexible(
+              child: Text(
+                compact ? l10n.alleycatQrFinishShort : l10n.alleycatQrFinish,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.labelMedium(onAccent)
+                    .copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

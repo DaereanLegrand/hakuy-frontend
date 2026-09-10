@@ -15,6 +15,8 @@ sealed class AlleyCatEvent with _$AlleyCatEvent {
     required DateTime endsAt,
     required String status,
     required bool isActive,
+    // [ALLC-QR] Event-level QR master switch (per-checkpoint override exists).
+    @Default(false) bool qrEnabled,
   }) = _AlleyCatEvent;
 
   factory AlleyCatEvent.fromJson(Map<String, dynamic> json) {
@@ -28,6 +30,7 @@ sealed class AlleyCatEvent with _$AlleyCatEvent {
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
       status: json['status'] as String? ?? 'live',
       isActive: json['is_active'] as bool? ?? true,
+      qrEnabled: json['qr_enabled'] as bool? ?? false,
     );
   }
 }

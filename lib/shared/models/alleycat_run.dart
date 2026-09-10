@@ -17,6 +17,9 @@ sealed class AlleyCatRun with _$AlleyCatRun {
     double? distanceM,
     double? elevationGainM,
     String? rideId,
+    // [ALLC-QR] Arrival (GPS) vs confirmation (staff scan) split.
+    DateTime? arrivedAt,
+    String? confirmedByUserId,
     // Fields from the `alleycat_start` response.
     String? eventId,
     String? eventName,
@@ -34,6 +37,8 @@ sealed class AlleyCatRun with _$AlleyCatRun {
       distanceM: (json['distance_m'] as num?)?.toDouble(),
       elevationGainM: (json['elevation_gain_m'] as num?)?.toDouble(),
       rideId: json['ride_id'] as String?,
+      arrivedAt: _parseDt(json['arrived_at']),
+      confirmedByUserId: json['confirmed_by_user_id'] as String?,
       eventId: json['event_id'] as String?,
       eventName: json['event_name'] as String?,
       checkpointCount: (json['checkpoint_count'] as num?)?.toInt(),

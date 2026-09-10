@@ -199,7 +199,7 @@ supabase/                            # Backend (Docker Compose)
 ├── dev/                              # Dev-only overrides (docker-compose.dev.yml, data.sql)
 ├── tests/                            # Backend test scripts
 ├── volumes/                          # Docker named volumes
-└── migrations/                       # Ordered SQL migrations — 47 files (2026-04-28 → 2026-08-09)
+└── migrations/                       # Ordered SQL migrations — 55 files (2026-04-28 → 2026-09-10)
     ├── 20260428000000_initial_schema.sql
     ├── 20260429000000_avatars_storage_bucket.sql
     ├── 20260503000000_prisma_collections_respawn.sql
@@ -246,9 +246,17 @@ supabase/                            # Backend (Docker Compose)
     ├── 20260808000001_fix_social_feed_payload_validation.sql # [S-SOC-003]
     ├── 20260809000001_fix_social_feed_blocklist.sql          # [S-SOC-006, S-SOC-013]
     ├── 20260809000002_fix_search_rate_limit_block_filter.sql # [S-SOC-007, S-SOC-008, S-SOC-012, S-SOC-015]
-    └── 20260809000003_fix_daily_seed_utc_day.sql              # [S-CQ-017] cron 00:01 UTC
+    ├── 20260809000003_fix_daily_seed_utc_day.sql              # [S-CQ-017] cron 00:01 UTC
+    ├── 20260908000001_alleycat_schema.sql                     # [ALLC-001] AlleyCat event schema
+    ├── 20260908000002_alleycat_rpc.sql                        # [ALLC-002] server-authoritative RPCs
+    ├── 20260910000001_alleycat_integrity.sql                  # [ALLC-SEC-001] device-integrity recording
+    ├── 20260910000002_alleycat_clock_sync.sql                 # [ALLC-SEC-005] clock sync + tamper detection
+    ├── 20260910000003_alleycat_checkpoint_images.sql          # [ALLC-006] checkpoint imagery + bucket
+    ├── 20260910000004_alleycat_rbac.sql                       # [ALLC-ROLE-001] user_roles + has_app_role
+    ├── 20260910000005_alleycat_admin.sql                      # [ALLC-ROLE-002] event staff + admin RPCs
+    └── 20260910000006_alleycat_qr.sql                         # [ALLC-QR-001] arrival + rotating QR check-in
 
-> **Note:** the 2026-07/08 migrations close the security & quality audit findings — see `docs/to-fix/README.md` for the full mapping.
+> **Note:** the 2026-07/08 migrations close the security & quality audit findings — see `docs/to-fix/README.md` for the full mapping. The 2026-09 `20260908*`/`20260910*` migrations add the AlleyCat RBAC + rotating-QR check-in feature (see `docs/backend/reference.md` → *AlleyCat Roles & QR Check-in*).
 
 test/                                # Unit tests
 ├── README.md
@@ -505,6 +513,7 @@ cd supabase && docker compose exec db psql -U postgres
 | Legal pages (EULA + Privacy) | `docs/frontend/features.md` (Settings → Legal) | `legal_text_screen.dart`, `eula_screen.dart`, `privacy_policy_screen.dart` |
 | GPS position cache | `docs/architecture/flows.md` (GPS Position Caching), `docs/frontend/misc.md` (GPS Position Caching) | `MapScreen._loadCachedPosition()`, `PlannedRouteEditorScreen._loadCachedPosition()` |
 | Logging standards | `docs/INSTRUCTIONS.md` (§11 Logging Standards), `docs/frontend/core.md` (AppLogger) | `lib/core/utils/app_logger.dart` |
+| AlleyCat roles & QR check-in | `docs/architecture/flows.md` (AlleyCat Roles & QR Check-in), `docs/backend/reference.md` (AlleyCat Roles & QR Check-in) | `roles_provider.dart`, `alleycat_admin_providers.dart`, `alleycat_qr_sheet.dart`, `alleycat_scan_screen.dart`, `alleycat_qr_service.dart` |
 
 ---
 

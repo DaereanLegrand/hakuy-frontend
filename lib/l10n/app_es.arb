@@ -2012,5 +2012,590 @@
   "alleycatSaveAndExit": "Guardar recorrido y salir",
   "@alleycatSaveAndExit": {
     "description": "Button that saves the recorded ride and leaves a closed event run"
+  },
+  "alleycatAdminTitle": "AlleyCat · Admin",
+  "@alleycatAdminTitle": {
+    "description": "Title of the AlleyCat admin console"
+  },
+  "alleycatAdminCreateEvent": "Crear evento",
+  "@alleycatAdminCreateEvent": {
+    "description": "Button to create a new AlleyCat event"
+  },
+  "alleycatAdminEventsLoadError": "Error al cargar los eventos.\n{error}",
+  "@alleycatAdminEventsLoadError": {
+    "description": "Admin event list load failure",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "alleycatAdminNoEvents": "Aún no hay eventos.",
+  "@alleycatAdminNoEvents": {
+    "description": "Empty admin event list"
+  },
+  "alleycatAdminQrActive": "QR activo",
+  "@alleycatAdminQrActive": {
+    "description": "Chip on an event card when QR is enabled"
+  },
+  "alleycatAdminStatusLive": "EN VIVO",
+  "@alleycatAdminStatusLive": {
+    "description": "Admin event status chip: live"
+  },
+  "alleycatAdminStatusFinished": "Finalizado",
+  "@alleycatAdminStatusFinished": {
+    "description": "Admin event status chip: finished"
+  },
+  "alleycatAdminStatusCancelled": "Cancelado",
+  "@alleycatAdminStatusCancelled": {
+    "description": "Admin event status chip: cancelled"
+  },
+  "alleycatAdminStatusDraft": "Borrador",
+  "@alleycatAdminStatusDraft": {
+    "description": "Admin event status chip: draft"
+  },
+  "alleycatAdminNameRequired": "El nombre es obligatorio.",
+  "@alleycatAdminNameRequired": {
+    "description": "Validation: event/checkpoint name is required"
+  },
+  "alleycatAdminNameTooLong": "El nombre supera los 80 caracteres.",
+  "@alleycatAdminNameTooLong": {
+    "description": "Validation: name length"
+  },
+  "alleycatAdminDescriptionTooLong": "La descripción supera los 250 caracteres.",
+  "@alleycatAdminDescriptionTooLong": {
+    "description": "Validation: description length"
+  },
+  "alleycatAdminDatesRequired": "Define la fecha de inicio y fin.",
+  "@alleycatAdminDatesRequired": {
+    "description": "Validation: event window missing"
+  },
+  "alleycatAdminEndAfterStart": "El fin debe ser después del inicio.",
+  "@alleycatAdminEndAfterStart": {
+    "description": "Validation: event window ordering"
+  },
+  "alleycatAdminCreateFailed": "No se pudo crear el evento. Revisa los datos.",
+  "@alleycatAdminCreateFailed": {
+    "description": "Snack when creating an event fails"
+  },
+  "alleycatAdminSaveFailed": "No se pudo guardar el evento.",
+  "@alleycatAdminSaveFailed": {
+    "description": "Snack when saving an event fails"
+  },
+  "alleycatAdminPublishTitle": "Publicar evento",
+  "@alleycatAdminPublishTitle": {
+    "description": "Dialog title before publishing an event"
+  },
+  "alleycatAdminPublishMessage": "El evento pasará a estado EN VIVO. El QR quedará bloqueado.",
+  "@alleycatAdminPublishMessage": {
+    "description": "Dialog message before publishing an event"
+  },
+  "alleycatAdminPublish": "Publicar",
+  "@alleycatAdminPublish": {
+    "description": "Confirm/action label to publish an event"
+  },
+  "alleycatAdminDeleteCheckpointTitle": "Eliminar estación",
+  "@alleycatAdminDeleteCheckpointTitle": {
+    "description": "Dialog title before deleting a checkpoint"
+  },
+  "alleycatAdminDeleteCheckpointMessage": "¿Eliminar \"{name}\"? Esta acción no se puede deshacer.",
+  "@alleycatAdminDeleteCheckpointMessage": {
+    "description": "Dialog message before deleting a checkpoint",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "alleycatAdminDeleteCheckpointFailed": "No se pudo eliminar la estación.",
+  "@alleycatAdminDeleteCheckpointFailed": {
+    "description": "Snack when deleting a checkpoint fails"
+  },
+  "alleycatAdminRemoveStaffTitle": "Quitar staff",
+  "@alleycatAdminRemoveStaffTitle": {
+    "description": "Dialog title before removing a staff member"
+  },
+  "alleycatAdminRemoveStaffMessage": "¿Quitar a {name} del evento?",
+  "@alleycatAdminRemoveStaffMessage": {
+    "description": "Dialog message before removing a staff member",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "alleycatAdminRemove": "Quitar",
+  "@alleycatAdminRemove": {
+    "description": "Confirm/action label to remove a staff member"
+  },
+  "alleycatAdminRemoveStaffFailed": "No se pudo quitar al staff.",
+  "@alleycatAdminRemoveStaffFailed": {
+    "description": "Snack when removing a staff member fails"
+  },
+  "alleycatEventLoadError": "Error al cargar el evento.\n{error}",
+  "@alleycatEventLoadError": {
+    "description": "Shared event fetch failure message",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "alleycatEventNotFound": "Evento no encontrado.",
+  "@alleycatEventNotFound": {
+    "description": "Shown when an event id resolves to nothing"
+  },
+  "alleycatAdminNewEvent": "Nuevo evento",
+  "@alleycatAdminNewEvent": {
+    "description": "Event editor title in create mode"
+  },
+  "alleycatAdminEditEvent": "Editar evento",
+  "@alleycatAdminEditEvent": {
+    "description": "Event editor title in edit mode"
+  },
+  "alleycatScanTitle": "Escanear",
+  "@alleycatScanTitle": {
+    "description": "Title/action label for scanning QR codes"
+  },
+  "alleycatAdminNameLabel": "Nombre",
+  "@alleycatAdminNameLabel": {
+    "description": "Event/checkpoint name field label"
+  },
+  "alleycatAdminDescriptionLabel": "Descripción (opcional)",
+  "@alleycatAdminDescriptionLabel": {
+    "description": "Event/checkpoint description field label"
+  },
+  "alleycatAdminStartLabel": "Inicio",
+  "@alleycatAdminStartLabel": {
+    "description": "Event start field label"
+  },
+  "alleycatAdminEndLabel": "Fin",
+  "@alleycatAdminEndLabel": {
+    "description": "Event end field label"
+  },
+  "alleycatAdminQrStaffScanHint": "Los corredores necesitan un escaneo de staff.",
+  "@alleycatAdminQrStaffScanHint": {
+    "description": "QR switch subtitle while editable"
+  },
+  "alleycatAdminQrLockedHint": "Bloqueado: el evento ya no es borrador.",
+  "@alleycatAdminQrLockedHint": {
+    "description": "QR switch subtitle when locked"
+  },
+  "alleycatAdminQrLockedNote": "El QR se define al crear el evento o mientras está en borrador.",
+  "@alleycatAdminQrLockedNote": {
+    "description": "Note explaining when the QR switch can be changed"
+  },
+  "alleycatAdminSaveChanges": "Guardar cambios",
+  "@alleycatAdminSaveChanges": {
+    "description": "Save button in event edit mode"
+  },
+  "alleycatAdminSaveEventHint": "Guarda el evento para poder agregar estaciones y staff.",
+  "@alleycatAdminSaveEventHint": {
+    "description": "Hint shown while creating an event"
+  },
+  "alleycatAdminStationsSection": "Estaciones",
+  "@alleycatAdminStationsSection": {
+    "description": "Section header for the checkpoint list"
+  },
+  "alleycatCheckpointsLoadError": "Error al cargar estaciones.\n{error}",
+  "@alleycatCheckpointsLoadError": {
+    "description": "Checkpoint list load failure",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "alleycatAdminNoStations": "Sin estaciones todavía.",
+  "@alleycatAdminNoStations": {
+    "description": "Empty checkpoint list"
+  },
+  "alleycatAdminStaffSection": "Staff",
+  "@alleycatAdminStaffSection": {
+    "description": "Section header for the staff list"
+  },
+  "alleycatAdminStaffLoadError": "Error al cargar staff: {error}",
+  "@alleycatAdminStaffLoadError": {
+    "description": "Staff list load failure",
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "alleycatAdminNoStaff": "Sin staff asignado.",
+  "@alleycatAdminNoStaff": {
+    "description": "Empty staff list"
+  },
+  "alleycatAdminAdd": "Agregar",
+  "@alleycatAdminAdd": {
+    "description": "Add button tooltip"
+  },
+  "alleycatAdminNoDate": "Sin definir",
+  "@alleycatAdminNoDate": {
+    "description": "Shown when an event date is not set"
+  },
+  "alleycatAdminCheckpointMeta": "Radio {radius} m · orden {order} · {qr}",
+  "@alleycatAdminCheckpointMeta": {
+    "description": "Checkpoint summary line in the admin editor",
+    "placeholders": {
+      "radius": { "type": "int" },
+      "order": { "type": "int" },
+      "qr": { "type": "String" }
+    }
+  },
+  "alleycatQrInheritInline": "QR hereda",
+  "@alleycatQrInheritInline": {
+    "description": "Inline QR label: inherits the event switch"
+  },
+  "alleycatQrRequireInline": "requiere QR",
+  "@alleycatQrRequireInline": {
+    "description": "Inline QR label: requires a staff scan"
+  },
+  "alleycatQrDisableInline": "sin QR",
+  "@alleycatQrDisableInline": {
+    "description": "Inline QR label: QR disabled"
+  },
+  "alleycatAdminScopeAll": "Toda la prueba",
+  "@alleycatAdminScopeAll": {
+    "description": "Staff scope option: all checkpoints"
+  },
+  "alleycatAdminScopeStation": "Estación",
+  "@alleycatAdminScopeStation": {
+    "description": "Staff scope option: a single checkpoint"
+  },
+  "alleycatAdminScopeStationNamed": "Estación: {name}",
+  "@alleycatAdminScopeStationNamed": {
+    "description": "Staff row showing the assigned checkpoint name",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "alleycatAdminEventPublished": "Evento publicado.",
+  "@alleycatAdminEventPublished": {
+    "description": "Snack after publishing an event"
+  },
+  "alleycatAdminPublishFailed": "No se pudo publicar el evento.",
+  "@alleycatAdminPublishFailed": {
+    "description": "Snack when publishing fails"
+  },
+  "alleycatAdminEditStation": "Editar estación",
+  "@alleycatAdminEditStation": {
+    "description": "Checkpoint editor title in edit mode"
+  },
+  "alleycatAdminNewStation": "Nueva estación",
+  "@alleycatAdminNewStation": {
+    "description": "Checkpoint editor title in create mode"
+  },
+  "alleycatAdminStationLocationRequired": "Elige una ubicación para la estación.",
+  "@alleycatAdminStationLocationRequired": {
+    "description": "Validation: checkpoint location required"
+  },
+  "alleycatAdminStationOrderInvalid": "El orden debe ser un número.",
+  "@alleycatAdminStationOrderInvalid": {
+    "description": "Validation: checkpoint sort order"
+  },
+  "alleycatAdminStationSaveFailed": "No se pudo guardar la estación. Revisa los datos.",
+  "@alleycatAdminStationSaveFailed": {
+    "description": "Snack when saving a checkpoint fails"
+  },
+  "alleycatAdminRadiusLabel": "Radio: {meters} m",
+  "@alleycatAdminRadiusLabel": {
+    "description": "Checkpoint radius label",
+    "placeholders": {
+      "meters": { "type": "int" }
+    }
+  },
+  "alleycatAdminOrderLabel": "Orden",
+  "@alleycatAdminOrderLabel": {
+    "description": "Checkpoint sort-order field label"
+  },
+  "alleycatAdminIsStart": "Es la salida / meta",
+  "@alleycatAdminIsStart": {
+    "description": "Switch marking a checkpoint as start/finish"
+  },
+  "alleycatAdminQrOnStation": "QR en esta estación",
+  "@alleycatAdminQrOnStation": {
+    "description": "Section label for the checkpoint QR override"
+  },
+  "alleycatAdminSaveStation": "Guardar estación",
+  "@alleycatAdminSaveStation": {
+    "description": "Save button in the checkpoint editor"
+  },
+  "alleycatAdminNoLocation": "Sin ubicación",
+  "@alleycatAdminNoLocation": {
+    "description": "Shown when a checkpoint has no location yet"
+  },
+  "alleycatQrInheritShort": "Hereda",
+  "@alleycatQrInheritShort": {
+    "description": "Checkpoint QR segmented option: inherit"
+  },
+  "alleycatQrRequired": "Requiere QR",
+  "@alleycatQrRequired": {
+    "description": "Checkpoint QR label: required"
+  },
+  "alleycatQrDisabled": "Sin QR",
+  "@alleycatQrDisabled": {
+    "description": "Checkpoint QR label: disabled"
+  },
+  "alleycatQrInherited": "QR heredado",
+  "@alleycatQrInherited": {
+    "description": "Checkpoint picker QR label: inherited from the event"
+  },
+  "alleycatAdminPickLocation": "Elegir ubicación",
+  "@alleycatAdminPickLocation": {
+    "description": "Location picker sheet title"
+  },
+  "alleycatAdminLinkTab": "Enlace",
+  "@alleycatAdminLinkTab": {
+    "description": "Location picker mode: pasted link"
+  },
+  "alleycatAdminCoordsTab": "lat,lng",
+  "@alleycatAdminCoordsTab": {
+    "description": "Location picker mode: raw coordinates"
+  },
+  "alleycatAdminMapTab": "Mapa",
+  "@alleycatAdminMapTab": {
+    "description": "Location picker mode: map crosshair"
+  },
+  "alleycatAdminLinkHint": "Pega un enlace de Google Maps o unas coordenadas.",
+  "@alleycatAdminLinkHint": {
+    "description": "Location picker link-mode instructions"
+  },
+  "alleycatAdminCoordsHint": "Escribe las coordenadas separadas por coma.",
+  "@alleycatAdminCoordsHint": {
+    "description": "Location picker coordinates-mode instructions"
+  },
+  "alleycatAdminPastePrompt": "Pega un enlace o unas coordenadas.",
+  "@alleycatAdminPastePrompt": {
+    "description": "Validation: empty location input"
+  },
+  "alleycatAdminResolveFailed": "No se pudieron leer las coordenadas.",
+  "@alleycatAdminResolveFailed": {
+    "description": "Validation: location input could not be parsed"
+  },
+  "alleycatAdminLocationDenied": "Permiso de ubicación denegado.",
+  "@alleycatAdminLocationDenied": {
+    "description": "Location picker permission denial"
+  },
+  "alleycatAdminLocationUnavailable": "No se pudo obtener tu ubicación.",
+  "@alleycatAdminLocationUnavailable": {
+    "description": "Location picker GPS failure"
+  },
+  "alleycatAdminCoordinates": "Coordenadas: {coords}",
+  "@alleycatAdminCoordinates": {
+    "description": "Resolved coordinates preview",
+    "placeholders": {
+      "coords": { "type": "String" }
+    }
+  },
+  "alleycatAdminResolve": "Resolver",
+  "@alleycatAdminResolve": {
+    "description": "Location picker resolve button"
+  },
+  "alleycatAdminUse": "Usar",
+  "@alleycatAdminUse": {
+    "description": "Location picker use button"
+  },
+  "alleycatAdminMapHint": "Centra el mapa bajo la cruz y confirma.",
+  "@alleycatAdminMapHint": {
+    "description": "Location picker map-mode instructions"
+  },
+  "alleycatAdminUseThisLocation": "Usar esta ubicación",
+  "@alleycatAdminUseThisLocation": {
+    "description": "Confirm the map crosshair location"
+  },
+  "alleycatAdminAssignStaffFailed": "No se pudo asignar al staff.",
+  "@alleycatAdminAssignStaffFailed": {
+    "description": "Snack when staff assignment fails"
+  },
+  "alleycatAdminScopeDialogTitle": "Alcance para {username}",
+  "@alleycatAdminScopeDialogTitle": {
+    "description": "Staff scope dialog title",
+    "placeholders": {
+      "username": { "type": "String" }
+    }
+  },
+  "alleycatAdminScopeOneStation": "Una estación",
+  "@alleycatAdminScopeOneStation": {
+    "description": "Staff scope dialog option: a single checkpoint"
+  },
+  "alleycatAdminAssign": "Asignar",
+  "@alleycatAdminAssign": {
+    "description": "Assign staff confirm button"
+  },
+  "alleycatAdminAddStaff": "Agregar staff",
+  "@alleycatAdminAddStaff": {
+    "description": "Staff picker title"
+  },
+  "alleycatAdminSearchUserHint": "Buscar por usuario…",
+  "@alleycatAdminSearchUserHint": {
+    "description": "Staff picker search field hint"
+  },
+  "alleycatAdminSearchUserPrompt": "Busca un usuario para asignarlo al evento.",
+  "@alleycatAdminSearchUserPrompt": {
+    "description": "Staff picker empty state"
+  },
+  "alleycatScanCameraRationale": "Necesitamos acceso a la cámara para escanear el código QR del corredor.",
+  "@alleycatScanCameraRationale": {
+    "description": "Camera permission rationale"
+  },
+  "alleycatScanCameraSettingsTitle": "Permiso de cámara",
+  "@alleycatScanCameraSettingsTitle": {
+    "description": "Camera permission settings dialog title"
+  },
+  "alleycatScanCameraSettingsBody": "La cámara está bloqueada. Ábrela en Ajustes para escanear códigos QR.",
+  "@alleycatScanCameraSettingsBody": {
+    "description": "Camera permission settings dialog body"
+  },
+  "alleycatScanCameraSettingsAction": "Abrir Ajustes",
+  "@alleycatScanCameraSettingsAction": {
+    "description": "Camera permission settings dialog action"
+  },
+  "alleycatScanLocationError": "No se pudo obtener tu ubicación. Intenta de nuevo.",
+  "@alleycatScanLocationError": {
+    "description": "Scanner GPS fix failure"
+  },
+  "alleycatScanNetworkError": "Error de conexión. Intenta de nuevo.",
+  "@alleycatScanNetworkError": {
+    "description": "Scanner transport failure / error result"
+  },
+  "alleycatScanCameraUnavailable": "Cámara no disponible",
+  "@alleycatScanCameraUnavailable": {
+    "description": "Scanner camera unavailable panel"
+  },
+  "alleycatScanCameraDenied": "Permiso de cámara denegado",
+  "@alleycatScanCameraDenied": {
+    "description": "Scanner camera denied panel"
+  },
+  "alleycatScanTorchOn": "Encender linterna",
+  "@alleycatScanTorchOn": {
+    "description": "Scanner torch on tooltip"
+  },
+  "alleycatScanTorchOff": "Apagar linterna",
+  "@alleycatScanTorchOff": {
+    "description": "Scanner torch off tooltip"
+  },
+  "alleycatScanPrompt": "Escanea el código QR",
+  "@alleycatScanPrompt": {
+    "description": "Scanner overlay title when no checkpoint name is provided"
+  },
+  "alleycatScanHint": "Apunta al código QR de la llegada del corredor.",
+  "@alleycatScanHint": {
+    "description": "Scanner overlay hint"
+  },
+  "alleycatScanProcessing": "Procesando…",
+  "@alleycatScanProcessing": {
+    "description": "Scanner processing banner"
+  },
+  "alleycatCheckInConfirmed": "Check-in confirmado",
+  "@alleycatCheckInConfirmed": {
+    "description": "Confirmation shown after a staff scan / on the participant QR"
+  },
+  "alleycatScanAlreadyConfirmed": "Ya estaba confirmado",
+  "@alleycatScanAlreadyConfirmed": {
+    "description": "Scan result: checkpoint was already confirmed"
+  },
+  "alleycatScanNotArrived": "El corredor no ha llegado a esta estación",
+  "@alleycatScanNotArrived": {
+    "description": "Scan result: rider has not arrived"
+  },
+  "alleycatScanInvalidCode": "Código inválido",
+  "@alleycatScanInvalidCode": {
+    "description": "Scan result: invalid QR code"
+  },
+  "alleycatScanNotStaff": "No eres staff de este evento",
+  "@alleycatScanNotStaff": {
+    "description": "Scan result: caller is not staff"
+  },
+  "alleycatScanEventClosed": "El evento está cerrado",
+  "@alleycatScanEventClosed": {
+    "description": "Scan result / QR state: event window closed"
+  },
+  "alleycatScanNotInWindow": "El código está fuera de ventana",
+  "@alleycatScanNotInWindow": {
+    "description": "Scan result: code outside the ±1 window"
+  },
+  "alleycatStaffNotStaff": "No eres staff de este evento.",
+  "@alleycatStaffNotStaff": {
+    "description": "Staff scanner entry when the caller has no staff scope"
+  },
+  "alleycatStaffQrDisabledTitle": "Este evento no usa QR",
+  "@alleycatStaffQrDisabledTitle": {
+    "description": "Staff entry for a non-QR event"
+  },
+  "alleycatStaffQrDisabledBody": "Las estaciones se confirman por GPS, no hace falta escanear.",
+  "@alleycatStaffQrDisabledBody": {
+    "description": "Staff entry for a non-QR event (body)"
+  },
+  "alleycatScanNoCheckpoints": "No hay estaciones para escanear.",
+  "@alleycatScanNoCheckpoints": {
+    "description": "Checkpoint picker empty state"
+  },
+  "alleycatCheckpointMeta": "Radio {radius} m · {qr}",
+  "@alleycatCheckpointMeta": {
+    "description": "Checkpoint summary line in the staff picker",
+    "placeholders": {
+      "radius": { "type": "int" },
+      "qr": { "type": "String" }
+    }
+  },
+  "alleycatQrMustArrive": "Debes llegar primero",
+  "@alleycatQrMustArrive": {
+    "description": "QR sheet: participant has not arrived yet"
+  },
+  "alleycatQrApproach": "Acércate a {checkpoint} para generar tu código de check-in.",
+  "@alleycatQrApproach": {
+    "description": "QR sheet: approach the checkpoint",
+    "placeholders": {
+      "checkpoint": { "type": "String" }
+    }
+  },
+  "alleycatQrEventClosedCaption": "Ya no se pueden confirmar estaciones.",
+  "@alleycatQrEventClosedCaption": {
+    "description": "QR sheet: event closed caption"
+  },
+  "alleycatQrDisabledTitle": "Check-in QR desactivado",
+  "@alleycatQrDisabledTitle": {
+    "description": "QR sheet: QR disabled for this checkpoint"
+  },
+  "alleycatQrDisabledCaption": "Esta estación no requiere escaneo QR.",
+  "@alleycatQrDisabledCaption": {
+    "description": "QR sheet: QR disabled caption"
+  },
+  "alleycatQrShowStaff": "Muestra este código al staff para confirmar tu llegada.",
+  "@alleycatQrShowStaff": {
+    "description": "QR sheet: instructions while the rotating code is shown"
+  },
+  "alleycatQrCheckIn": "Check-in",
+  "@alleycatQrCheckIn": {
+    "description": "Label under the pulsating check-in QR glyph"
+  },
+  "alleycatQrFinishShort": "QR meta",
+  "@alleycatQrFinishShort": {
+    "description": "Compact finish-QR button label"
+  },
+  "alleycatQrFinish": "Mostrar QR de meta",
+  "@alleycatQrFinish": {
+    "description": "Finish-QR button label"
+  },
+  "alleycatQrPending": "Check-in QR pendiente",
+  "@alleycatQrPending": {
+    "description": "Arrival row before the arrival time is known"
+  },
+  "alleycatQrArrivalWithTime": "Llegada {time} · Check-in QR",
+  "@alleycatQrArrivalWithTime": {
+    "description": "Arrival row with the GPS arrival time",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "alleycatAdminEntry": "Admin",
+  "@alleycatAdminEntry": {
+    "description": "Home header admin console tooltip"
+  },
+  "alleycatStaffEntry": "Staff",
+  "@alleycatStaffEntry": {
+    "description": "Home header staff scanner tooltip"
+  },
+  "alleycatStaffEvents": "Eventos de staff",
+  "@alleycatStaffEvents": {
+    "description": "Bottom sheet listing the events the user works as staff"
+  },
+  "alleycatEventFallback": "Evento",
+  "@alleycatEventFallback": {
+    "description": "Fallback event name when the joined name is missing"
+  },
+  "alleycatAdminThisUser": "este usuario",
+  "@alleycatAdminThisUser": {
+    "description": "Fallback display name when removing a staff member with no profile name"
   }
 }

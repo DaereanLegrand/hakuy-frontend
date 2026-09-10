@@ -1,6 +1,6 @@
 # Hakuy — Data Flows
 
-**Last Updated:** 2026-08-09 (full codebase audit — 2026-07/08 security fixes applied)
+**Last Updated:** 2026-09-10 (full codebase audit — AlleyCat Roles & QR check-in added)
 
 ## Authentication Flow
 
@@ -525,3 +525,65 @@ Delete Route:
       → DELETE FROM planned_routes WHERE id = ? AND user_id = auth.uid()
       → Remove from local state immediately, refresh list
 ```
+
+## AlleyCat Roles & QR Check-in
+
+In-app role hierarchy `root → admin → staff → user`. Routes are role-gated in
+the Flutter app, but the database is the authority: a client can never
+self-authorize a privileged write.
+
+```
+RBAC (authoritative server-side):
+  public.user_roles (user_id, role, granted_by, granted_at) is the ONLY authority.
+    → revocation is immediate; a JWT claim, if ever added, is a UX hint only.
+    → root is operator-only (SQL/Studio); no in-app surface.
+  private.has_app_role(text[])  [SECURITY DEFINER, search_path='', stable, auth.uid()]
+    → reused by every admin RPC and by RLS helper logic.
+  private.is_event_staff(event_id, checkpoint_id)
+    → admin bypass, OR a matching alleycat_event_staff row:
+        scope='all'  → any checkpoint in the event
+        scope='checkpoint' → only the assigned checkpoint_id
+  profiles.is_admin was migrated into user_roles('admin') and dropped.
+
+Participant GPS arrival:
+  Map screen live fix → alleycat_arrive(run, checkpoint, lat, lng, acc)
+    → server verifies status='live', window, accuracy ≤ 100 m,
+      ST_DWithin(location, submitted, radius_m), ≥10 s gap and ≤90 km/h.
+    → writes alleycat_arrivals (run_id, checkpoint_id) — arrival ALONE does NOT confirm.
+    → non-QR checkpoints also keep the legacy auto-confirmed alleycat_visits row.
+
+Rotating QR (Vive-parity design, GPS-gated per checkpoint):
+  Participant opens the QR sheet → alleycat_get_checkpoint_code(run, checkpoint)
+    → requires an existing arrival; lazily mints a 32-byte secret in
+      alleycat_qr_keys (FORCE RLS, no policies, RPC-only).
+    → returns code = left(hex(hmac_sha256(
+         "hakuy.alleycat.v1:<checkpoint>:<counter>", secret)), 24), 30 s window,
+      plus windowStart/windowEnd/serverNowMs.
+    → code is derived LOCALLY from the returned secret and rotated on a
+      server-anchored monotonic Stopwatch (device skew cannot move it off the
+      server's lattice). While open the sheet re-polls ~3 s and on app resume,
+      so a scan flips it to the terminal check-mark live.
+
+Staff scan — single confirmation:
+  Staff scanner (/alleycat/scan/:eventId) → alleycat_scan_checkpoint(
+      checkpoint, code, lat, lng, acc, phase)
+    → private.is_event_staff(checkpoint, ...) gate; recomputes the code for the
+      current 30 s counter ±1 (clock-skew tolerance).
+    → writes ONE confirmed alleycat_visits row with confirmed_by_user_id
+      (upgrades the GPS/legacy row for the start/non-QR case; duplicates return
+      already_confirmed).
+    → returns confirmed | already_confirmed | not_arrived | invalid_code |
+      not_staff | event_closed.
+
+Start & finish both require a scan:
+  Start: after GPS arrival at the start line, the participant shows the start QR;
+    the staff scan confirms the start visit (phase='checkpoint').
+  Finish: once every non-start checkpoint is confirmed and the rider is back in
+    the start radius, the start QR re-opens; the staff scan is inferred as the
+    finish (phase='finish') and closes the run.
+  alleycat_finish (legacy GPS path) refuses qr_enabled events with reason
+    'qr_required'; alleycat_check_in likewise refuses them — the QR gate cannot
+    be bypassed. QR secrets are purged by the
+    alleycat_qr_key_purge_on_finish trigger the moment the run finishes.
+```
+

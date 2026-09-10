@@ -515,7 +515,9 @@ supabase-seed-test:
 # pgTAP-style DB tests (schema_test.sql) against the running stack.
 # Fallback (no CLI/docker image): run the SQL file straight with psql.
 supabase-db-test:
-	@[ -f supabase/schema_test.sql ] && echo "using supabase/schema_test.sql" || echo "no supabase/schema_test.sql — add pgTAP cases there first"
+	@[ -f supabase/schema_test.sql ] || { echo "no supabase/schema_test.sql — add pgTAP cases there first"; exit 1; }
+	@docker compose -f supabase/docker-compose.yml exec -T db true >/dev/null 2>&1 || { echo "❌ Supabase db container not running — start it with: make supabase-start"; exit 1; }
+	docker compose -f supabase/docker-compose.yml exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/schema_test.sql
 
 # Live backend integration suite (test/opt-*.sh via run_all_backend.sh).
 supabase-backend-tests:

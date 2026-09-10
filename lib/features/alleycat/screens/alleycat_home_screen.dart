@@ -1,19 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hakuy/generated/l10n/app_localizations.dart';
 
+import '../../../core/constants/supabase_schema.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/extensions/hakuy_theme_context.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/alleycat_event.dart';
 import '../../../shared/models/alleycat_run.dart';
 import '../../../shared/services/clock_sync_service.dart';
+import '../../../shared/services/supabase_config.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../providers/alleycat_providers.dart';
+import '../providers/roles_provider.dart';
 import '../widgets/alleycat_bolt.dart';
 import 'alleycat_event_screen.dart';
+
+final _log = AppLogger('AlleyCatHome');
+
+// [ALLC-ROLE] Staff events for the caller — powers the header entry when the
+// user is not an admin. RLS returns only the caller's own staff rows.
+class AlleyCatStaffEventEntry {
+  const AlleyCatStaffEventEntry({required this.eventId, required this.name});
+
+  final String eventId;
+  final String name;
+}
+
+final myStaffEventsProvider =
+    FutureProvider.autoDispose<List<AlleyCatStaffEventEntry>>((ref) async {
+  final uid = SupabaseConfig.currentUser?.id;
+  if (uid == null) return const [];
+
+  try {
+    final rows = (await SupabaseConfig.client
+        .from(SupabaseSchema.alleycatEventStaff)
+        .select('${SupabaseSchema.colEventId}, '
+            '${SupabaseSchema.alleycatEvents}(${SupabaseSchema.colName})')
+        .eq(SupabaseSchema.colUserId, uid)) as List<dynamic>?;
+
+    final entries = <AlleyCatStaffEventEntry>[];
+    for (final row in rows ?? []) {
+      if (row is! Map<String, dynamic>) continue;
+      final eventId = row[SupabaseSchema.colEventId] as String?;
+      if (eventId == null || eventId.isEmpty) continue;
+      final event = row[SupabaseSchema.alleycatEvents];
+      final name = event is Map
+          ? (event[SupabaseSchema.colName] as String? ?? '')
+          : '';
+      entries.add(AlleyCatStaffEventEntry(eventId: eventId, name: name));
+    }
+    return entries;
+  } catch (e, st) {
+    _log.error('my staff events fetch error', e, st);
+    return const [];
+  }
+});
 
 // [ALLC-018]
 class AlleyCatHomeScreen extends ConsumerWidget {
@@ -26,6 +73,10 @@ class AlleyCatHomeScreen extends ConsumerWidget {
     final eventsAsync = ref.watch(alleycatEventsProvider);
     // [ALLC-SEC-005] Status uses the server-synced clock, never the device's.
     final live = ref.watch(clockSyncProvider).serverNow();
+    // [ALLC-ROLE] Admin console / staff scanner entry points.
+    final isAdmin = ref.watch(isAdminProvider);
+    final staffEvents = ref.watch(myStaffEventsProvider).value ??
+        const <AlleyCatStaffEventEntry>[];
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -44,6 +95,19 @@ class AlleyCatHomeScreen extends ConsumerWidget {
                     child: Text(l10n.alleycatTitle,
                         style: AppTypography.headlineLarge(colors.primary)),
                   ),
+                  if (isAdmin)
+                    IconButton(
+                      tooltip: l10n.alleycatAdminEntry,
+                      icon: Icon(Icons.admin_panel_settings_outlined,
+                          color: colors.accent),
+                      onPressed: () => context.push(Routes.adminAlleycat),
+                    )
+                  else if (staffEvents.isNotEmpty)
+                    IconButton(
+                      tooltip: l10n.alleycatStaffEntry,
+                      icon: Icon(Icons.qr_code_scanner, color: colors.accent),
+                      onPressed: () => _openStaffEntry(context, staffEvents),
+                    ),
                   IconButton(
                     icon: Icon(Icons.close, color: colors.textMuted),
                     onPressed: () => Navigator.of(context).pop(),
@@ -221,4 +285,48 @@ String _fmt(int totalSeconds) {
   final mm = m.toString().padLeft(2, '0');
   final ss = s.toString().padLeft(2, '0');
   return h > 0 ? '$h:$mm:$ss' : '$mm:$ss';
+}
+
+// [ALLC-ROLE] One staff event opens the scanner directly; several are listed in
+// a small sheet so the caller picks where they are working.
+void _openStaffEntry(
+    BuildContext context, List<AlleyCatStaffEventEntry> events) {
+  if (events.length == 1) {
+    context.push(Routes.alleycatStaffFor(events.first.eventId));
+    return;
+  }
+  final l10n = AppLocalizations.of(context);
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: context.hakuyColors.background,
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Text(
+              l10n.alleycatStaffEvents,
+              style: AppTypography.headlineSmall(context.hakuyColors.primary),
+            ),
+          ),
+          for (final event in events)
+            ListTile(
+              leading: Icon(Icons.qr_code_scanner,
+                  color: context.hakuyColors.accent),
+              title: Text(
+                  event.name.isEmpty
+                      ? l10n.alleycatEventFallback
+                      : event.name,
+                  style: AppTypography.bodyMedium(context.hakuyColors.primary)),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                context.push(Routes.alleycatStaffFor(event.eventId));
+              },
+            ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+      ),
+    ),
+  );
 }

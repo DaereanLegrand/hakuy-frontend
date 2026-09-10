@@ -13,6 +13,12 @@ import '../../features/auth/screens/reset_password_screen.dart';
 import '../../features/auth/screens/onboarding_screen.dart';
 import '../../features/map/screens/map_screen.dart';
 import '../../features/alleycat/screens/alleycat_home_screen.dart';
+import '../../features/alleycat/admin/admin_alleycat_screen.dart';
+import '../../features/alleycat/admin/admin_event_screen.dart';
+import '../../features/alleycat/scan/alleycat_scan_screen.dart';
+import '../../features/alleycat/scan/alleycat_staff_scan_screen.dart';
+import '../../features/alleycat/providers/roles_provider.dart';
+import '../../features/alleycat/providers/alleycat_staff_providers.dart';
 import '../../features/tracking/screens/tracking_screen.dart';
 import '../../features/tracking/screens/ride_summary_screen.dart';
 import '../../features/social/screens/feed_screen.dart';
@@ -36,8 +42,20 @@ abstract class Routes {
   static const settings     = '/settings';
   static const plannedRouteEditor    = '/planned-route-editor';
   static const alleycat              = '/alleycat';
+  static const adminAlleycat         = '/admin/alleycat';
+  static const adminAlleycatEvent    = '/admin/alleycat/event/:eventId';
+  static const alleycatScan          = '/alleycat/scan/:eventId';
+  static const alleycatStaff         = '/alleycat/staff/:eventId';
   static const forgotPassword        = '/forgot-password';
   static const resetPassword         = '/reset-password';
+
+  static String adminAlleycatEventFor(String eventId) =>
+      '/admin/alleycat/event/$eventId';
+  static String alleycatScanFor(String eventId, {String? checkpointId}) =>
+      checkpointId == null
+          ? '/alleycat/scan/$eventId'
+          : '/alleycat/scan/$eventId?checkpointId=$checkpointId';
+  static String alleycatStaffFor(String eventId) => '/alleycat/staff/$eventId';
 }
 
 // ── Router Provider ───────────────────────────────────────────────────────────
@@ -45,6 +63,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   final listenable = ValueNotifier<bool>(false);
 
   ref.listen(authProvider, (previous, next) {
+    listenable.value = !listenable.value;
+  });
+
+  // [ALLC-ROLE] Keep the role set hot and re-evaluate gates as it resolves.
+  ref.listen(userRolesProvider, (previous, next) {
     listenable.value = !listenable.value;
   });
 
@@ -85,7 +108,37 @@ final routerProvider = Provider<GoRouter>((ref) {
           return null;
         },
       );
-      return redirect;
+      if (redirect != null) return redirect;
+
+      // [ALLC-ROLE] Additive RBAC gate — auth logic above is untouched. The
+      // role set fails closed while loading/errored, so /admin bounces to the
+      // AlleyCat hub until an admin role is confirmed.
+      if (loc.startsWith('/admin') && !ref.read(isAdminProvider)) {
+        return Routes.alleycat;
+      }
+
+      // [ALLC-ROLE] Staff scan gate: admins pass; staff must have a grant for
+      // the event. The backend still authorizes every scan, so while the staff
+      // lookup is loading we fail open and let the screen resolve it.
+      if (loc.startsWith('/alleycat/staff/')) {
+        if (ref.read(isAdminProvider)) return null;
+        final eventId = state.pathParameters['eventId'];
+        if (eventId != null && eventId.isNotEmpty) {
+          final scope = ref.read(myEventStaffScopeProvider(eventId));
+          if (scope is AsyncData && scope.value == null) {
+            return Routes.alleycat;
+          }
+          // First visit: the staff lookup is cold. Re-evaluate the gate once it
+          // resolves so a non-staff user is bounced without needing to navigate.
+          if (scope is AsyncLoading) {
+            ref.read(myEventStaffScopeProvider(eventId).future).then<void>(
+                  (_) => listenable.value = !listenable.value,
+                  onError: (_) => listenable.value = !listenable.value,
+                );
+          }
+        }
+      }
+      return null;
     },
     routes: [
       GoRoute(
@@ -125,6 +178,30 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.alleycat,
         builder: (_, __) => const AlleyCatHomeScreen(),
+      ),
+      // [ALLC-ROLE] Admin console + participant-facing staff scanner.
+      GoRoute(
+        path: Routes.adminAlleycat,
+        builder: (_, __) => const AdminAlleyCatScreen(),
+      ),
+      GoRoute(
+        path: Routes.adminAlleycatEvent,
+        builder: (_, state) => AdminAlleyCatEventScreen(
+          eventId: state.pathParameters['eventId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: Routes.alleycatScan,
+        builder: (_, state) => AlleyCatScanScreen(
+          eventId: state.pathParameters['eventId'] ?? '',
+          checkpointId: state.uri.queryParameters['checkpointId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: Routes.alleycatStaff,
+        builder: (_, state) => AlleyCatStaffScanScreen(
+          eventId: state.pathParameters['eventId'] ?? '',
+        ),
       ),
       // ── Bottom Nav Shell ──────────────────────────────────
       ShellRoute(
