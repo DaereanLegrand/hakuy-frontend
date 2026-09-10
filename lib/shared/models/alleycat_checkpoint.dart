@@ -16,6 +16,8 @@ sealed class AlleyCatCheckpoint with _$AlleyCatCheckpoint {
     required String eventId,
     required String name,
     String? description,
+    // [ALLC-006] Optional station photo (public bucket alleycat_checkpoints).
+    @JsonKey(name: 'image_url') String? imageUrl,
     // [S-CQ-007] parseGeography returns null on failure (never a fake 0,0).
     @JsonKey(fromJson: _parseGeography) required LatLng? location,
     @JsonKey(name: 'radius_m') @Default(AppConstants.alleycatCheckpointRadiusMeters) double radiusM,
@@ -30,6 +32,7 @@ sealed class AlleyCatCheckpoint with _$AlleyCatCheckpoint {
       eventId: json['event_id'] as String,
       name: json['name'] as String? ?? '',
       description: json['description'] as String?,
+      imageUrl: json['image_url'] as String?,
       location: _parseGeography(json['location']),
       radiusM: (json['radius_m'] as num?)?.toDouble() ?? AppConstants.alleycatCheckpointRadiusMeters,
       sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,

@@ -18,6 +18,8 @@ mixin _$AlleyCatCheckpoint {
   String get eventId;
   String get name;
   String? get description;
+  @JsonKey(name: 'image_url')
+  String? get imageUrl;
   @JsonKey(fromJson: _parseGeography)
   LatLng? get location;
   @JsonKey(name: 'radius_m')
@@ -47,6 +49,8 @@ mixin _$AlleyCatCheckpoint {
             (identical(other.name, name) || other.name == name) &&
             (identical(other.description, description) ||
                 other.description == description) &&
+            (identical(other.imageUrl, imageUrl) ||
+                other.imageUrl == imageUrl) &&
             (identical(other.location, location) ||
                 other.location == location) &&
             (identical(other.radiusM, radiusM) || other.radiusM == radiusM) &&
@@ -59,11 +63,11 @@ mixin _$AlleyCatCheckpoint {
 
   @override
   int get hashCode => Object.hash(runtimeType, id, eventId, name, description,
-      location, radiusM, sortOrder, isStart, isActive);
+      imageUrl, location, radiusM, sortOrder, isStart, isActive);
 
   @override
   String toString() {
-    return 'AlleyCatCheckpoint(id: $id, eventId: $eventId, name: $name, description: $description, location: $location, radiusM: $radiusM, sortOrder: $sortOrder, isStart: $isStart, isActive: $isActive)';
+    return 'AlleyCatCheckpoint(id: $id, eventId: $eventId, name: $name, description: $description, imageUrl: $imageUrl, location: $location, radiusM: $radiusM, sortOrder: $sortOrder, isStart: $isStart, isActive: $isActive)';
   }
 }
 
@@ -78,6 +82,7 @@ abstract mixin class $AlleyCatCheckpointCopyWith<$Res> {
       String eventId,
       String name,
       String? description,
+      @JsonKey(name: 'image_url') String? imageUrl,
       @JsonKey(fromJson: _parseGeography) LatLng? location,
       @JsonKey(name: 'radius_m') double radiusM,
       @JsonKey(name: 'sort_order') int sortOrder,
@@ -102,6 +107,7 @@ class _$AlleyCatCheckpointCopyWithImpl<$Res>
     Object? eventId = null,
     Object? name = null,
     Object? description = freezed,
+    Object? imageUrl = freezed,
     Object? location = freezed,
     Object? radiusM = null,
     Object? sortOrder = null,
@@ -124,6 +130,10 @@ class _$AlleyCatCheckpointCopyWithImpl<$Res>
       description: freezed == description
           ? _self.description
           : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imageUrl: freezed == imageUrl
+          ? _self.imageUrl
+          : imageUrl // ignore: cast_nullable_to_non_nullable
               as String?,
       location: freezed == location
           ? _self.location
@@ -245,6 +255,7 @@ extension AlleyCatCheckpointPatterns on AlleyCatCheckpoint {
             String eventId,
             String name,
             String? description,
+            @JsonKey(name: 'image_url') String? imageUrl,
             @JsonKey(fromJson: _parseGeography) LatLng? location,
             @JsonKey(name: 'radius_m') double radiusM,
             @JsonKey(name: 'sort_order') int sortOrder,
@@ -261,6 +272,7 @@ extension AlleyCatCheckpointPatterns on AlleyCatCheckpoint {
             _that.eventId,
             _that.name,
             _that.description,
+            _that.imageUrl,
             _that.location,
             _that.radiusM,
             _that.sortOrder,
@@ -291,6 +303,7 @@ extension AlleyCatCheckpointPatterns on AlleyCatCheckpoint {
             String eventId,
             String name,
             String? description,
+            @JsonKey(name: 'image_url') String? imageUrl,
             @JsonKey(fromJson: _parseGeography) LatLng? location,
             @JsonKey(name: 'radius_m') double radiusM,
             @JsonKey(name: 'sort_order') int sortOrder,
@@ -306,6 +319,7 @@ extension AlleyCatCheckpointPatterns on AlleyCatCheckpoint {
             _that.eventId,
             _that.name,
             _that.description,
+            _that.imageUrl,
             _that.location,
             _that.radiusM,
             _that.sortOrder,
@@ -333,6 +347,7 @@ extension AlleyCatCheckpointPatterns on AlleyCatCheckpoint {
             String eventId,
             String name,
             String? description,
+            @JsonKey(name: 'image_url') String? imageUrl,
             @JsonKey(fromJson: _parseGeography) LatLng? location,
             @JsonKey(name: 'radius_m') double radiusM,
             @JsonKey(name: 'sort_order') int sortOrder,
@@ -348,6 +363,7 @@ extension AlleyCatCheckpointPatterns on AlleyCatCheckpoint {
             _that.eventId,
             _that.name,
             _that.description,
+            _that.imageUrl,
             _that.location,
             _that.radiusM,
             _that.sortOrder,
@@ -367,6 +383,7 @@ class _AlleyCatCheckpoint implements AlleyCatCheckpoint {
       required this.eventId,
       required this.name,
       this.description,
+      @JsonKey(name: 'image_url') this.imageUrl,
       @JsonKey(fromJson: _parseGeography) required this.location,
       @JsonKey(name: 'radius_m')
       this.radiusM = AppConstants.alleycatCheckpointRadiusMeters,
@@ -382,6 +399,9 @@ class _AlleyCatCheckpoint implements AlleyCatCheckpoint {
   final String name;
   @override
   final String? description;
+  @override
+  @JsonKey(name: 'image_url')
+  final String? imageUrl;
   @override
   @JsonKey(fromJson: _parseGeography)
   final LatLng? location;
@@ -416,6 +436,8 @@ class _AlleyCatCheckpoint implements AlleyCatCheckpoint {
             (identical(other.name, name) || other.name == name) &&
             (identical(other.description, description) ||
                 other.description == description) &&
+            (identical(other.imageUrl, imageUrl) ||
+                other.imageUrl == imageUrl) &&
             (identical(other.location, location) ||
                 other.location == location) &&
             (identical(other.radiusM, radiusM) || other.radiusM == radiusM) &&
@@ -428,11 +450,11 @@ class _AlleyCatCheckpoint implements AlleyCatCheckpoint {
 
   @override
   int get hashCode => Object.hash(runtimeType, id, eventId, name, description,
-      location, radiusM, sortOrder, isStart, isActive);
+      imageUrl, location, radiusM, sortOrder, isStart, isActive);
 
   @override
   String toString() {
-    return 'AlleyCatCheckpoint(id: $id, eventId: $eventId, name: $name, description: $description, location: $location, radiusM: $radiusM, sortOrder: $sortOrder, isStart: $isStart, isActive: $isActive)';
+    return 'AlleyCatCheckpoint(id: $id, eventId: $eventId, name: $name, description: $description, imageUrl: $imageUrl, location: $location, radiusM: $radiusM, sortOrder: $sortOrder, isStart: $isStart, isActive: $isActive)';
   }
 }
 
@@ -449,6 +471,7 @@ abstract mixin class _$AlleyCatCheckpointCopyWith<$Res>
       String eventId,
       String name,
       String? description,
+      @JsonKey(name: 'image_url') String? imageUrl,
       @JsonKey(fromJson: _parseGeography) LatLng? location,
       @JsonKey(name: 'radius_m') double radiusM,
       @JsonKey(name: 'sort_order') int sortOrder,
@@ -473,6 +496,7 @@ class __$AlleyCatCheckpointCopyWithImpl<$Res>
     Object? eventId = null,
     Object? name = null,
     Object? description = freezed,
+    Object? imageUrl = freezed,
     Object? location = freezed,
     Object? radiusM = null,
     Object? sortOrder = null,
@@ -495,6 +519,10 @@ class __$AlleyCatCheckpointCopyWithImpl<$Res>
       description: freezed == description
           ? _self.description
           : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imageUrl: freezed == imageUrl
+          ? _self.imageUrl
+          : imageUrl // ignore: cast_nullable_to_non_nullable
               as String?,
       location: freezed == location
           ? _self.location

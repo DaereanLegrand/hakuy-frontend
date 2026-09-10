@@ -81,20 +81,23 @@ class AppConstants {
   /// Minimum rider movement (m) before the AlleyCat follow camera pans.
   static const double alleycatFollowMinMoveMeters = 2.0;
 
-  /// When the rider is farther than this from the selected station, the
-  /// AlleyCat follow camera frames the rider alone (the station is a soft
-  /// goal — never enforced).
-  static const double alleycatSoftGoalMaxDistanceMeters = 1500.0;
+  // [ALLC-031] AlleyCat camera framing. Every camera mode frames its content
+  // inside the map area that stays visible BETWEEN the HUD (top) and the
+  // station panel/carousel (bottom). The top inset is the measured HUD bottom
+  // + `alleycatMapPaddingTop`; the bottom inset is the measured panel top +
+  // `alleycatMapPaddingBottom`. Left/right are fixed gutters. These are the
+  // ADDITIONAL gutters only — HUD/panel insets are measured separately.
+  static const double alleycatMapPaddingLeft = 68.0;
+  static const double alleycatMapPaddingRight = 68.0;
+  static const double alleycatMapPaddingTop = 32.0;
+  static const double alleycatMapPaddingBottom = 32.0;
 
-  /// Horizontal fit padding around the selection frame (left/right, px).
-  static const double topHalfHUDMapFitHorizontal = 34.0;
+  /// Goal mode ("position + selected station") re-fits on a throttled live fix
+  /// only after the rider has moved at least this far (m)...
+  static const double alleycatGoalRefitMinMoveMeters = 15.0;
 
-  /// Fit padding below the top HUD so markers never hide under it (px).
-  static const double topHalfHUDMapFitTop = 130.0;
-
-  /// Extra fit padding added on top of the panel height, so markers never sit
-  /// on the carousel's edge (px).
-  static const double topHalfHUDMapFitBottomExtra = 34.0;
+  /// ...or this much time has elapsed since the last re-fit (seconds).
+  static const int alleycatGoalRefitMinIntervalSeconds = 2;
 
   /// Selection frame max zoom.
   static const double topHalfHUDMapFitMaxZoom = 18.0;

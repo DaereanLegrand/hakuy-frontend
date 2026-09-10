@@ -33,6 +33,11 @@ sealed class AlleyCatEvent with _$AlleyCatEvent {
 }
 
 extension AlleyCatEventStatusX on AlleyCatEvent {
-  bool get isLive =>
-      status == 'live' && DateTime.now().toUtc().isAfter(startsAt) && DateTime.now().toUtc().isBefore(endsAt);
+  /// [ALLC-SEC-005] The rally window evaluated against a SERVER-synced clock.
+  /// A desynced device clock must never make a live event look closed (which
+  /// would stall the timer and disable check-in scanning).
+  bool isLiveAt(DateTime nowUtc) =>
+      status == 'live' && nowUtc.isAfter(startsAt) && nowUtc.isBefore(endsAt);
+
+  bool get isLive => isLiveAt(DateTime.now().toUtc());
 }

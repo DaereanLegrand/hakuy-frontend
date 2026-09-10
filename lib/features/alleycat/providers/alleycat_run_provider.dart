@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../core/constants/supabase_schema.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/alleycat_checkpoint.dart';
+import '../../../shared/services/clock_sync_service.dart';
 import '../../../shared/services/location_integrity_service.dart';
 import '../../../shared/services/supabase_config.dart';
 
@@ -198,6 +199,9 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
       // [ALLC-SEC-001] Report a mock fix if this fix is flagged OR the app-wide
       // integrity latch already saw one (server records it, does not trust it).
       final integrityMock = ref.read(locationIntegrityProvider).mockFixSeen;
+      // [ALLC-SEC-005] Report the device clock with each stamp so the server can
+      // verify the offset stayed consistent (a moved offset = clock tampering).
+      final sentAt = DateTime.now().toUtc();
       final res = await SupabaseConfig.client.rpc(
         SupabaseSchema.alleycatCheckIn,
         params: {
@@ -207,8 +211,14 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
           'p_lng': lng,
           'p_accuracy_m': accuracyM,
           'p_mock': mock || integrityMock,
+          'p_clock': _clockPayload(sentAt),
         },
       ) as Map<String, dynamic>;
+      ref.read(clockSyncProvider.notifier).sampleFromServer(
+            serverNowRaw: res['server_now'],
+            deviceSentAt: sentAt,
+            deviceReceivedAt: DateTime.now().toUtc(),
+          );
 
       final verified = res['verified'] as bool? ?? false;
       if (verified) {
@@ -254,15 +264,22 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
     if (run == null || run.finished || run.abandoned) return false;
 
     try {
+      final sentAt = DateTime.now().toUtc();
       final res = await SupabaseConfig.client.rpc(
         SupabaseSchema.alleycatFinish,
         params: {
           'p_run_id': run.runId,
           'p_lat': lat,
           'p_lng': lng,
-          'p_accuracy_m': 0
+          'p_accuracy_m': 0,
+          'p_clock': _clockPayload(sentAt),
         },
       ) as Map<String, dynamic>;
+      ref.read(clockSyncProvider.notifier).sampleFromServer(
+            serverNowRaw: res['server_now'],
+            deviceSentAt: sentAt,
+            deviceReceivedAt: DateTime.now().toUtc(),
+          );
 
       final ok = res['ok'] as bool? ?? false;
       if (ok) {
@@ -317,6 +334,14 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
       _log.warn('link_ride RPC error', e);
     }
   }
+
+  // [ALLC-SEC-005] Device clock report attached to each server RPC. `lag_ms`
+  // is the client's last measured round trip (network, not clock) so the server
+  // can separate a desynced clock from a changed one.
+  Map<String, dynamic> _clockPayload(DateTime sentAt) => {
+        'device_now': sentAt.toIso8601String(),
+        'lag_ms': ref.read(clockSyncProvider).roundTrip.inMilliseconds,
+      };
 
   AlleyCatStampOutcome _mapMessage(String message) {
     switch (message) {

@@ -110,7 +110,8 @@ final alleycatEventsProvider =
 );
 
 // [ALLC-010] alleycatCheckpointsProvider — active checkpoints of an event,
-// ordered by sort_order (the manifest).
+// ordered start-first then by sort_order (the manifest). Start-first guarantees
+// the start/finish station is index 0 (default selection, carousel head).
 final alleycatCheckpointsProvider = FutureProvider.autoDispose
     .family<List<AlleyCatCheckpoint>, String>((ref, eventId) async {
   final rows = (await SupabaseConfig.client
@@ -118,6 +119,7 @@ final alleycatCheckpointsProvider = FutureProvider.autoDispose
       .select()
       .eq(SupabaseSchema.colEventId, eventId)
       .eq(SupabaseSchema.colIsActive, true)
+      .order(SupabaseSchema.colIsStart, ascending: false)
       .order(SupabaseSchema.colSortOrder)) as List<dynamic>?;
 
   final result = <AlleyCatCheckpoint>[];

@@ -463,3 +463,84 @@
    trajectory that passes (in `supabase-testing`).
 - **Note**: client-only blocking is a floor, never the authority — the DB RPCs'
   kinematic checks (speed/step/time) remain the server-side truth.
+
+### ALLC-SEC-005 🟠 Desynced device clock stalls the timer / clock edits undetectable
+- **Status**: ✅ DONE (migration `20260910000002_alleycat_clock_sync.sql`,
+  `lib/shared/services/clock_sync_service.dart`, timer in `_HeaderStatusChip`)
+- **Context**: the rally timer was `DateTime.now() - run.started_at`; a device
+  clock behind the server produced a negative difference clamped to `00:00`, so
+  the timer froze. There was also no way to tell a merely desynced clock from a
+  user editing their time mid-run.
+- **Fix**:
+  - `ClockSyncService` measures the device↔server offset NTP-style
+    (`server_now - midpoint(sent, received)`), keeps a min-RTT sample window and
+    exposes `serverNow()`. The header timer is anchored to it, so a wrong device
+    clock no longer stalls or skews the elapsed time.
+  - New RPC `public.server_time()` calibrates the offset; `alleycat_start`
+    records the device start instant (`client_started_at`) plus the computed
+    `client_clock_offset_ms` / `client_clock_lag_ms` and a `clock_status`.
+  - Every `alleycat_check_in` / `alleycat_finish` re-derives the offset: a
+    stable offset is a benign desync (`desynced`), a jump > 60 s flags the run
+    `clock_tampered` (recorded, never trusted for rejection).
+  - Unit tests `test/shared/services/clock_sync_service_test.dart`.
+
+### ALLC-006 🟢 Checkpoint imagery (feature showcase)
+- **Status**: ✅ DONE (migration `20260910000003_alleycat_checkpoint_images.sql`,
+  `alleycat_checkpoint.dart`, `_StationCard`)
+- **Context**: the station carousel card had a hard-coded gradient placeholder.
+- **Fix**:
+  - `alleycat_checkpoints.image_url` + public Storage bucket
+    `alleycat_checkpoints` (mirrors `ride_photos`).
+  - `AlleyCatCheckpoint.imageUrl`; `_StationCard` renders it with
+    `CachedNetworkImage` (gradient stays as the load/error fallback; visited
+    stations get a grey scrim over the photo).
+  - Demo seed (`seed-test.sql`) replaced the 8 centro stations with the Campo
+    Redondo loop: Campo Redondo (start/finish) → Parque Melgar → Parque Libertad
+    de Expresión → Plaza Las Américas → Plaza Mayta Cápac (~12 km), each with a
+    seeded photo.
+- **⚠️ Licensing**: the seeded photos are **demo-only** — four Google Street
+  View captures + one Wikimedia Commons photo (Arequipa railway station). They
+  exist solely to showcase the feature and must be replaced with owned/licensed
+  imagery before any production or marketing use.
+
+### ALLC-031 🟠 AlleyCat camera modes / timer / CTA
+- **Status**: ✅ DONE (`alleycat_event_screen.dart`, `alleycat_camera_math.dart`,
+  `app_constants.dart`, `alleycat_event.dart`, `alleycat_providers.dart`)
+- **Context**: (1) "centre on player" used the geometric map centre, so with the
+  carousel expanded the rider sat behind the panel; (2) selecting a carousel
+  station did a CameraFit then immediately re-centred on the rider (two
+  animations, the fit abandoned); (3) a desynced device clock made a live event
+  read **FINALIZADO**, and returning early from `_onLiveFix` disabled check-in
+  scanning; (4) an active run showed a manual "Continuar mi carrera" CTA.
+- **Fix**:
+  - Three **mutually exclusive** camera modes, all framed inside the strip
+    visible between the HUD and the panel (measured HUD bottom + panel height +
+    `alleycatMapPadding*` constants):
+    - `free` — camera never reacts to position updates.
+    - `rider` — pan-only to park the rider at the centre of the *visible* area
+      (`AlleyCatCameraMath.visibleCenter` / `centerToPlaceTarget`), zoom kept.
+    - `goal` — `CameraFit` rider + selected station, always both (zoom as
+      needed), re-run on a throttled fix (15 m / 2 s).
+  - Event window evaluated on the **server-synced** clock
+    (`AlleyCatEvent.isLiveAt`), fixing the bogus FINALIZADO and re-enabling
+    live check-in scanning.
+  - Active run hides the CTA (auto-resumes via `_hydrateActiveRun`, timer uses
+    the stored `started_at`); finished/abandoned shows a non-tappable ALL-CAPS
+    accent `COMPLETADO`/`FINISHED` label with no background.
+  - Checkpoints provider orders start-first, so Campo Redondo heads the
+    carousel.
+  - Tests: `test/features/alleycat/alleycat_camera_math_test.dart`,
+    `test/shared/models/alleycat_event_test.dart`.
+- **Follow-ups (dark/beast + carousel polish)**:
+  - `alleycatOnColor(bg)` picks black/white by luminance for marker letters,
+    the rider marker, the visited check stamp, the CTA and the `my_location`
+    button — they were white-on-white / white-on-grey in dark & beast.
+  - Station-card visited stamp enlarged (60 px check, 16 px split time with a
+    shadow) so it reads over the photo.
+  - `alleycatMapPadding*` doubled (L/R 68, T/B 32) for more breathing room
+    around the framed content (additional only; HUD/carousel insets are still
+    measured separately).
+
+
+
+

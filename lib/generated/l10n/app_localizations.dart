@@ -2272,6 +2272,12 @@ abstract class AppLocalizations {
   /// **'No abierto'**
   String get alleycatNotOpen;
 
+  /// All-caps status shown in place of the CTA once an AlleyCat run is finished/abandoned
+  ///
+  /// In es, this message translates to:
+  /// **'Completado'**
+  String get alleycatCompleted;
+
   /// Event card subtitle showing the number of checkpoints
   ///
   /// In es, this message translates to:

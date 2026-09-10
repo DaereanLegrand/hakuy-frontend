@@ -1167,6 +1167,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get alleycatNotOpen => 'No abierto';
 
   @override
+  String get alleycatCompleted => 'Completado';
+
+  @override
   String alleycatStations(int count) {
     return '$count estaciones';
   }

@@ -1830,6 +1830,10 @@
   "@alleycatNotOpen": {
     "description": "Chip for a non-open (draft/cancelled) AlleyCat event"
   },
+  "alleycatCompleted": "Completado",
+  "@alleycatCompleted": {
+    "description": "All-caps status shown in place of the CTA once an AlleyCat run is finished/abandoned"
+  },
   "alleycatStations": "{count} estaciones",
   "@alleycatStations": {
     "description": "Event card subtitle showing the number of checkpoints",

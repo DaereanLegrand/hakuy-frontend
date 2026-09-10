@@ -58,6 +58,9 @@ abstract class SupabaseSchema {
   static const String alleycatDnf = 'alleycat_dnf';
   static const String alleycatLinkRide = 'alleycat_link_ride';
 
+  // [ALLC-SEC-005] Authoritative clock for client offset calibration.
+  static const String serverTime = 'server_time';
+
   // ── Columns (profiles) ──────────────────────────────────────────────────────
 
   static const String colId = 'id';

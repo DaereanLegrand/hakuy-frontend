@@ -9,6 +9,7 @@ import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/models/alleycat_event.dart';
 import '../../../shared/models/alleycat_run.dart';
+import '../../../shared/services/clock_sync_service.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../providers/alleycat_providers.dart';
 import '../widgets/alleycat_bolt.dart';
@@ -23,6 +24,8 @@ class AlleyCatHomeScreen extends ConsumerWidget {
     final colors = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
     final eventsAsync = ref.watch(alleycatEventsProvider);
+    // [ALLC-SEC-005] Status uses the server-synced clock, never the device's.
+    final live = ref.watch(clockSyncProvider).serverNow();
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -84,6 +87,7 @@ class AlleyCatHomeScreen extends ConsumerWidget {
                         final info = infos[i];
                         return _EventCard(
                           info: info,
+                          serverNow: live,
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) =>
@@ -109,9 +113,14 @@ class AlleyCatHomeScreen extends ConsumerWidget {
 
 class _EventCard extends StatelessWidget {
   final AlleyCatEventInfo info;
+  final DateTime serverNow;
   final VoidCallback onTap;
 
-  const _EventCard({required this.info, required this.onTap});
+  const _EventCard({
+    required this.info,
+    required this.serverNow,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +128,7 @@ class _EventCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final e = info.event;
     final myRun = info.myRun;
-    final live = e.isLive;
+    final live = e.isLiveAt(serverNow);
 
     final statusLabel = live
         ? l10n.alleycatLive
