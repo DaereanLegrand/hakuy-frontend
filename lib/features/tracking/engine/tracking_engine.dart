@@ -590,11 +590,9 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         _log.error('Failed to start iOS location service: $e');
       }
     } else {
-      _positionSub = Geolocator.getPositionStream(
-        locationSettings: mapLocationSettings(
-          accuracy: LocationAccuracy.bestForNavigation,
-          distanceFilter: AppConstants.minDistanceFilterMeters,
-        ),
+      _positionSub = resilientPositionStream(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: AppConstants.minDistanceFilterMeters,
       ).listen(
         _onPosition,
         onError: (e, [st]) {

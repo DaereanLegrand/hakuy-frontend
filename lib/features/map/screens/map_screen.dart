@@ -37,6 +37,7 @@ import '../providers/map_data_provider.dart';
 import '../providers/seed_provider.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/services/live_position_provider.dart';
+import '../../../shared/services/location_integrity_service.dart';
 import '../../../shared/services/retry_vector_tile_provider.dart';
 import '../../../shared/utils/map_camera_animator.dart';
 import '../../../shared/widgets/premium_card.dart';
@@ -459,6 +460,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
     // [LIVE-001] Mirror the app-wide live position (single shared GPS stream —
     // this screen no longer opens its own). Side effects run after the frame.
     final liveFix = ref.watch(livePositionProvider);
+
+    // [ALLC-SEC-001] Keep the device-integrity probe warm app-wide so mock GPS
+    // is detected (and latched) even before the rider opens an AlleyCat event.
+    ref.watch(locationIntegrityProvider);
     if (liveFix != null) {
       final liveLatLng = LatLng(liveFix.latitude, liveFix.longitude);
       final current = _gpsPosition;

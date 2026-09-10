@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -27,14 +28,16 @@ import '../../../core/theme/theme_provider.dart';
 import '../../../shared/models/alleycat_checkpoint.dart';
 import '../../../shared/services/geolocator_settings.dart';
 import '../../../shared/services/live_position_provider.dart';
+import '../../../shared/services/location_integrity_service.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/services/retry_vector_tile_provider.dart';
 import '../../../shared/utils/map_camera_animator.dart';
 import '../../../shared/widgets/premium_card.dart';
+import '../../tracking/screens/ride_summary_screen.dart';
+import '../../tracking/engine/tracking_engine.dart';
 import '../providers/alleycat_providers.dart';
 import '../providers/alleycat_run_provider.dart';
 import '../widgets/alleycat_bolt.dart';
-import 'alleycat_run_screen.dart';
 
 // [ALLC-031] Event-map camera behaviours:
 //  * free  — the rider marker keeps updating but the camera never follows.
@@ -93,12 +96,220 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   Map<String, DateTime> _visitedAt = {};
   String? _visitedForRunId;
 
+  // [ALLC-033] When this screen opens on an ACTIVE run (e.g. app was
+  // restarted mid-run and the rider is still on the event map), hydrate the
+  // run provider so stations convert to golden checks live as the rider rides.
+  String? _hydratingRunId;
+  ProviderSubscription<Position?>? _liveSub;
+
+  // [ALLC-036] Run lifecycle now lives on this map screen (there is no separate
+  // run screen): finishing, ride save/link, and the event-window watchdog.
+  bool _finishing = false;
+  bool _finishHandled = false;
+  Timer? _eventWatchdog;
+
+  @override
+  void initState() {
+    super.initState();
+    // [ALLC-033] Live pass-by stamping from the shared 1 s GPS while this
+    // screen is on top with an active run — same mechanism as the home-map
+    // prisma live collect.
+    _liveSub = ref.listenManual<Position?>(
+      livePositionProvider,
+      (previous, next) => _onLiveFix(next),
+    );
+    // [ALLC-036] The rally window can close while a run is active; poll for it
+    // so the rider can still save the recorded ride.
+    _eventWatchdog = Timer.periodic(const Duration(seconds: 5), (_) {
+      _checkEventEnded();
+    });
+  }
+
   @override
   void dispose() {
+    _liveSub?.close();
+    _eventWatchdog?.cancel();
     _cameraAnimInstance?.dispose();
     _pageController.dispose();
     _mapController.dispose();
     super.dispose();
+  }
+
+  // [ALLC-033] A live fix arrives at ~1 Hz. When an active run is hydrated and
+  // this route is the topmost screen, stamp any unvisited station whose radius
+  // the fix is inside. Throttling/concurrency live in the run notifier.
+  void _onLiveFix(Position? fix) {
+    if (!mounted || fix == null) return;
+    if (!widget.event.isLive) return;
+    if (_integrityBlocked) return;
+    final currentRoute = ModalRoute.of(context);
+    if (currentRoute != null && !currentRoute.isCurrent) return;
+    final run = _runForThisEvent();
+    if (run == null || run.finished || run.abandoned || _finishing) return;
+    final target = nearestTarget(run, fix.latitude, fix.longitude);
+    if (target != null) {
+      ref.read(alleycatRunProvider.notifier).checkInAt(
+            target.id,
+            fix.latitude,
+            fix.longitude,
+            accuracyM: fix.accuracy,
+            mock: fix.isMocked,
+          );
+    }
+    // A stamp (or a prior lap) may have completed the set — finish when back
+    // at the start.
+    _tryFinish(LatLng(fix.latitude, fix.longitude));
+  }
+
+  // ── Run lifecycle ───────────────────────────────────────────────────────────
+
+  // [ALLC-SEC-004] In PROD builds a compromised device (mock GPS / emulator /
+  // root / mock app) cannot participate in AlleyCat. Dev builds are unaffected.
+  bool get _integrityBlocked =>
+      AlleyCatIntegrityGate.blocks(ref.read(locationIntegrityProvider));
+
+  // Integrity report sent to the server for auditing/flagging (never trusted
+  // for enforcement — a client can lie; the RPCs remain the authority).
+  Map<String, dynamic> _integrityPayload() {
+    final i = ref.read(locationIntegrityProvider);
+    return {
+      'enforced': AlleyCatIntegrityGate.enforced,
+      'compromised': i.isCompromised,
+      'status': i.isCompromised ? 'flagged' : 'clean',
+      'reasons': i.reasons,
+      'audit': i.auditReasons,
+    };
+  }
+
+  Future<void> _startTrackingRide() async {
+    final tracking = ref.read(trackingProvider).asData?.value;
+    if (tracking == null || tracking.status == TrackingStatus.idle) {
+      await ref.read(trackingProvider.notifier).startTracking();
+    }
+  }
+
+  // Attempt the server-verified finish only when every checkpoint is stamped
+  // AND the rider is back inside the start radius — throttled so a rider
+  // parked at the start can't spam the RPC on every live fix.
+  void _tryFinish(LatLng pos) {
+    if (_finishing || _finishHandled) return;
+    if (_integrityBlocked) return;
+    final run = _runForThisEvent();
+    if (run == null || !run.allVisited) return;
+    if (!isAtStart(run, pos.latitude, pos.longitude)) return;
+    final notifier = ref.read(alleycatRunProvider.notifier);
+    if (!notifier.shouldTryFinish(pos.latitude, pos.longitude)) return;
+    notifier.markFinishAttempted();
+    unawaited(_attemptFinish(pos));
+  }
+
+  Future<void> _attemptFinish(LatLng pos) async {
+    if (_finishing) return;
+    setState(() => _finishing = true);
+    final ok = await ref
+        .read(alleycatRunProvider.notifier)
+        .finish(pos.latitude, pos.longitude);
+    if (!mounted) return;
+    if (ok) {
+      final l10n = AppLocalizations.of(context);
+      _snack(l10n.alleycatResultTitle);
+      await _completeRide();
+    } else {
+      setState(() => _finishing = false);
+    }
+  }
+
+  // [ALLC-023] Stop the device ride, then hand off to the privacy/publish
+  // summary. After it closes, refresh the run/event state and stay on the map.
+  Future<void> _completeRide() async {
+    if (_finishHandled) return;
+    _finishHandled = true;
+
+    final l10n = AppLocalizations.of(context);
+    final run = ref.read(alleycatRunProvider);
+    if (run == null) {
+      if (mounted) setState(() => _finishing = false);
+      return;
+    }
+    final runId = run.runId;
+
+    await ref.read(trackingProvider.notifier).stopTracking();
+    if (!mounted) return;
+
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RideSummaryScreen(
+          isCompetition: true,
+          onRideSaved: (rideId) =>
+              ref.read(alleycatRunProvider.notifier).linkRideTo(runId, rideId),
+        ),
+      ),
+    );
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.alleycatRideSavedNote)),
+    );
+    _refreshAfterReturn();
+    if (mounted) setState(() => _finishing = false);
+  }
+
+  // [ALLC-036] The event window closed mid-run: no finish can be stamped, so
+  // stop the ride and hand it to the normal save/publish summary.
+  void _checkEventEnded() {
+    if (!mounted || _finishHandled) return;
+    final run = _runForThisEvent();
+    if (run == null || run.finished || run.abandoned) return;
+    if (!widget.event.isLive) {
+      unawaited(_exitAfterEventEnd());
+    }
+  }
+
+  Future<void> _exitAfterEventEnd() async {
+    if (_finishHandled || _finishing) return;
+    _finishHandled = true;
+    setState(() => _finishing = true);
+    await ref.read(trackingProvider.notifier).stopTracking();
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const RideSummaryScreen(),
+      ),
+    );
+    _refreshAfterReturn();
+    if (mounted) setState(() => _finishing = false);
+  }
+
+  // [ALLC-033] A resumed active run seen on this screen is brought into the
+  // run provider (visited set + stamp times from the DB) WITHOUT navigating to
+  // the run screen, so the map/carousel already reflect every stamped station.
+  Future<void> _hydrateActiveRun(AlleyCatRun myRun) async {
+    final existing = ref.read(alleycatRunProvider);
+    if (existing != null && existing.runId == myRun.runId) return;
+    if (_hydratingRunId == myRun.runId) return;
+    _hydratingRunId = myRun.runId;
+    try {
+      final cps =
+          await ref.read(alleycatCheckpointsProvider(widget.event.id).future);
+      if (!mounted) return;
+      await _loadVisits(myRun.runId);
+      if (!mounted) return;
+      ref.read(alleycatRunProvider.notifier).init(
+            runId: myRun.runId,
+            eventId: widget.event.id,
+            eventName: widget.event.name,
+            checkpoints: cps,
+            startedAtUtc: myRun.startedAt?.toUtc() ?? DateTime.now().toUtc(),
+            visited: _visitedAt.keys.toSet(),
+            visitTimes: _visitedAt,
+          );
+      // [ALLC-036] Re-opening the map on a live run resumes ride recording.
+      await _startTrackingRide();
+    } catch (e, st) {
+      _log.warn('hydrate active run failed run=${myRun.runId}', e, st);
+    } finally {
+      _hydratingRunId = null;
+    }
   }
 
   // ── Live position ───────────────────────────────────────────────────────────
@@ -175,6 +386,70 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     } catch (e, st) {
       _log.warn('load visits failed run=$runId', e, st);
     }
+  }
+
+  // [ALLC-033] A checkpoint is visited when the live run state stamped it
+  // (updates the instant a check-in verifies) or a DB visit stamp says so.
+  // The run provider is a single app-wide notifier, so its state is only
+  // trusted when it belongs to the event being shown.
+  bool _isVisitedCp(String cpId) {
+    final run = _runForThisEvent();
+    if (run != null && run.visitedIds.contains(cpId)) return true;
+    return _visitedAt.containsKey(cpId);
+  }
+
+  // Stamp time for a checkpoint: live run state first (fresh server
+  // `verified_at`), DB visits as the fallback (finished runs, cold loads).
+  DateTime? _stampTimeOf(String cpId) {
+    final run = _runForThisEvent();
+    if (run != null) {
+      final t = run.visitTimes[cpId];
+      if (t != null) return t;
+    }
+    return _visitedAt[cpId];
+  }
+
+  AlleyCatRunState? _runForThisEvent() {
+    final run = ref.read(alleycatRunProvider);
+    if (run == null || run.eventId != widget.event.id) return null;
+    return run;
+  }
+
+  // Chronologically ordered stamp times (live state merged over DB stamps).
+  List<DateTime> _orderedStampTimes() {
+    final merged = <String, DateTime>{};
+    final run = _runForThisEvent();
+    if (run != null) merged.addAll(run.visitTimes);
+    merged.addAll(_visitedAt);
+    return merged.values.toList()..sort();
+  }
+
+  DateTime? _previousStampTime(DateTime t) {
+    DateTime? prev;
+    for (final v in _orderedStampTimes()) {
+      if (v.isBefore(t) && (prev == null || v.isAfter(prev))) prev = v;
+    }
+    return prev;
+  }
+
+  // [ALLC-034] Segment under a visited station card: time elapsed between the
+  // PREVIOUS stamped location and this one (visits are chronological, route
+  // order is never enforced). Null for the start station (no previous).
+  Duration? _segmentForCp(String cpId) {
+    final t = _stampTimeOf(cpId);
+    if (t == null) return null;
+    final prev = _previousStampTime(t);
+    if (prev == null) return null;
+    return t.difference(prev);
+  }
+
+  // Label shown under the ✓ of a visited card: "PARTIDA" on the start station,
+  // the split time since the previous stamped location everywhere else.
+  String? _stampLabel(AlleyCatCheckpoint cp, AppLocalizations l10n) {
+    if (cp.isStart) return l10n.alleycatPartida;
+    final seg = _segmentForCp(cp.id);
+    if (seg == null) return null;
+    return '+${formatElapsed(seg)}';
   }
 
   // ── Camera ──────────────────────────────────────────────────────────────────
@@ -384,6 +659,10 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   Future<void> _handleJoin() async {
     final l10n = AppLocalizations.of(context);
     if (_starting) return;
+    if (_integrityBlocked) {
+      _snack(l10n.alleycatMockBlocked);
+      return;
+    }
     setState(() => _starting = true);
     try {
       if (!await LocationPermissionService.ensureForegroundPermission()) {
@@ -438,6 +717,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
           'p_lat': fix.latitude,
           'p_lng': fix.longitude,
           'p_accuracy_m': fix.accuracy,
+          'p_integrity': _integrityPayload(),
         },
       ) as Map<String, dynamic>;
 
@@ -455,11 +735,12 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
           );
       _log.info('run started: $runId');
 
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-            builder: (_) => AlleyCatRunScreen(event: widget.event)),
-      );
-      _refreshAfterReturn();
+      // [ALLC-036] Start recording the ride and stay on the map — the map +
+      // carousel ARE the live run HUD (no separate run screen).
+      await _startTrackingRide();
+      if (!mounted) return;
+      ref.invalidate(alleycatMyRunProvider(widget.event.id));
+      _snack(l10n.alleycatRunStarted);
     } catch (e, st) {
       _log.error('start run failed', e, st);
       if (mounted) _snack(l10n.alleycatStartFailed(e.toAppError().message));
@@ -469,6 +750,11 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   }
 
   Future<void> _handleResume(AlleyCatRun myRun) async {
+    final l10n = AppLocalizations.of(context);
+    if (_integrityBlocked) {
+      _snack(l10n.alleycatMockBlocked);
+      return;
+    }
     try {
       final cps =
           await ref.read(alleycatCheckpointsProvider(widget.event.id).future);
@@ -482,13 +768,13 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
             checkpoints: cps,
             startedAtUtc: myRun.startedAt?.toUtc() ?? DateTime.now().toUtc(),
             visited: _visitedAt.keys.toSet(),
+            visitTimes: _visitedAt,
           );
 
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-            builder: (_) => AlleyCatRunScreen(event: widget.event)),
-      );
-      _refreshAfterReturn();
+      // [ALLC-036] Resume recording and stay on the map.
+      await _startTrackingRide();
+      if (!mounted) return;
+      _snack(l10n.alleycatRunResumed);
     } catch (e, st) {
       _log.error('resume run failed', e, st);
       if (mounted) _snack(e.toAppError().message);
@@ -523,6 +809,14 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     final myRunAsync = ref.watch(alleycatMyRunProvider(e.id));
     final myRun = myRunAsync.whenOrNull(data: (r) => r);
 
+    // [ALLC-033] Rebuild live when the run provider stamps a station (active
+    // run on this map, or a scan done by the run screen underneath).
+    ref.watch(alleycatRunProvider);
+
+    // [ALLC-SEC-004] Anti-cheat gate (PROD builds only).
+    final integrity = ref.watch(locationIntegrityProvider);
+    final blocked = AlleyCatIntegrityGate.blocks(integrity);
+
     // [ALLC-029] Mirror the app-wide live position (same single geolocator
     // stream as the home map — no per-screen stream). The follow camera then
     // reframes when the rider moves so the dot is never frozen off-frame.
@@ -536,6 +830,14 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
         _loadVisits(run.runId);
       }
     });
+
+    // [ALLC-033] A server-active run with no in-memory state yet (app restarted
+    // mid-run, or this screen re-opened) is hydrated so stations convert live.
+    if (myRun != null &&
+        myRun.isActive &&
+        ref.read(alleycatRunProvider) == null) {
+      unawaited(_hydrateActiveRun(myRun));
+    }
 
     final checkpoints =
         cpsAsync.whenOrNull(data: (c) => c) ?? const <AlleyCatCheckpoint>[];
@@ -587,7 +889,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                                         colors.primary)),
                               ),
                               const SizedBox(width: AppSpacing.sm),
-                              _StatusChip(event: e),
+                              _HeaderStatusChip(event: e),
                             ],
                           ),
                         ),
@@ -602,6 +904,16 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                 child: _buildPanel(
                     constraints.maxHeight, checkpoints, myRun, l10n, colors),
               ),
+              // [ALLC-SEC-004] Anti-cheat banner (PROD): the rally is disabled
+              // while a mock/rooted/emulator device is detected.
+              if (blocked)
+                Positioned(
+                  left: AppSpacing.md,
+                  right: AppSpacing.md,
+                  bottom: _panelHeightPx + AppSpacing.lg,
+                  child: _IntegrityBlockedBanner(
+                      colors: colors, l10n: l10n, reasons: integrity.reasons),
+                ),
               // [ALLC-031] Camera control (bottom-right). Tap = Player Follow:
               // centers the rider on screen. Selecting a station switches to
               // "Location + player follow"; panning frees the camera.
@@ -727,7 +1039,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                     child: _CheckpointMapMarker(
                       letter: _stationBadge(checkpoints, i),
                       isStart: cp.isStart,
-                      isVisited: _visitedAt.containsKey(cp.id),
+                      isVisited: _isVisitedCp(cp.id),
                       isSelected: i == _selected,
                       onTap: () {
                         setState(() {
@@ -890,7 +1202,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
               ),
               if (myRun != null && myRun.isActive)
                 Text(
-                    '${l10n.alleycatStationsShort} ${_visitedAt.length}/${checkpoints.length}',
+                    '${l10n.alleycatStationsShort} ${checkpoints.where((c) => _isVisitedCp(c.id)).length}/${checkpoints.length}',
                     style: AppTypography.labelMedium(colors.accent)),
             ],
           ),
@@ -934,8 +1246,8 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                     letter: _stationBadge(checkpoints, i),
                     distanceM: _distanceTo(cp),
                     insideRadius: _insideRadius(cp),
-                    isVisited: _visitedAt.containsKey(cp.id),
-                    visitedAt: _visitedAt[cp.id],
+                    isVisited: _isVisitedCp(cp.id),
+                    stampLabel: _stampLabel(cp, l10n),
                     l10n: l10n,
                     colors: colors,
                   ),
@@ -1067,11 +1379,58 @@ class _PrimaryCta extends StatelessWidget {
   }
 }
 
+// ── Anti-cheat banner ────────────────────────────────────────────────────────
+// [ALLC-SEC-004] Shown on the event map (PROD builds) when the device is
+// flagged: mock GPS, mock-location app, emulator, or root.
+class _IntegrityBlockedBanner extends StatelessWidget {
+  final HakuyColorScheme colors;
+  final AppLocalizations l10n;
+  final List<String> reasons;
+
+  const _IntegrityBlockedBanner({
+    required this.colors,
+    required this.l10n,
+    required this.reasons,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: colors.error.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.25),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.gpp_bad, color: Colors.white, size: 20),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              l10n.alleycatMockBlocked,
+              style: AppTypography.labelSmall(Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // ── Station carousel card ────────────────────────────────────────────────────
 // [ALLC-020] Card layout: top placeholder image area (real photo later) and a
 // footer with the name + live distance on the left and the checkpoint's letter
 // (start/finish: flag only) big and right-aligned. A visited card greys out and
-// stamps its check-in over the image area with the time below the check.
+// stamps its check over the image area; below the check is either the split
+// time since the previously stamped location, or "PARTIDA" on the start.
 
 class _StationCard extends StatelessWidget {
   final AlleyCatCheckpoint checkpoint;
@@ -1079,7 +1438,7 @@ class _StationCard extends StatelessWidget {
   final double? distanceM;
   final bool insideRadius;
   final bool isVisited;
-  final DateTime? visitedAt;
+  final String? stampLabel;
   final AppLocalizations l10n;
   final HakuyColorScheme colors;
 
@@ -1089,7 +1448,7 @@ class _StationCard extends StatelessWidget {
     required this.distanceM,
     required this.insideRadius,
     required this.isVisited,
-    required this.visitedAt,
+    required this.stampLabel,
     required this.l10n,
     required this.colors,
   });
@@ -1132,8 +1491,9 @@ class _StationCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    // Visited stamp: check + check-in time over the image.
-                    if (visited && visitedAt != null)
+                    // Visited stamp: golden check + split time (or PARTIDA)
+                    // over the image.
+                    if (visited && stampLabel != null)
                       Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -1151,8 +1511,11 @@ class _StationCard extends StatelessWidget {
                                   size: 24, color: HakuyColors.darkPrimary),
                             ),
                             const SizedBox(height: AppSpacing.sm),
-                            Text(_formatStampTime(visitedAt!),
-                                style: AppTypography.labelSmall(primary)),
+                            Text(stampLabel!,
+                                style: AppTypography.labelSmall(colors.accent)
+                                    .copyWith(
+                                  fontWeight: FontWeight.w700,
+                                )),
                           ],
                         ),
                       ),
@@ -1411,21 +1774,134 @@ class _DragHandle extends StatelessWidget {
   }
 }
 
-class _StatusChip extends StatelessWidget {
+// ── Header status: never "En vivo" ───────────────────────────────────────────
+// [ALLC-035] Right side of the event title. While the event is live this shows
+// the rider's TOTAL time since the start marker was stamped (server-anchored,
+// ticking every second); with no run yet it shows a pulsing live dot; once the
+// event is no longer live it reads FINALIZADO in red.
+
+class _HeaderStatusChip extends ConsumerStatefulWidget {
   final AlleyCatEvent event;
-  const _StatusChip({required this.event});
+  const _HeaderStatusChip({required this.event});
+
+  @override
+  ConsumerState<_HeaderStatusChip> createState() => _HeaderStatusChipState();
+}
+
+class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
+  Timer? _ticker;
+  bool _pulseOn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // 1 s heartbeat: refreshes the ticking timer, and when nobody is running
+    // yet it alternates the live-dot opacity for the pulse effect.
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || !widget.event.isLive) return;
+      setState(() => _pulseOn = !_pulseOn);
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
-    final live = event.isLive;
-    final label = live
-        ? l10n.alleycatLive
-        : event.status == 'draft'
-            ? l10n.alleycatNotOpen
-            : l10n.alleycatFinished;
-    final color = live ? colors.accent : colors.textMuted;
+    final e = widget.event;
+
+    // Live run state first (stamped stations / active run on this screen),
+    // then the server run row for finished/abandoned states. The run provider
+    // is app-wide, so its state only counts when it belongs to this event.
+    final runState = ref.watch(alleycatRunProvider);
+    final sameEventRun =
+        runState != null && runState.eventId == e.id ? runState : null;
+    final myRun =
+        ref.watch(alleycatMyRunProvider(e.id)).whenOrNull(data: (r) => r);
+
+    if (!e.isLive) {
+      final draft = e.status == 'draft';
+      return _StatusPill(
+        label: draft ? l10n.alleycatNotOpen : l10n.alleycatFinished,
+        color: draft ? colors.textMuted : colors.error,
+        colors: colors,
+      );
+    }
+
+    DateTime? startedUtc;
+    if (sameEventRun != null &&
+        !sameEventRun.finished &&
+        !sameEventRun.abandoned) {
+      startedUtc = sameEventRun.startedAtUtc;
+    } else if (myRun?.isActive ?? false) {
+      startedUtc = myRun!.startedAt?.toUtc();
+    }
+
+    if (startedUtc != null) {
+      var elapsed = DateTime.now().toUtc().difference(startedUtc);
+      if (elapsed.isNegative) elapsed = Duration.zero;
+      return _StatusPill(
+        label: formatElapsed(elapsed),
+        color: colors.accent,
+        colors: colors,
+      );
+    }
+
+    final finishedSeconds = sameEventRun?.finished == true
+        ? sameEventRun?.totalSeconds
+        : (myRun?.isFinished ?? false)
+            ? myRun?.totalSeconds
+            : null;
+    if (finishedSeconds != null) {
+      return _StatusPill(
+        label: formatElapsed(Duration(seconds: finishedSeconds)),
+        color: colors.accent,
+        colors: colors,
+      );
+    }
+
+    // Live but nobody running yet → pulsing live dot (no text).
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: colors.accent.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: AnimatedOpacity(
+        opacity: _pulseOn ? 0.35 : 1.0,
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeInOut,
+        child: Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: colors.accent,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  final String label;
+  final Color color;
+  final HakuyColorScheme colors;
+
+  const _StatusPill({
+    required this.label,
+    required this.color,
+    required this.colors,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -1450,11 +1926,4 @@ String _stationBadge(List<AlleyCatCheckpoint> checkpoints, int index) {
     if (!checkpoints[k].isStart) stationsBefore++;
   }
   return stationsBefore >= 26 ? '' : String.fromCharCode(0x41 + stationsBefore);
-}
-
-// Compact local "MM/dd HH:mm" — same style the home cards use for windows.
-String _formatStampTime(DateTime dt) {
-  final l = dt.toLocal();
-  String p(int v) => v.toString().padLeft(2, '0');
-  return '${p(l.month)}/${p(l.day)} ${p(l.hour)}:${p(l.minute)}';
 }

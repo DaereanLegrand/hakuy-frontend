@@ -1924,7 +1924,19 @@
   },
   "alleycatRideSavedNote": "Recorrido guardado. ¡Buen rally!",
   "@alleycatRideSavedNote": {
-    "description": "Snackbar after the recorded ride is saved/published"
+    "description": "Snack shown after the rally ride is saved"
+  },
+  "alleycatRunStarted": "¡Rally iniciado! Sigue el mapa y sella todas las estaciones.",
+  "@alleycatRunStarted": {
+    "description": "Snack shown right after registering at the start; the run happens on the event map"
+  },
+  "alleycatRunResumed": "Retomando tu rally. El reloj sigue corriendo.",
+  "@alleycatRunResumed": {
+    "description": "Snack shown when resuming an active rally run"
+  },
+  "alleycatMockBlocked": "Rally no disponible: se detectó ubicación simulada o un dispositivo no confiable. Desactiva el GPS falso para participar.",
+  "@alleycatMockBlocked": {
+    "description": "Shown (PROD builds) when the anti-cheat gate blocks AlleyCat because mock location / emulator / root was detected"
   },
   "alleycatResultTitle": "¡Rally terminado!",
   "@alleycatResultTitle": {
@@ -1972,6 +1984,10 @@
   "alleycatInicioMeta": "Inicio / Meta",
   "@alleycatInicioMeta": {
     "description": "Label shown next to the start/finish checkpoint"
+  },
+  "alleycatPartida": "PARTIDA",
+  "@alleycatPartida": {
+    "description": "Stamp text shown on the visited START station card (it has no previous location to split against)"
   },
   "alleycatStationsListTitle": "Estaciones del rally",
   "@alleycatStationsListTitle": {

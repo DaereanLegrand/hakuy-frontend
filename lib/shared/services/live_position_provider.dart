@@ -47,12 +47,10 @@ class LivePositionNotifier extends Notifier<Position?> {
       await _restoreCached();
       final seed = await _oneShotFix();
       if (seed != null) _publish(seed);
-      _sub = Geolocator.getPositionStream(
-        locationSettings: mapLocationSettings(
-          accuracy: LocationAccuracy.bestForNavigation,
-          distanceFilter: AppConstants.livePositionDistanceFilterMeters,
-          interval: const Duration(seconds: 1),
-        ),
+      _sub = resilientPositionStream(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: AppConstants.livePositionDistanceFilterMeters,
+        interval: const Duration(seconds: 1),
       ).listen(
         (pos) => _publish(pos),
         onError: (Object e, [StackTrace? st]) {
@@ -73,18 +71,24 @@ class LivePositionNotifier extends Notifier<Position?> {
   }
 
   Future<Position?> _oneShotFix() async {
-    try {
-      return await Geolocator.getCurrentPosition(
-        locationSettings: mapLocationSettings(
-          accuracy: LocationAccuracy.bestForNavigation,
-          timeLimit:
-              Duration(seconds: AppConstants.livePositionFixTimeoutSeconds),
-        ),
-      );
-    } catch (e) {
-      _log.debug('live position one-shot fix failed: $e');
-      return null;
+    // Prefer the forced LocationManager path (no accuracy dialog); fall back to
+    // the Fused path when it yields nothing (mock/emulator ROMs).
+    for (final force in const [true, false]) {
+      try {
+        return await Geolocator.getCurrentPosition(
+          locationSettings: mapLocationSettings(
+            accuracy: LocationAccuracy.bestForNavigation,
+            timeLimit: Duration(
+                seconds: AppConstants.livePositionFixTimeoutSeconds),
+            forceLocationManager: force,
+          ),
+        );
+      } catch (e) {
+        _log.debug('live position one-shot fix failed '
+            '(forceLocationManager=$force): $e');
+      }
     }
+    return null;
   }
 
   Future<void> _restoreCached() async {

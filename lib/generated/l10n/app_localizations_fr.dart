@@ -1247,6 +1247,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get alleycatRideSavedNote => 'Recorrido guardado. ¡Buen rally!';
 
   @override
+  String get alleycatRunStarted =>
+      '¡Rally iniciado! Sigue el mapa y sella todas las estaciones.';
+
+  @override
+  String get alleycatRunResumed =>
+      'Retomando tu rally. El reloj sigue corriendo.';
+
+  @override
+  String get alleycatMockBlocked =>
+      'Rally no disponible: se detectó ubicación simulada o un dispositivo no confiable. Desactiva el GPS falso para participar.';
+
+  @override
   String get alleycatResultTitle => '¡Rally terminado!';
 
   @override
@@ -1281,6 +1293,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get alleycatInicioMeta => 'Inicio / Meta';
+
+  @override
+  String get alleycatPartida => 'PARTIDA';
 
   @override
   String get alleycatStationsListTitle => 'Estaciones del rally';

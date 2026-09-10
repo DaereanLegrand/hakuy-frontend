@@ -56,5 +56,28 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- [ALLC-SEC-001] Package visibility so the integrity probe can detect
+             known mock-location / fake-GPS apps on Android 11+. -->
+        <package android:name="com.lexa.fakegps"/>
+        <package android:name="com.lexa.fakegpspro"/>
+        <package android:name="com.blogspot.newapphorizons.fakegps"/>
+        <package android:name="com.fakegps.mock"/>
+        <package android:name="com.fakegps.mocklocation"/>
+        <package android:name="com.theappninjas.fakegpsjoystick"/>
+        <package android:name="com.theappninjas.fake.gps"/>
+        <package android:name="com.incorporateapps.fakegps.fre"/>
+        <package android:name="com.evezz.fakegps"/>
+        <package android:name="com.rosteam.gpsemulator"/>
+        <package android:name="com.gsmartstudio.fakegps"/>
+        <package android:name="com.arytan.fakegps"/>
+        <package android:name="com.djez.fakegps"/>
+        <package android:name="ru.gavrikov.mocklocations"/>
+        <package android:name="com.mock.location.gps"/>
+        <package android:name="com.paolodepalma.fakegps"/>
+        <package android:name="com.vicmns.fakegps"/>
+        <package android:name="com.gps.faker"/>
+        <package android:name="com.mockgps"/>
+        <package android:name="com.mypapit.mobile.myposition"/>
+        <package android:name="com.ninestars.dev.gpssimulator"/>
     </queries>
 </manifest>

@@ -88,6 +88,7 @@ PUB_FLAG := --no-pub
 endif
 
 DART_DEFINES = --dart-define=LOCAL=true \
+               --dart-define=PROD=$(PROD) \
                --dart-define=SUPABASE_URL="$$SUPABASE_URL" \
                --dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"
 
@@ -182,6 +183,7 @@ build:
 			exit 1; \
 		fi; \
 		flutter build appbundle $(PUB_FLAG) \
+			--dart-define=PROD=true \
 			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
 			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
 		rc=$$?; \

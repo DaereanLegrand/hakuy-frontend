@@ -416,3 +416,50 @@
 ### S-CQ-014 🟡 `ride_summary` publish/savePrivate Don't Await Properly
 - **Status**: ✅ DONE (commit `32b2a1b`)
 - **Fix**: `_publish`/`_savePrivate` wrapped in try/catch with error surfacing, parity with `_initAutoSave`.
+
+---
+
+## AlleyCat — Anti-Cheat / Mock GPS (PLANNED, not implemented)
+
+### ALLC-SEC-001 🟠 Mock/fake GPS can forge AlleyCat check-ins
+- **Status**: 🟡 PARTIAL — client + audit layers DONE; attestation + server telemetry PENDING
+- **Context**: `alleycat_check_in` is the authority but only receives raw `lat/lng/accuracy`
+  from the client. A rooted/emulator device with a mock-location app (Lockito, etc.)
+  can teleport every checkpoint and post a finish.
+- **Goal**: defense-in-depth so a mischievous player cannot emulate a valid ride, without
+  breaking legitimate dev/test flows (gated by `PROD=true`).
+
+**Implemented (industry-standard layered approach):**
+1. **Build flag** — `BuildConfig.isProd` / `enforceNoMockLocation` (`lib/core/constants/build_config.dart`),
+   injected by `Makefile` (`--dart-define=PROD=$(PROD)`, and `PROD=true` on the signed AAB)
+   and the Fastfile TestFlight lane. Dev/QA (`PROD=false`) keeps mock GPS working (Waydroid).
+2. **Platform mock flag** — every live fix's `Position.isMocked` (Android `Location.isMock`,
+   iOS `isSimulatedBySoftware`) latches the app-wide integrity state.
+3. **Native device-integrity probe** — `com.qallariy.hakuy/integrity` MethodChannel:
+   Android (`MainActivity.kt`) reports mock-location setting, installed fake-GPS apps
+   (package-visibility `<queries>` in the manifest), emulator fingerprint, root (su paths /
+   test-keys), developer options, ADB, debuggable, Play installer. iOS (`AppDelegate.swift`)
+   reports `isSimulatedBySoftware`, jailbreak, simulator, receipt/debug.
+4. **Central gate** — `LocationIntegrityService` + `locationIntegrityProvider`
+   (`AlleyCatIntegrityGate`). Hard signals (mock fix/app/setting, emulator, root) forbid
+   AlleyCat at EVERY instance in PROD: start, resume, live check-in, finish, plus a red
+   banner. Soft signals (dev options/ADB/sideload) are audit-only.
+5. **Server recording** — migration `20260910000001_alleycat_integrity.sql`: new
+   `alleycat_runs.is_flagged / flag_reasons / integrity_status / last_mock_at`;
+   `alleycat_start` accepts `p_integrity JSONB`; `alleycat_check_in` accepts `p_mock BOOLEAN`.
+   Client now sends real `accuracy_m` (was hardcoded 0) + the integrity payload.
+
+**Still PENDING (stronger, anti-spoof):**
+1. **Device attestation** — Play Integrity (`PLAY_RECOGNIZED` +
+   `MEETS_DEVICE_INTEGRITY`) on Android, App Attest / DeviceCheck on iOS, verified
+   by an Edge Function. This is the real defense against a rooted device with a
+   system-level spoof (which does not set `isMocked`).
+2. **Anomaly scoring / telemetry** — persist accuracy histogram, speed/step
+   distribution and mock-flag counts per run; auto-flag outliers; exclude flagged runs
+   from the (deferred) leaderboard.
+3. **TLS pinning** — verify the self-hosted/cloudflared API cert and refuse plaintext
+   fallback so a MITM proxy cannot rewrite RPC responses.
+4. **Test fixtures** — known mock trajectory that every check rejects + a legitimate
+   trajectory that passes (in `supabase-testing`).
+- **Note**: client-only blocking is a floor, never the authority — the DB RPCs'
+  kinematic checks (speed/step/time) remain the server-side truth.

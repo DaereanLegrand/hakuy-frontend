@@ -10,6 +10,9 @@ import UIKit
   ) -> Bool {
     GeneratedPluginRegistrant.register(with: self)
 
+    // [ALLC-SEC-001] Device-integrity probe for the AlleyCat anti-cheat gate.
+    registerIntegrityChannel()
+
     // [TRACK-030] Flush pending positions on terminate
     NotificationCenter.default.addObserver(
       self,
@@ -24,6 +27,97 @@ import UIKit
   @objc func handleAppWillTerminate() {
     LocationService.shared.flushToFile()
   }
+
+  // [ALLC-SEC-001] Exposes jailbreak / software-simulation / debug signals to
+  // Dart. Client signals only — the database is the authority.
+  private func registerIntegrityChannel() {
+    guard let controller = window?.rootViewController as? FlutterViewController else {
+      return
+    }
+    let channel = FlutterMethodChannel(
+      name: "com.qallariy.hakuy/integrity",
+      binaryMessenger: controller.binaryMessenger)
+    channel.setMethodCallHandler { call, result in
+      if call.method == "getIntegrityReport" {
+        result(LocationIntegrity.report())
+      } else {
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+}
+
+enum LocationIntegrity {
+  static func report() -> [String: Any] {
+    return [
+      "platform": "ios",
+      "isEmulator": isSimulator(),
+      "isRooted": isJailbroken(),
+      "isMockLocationAllowed": LocationService.shared.lastLocationIsSimulated(),
+      "isDeveloperOptionsEnabled": false,
+      "isAdbEnabled": false,
+      "isDebuggable": isDebuggable(),
+      "isFromPlayStore": isFromAppStore(),
+      "mockLocationApps": [String](),
+    ]
+  }
+
+  private static func isSimulator() -> Bool {
+    #if targetEnvironment(simulator)
+    return true
+    #else
+    return false
+    #endif
+  }
+
+  private static func isDebuggable() -> Bool {
+    #if DEBUG
+    return true
+    #else
+    return false
+    #endif
+  }
+
+  private static func isFromAppStore() -> Bool {
+    // A receipt file exists only for App Store / TestFlight installs.
+    return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+      || FileManager.default.fileExists(
+        atPath: Bundle.main.appStoreReceiptURL?.path ?? "")
+  }
+
+  private static func isJailbroken() -> Bool {
+    #if targetEnvironment(simulator)
+    return false
+    #else
+    let suspiciousPaths = [
+      "/Applications/Cydia.app",
+      "/Library/MobileSubstrate/MobileSubstrate.dylib",
+      "/bin/bash",
+      "/usr/sbin/sshd",
+      "/etc/apt",
+      "/private/var/lib/apt/",
+      "/private/var/lib/cydia",
+      "/private/var/stash",
+      "/usr/bin/ssh",
+    ]
+    for path in suspiciousPaths where FileManager.default.fileExists(atPath: path) {
+      return true
+    }
+    if let url = URL(string: "cydia://package/com.example.package"),
+       UIApplication.shared.canOpenURL(url) {
+      return true
+    }
+    // Sandbox escape: a non-jailbroken app cannot write outside its container.
+    let testPath = "/private/" + UUID().uuidString
+    do {
+      try "jailbreak-test".write(toFile: testPath, atomically: true, encoding: .utf8)
+      try FileManager.default.removeItem(atPath: testPath)
+      return true
+    } catch {
+      return false
+    }
+    #endif
+  }
 }
 
 // ── Native Background Location Service ────────────────────────
@@ -35,6 +129,17 @@ class LocationService: NSObject, CLLocationManagerDelegate {
     private let queue = DispatchQueue(label: "com.qallariy.hakuy.location")
     private var positions: [[String: Any]] = []
     private let fileURL: URL
+
+    // [ALLC-SEC-001] Last fix, used to read `isSimulatedBySoftware` (iOS 15+).
+    private(set) var lastLocation: CLLocation?
+
+    func lastLocationIsSimulated() -> Bool {
+        guard let loc = lastLocation else { return false }
+        if #available(iOS 15.0, *) {
+            return loc.sourceInformation?.isSimulatedBySoftware ?? false
+        }
+        return false
+    }
 
     override init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
@@ -115,6 +220,9 @@ class LocationService: NSObject, CLLocationManagerDelegate {
     ) {
         queue.async { [weak self] in
             guard let self = self else { return }
+            if let latest = locations.last {
+                self.lastLocation = latest
+            }
             for loc in locations {
                 self.positions.append([
                     "lat": loc.coordinate.latitude,

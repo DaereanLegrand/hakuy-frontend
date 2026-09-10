@@ -2392,11 +2392,29 @@ abstract class AppLocalizations {
   /// **'Perderás el tiempo acumulado y no saldrás en la clasificación.'**
   String get alleycatAbandonMsg;
 
-  /// Snackbar after the recorded ride is saved/published
+  /// Snack shown after the rally ride is saved
   ///
   /// In es, this message translates to:
   /// **'Recorrido guardado. ¡Buen rally!'**
   String get alleycatRideSavedNote;
+
+  /// Snack shown right after registering at the start; the run happens on the event map
+  ///
+  /// In es, this message translates to:
+  /// **'¡Rally iniciado! Sigue el mapa y sella todas las estaciones.'**
+  String get alleycatRunStarted;
+
+  /// Snack shown when resuming an active rally run
+  ///
+  /// In es, this message translates to:
+  /// **'Retomando tu rally. El reloj sigue corriendo.'**
+  String get alleycatRunResumed;
+
+  /// Shown (PROD builds) when the anti-cheat gate blocks AlleyCat because mock location / emulator / root was detected
+  ///
+  /// In es, this message translates to:
+  /// **'Rally no disponible: se detectó ubicación simulada o un dispositivo no confiable. Desactiva el GPS falso para participar.'**
+  String get alleycatMockBlocked;
 
   /// Celebration message when the run finishes
   ///
@@ -2457,6 +2475,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Inicio / Meta'**
   String get alleycatInicioMeta;
+
+  /// Stamp text shown on the visited START station card (it has no previous location to split against)
+  ///
+  /// In es, this message translates to:
+  /// **'PARTIDA'**
+  String get alleycatPartida;
 
   /// Title of the event map bottom panel listing the checkpoints
   ///

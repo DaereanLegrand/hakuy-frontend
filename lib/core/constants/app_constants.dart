@@ -60,10 +60,12 @@ class AppConstants {
   /// Client fallback radius when a checkpoint row is missing radius_m.
   static const double alleycatCheckpointRadiusMeters = 50.0;
 
-  /// How often the run screen rescans GPS against checkpoint radii (seconds).
-  static const int alleycatScanIntervalSeconds = 5;
+  /// How often the AlleyCat map checks the (shared, live) position against
+  /// checkpoint radii. Kept as a reference cadence; the live pass-by scanner is
+  /// driven directly by the ~1 Hz shared position stream.
+  static const int alleycatScanIntervalSeconds = 2;
 
-  /// How often the run screen auto-retries a rejected stamp (seconds).
+  /// How often a rejected stamp is retried (seconds).
   static const int alleycatRetryDelaySeconds = 8;
 
   // [LIVE-001] App-wide live position — the single shared GPS source that the

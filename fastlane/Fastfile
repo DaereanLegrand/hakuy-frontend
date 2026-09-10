@@ -24,13 +24,13 @@ platform :ios do
 
   desc "Build app-store IPA locally (no upload)"
   lane :release_local do
-    flutter_build("app-store")
+    flutter_build("app-store", nil, prod: true)
     rename_ipa("hakuy-release")
   end
 
   desc "Build app-store IPA and upload to App Store Connect"
   lane :release_appstore do
-    flutter_build("app-store")
+    flutter_build("app-store", nil, prod: true)
     rename_ipa("hakuy-release")
     api_key = app_store_connect_api_key(
       key_id: ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"],
@@ -40,11 +40,12 @@ platform :ios do
     upload_to_app_store(api_key: api_key)
   end
 
-  def flutter_build(method, provisioning_uuid = nil)
+  def flutter_build(method, provisioning_uuid = nil, prod: false)
     plist_path = File.expand_path("../ios/ExportOptions.plist", Dir.pwd)
     File.write(plist_path, export_plist(method, provisioning_uuid))
     sh("flutter build ipa --export-options-plist #{plist_path} " \
        "--dart-define=LOCAL=true " \
+       "--dart-define=PROD=#{prod} " \
        "--dart-define=SUPABASE_URL=#{ENV['SUPABASE_URL']} " \
        "--dart-define=SUPABASE_ANON_KEY=#{ENV['SUPABASE_ANON_KEY']}")
     sh("rm #{plist_path}")

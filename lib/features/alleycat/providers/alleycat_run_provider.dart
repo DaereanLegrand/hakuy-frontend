@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../core/constants/supabase_schema.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/alleycat_checkpoint.dart';
+import '../../../shared/services/location_integrity_service.dart';
 import '../../../shared/services/supabase_config.dart';
 
 final _log = AppLogger('AlleyCatRun');
@@ -28,6 +29,9 @@ class AlleyCatRunState {
   final String eventName;
   final List<AlleyCatCheckpoint> checkpoints;
   final Set<String> visitedIds;
+  // Checkpoint id → server `verified_at` stamp time. Drives the split/segment
+  // times stamped under each visited station card in the event carousel.
+  final Map<String, DateTime> visitTimes;
   final DateTime startedAtUtc;
   final bool finished;
   final DateTime? finishedAtUtc;
@@ -43,6 +47,7 @@ class AlleyCatRunState {
     required this.eventName,
     required this.checkpoints,
     required this.visitedIds,
+    this.visitTimes = const {},
     required this.startedAtUtc,
     this.finished = false,
     this.finishedAtUtc,
@@ -70,6 +75,7 @@ class AlleyCatRunState {
     bool? abandoned,
     bool? busy,
     Set<String>? visitedIds,
+    Map<String, DateTime>? visitTimes,
     AlleyCatStampOutcome? lastStamp,
     bool clearStamp = false,
     String? statusText,
@@ -81,6 +87,7 @@ class AlleyCatRunState {
         eventName: eventName,
         checkpoints: checkpoints,
         visitedIds: visitedIds ?? this.visitedIds,
+        visitTimes: visitTimes ?? this.visitTimes,
         startedAtUtc: startedAtUtc,
         finished: finished ?? this.finished,
         finishedAtUtc: finishedAtUtc ?? this.finishedAtUtc,
@@ -93,7 +100,8 @@ class AlleyCatRunState {
 }
 
 // [ALLC-014] alleycatRunProvider — holds the in-progress run. Started by the
-// event screen right after `alleycat_start`, scanned by the run screen timer.
+// event screen right after `alleycat_start` and stamped live from the shared
+// position stream while the event map is open.
 class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
   @override
   AlleyCatRunState? build() {
@@ -102,10 +110,17 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
   }
 
   final Set<String> _inFlight = {};
+  // [ALLC-033] Live pass-by stamping throttle/concurrency. The event map
+  // listens to the shared live position and calls [checkInAt]; a single
+  // serialized gate plus a per-checkpoint quiet window stop duplicate/replay
+  // RPCs when the rider sits inside a radius.
+  bool _scanInFlight = false;
+  final Map<String, DateTime> _lastAttemptAt = {};
 
   // init(..) is called once the server has stamped the start. [ALLC-019]
   // `visited` (defaults to just the start checkpoint) lets a crashed/resumed
-  // run rehydrate the visited set from the server.
+  // run rehydrate the visited set from the server; `visitTimes` carries the
+  // same stamps' `verified_at` values (used for the carousel split times).
   void init({
     required String runId,
     required String eventId,
@@ -113,6 +128,7 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
     required List<AlleyCatCheckpoint> checkpoints,
     required DateTime startedAtUtc,
     Set<String>? visited,
+    Map<String, DateTime>? visitTimes,
   }) {
     final sorted = [...checkpoints]
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
@@ -123,12 +139,50 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
       eventName: eventName,
       checkpoints: sorted,
       visitedIds: visited ?? {startCp.id},
+      visitTimes: visitTimes ?? const {},
       startedAtUtc: startedAtUtc,
     );
   }
 
+  // [ALLC-033] Check in at [checkpointId] with the live shared GPS fix.
+  // Returns null when the attempt was throttled or a scan is already running
+  // (callers treat null as "nothing to do"); otherwise mirrors [checkIn].
+  Future<AlleyCatStampOutcome?> checkInAt(
+      String checkpointId, double lat, double lng,
+      {double accuracyM = 0, bool mock = false}) async {
+    if (_scanInFlight) return null;
+    _scanInFlight = true;
+    try {
+      final run = state;
+      if (run == null || run.finished || run.abandoned) return null;
+      if (run.visitedIds.contains(checkpointId)) return null;
+      final last = _lastAttemptAt[checkpointId];
+      if (last != null && DateTime.now().difference(last).inSeconds < 2) {
+        return null;
+      }
+      _lastAttemptAt[checkpointId] = DateTime.now();
+      return checkIn(checkpointId, lat, lng, accuracyM: accuracyM, mock: mock);
+    } finally {
+      _scanInFlight = false;
+    }
+  }
+
+  bool shouldTryFinish(double lat, double lng) {
+    final run = state;
+    if (run == null || run.finished || run.abandoned) return false;
+    if (!run.allVisited || !isAtStart(run, lat, lng)) return false;
+    final last = _lastAttemptAt['__finish__'];
+    if (last != null && DateTime.now().difference(last).inSeconds < 5) {
+      return false;
+    }
+    return true;
+  }
+
+  void markFinishAttempted() => _lastAttemptAt['__finish__'] = DateTime.now();
+
   Future<AlleyCatStampOutcome> checkIn(
-      String checkpointId, double lat, double lng) async {
+      String checkpointId, double lat, double lng,
+      {double accuracyM = 0, bool mock = false}) async {
     final run = state;
     if (run == null || run.finished || run.abandoned) {
       return AlleyCatStampOutcome.runNotActive;
@@ -141,6 +195,9 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
     _inFlight.add(checkpointId);
     _setBusy(true);
     try {
+      // [ALLC-SEC-001] Report a mock fix if this fix is flagged OR the app-wide
+      // integrity latch already saw one (server records it, does not trust it).
+      final integrityMock = ref.read(locationIntegrityProvider).mockFixSeen;
       final res = await SupabaseConfig.client.rpc(
         SupabaseSchema.alleycatCheckIn,
         params: {
@@ -148,15 +205,21 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
           'p_checkpoint_id': checkpointId,
           'p_lat': lat,
           'p_lng': lng,
-          'p_accuracy_m': 0,
+          'p_accuracy_m': accuracyM,
+          'p_mock': mock || integrityMock,
         },
       ) as Map<String, dynamic>;
 
       final verified = res['verified'] as bool? ?? false;
       if (verified) {
         final visited = {...run.visitedIds, checkpointId};
+        final rawAt = res['verified_at'];
+        final at = DateTime.tryParse(rawAt is String ? rawAt : '')?.toUtc();
+        final visitTimes = Map<String, DateTime>.from(run.visitTimes);
+        if (at != null) visitTimes[checkpointId] = at;
         state = state!.copyWith(
           visitedIds: visited,
+          visitTimes: visitTimes,
           lastStamp: AlleyCatStampOutcome.verified,
           clearStatusText: true,
         );

@@ -1,0 +1,23 @@
+// [BUILD-000] Compile-time build configuration.
+//
+// Values are injected with `--dart-define` by the Makefile / Fastfile:
+//   * LOCAL=true — dev builds against the local Docker Supabase stack.
+//   * PROD=true  — store/release builds (signed, real scoring/anti-cheat on).
+//
+// Defaults are chosen so a build missing the defines is treated as a DEV build
+// (LOCAL=false but not PROD), never as production — anti-cheat enforcement is
+// opt-in per build, so accidentally omitting the flag can never lock out QA.
+class BuildConfig {
+  BuildConfig._();
+
+  /// True when running against the local Docker Supabase stack.
+  static const bool isLocal =
+      bool.fromEnvironment('LOCAL', defaultValue: false);
+
+  /// True only for signed production builds (`make build PROD=true` / store
+  /// lanes). Gates strict anti-cheat such as rejecting mock GPS.
+  static const bool isProd = bool.fromEnvironment('PROD', defaultValue: false);
+
+  /// Anti-cheat strictness: mocks are rejected only when explicitly in PROD.
+  static const bool enforceNoMockLocation = isProd;
+}
