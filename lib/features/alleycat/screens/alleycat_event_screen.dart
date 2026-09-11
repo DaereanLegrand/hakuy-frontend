@@ -1247,7 +1247,8 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     // [ALLC-028] Both heights scale with the user's text size so dynamic type
     // cannot clip the bar/panel content. The resulting height is still stored
     // in [_panelHeightPx] so the camera fit insets track the real chrome.
-    final collapsedH = AppSpacing.scale(context, 86.0);
+    final collapsedH =
+        AppSpacing.scale(context, 64.0) + MediaQuery.paddingOf(context).bottom;
     final height = _expanded
         ? _expandedPanelHeight(
             maxHeight, MediaQuery.textScalerOf(context).scale(1))
@@ -1302,19 +1303,26 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
       onTap: () => _setExpanded(true),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+            horizontal: AppSpacing.md, vertical: AppSpacing.sm),
         child: Row(
           children: [
             _DragHandle(colors: colors),
             const SizedBox(width: AppSpacing.md),
+            // [ALLC-036] The title keeps a single line; the CTA is flexible and
+            // wraps to two lines ("Registrarme" / "(estoy en la salida)"), so
+            // the title is never squeezed into wrapping.
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(l10n.alleycatStationsListTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.labelMedium(colors.primary)),
                   Text(l10n.alleycatStations(checkpoints.length),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.labelSmall(colors.textMuted)),
                 ],
               ),
@@ -1334,14 +1342,16 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
               ),
               const SizedBox(width: AppSpacing.sm),
             ],
-            _PrimaryCta(
-                myRun: myRun,
-                loading: myRunLoading,
-                live: live,
-                event: widget.event,
-                onJoin: _handleJoin,
-                l10n: l10n,
-                colors: colors),
+            Flexible(
+              child: _PrimaryCta(
+                  myRun: myRun,
+                  loading: myRunLoading,
+                  live: live,
+                  event: widget.event,
+                  onJoin: _handleJoin,
+                  l10n: l10n,
+                  colors: colors),
+            ),
           ],
         ),
       ),
@@ -1367,30 +1377,31 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
             button: true,
             label: l10n.close,
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg, vertical: AppSpacing.sm + 4),
+              // [ALLC-036] Title and the collapse chevron share ONE row so the
+              // chevron's top spacing equals its right spacing (both lg) and it
+              // centres on the title.
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
               child: Row(
                 children: [
-                  const Spacer(),
+                  Expanded(
+                    child: Text(l10n.alleycatStationsListTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.headlineSmall(colors.primary)),
+                  ),
+                  if (myRun != null && myRun.isActive) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                        '${l10n.alleycatStationsShort} ${checkpoints.where((c) => _isVisitedCp(c.id)).length}/${checkpoints.length}',
+                        style:
+                            AppTypography.labelMedium(colors.accentForeground)),
+                  ],
+                  const SizedBox(width: AppSpacing.sm),
                   Icon(Icons.keyboard_arrow_down, color: colors.textMuted),
                 ],
               ),
             ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(l10n.alleycatStationsListTitle,
-                    style: AppTypography.headlineSmall(colors.primary)),
-              ),
-              if (myRun != null && myRun.isActive)
-                Text(
-                    '${l10n.alleycatStationsShort} ${checkpoints.where((c) => _isVisitedCp(c.id)).length}/${checkpoints.length}',
-                    style: AppTypography.labelMedium(colors.accentForeground)),
-            ],
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -1606,14 +1617,17 @@ class _PrimaryCta extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
         decoration: BoxDecoration(
           color: colors.accent,
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
+        // [ALLC-036] Two lines allowed: the collapsed bar gives this CTA the
+        // narrow half of the row, so the label wraps naturally.
         child: Text(
           label,
-          maxLines: 1,
+          maxLines: 2,
+          textAlign: TextAlign.center,
           style: AppTypography.labelMedium(alleycatOnColor(colors.accent)),
         ),
       ),
