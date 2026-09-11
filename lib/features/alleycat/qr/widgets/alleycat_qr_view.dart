@@ -1,6 +1,5 @@
-import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../core/design_tokens/app_spacing.dart';
@@ -55,20 +54,22 @@ class AlleyCatQrView extends StatelessWidget {
   }
 }
 
-/// The QR code plus its framing ring. A per-frame [Ticker] reads the monotonic
-/// [watch] plus the anchored [phaseMs] so the fill is SILKY (not one 1-s jump
-/// per second) and eases in-and-out: slow right after a new code appears and
-/// slow as the fill completes, fastest mid-window. The border uses the SAME
-/// clock as the rotation, so they can never disagree.
+/// The QR code plus its framing ring. The ring derives its fill from the
+/// shared frame clock [elapsed] plus the anchored [phaseMs], so it is SILKY
+/// (not one 1-s jump per second), eases in-and-out (slow right after a new code
+/// appears and as the fill completes, fastest mid-window) and — unlike a
+/// wall-clock `Stopwatch` — is a pure function of frame time, deterministic
+/// under `tester.pump`. The sheet drives [elapsed] from the SAME ticker that
+/// rotates the code, so the border and the QR can never disagree.
 ///
 /// Ported from Vive's `_CountdownQr`.
-class AlleyCatCountdownQr extends StatefulWidget {
+class AlleyCatCountdownQr extends StatelessWidget {
   const AlleyCatCountdownQr({
     super.key,
     required this.code,
     required this.phaseMs,
     required this.windowSeconds,
-    required this.watch,
+    required this.elapsed,
     this.semanticsLabel,
   });
 
@@ -78,48 +79,12 @@ class AlleyCatCountdownQr extends StatefulWidget {
   final int phaseMs;
   final int windowSeconds;
 
-  /// Monotonic clock anchored when the session was applied — shared with the
-  /// rotation so the border and the QR never disagree.
-  final Stopwatch watch;
+  /// Frame-clock elapsed since the session was anchored; updated once per
+  /// frame by the owning sheet and shared with the rotation.
+  final ValueListenable<Duration> elapsed;
 
   /// Screen-reader description forwarded to the QR.
   final String? semanticsLabel;
-
-  @override
-  State<AlleyCatCountdownQr> createState() => _AlleyCatCountdownQrState();
-}
-
-class _AlleyCatCountdownQrState extends State<AlleyCatCountdownQr>
-    with SingleTickerProviderStateMixin {
-  late final Ticker _ticker;
-  final ValueNotifier<double> _progress = ValueNotifier<double>(0.0);
-
-  @override
-  void initState() {
-    super.initState();
-    _ticker = createTicker(_onFrame)..start();
-  }
-
-  @override
-  void dispose() {
-    _ticker.dispose();
-    _progress.dispose();
-    super.dispose();
-  }
-
-  void _onFrame(Duration _) {
-    final windowMs = widget.windowSeconds * 1000;
-    if (windowMs <= 0) return;
-    final elapsedInWindow = widget.phaseMs + widget.watch.elapsedMilliseconds;
-    final progress = (elapsedInWindow % windowMs) / windowMs;
-    final elapsed = progress.clamp(0.0, 1.0);
-    // Eased fill (easeInOut on the elapsed fraction): the border starts empty
-    // at a fresh code and slows near both the start and the completion.
-    final eased = Curves.easeInOutCubic.transform(elapsed);
-    if ((eased - _progress.value).abs() > 0.0005) {
-      _progress.value = eased;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -130,11 +95,17 @@ class _AlleyCatCountdownQrState extends State<AlleyCatCountdownQr>
         children: [
           Center(
             child: AlleyCatQrView(
-              code: widget.code,
-              semanticsLabel: widget.semanticsLabel,
+              code: code,
+              semanticsLabel: semanticsLabel,
             ),
           ),
-          CustomPaint(painter: _AlleyCatBorderProgressPainter(_progress)),
+          CustomPaint(
+            painter: _AlleyCatBorderProgressPainter(
+              elapsed: elapsed,
+              phaseMs: phaseMs,
+              windowSeconds: windowSeconds,
+            ),
+          ),
         ],
       ),
     );
@@ -145,15 +116,33 @@ class _AlleyCatCountdownQrState extends State<AlleyCatCountdownQr>
 /// drawn along the full path with the white countdown fill on top — empty
 /// (all track) at a fresh code → full (all fill) when it rotates. The fill
 /// sweeps COUNTER-clockwise from the top-left corner: left edge → bottom edge →
-/// right edge → top edge. [progress] drives the repaint so only this canvas
+/// right edge → top edge. [elapsed] drives the repaint so only this canvas
 /// redraws every frame. Sharp corners, no tile.
 ///
 /// Ported from Vive's `_BorderProgressPainter`.
 class _AlleyCatBorderProgressPainter extends CustomPainter {
-  _AlleyCatBorderProgressPainter(this.progress) : super(repaint: progress);
+  _AlleyCatBorderProgressPainter({
+    required this.elapsed,
+    required this.phaseMs,
+    required this.windowSeconds,
+  }) : super(repaint: elapsed);
 
-  /// Live fill fraction (0 = all track, 1 = about to rotate).
-  final ValueListenable<double> progress;
+  /// Shared frame clock, anchored when the session was applied.
+  final ValueListenable<Duration> elapsed;
+  final int phaseMs;
+  final int windowSeconds;
+
+  /// Live fill fraction (0 = all track, 1 = about to rotate), a pure function
+  /// of the frame clock so it stays in lockstep with the code rotation.
+  double get progress {
+    final windowMs = windowSeconds * 1000;
+    if (windowMs <= 0) return 0;
+    final elapsedInWindow = phaseMs + elapsed.value.inMilliseconds;
+    final fraction = (elapsedInWindow % windowMs) / windowMs;
+    // Eased fill (easeInOut on the elapsed fraction): the border starts empty
+    // at a fresh code and slows near both the start and the completion.
+    return Curves.easeInOutCubic.transform(fraction.clamp(0.0, 1.0));
+  }
 
   /// The ring's perimeter, traced from the TOP-LEFT corner down the left edge,
   /// across the bottom, up the right edge and back along the top (CCW).
@@ -168,7 +157,7 @@ class _AlleyCatBorderProgressPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final p = progress.value;
+    final p = progress;
     final path = _ringPath(_ringRect(size));
     final metric = path.computeMetrics().first;
 
@@ -206,5 +195,7 @@ class _AlleyCatBorderProgressPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_AlleyCatBorderProgressPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+      oldDelegate.elapsed != elapsed ||
+      oldDelegate.phaseMs != phaseMs ||
+      oldDelegate.windowSeconds != windowSeconds;
 }

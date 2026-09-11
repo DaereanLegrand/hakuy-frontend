@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design_tokens/app_icons.dart';
@@ -55,7 +56,7 @@ Future<void> showAlleyCatQrSheet(
 ///
 /// * **ok** — the 24-hex code derived LOCALLY from the session secret, shown as
 ///   a white-module QR framed by the countdown ring. Rotation is anchored to
-///   the server's clock via a monotonic [Stopwatch] + server phase (see
+///   the server's clock via a monotonic frame clock + server phase (see
 ///   [_applySession]) so device skew or a mid-session NTP correction cannot
 ///   move the code off the server's lattice.
 /// * **notArrived** — "You must arrive first".
@@ -82,14 +83,14 @@ class AlleyCatQrSheet extends ConsumerStatefulWidget {
 }
 
 class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
-    with WidgetsBindingObserver {
-  Timer? _ticker;
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   Timer? _pollTimer;
 
-  /// Monotonic clock anchored at the last [_applySession]. After the initial
+  /// Frame-clock anchored at the last [_applySession]. After the initial
   /// server-anchored phase, all rotation and border timing comes from this —
-  /// never from the device wall clock.
-  final Stopwatch _watch = Stopwatch();
+  /// never from the device wall clock, and deterministic under `tester.pump`.
+  late final Ticker _clock;
+  final ValueNotifier<Duration> _elapsed = ValueNotifier(Duration.zero);
 
   /// Server phase into the current window at anchor time
   /// (`serverNowMs - counter * windowMs`), 0..windowMs exclusive.
@@ -116,7 +117,7 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    _clock = createTicker(_onFrame);
     _pollTimer =
         Timer.periodic(const Duration(seconds: 3), (_) => _poll());
   }
@@ -124,10 +125,10 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _ticker?.cancel();
+    _clock.dispose();
+    _elapsed.dispose();
     _pollTimer?.cancel();
     _popTimer?.cancel();
-    _watch.stop();
     super.dispose();
   }
 
@@ -138,11 +139,13 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
     }
   }
 
-  /// One-second heartbeat: recompute the counter from the monotonic model and
-  /// swap the code if it moved. Recomputing (rather than tracking a boundary)
-  /// means any late/missed tick self-corrects instantly.
-  void _tick() {
+  /// Per-frame heartbeat: publish the frame-clock elapsed time (consumed by the
+  /// countdown ring) and recompute the counter, swapping the code if it moved.
+  /// Recomputing (rather than tracking a boundary) means any late/missed frame
+  /// self-corrects instantly.
+  void _onFrame(Duration elapsed) {
     if (!mounted) return;
+    _elapsed.value = elapsed;
     final session = _session;
     if (session == null) return;
     final counter = _currentCounter(session);
@@ -151,10 +154,10 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
 
   int _currentCounter(AlleyCatCodeSession session) {
     final windowMs = session.windowSeconds * 1000;
-    return session.counter + _watchPhaseElapsedMs ~/ windowMs;
+    return session.counter + _phaseElapsedMs ~/ windowMs;
   }
 
-  int get _watchPhaseElapsedMs => _phaseMs + _watch.elapsedMilliseconds;
+  int get _phaseElapsedMs => _phaseMs + _elapsed.value.inMilliseconds;
 
   /// Derives the code for [counter] from the session secret and swaps the QR.
   /// A sequence token guards against a stale derive landing after a re-anchor;
@@ -223,9 +226,11 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
     final windowMs = session.windowSeconds * 1000;
     _phaseMs = session.serverNowMs - session.counter * windowMs;
     _pendingCounter = null;
-    _watch
-      ..reset()
-      ..start();
+    // Re-anchor the frame clock so the ring and the rotation share one
+    // monotonic zero point (and restart deterministically per session).
+    _clock.stop();
+    _elapsed.value = Duration.zero;
+    _clock.start();
     _advanceSeq++;
   }
 
@@ -239,7 +244,7 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
   void _enterTerminal() {
     if (_terminal) return;
     setState(() => _terminal = true);
-    _ticker?.cancel();
+    _clock.stop();
     _pollTimer?.cancel();
     if (_popScheduled) return;
     _popScheduled = true;
@@ -361,7 +366,7 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
             code: _code,
             phaseMs: _phaseMs,
             windowSeconds: windowSeconds,
-            watch: _watch,
+            elapsed: _elapsed,
             semanticsLabel: '${widget.checkpointName}. '
                 '${l10n.alleycatQrShowStaff}',
           ),

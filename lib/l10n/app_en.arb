@@ -1925,6 +1925,10 @@
   "@alleycatEventNotFound": {
     "description": "Shown when an event id resolves to nothing"
   },
+  "alleycatCameraRecenter": "Recenter on my location",
+  "@alleycatCameraRecenter": {
+    "description": "Semantic label for the participant map camera recenter control"
+  },
   "alleycatAdminNewEvent": "New event",
   "@alleycatAdminNewEvent": {
     "description": "Event editor title in create mode"

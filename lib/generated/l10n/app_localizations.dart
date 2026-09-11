@@ -2686,6 +2686,12 @@ abstract class AppLocalizations {
   /// **'Evento no encontrado.'**
   String get alleycatEventNotFound;
 
+  /// Semantic label for the participant map camera recenter control
+  ///
+  /// In es, this message translates to:
+  /// **'Centrar en mi ubicación'**
+  String get alleycatCameraRecenter;
+
   /// Event editor title in create mode
   ///
   /// In es, this message translates to:

@@ -1053,7 +1053,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                   bottom: _panelHeightPx + AppSpacing.lg,
                   child: Semantics(
                     button: true,
-                    label: l10n.alleycatAdminUseThisLocation,
+                    label: l10n.alleycatCameraRecenter,
                     child: GestureDetector(
                       onTap: _onCenterButton,
                       child: Builder(builder: (context) {

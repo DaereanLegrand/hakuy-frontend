@@ -240,16 +240,29 @@ class _AlleyCatScanScreenState extends ConsumerState<AlleyCatScanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: HakuyColors.darkBackground,
-      body: SafeArea(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            _body(),
-            _topBar(),
-            if (_banner != null) _bannerView(_banner!),
-          ],
+    // The scanner forces the dark palette on its body; SnackBars shown from
+    // this subtree (e.g. the camera rationale) must match it instead of
+    // inheriting the ambient theme's light M3 surface.
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        snackBarTheme: theme.snackBarTheme.copyWith(
+          backgroundColor: HakuyColors.darkSurface,
+          contentTextStyle:
+              AppTypography.bodyMedium(HakuyColors.darkPrimary),
+        ),
+      ),
+      child: Scaffold(
+        backgroundColor: HakuyColors.darkBackground,
+        body: SafeArea(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _body(),
+              _topBar(),
+              if (_banner != null) _bannerView(_banner!),
+            ],
+          ),
         ),
       ),
     );

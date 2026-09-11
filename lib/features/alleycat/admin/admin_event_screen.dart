@@ -14,6 +14,7 @@ import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../shared/models/alleycat_checkpoint.dart';
 import '../../../../shared/models/alleycat_event.dart';
 import '../../../../shared/models/alleycat_event_staff.dart';
+import '../../../../shared/services/clock_sync_service.dart';
 import '../../../../shared/services/supabase_config.dart';
 import '../../../../shared/widgets/hakuy_alert_dialog.dart';
 import '../providers/alleycat_admin_providers.dart';
@@ -297,7 +298,9 @@ class _AdminAlleyCatEventScreenState
     final l10n = AppLocalizations.of(context);
     if (widget.isCreate) {
       if (!_initialized) {
-        final now = DateTime.now();
+        // [ALLC-SEC-005] Anchor the default window on the server-synced clock
+        // rather than the (possibly skewed) device wall clock.
+        final now = ref.read(clockSyncProvider).serverNow().toLocal();
         _startsAt = now;
         _endsAt = now.add(const Duration(hours: 4));
         _initialized = true;

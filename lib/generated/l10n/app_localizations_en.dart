@@ -1405,6 +1405,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alleycatEventNotFound => 'Event not found.';
 
   @override
+  String get alleycatCameraRecenter => 'Recenter on my location';
+
+  @override
   String get alleycatAdminNewEvent => 'New event';
 
   @override
