@@ -19,8 +19,8 @@ help:
 	@echo "    build [TARGET]           build for a platform: ios-adhoc (device IPA),"
 	@echo "                             android (APK), all (sweep, skips unavailable)"
 	@echo "    dev [TARGET]             build + run with hot reload (ios = physical iPhone,"
-	@echo "                             simulator, android/waydroid via LAN tunnels);"
-	@echo "                             auto-fixes Xcode/signing state"
+	@echo "                             simulator, android/waydroid via LAN tunnels, ios-adhoc ="
+	@echo "                             debug attach under legacy id); auto-fixes Xcode/signing"
 	@echo "    install [TARGET]         install the built app on target device(s)"
 	@echo "    build-install [TARGET]   build + install in one go (any TARGET)"
 	@echo "    uninstall TARGET         remove the app from device(s) (TARGET REQUIRED)"
@@ -75,6 +75,16 @@ APK := build/app/outputs/flutter-apk/app-release.apk
 AAB := build/app/outputs/bundle/release/app-release.aab
 IPA_ADHOC := build/ios/ipa/hakuy-adhoc.ipa
 IPA_RELEASE := build/ios/ipa/hakuy-release.ipa
+# ⚠️  TEMPORARY HOTFIX — remove when the Apple org migration unlocks. ⚠️
+# The ad-hoc IPA is built under the LEGACY bundle id (see tools/ios_adhoc_signing.rb
+# and the build TARGET=ios-adhoc note). `dev TARGET=ios-adhoc` must ATTACH a
+# debugger/hot-reload under this SAME legacy id — only com.qallariy.juega has a
+# get-task-allow Development profile while the account is locked; the rebranded
+# com.qallariy.hakuy has none. When the account is restored: DELETE these
+# variables + their uses in `dev TARGET=ios-adhoc` and `uninstall
+# TARGET=ios-adhoc`, and use com.qallariy.hakuy directly.
+IOS_ADHOC_BUNDLE_ID ?= com.qallariy.juega
+IOS_ADHOC_TEAM      ?= G4Z4T2RXP8
 
 NO_PUB    ?= true
 TARGET    ?=
@@ -224,6 +234,15 @@ prepare-ios:
 	echo "✅  Device support ready"
 
 # ── Dev ───────────────────────────────────────────────────────────────────────
+# ⚠️  TEMPORARY HOTFIX (org-migration lock): `dev TARGET=ios-adhoc` builds a
+# DEBUG build and ATTACHES the debugger/hot-reload under the LEGACY
+# com.qallariy.juega + team G4Z4T2RXP8 — NOT com.qallariy.hakuy (only the
+# legacy id has a get-task-allow Development profile while the account is
+# locked). It shares the `ios` branch's prepare-ios / signing-patch / Xcode-
+# reset flow; only BID and TEAM differ. When the Apple account is restored:
+# delete IOS_ADHOC_BUNDLE_ID / IOS_ADHOC_TEAM and their uses here, then run
+# `dev TARGET=ios` (com.qallariy.hakuy) directly.
+#
 # NOTE: the ios branch calls `make prepare-ios` with a LITERAL `make`, not
 # $(MAKE) — GNU make -n EXECUTES recipe lines containing $(MAKE) (recursive-
 # make tracing), which would run prepare-ios under any dry-run (same lesson
@@ -251,20 +270,24 @@ dev:
 		else \
 			flutter run $(PUB_FLAG) $(DART_DEFINES); \
 		fi; \
-	elif [ "$(TARGET)" = "ios" ]; then \
+	elif [ "$(TARGET)" = "ios" ] || [ "$(TARGET)" = "ios-adhoc" ]; then \
 		DEVICE=$$(idevice_id -l 2>/dev/null | head -1); \
 		if [ -z "$$DEVICE" ]; then \
 			echo "❌  No iOS device connected."; \
 			exit 1; \
 		fi; \
-		echo "📱  Running on device: $$DEVICE"; \
 		make prepare-ios; \
 		make ios-signing-restore; \
 		trap 'make ios-signing-restore 2>/dev/null' EXIT INT TERM HUP; \
-		TEAM=$$(grep -m1 'DEVELOPMENT_TEAM = ' ios/Runner.xcodeproj/project.pbxproj | awk '{print $$3}'); \
-		$(BREW_BUNDLE) exec ruby tools/ios_dev_signing.rb apply "$$TEAM"; \
+		if [ "$(TARGET)" = "ios-adhoc" ]; then \
+			BID="$(IOS_ADHOC_BUNDLE_ID)"; TEAM="$(IOS_ADHOC_TEAM)"; \
+			echo "⚠️  HOTFIX: attaching under legacy identity $$BID (team $$TEAM) — org-migration lock."; \
+		else \
+			BID=com.qallariy.hakuy; TEAM=$$(grep -m1 'DEVELOPMENT_TEAM = ' ios/Runner.xcodeproj/project.pbxproj | awk '{print $$3}'); \
+		fi; \
+		$(BREW_BUNDLE) exec ruby tools/ios_dev_signing.rb apply "$$TEAM" "$$BID"; \
 		grep -q "DEVELOPMENT_TEAM = $$TEAM" ios/Runner.xcodeproj/project.pbxproj || { echo "❌  signing patch did not stick — a previous run's restore raced this one; rerun."; exit 1; }; \
-		echo "📱  Running on device: $$DEVICE"; \
+		echo "📱  Attaching debugger on device: $$DEVICE ($$BID)"; \
 		if [ "$(NO_XCODE_RESET)" != "1" ]; then \
 			echo "🔄  Quitting Xcode (the proven remedy — clears the stale temp Runner workspace; flutter reopens it, flutter/flutter#181480)"; \
 			osascript -e 'tell application "Xcode" to quit' 2>/dev/null || true; \
@@ -272,10 +295,10 @@ dev:
 			killall Xcode 2>/dev/null || true; \
 		fi; \
 		if [ "$(CLEAN_INSTALL)" = "1" ]; then \
-			echo "🧹  CLEAN_INSTALL=1 — uninstalling com.qallariy.hakuy from device (stale-state fix, flutter/flutter#181480)"; \
-			xcrun devicectl device uninstall app --device "$$DEVICE" com.qallariy.hakuy 2>/dev/null || true; \
+			echo "🧹  CLEAN_INSTALL=1 — uninstalling $$BID from device (stale-state fix, flutter/flutter#181480)"; \
+			xcrun devicectl device uninstall app --device "$$DEVICE" "$$BID" 2>/dev/null || true; \
 		else \
-			xcrun devicectl device process terminate --device "$$DEVICE" com.qallariy.hakuy 2>/dev/null || true; \
+			xcrun devicectl device process terminate --device "$$DEVICE" "$$BID" 2>/dev/null || true; \
 		fi; \
 		flutter run $(PUB_FLAG) -d "$$DEVICE" $(DART_DEFINES); \
 		RC=$$?; \
@@ -399,6 +422,10 @@ build-install:
 # every reachable device: android (emulator), waydroid (tunnel), ios-adhoc
 # (physical iPhone), simulator — any device that is not available is SKIPPED,
 # never an error. Individual targets work like install/clear.
+#
+# ⚠️  TEMPORARY HOTFIX (org-migration lock): `ios-adhoc` uninstalls
+# IOS_ADHOC_BUNDLE_ID (legacy com.qallariy.juega) to match what the ad-hoc IPA
+# installs. Revert to com.qallariy.hakuy when the account is restored.
 uninstall:
 	@if [ -z "$(TARGET)" ]; then \
 		echo "❌  make uninstall REQUIRES a target: TARGET=all|android|waydroid|ios|ios-adhoc|simulator (nothing was uninstalled)."; \
@@ -427,13 +454,14 @@ uninstall:
 			echo "⚠️  com.qallariy.hakuy not installed on $$DEV — nothing to do."; \
 		fi; \
 	elif [ "$(TARGET)" = "ios" ] || [ "$(TARGET)" = "ios-adhoc" ]; then \
+		BID=com.qallariy.hakuy; [ "$(TARGET)" = "ios-adhoc" ] && BID="$(IOS_ADHOC_BUNDLE_ID)"; \
 		DEVICE=$$(idevice_id -l 2>/dev/null | head -1); \
 		if [ -z "$$DEVICE" ]; then \
 			echo "⚠️  no iOS device connected — skipped."; \
 		else \
-			echo "📱  Uninstalling com.qallariy.hakuy from device: $$DEVICE"; \
-			ideviceinstaller -u "$$DEVICE" uninstall com.qallariy.hakuy && \
-			echo "✅  Uninstalled com.qallariy.hakuy from device $$DEVICE"; \
+			echo "📱  Uninstalling $$BID from device: $$DEVICE"; \
+			ideviceinstaller -u "$$DEVICE" uninstall "$$BID" && \
+			echo "✅  Uninstalled $$BID from device $$DEVICE"; \
 		fi; \
 	elif [ "$(TARGET)" = "simulator" ]; then \
 		DEVS=$$(xcrun simctl list devices booted | awk -F '[()]' '/Booted/ {print $$2}'); \
