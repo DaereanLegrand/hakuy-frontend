@@ -60,8 +60,7 @@ class AlleyCatStaffScanScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: colors.background,
         foregroundColor: colors.primary,
-        title: Text(l10n.alleycatScanTitle,
-            style: AppTypography.headlineSmall(colors.primary)),
+        title: Text(l10n.alleycatScanTitle),
       ),
       body: eventAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),

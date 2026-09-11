@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -205,6 +206,7 @@ class _StaffPickerSheetState extends ConsumerState<StaffPickerSheet> {
     final colors = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
     final maxHeight = MediaQuery.of(context).size.height * 0.9;
+    final minResultsHeight = MediaQuery.of(context).size.height * 0.45;
 
     return Padding(
       padding:
@@ -213,7 +215,7 @@ class _StaffPickerSheetState extends ConsumerState<StaffPickerSheet> {
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: Container(
           decoration: BoxDecoration(
-            color: colors.background,
+            color: colors.surface,
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(AppRadius.bottomSheet),
             ),
@@ -227,6 +229,8 @@ class _StaffPickerSheetState extends ConsumerState<StaffPickerSheet> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Center(child: _grabber(colors)),
+                  const SizedBox(height: AppSpacing.md),
                   Row(
                     children: [
                       Expanded(
@@ -248,7 +252,7 @@ class _StaffPickerSheetState extends ConsumerState<StaffPickerSheet> {
                     decoration: InputDecoration(
                       hintText: l10n.alleycatAdminSearchUserHint,
                       hintStyle: AppTypography.bodySmall(colors.textMuted),
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: Icon(Icons.search, color: colors.textMuted),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(AppRadius.sm + 6),
                       ),
@@ -260,7 +264,12 @@ class _StaffPickerSheetState extends ConsumerState<StaffPickerSheet> {
                         style: AppTypography.bodySmall(HakuyColors.error)),
                   ],
                   const SizedBox(height: AppSpacing.md),
-                  Flexible(child: _resultsView(colors)),
+                  Flexible(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: minResultsHeight),
+                      child: _resultsView(colors),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -279,48 +288,83 @@ class _StaffPickerSheetState extends ConsumerState<StaffPickerSheet> {
       );
     }
     if (_results.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Text(
-          l10n.alleycatAdminSearchUserPrompt,
-          textAlign: TextAlign.center,
-          style: AppTypography.bodySmall(colors.textMuted),
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Text(
+            _controller.text.trim().isEmpty
+                ? l10n.alleycatAdminSearchUserPrompt
+                : l10n.noUsersFound,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodyMedium(colors.textMuted),
+          ),
         ),
       );
     }
     return ListView.builder(
       shrinkWrap: true,
+      padding: EdgeInsets.zero,
       itemCount: _results.length,
       itemBuilder: (context, i) {
         final user = _results[i];
         final assigning = _assigningUserId == user.id;
-        return ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: CircleAvatar(
-            backgroundColor: colors.surface,
-            backgroundImage:
-                user.avatarUrl != null ? NetworkImage(user.avatarUrl!) : null,
-            child: user.avatarUrl == null
-                ? Text(
-                    user.username.isEmpty
-                        ? '?'
-                        : user.username[0].toUpperCase(),
-                    style: AppTypography.labelLarge(colors.primary),
-                  )
-                : null,
-          ),
-          title: Text(user.username,
-              style: AppTypography.bodyMedium(colors.primary)),
-          trailing: assigning
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.add),
+        return GestureDetector(
           onTap: assigning ? null : () => _chooseScope(user),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md, vertical: AppSpacing.sm + 4),
+            decoration: BoxDecoration(
+              color: colors.surface.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(AppRadius.card),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: colors.accent.withValues(alpha: 0.15),
+                  backgroundImage: user.avatarUrl != null &&
+                          user.avatarUrl!.isNotEmpty
+                      ? CachedNetworkImageProvider(user.avatarUrl!)
+                      : null,
+                  child: user.avatarUrl == null || user.avatarUrl!.isEmpty
+                      ? Text(
+                          user.username.isEmpty
+                              ? '?'
+                              : user.username[0].toUpperCase(),
+                          style:
+                              AppTypography.labelLarge(colors.accentForeground),
+                        )
+                      : null,
+                ),
+                const SizedBox(width: AppSpacing.sm + 4),
+                Expanded(
+                  child: Text(user.username,
+                      style: AppTypography.bodyMedium(colors.primary)),
+                ),
+                assigning
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(Icons.add, color: colors.accentForeground),
+              ],
+            ),
+          ),
         );
       },
+    );
+  }
+
+  Widget _grabber(HakuyColorScheme colors) {
+    return Container(
+      width: 40,
+      height: 4,
+      decoration: BoxDecoration(
+        color: colors.textMuted.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(AppRadius.full),
+      ),
     );
   }
 }

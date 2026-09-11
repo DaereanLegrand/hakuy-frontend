@@ -361,8 +361,7 @@ class _AdminAlleyCatEventScreenState
         backgroundColor: colors.background,
         foregroundColor: colors.primary,
         title: Text(
-            isCreate ? l10n.alleycatAdminNewEvent : l10n.alleycatAdminEditEvent,
-            style: AppTypography.headlineSmall(colors.primary)),
+            isCreate ? l10n.alleycatAdminNewEvent : l10n.alleycatAdminEditEvent),
         actions: [
           if (!isCreate)
             IconButton(

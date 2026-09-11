@@ -6,6 +6,7 @@ import '../../../../core/extensions/hakuy_theme_context.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../shared/models/alleycat_checkpoint.dart';
+import '../../../../shared/widgets/premium_card.dart';
 
 /// [ALLC-QR] Shared checkpoint picker used by the staff scanner. Kept separate
 /// so other staff surfaces can reuse the exact same row/badge rendering.
@@ -42,17 +43,12 @@ class AlleyCatCheckpointPickerList extends StatelessWidget {
       itemBuilder: (context, i) {
         final cp = checkpoints[i];
         return Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: InkWell(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: GestureDetector(
             onTap: () => onSelected(cp),
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            child: Container(
+            child: PremiumCard(
               padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(color: colors.border.withValues(alpha: 0.4)),
-              ),
+              borderRadius: AppRadius.xl,
               child: Row(
                 children: [
                   Icon(Icons.qr_code_2, color: colors.accentForeground),

@@ -130,7 +130,7 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: Container(
           decoration: BoxDecoration(
-            color: colors.background,
+            color: colors.surface,
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(AppRadius.bottomSheet),
             ),
@@ -144,6 +144,8 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Center(child: _grabber(colors)),
+                  const SizedBox(height: AppSpacing.md),
                   Row(
                     children: [
                       Expanded(
@@ -349,6 +351,17 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
 
   String _fmt(LatLng p) =>
       '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}';
+
+  Widget _grabber(HakuyColorScheme colors) {
+    return Container(
+      width: 40,
+      height: 4,
+      decoration: BoxDecoration(
+        color: colors.textMuted.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(AppRadius.full),
+      ),
+    );
+  }
 }
 
 class _Crosshair extends StatelessWidget {

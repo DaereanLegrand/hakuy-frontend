@@ -174,7 +174,7 @@ class _CheckpointEditorSheetState extends ConsumerState<CheckpointEditorSheet> {
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: Container(
           decoration: BoxDecoration(
-            color: colors.background,
+            color: colors.surface,
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(AppRadius.bottomSheet),
             ),
@@ -182,110 +182,125 @@ class _CheckpointEditorSheetState extends ConsumerState<CheckpointEditorSheet> {
           ),
           child: SafeArea(
             top: false,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _isEditing
-                              ? l10n.alleycatAdminEditStation
-                              : l10n.alleycatAdminNewStation,
-                          style: AppTypography.headlineSmall(colors.primary),
+            child: Material(
+              type: MaterialType.transparency,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Center(child: _grabber(colors)),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _isEditing
+                                ? l10n.alleycatAdminEditStation
+                                : l10n.alleycatAdminNewStation,
+                            style: AppTypography.headlineSmall(colors.primary),
+                          ),
                         ),
-                      ),
-                      IconButton(
-                        icon: Icon(Icons.close, color: colors.textMuted),
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  _field(
-                    controller: _nameController,
-                    label: l10n.alleycatAdminNameLabel,
-                    maxLength: 80,
-                    colors: colors,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  _field(
-                    controller: _descController,
-                    label: l10n.alleycatAdminDescriptionLabel,
-                    maxLength: 250,
-                    maxLines: 2,
-                    colors: colors,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(l10n.alleycatAdminRadiusLabel(_radius.round()),
-                      style: AppTypography.labelMedium(colors.primary)),
-                  Slider(
-                    value: _radius.clamp(10, 2000),
-                    min: 10,
-                    max: 2000,
-                    divisions: 199,
-                    label: '${_radius.round()} m',
-                    onChanged: (value) => setState(() => _radius = value),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  _field(
-                    controller: _sortController,
-                    label: l10n.alleycatAdminOrderLabel,
-                    keyboardType: TextInputType.number,
-                    colors: colors,
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.alleycatAdminIsStart,
-                        style: AppTypography.bodyMedium(colors.primary)),
-                    value: _isStart,
-                    activeThumbColor: colors.accentForeground,
-                    onChanged: (value) => setState(() => _isStart = value),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(l10n.alleycatAdminQrOnStation,
-                      style: AppTypography.labelMedium(colors.primary)),
-                  const SizedBox(height: AppSpacing.xs),
-                  SegmentedButton<QrRequirement>(
-                    segments: [
-                      for (final option in QrRequirement.values)
-                        ButtonSegment(
-                            value: option, label: Text(option.label(l10n))),
-                    ],
-                    selected: {_qr},
-                    onSelectionChanged: (selection) =>
-                        setState(() => _qr = selection.first),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  PremiumLocationRow(
-                    location: _location,
-                    onTap: _pickLocation,
-                    colors: colors,
-                  ),
-                  if (_error != null) ...[
+                        IconButton(
+                          icon: Icon(Icons.close, color: colors.textMuted),
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: AppSpacing.sm),
-                    Text(_error!,
-                        style: AppTypography.bodySmall(HakuyColors.error)),
+                    _field(
+                      controller: _nameController,
+                      label: l10n.alleycatAdminNameLabel,
+                      maxLength: 80,
+                      colors: colors,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _field(
+                      controller: _descController,
+                      label: l10n.alleycatAdminDescriptionLabel,
+                      maxLength: 250,
+                      maxLines: 2,
+                      colors: colors,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(l10n.alleycatAdminRadiusLabel(_radius.round()),
+                        style: AppTypography.labelMedium(colors.primary)),
+                    Slider(
+                      value: _radius.clamp(10, 500),
+                      min: 10,
+                      max: 500,
+                      divisions: 49,
+                      onChanged: (value) => setState(() => _radius = value),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _field(
+                      controller: _sortController,
+                      label: l10n.alleycatAdminOrderLabel,
+                      keyboardType: TextInputType.number,
+                      colors: colors,
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.alleycatAdminIsStart,
+                          style: AppTypography.bodyMedium(colors.primary)),
+                      value: _isStart,
+                      activeThumbColor: colors.accentForeground,
+                      onChanged: (value) => setState(() => _isStart = value),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(l10n.alleycatAdminQrOnStation,
+                        style: AppTypography.labelMedium(colors.primary)),
+                    const SizedBox(height: AppSpacing.xs),
+                    SegmentedButton<QrRequirement>(
+                      segments: [
+                        for (final option in QrRequirement.values)
+                          ButtonSegment(
+                              value: option, label: Text(option.label(l10n))),
+                      ],
+                      selected: {_qr},
+                      onSelectionChanged: (selection) =>
+                          setState(() => _qr = selection.first),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    PremiumLocationRow(
+                      location: _location,
+                      onTap: _pickLocation,
+                      colors: colors,
+                    ),
+                    if (_error != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(_error!,
+                          style: AppTypography.bodySmall(HakuyColors.error)),
+                    ],
+                    const SizedBox(height: AppSpacing.lg),
+                    FilledButton(
+                      onPressed: _saving ? null : _save,
+                      child: _saving
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(l10n.alleycatAdminSaveStation),
+                    ),
                   ],
-                  const SizedBox(height: AppSpacing.lg),
-                  FilledButton(
-                    onPressed: _saving ? null : _save,
-                    child: _saving
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l10n.alleycatAdminSaveStation),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _grabber(HakuyColorScheme colors) {
+    return Container(
+      width: 40,
+      height: 4,
+      decoration: BoxDecoration(
+        color: colors.textMuted.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(AppRadius.full),
       ),
     );
   }

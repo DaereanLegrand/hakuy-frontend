@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../../../shared/models/alleycat_event.dart';
+import '../../../shared/widgets/premium_card.dart';
 import '../providers/alleycat_admin_providers.dart';
 
 // [ALLC-ROLE] Admin console: every AlleyCat event, drafts included.
@@ -27,8 +28,7 @@ class AdminAlleyCatScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: colors.background,
         foregroundColor: colors.primary,
-        title: Text(l10n.alleycatAdminTitle,
-            style: AppTypography.headlineSmall(colors.primary)),
+        title: Text(l10n.alleycatAdminTitle),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(Routes.adminAlleycatEventFor('new')),
@@ -91,16 +91,11 @@ class _EventCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: InkWell(
+      child: GestureDetector(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        child: Container(
+        child: PremiumCard(
           padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            border: Border.all(color: colors.border.withValues(alpha: 0.4)),
-          ),
+          borderRadius: AppRadius.xl,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
