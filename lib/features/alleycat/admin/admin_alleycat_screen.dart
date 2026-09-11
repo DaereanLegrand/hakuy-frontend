@@ -57,7 +57,7 @@ class AdminAlleyCatScreen extends ConsumerWidget {
             );
           }
           return RefreshIndicator(
-            color: colors.accent,
+            color: colors.accentForeground,
             onRefresh: () =>
                 ref.read(alleycatAdminEventsProvider.notifier).refresh(),
             child: ListView.builder(
@@ -108,7 +108,7 @@ class _EventCard extends StatelessWidget {
                 children: [
                   _chip(_statusLabel(event.status, l10n), chip),
                   const SizedBox(width: AppSpacing.sm),
-                  if (event.qrEnabled) _chip(l10n.alleycatAdminQrActive, colors.accent),
+                  if (event.qrEnabled) _chip(l10n.alleycatAdminQrActive, colors.accentForeground),
                   const Spacer(),
                   Icon(Icons.chevron_right, color: colors.textMuted),
                 ],
@@ -142,7 +142,7 @@ class _EventCard extends StatelessWidget {
   Color _statusColor(String status, HakuyColorScheme colors) {
     switch (status) {
       case 'live':
-        return colors.accent;
+        return colors.accentForeground;
       case 'cancelled':
         return HakuyColors.error;
       case 'finished':

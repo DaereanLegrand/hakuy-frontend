@@ -356,7 +356,7 @@ class _Crosshair extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.hakuyColors.accent;
+    final color = context.hakuyColors.accentForeground;
     return SizedBox(
       width: 44,
       height: 44,

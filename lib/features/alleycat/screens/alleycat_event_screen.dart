@@ -1096,7 +1096,8 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                     child: Container(
                       color: Colors.black26,
                       alignment: Alignment.center,
-                      child: CircularProgressIndicator(color: colors.accent),
+                      child: CircularProgressIndicator(
+                          color: colors.accentForeground),
                     ),
                   ),
                 ),
@@ -1368,7 +1369,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
               if (myRun != null && myRun.isActive)
                 Text(
                     '${l10n.alleycatStationsShort} ${checkpoints.where((c) => _isVisitedCp(c.id)).length}/${checkpoints.length}',
-                    style: AppTypography.labelMedium(colors.accent)),
+                    style: AppTypography.labelMedium(colors.accentForeground)),
             ],
           ),
         ),
@@ -1547,7 +1548,7 @@ class _PrimaryCta extends StatelessWidget {
         child: Text(
           l10n.alleycatCompleted.toUpperCase(),
           maxLines: 1,
-          style: AppTypography.labelMedium(colors.accent).copyWith(
+          style: AppTypography.labelMedium(colors.accentForeground).copyWith(
             fontWeight: FontWeight.w800,
             letterSpacing: 0.6,
           ),
@@ -1858,7 +1859,8 @@ class _DistanceRow extends StatelessWidget {
     } else {
       text = '${(distanceM! / 1000).toStringAsFixed(2)} km';
     }
-    final color = insideRadius && !isVisited ? colors.accent : colors.textMuted;
+    final color =
+        insideRadius && !isVisited ? colors.accentForeground : colors.textMuted;
     return Row(
       children: [
         Icon(Icons.near_me, size: 14, color: color),
@@ -1885,14 +1887,14 @@ class _ArrivalRow extends StatelessWidget {
         : l10n.alleycatQrArrivalWithTime(arrivalLabel!);
     return Row(
       children: [
-        Icon(Icons.access_time, size: 14, color: colors.accent),
+        Icon(Icons.access_time, size: 14, color: colors.accentForeground),
         const SizedBox(width: AppSpacing.xs),
         Expanded(
           child: Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.labelMedium(colors.accent),
+            style: AppTypography.labelMedium(colors.accentForeground),
           ),
         ),
       ],
@@ -2300,7 +2302,7 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
       if (elapsed.isNegative) elapsed = Duration.zero;
       return _StatusPill(
         label: formatElapsed(elapsed),
-        color: colors.accent,
+        color: colors.accentForeground,
         colors: colors,
       );
     }
@@ -2313,7 +2315,7 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
     if (finishedSeconds != null) {
       return _StatusPill(
         label: formatElapsed(Duration(seconds: finishedSeconds)),
-        color: colors.accent,
+        color: colors.accentForeground,
         colors: colors,
       );
     }
@@ -2322,7 +2324,7 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: colors.accent.withValues(alpha: 0.14),
+        color: colors.accentForeground.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: AnimatedOpacity(
@@ -2334,7 +2336,7 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
           height: 8,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: colors.accent,
+            color: colors.accentForeground,
           ),
         ),
       ),

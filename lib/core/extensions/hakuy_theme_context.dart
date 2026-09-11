@@ -8,6 +8,10 @@ extension HakuyThemeContext on BuildContext {
   HakuyColorScheme get hakuyColors =>
       isDark ? HakuyColorScheme.dark : HakuyColorScheme.light;
 
+  // Legible accent for solid foregrounds (text, icons, rings, markers). The
+  // `accent` token stays reserved for fills, tints and borders.
+  Color get accentForeground => hakuyColors.accentForeground;
+
   TextTheme get hakuyText => Theme.of(this).textTheme;
 
   bool get isBeastMode =>

@@ -98,14 +98,15 @@ class AlleyCatHomeScreen extends ConsumerWidget {
                   if (isAdmin)
                     IconButton(
                       tooltip: l10n.alleycatAdminEntry,
-                      icon: Icon(Icons.admin_panel_settings_outlined,
-                          color: colors.accent),
+                       icon: Icon(Icons.admin_panel_settings_outlined,
+                          color: colors.accentForeground),
                       onPressed: () => context.push(Routes.adminAlleycat),
                     )
                   else if (staffEvents.isNotEmpty)
                     IconButton(
                       tooltip: l10n.alleycatStaffEntry,
-                      icon: Icon(Icons.qr_code_scanner, color: colors.accent),
+                      icon: Icon(Icons.qr_code_scanner,
+                          color: colors.accentForeground),
                       onPressed: () => _openStaffEntry(context, staffEvents),
                     ),
                   IconButton(
@@ -142,7 +143,7 @@ class AlleyCatHomeScreen extends ConsumerWidget {
                   return RefreshIndicator(
                     onRefresh: () async =>
                         ref.invalidate(alleycatEventsProvider),
-                    color: colors.accent,
+                    color: colors.accentForeground,
                     child: ListView.builder(
                       padding: const EdgeInsets.fromLTRB(
                           AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
@@ -208,7 +209,7 @@ class _EventCard extends StatelessWidget {
                 ? l10n.alleycatMyRunFinished(_fmt(myRun.totalSeconds ?? 0))
                 : l10n.alleycatMyRunAbandoned;
 
-    final chipColor = live ? colors.accent : colors.textMuted;
+    final chipColor = live ? colors.accentForeground : colors.textMuted;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -313,7 +314,7 @@ void _openStaffEntry(
           for (final event in events)
             ListTile(
               leading: Icon(Icons.qr_code_scanner,
-                  color: context.hakuyColors.accent),
+                  color: context.hakuyColors.accentForeground),
               title: Text(
                   event.name.isEmpty
                       ? l10n.alleycatEventFallback

@@ -242,7 +242,7 @@ class _CheckpointEditorSheetState extends ConsumerState<CheckpointEditorSheet> {
                     title: Text(l10n.alleycatAdminIsStart,
                         style: AppTypography.bodyMedium(colors.primary)),
                     value: _isStart,
-                    activeThumbColor: colors.accent,
+                    activeThumbColor: colors.accentForeground,
                     onChanged: (value) => setState(() => _isStart = value),
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -338,7 +338,7 @@ class PremiumLocationRow extends StatelessWidget {
       onPressed: onTap,
       child: Row(
         children: [
-          Icon(Icons.place_outlined, color: colors.accent),
+          Icon(Icons.place_outlined, color: colors.accentForeground),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(

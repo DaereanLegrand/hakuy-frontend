@@ -55,7 +55,7 @@ class AlleyCatCheckpointPickerList extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.qr_code_2, color: colors.accent),
+                  Icon(Icons.qr_code_2, color: colors.accentForeground),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
@@ -64,7 +64,7 @@ class AlleyCatCheckpointPickerList extends StatelessWidget {
                         Row(
                           children: [
                             if (cp.isStart) ...[
-                              Icon(Icons.flag, size: 14, color: colors.accent),
+                              Icon(Icons.flag, size: 14, color: colors.accentForeground),
                               const SizedBox(width: AppSpacing.xs),
                             ],
                             Expanded(

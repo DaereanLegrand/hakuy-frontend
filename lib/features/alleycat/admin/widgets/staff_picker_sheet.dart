@@ -140,7 +140,7 @@ class _StaffPickerSheetState extends ConsumerState<StaffPickerSheet> {
                     scope == AlleyCatStaffScope.all
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
-                    color: context.hakuyColors.accent,
+                    color: context.hakuyColors.accentForeground,
                   ),
                   title: Text(l10n.alleycatAdminScopeAll),
                   onTap: () => setDialogState(() {
@@ -155,7 +155,7 @@ class _StaffPickerSheetState extends ConsumerState<StaffPickerSheet> {
                     scope == AlleyCatStaffScope.checkpoint
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
-                    color: context.hakuyColors.accent,
+                    color: context.hakuyColors.accentForeground,
                   ),
                   title: Text(l10n.alleycatAdminScopeOneStation),
                   onTap: () => setDialogState(() {

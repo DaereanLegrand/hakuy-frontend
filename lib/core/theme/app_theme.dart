@@ -48,6 +48,7 @@ class AppTheme {
     required Color surface,
     required Color primary,
     required Color accent,
+    required Color onAccent,
     required Color border,
     required Color textMuted,
     required Color bottomNavSelected,
@@ -104,6 +105,54 @@ class AppTheme {
           textStyle: AppTypography.labelLarge(primary),
         ),
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: primary,
+          foregroundColor: background,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.buttonPadding,
+            vertical: AppSpacing.buttonPadding,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.button),
+          ),
+          textStyle: AppTypography.labelLarge(background),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected) ? accent : null,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? onAccent : primary,
+          ),
+          iconColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? onAccent : primary,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: border, width: 1.5)),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.button),
+            ),
+          ),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.buttonPadding,
+            ),
+          ),
+          textStyle: WidgetStateProperty.resolveWith(
+            (states) => AppTypography.labelLarge(
+              states.contains(WidgetState.selected) ? onAccent : primary,
+            ),
+          ),
+          minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surface,
@@ -151,6 +200,7 @@ class AppTheme {
         surface: HakuyColors.lightSurface,
         primary: HakuyColors.lightPrimary,
         accent: HakuyColors.lightAccent,
+        onAccent: HakuyColors.lightPrimary,
         border: HakuyColors.lightBorder,
         textMuted: HakuyColors.lightTextMuted,
         bottomNavSelected: HakuyColors.lightPrimary,
@@ -165,6 +215,7 @@ class AppTheme {
         surface: HakuyColors.darkSurface,
         primary: HakuyColors.darkPrimary,
         accent: HakuyColors.darkAccentBright,
+        onAccent: HakuyColors.darkPrimary,
         border: HakuyColors.darkBorder,
         textMuted: HakuyColors.darkTextMuted,
         bottomNavSelected: HakuyColors.darkAccentBright,
@@ -179,6 +230,7 @@ class AppTheme {
         surface: HakuyColors.beastSurface,
         primary: HakuyColors.darkPrimary,
         accent: HakuyColors.beastAccent,
+        onAccent: HakuyColors.darkBackground,
         border: HakuyColors.darkBorder,
         textMuted: HakuyColors.darkTextMuted,
         bottomNavSelected: HakuyColors.beastAccent,

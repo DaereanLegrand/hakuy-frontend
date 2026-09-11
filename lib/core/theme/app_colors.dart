@@ -14,6 +14,7 @@ class HakuyColors {
   static const Color lightSecondary     = Color(0xFF3D3D3D);
   static const Color lightAccent        = Color(0xFFC9A84C); // oro elegante
   static const Color lightAccentSoft    = Color(0xFFE8D5A3);
+  static const Color lightAccentForeground = Color(0xFF7A5A00); // oro oscuro (AA sobre crema)
   static const Color lightBorder        = Color(0xFFD4CCBB);
   static const Color lightTextMuted     = Color(0xFF7A7469);
 
@@ -26,8 +27,9 @@ class HakuyColors {
   static const Color darkSecondary      = Color(0xFF999999);
   static const Color darkAccent         = Color(0xFF5C0000); // darker blood
   static const Color darkAccentBright   = Color(0xFF8B0000); // red tintures blood like
+  static const Color darkAccentForeground = Color(0xFFFF5252); // rojo legible como texto/icono
   static const Color darkBorder         = Color(0xFF1A1A1A);
-  static const Color darkTextMuted      = Color(0xFF666666);
+  static const Color darkTextMuted      = Color(0xFF9E9E9E);
 
   // [COLOR-004]
   // ── Beast Mode (Override — siempre oscuro) ─────────────────
@@ -83,6 +85,7 @@ class HakuyColorScheme {
   final Color surface;
   final Color primary;
   final Color accent;
+  final Color accentForeground;
   final Color border;
   final Color textMuted;
   final Color error;
@@ -93,6 +96,7 @@ class HakuyColorScheme {
     required this.surface,
     required this.primary,
     required this.accent,
+    required this.accentForeground,
     required this.border,
     required this.textMuted,
     required this.error,
@@ -104,6 +108,7 @@ class HakuyColorScheme {
     surface: HakuyColors.lightSurface,
     primary: HakuyColors.lightPrimary,
     accent: HakuyColors.lightAccent,
+    accentForeground: HakuyColors.lightAccentForeground,
     border: HakuyColors.lightBorder,
     textMuted: HakuyColors.lightTextMuted,
     error: HakuyColors.error,
@@ -115,6 +120,7 @@ class HakuyColorScheme {
     surface: HakuyColors.darkSurface,
     primary: HakuyColors.darkPrimary,
     accent: HakuyColors.darkAccent,
+    accentForeground: HakuyColors.darkAccentForeground,
     border: HakuyColors.darkBorder,
     textMuted: HakuyColors.darkTextMuted,
     error: HakuyColors.error,

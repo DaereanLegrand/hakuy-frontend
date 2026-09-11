@@ -410,7 +410,7 @@ class _AdminAlleyCatEventScreenState
               style: AppTypography.bodySmall(colors.textMuted),
             ),
             value: _qrEnabled,
-            activeThumbColor: colors.accent,
+            activeThumbColor: colors.accentForeground,
             onChanged: isQrEditable(isCreate: isCreate, status: status)
                 ? (value) => setState(() => _qrEnabled = value)
                 : null,
@@ -572,7 +572,7 @@ class _AdminAlleyCatEventScreenState
         ),
         IconButton(
           tooltip: l10n.alleycatAdminAdd,
-          icon: Icon(Icons.add_circle_outline, color: colors.accent),
+          icon: Icon(Icons.add_circle_outline, color: colors.accentForeground),
           onPressed: onAdd,
         ),
       ],
@@ -672,7 +672,7 @@ class _CheckpointRow extends StatelessWidget {
                             padding:
                                 const EdgeInsets.only(right: AppSpacing.xs),
                             child: Icon(Icons.flag,
-                                size: 14, color: colors.accent),
+                                size: 14, color: colors.accentForeground),
                           ),
                         Expanded(
                           child: Text(checkpoint.name,
