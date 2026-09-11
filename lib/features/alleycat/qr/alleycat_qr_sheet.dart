@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/extensions/error_mapper.dart';
@@ -278,13 +279,18 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
                 loading: () => const _SheetState(
                   child: SizedBox(
                     height: 220,
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: HakuyColors.darkPrimary,
+                      ),
+                    ),
                   ),
                 ),
                 error: (e, _) => _message(
                   icon: Icons.error_outline,
                   title: e.toAppError().message,
                   action: _retry,
+                  isError: true,
                 ),
                 data: _buildFetch,
               ),
@@ -356,6 +362,8 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
             phaseMs: _phaseMs,
             windowSeconds: windowSeconds,
             watch: _watch,
+            semanticsLabel: '${widget.checkpointName}. '
+                '${l10n.alleycatQrShowStaff}',
           ),
         ),
       ],
@@ -370,7 +378,7 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
         children: [
           const Icon(
             Icons.check_circle,
-            size: 72,
+            size: AppIconSizes.xxl,
             color: HakuyColors.success,
           ),
           const SizedBox(height: AppSpacing.md),
@@ -395,18 +403,23 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
     required String title,
     String? caption,
     VoidCallback? action,
+    bool isError = false,
   }) {
     final l10n = AppLocalizations.of(context);
+    // The sheet is forced black, so the message chrome must be legible against
+    // it regardless of the ambient theme; error states use the error colour.
+    final iconColor =
+        isError ? HakuyColors.error : HakuyColors.darkPrimary;
     return _SheetState(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 56, color: HakuyColors.darkPrimary),
+          Icon(icon, size: AppIconSizes.xl, color: iconColor),
           const SizedBox(height: AppSpacing.md),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: AppTypography.headlineMedium(HakuyColors.darkPrimary),
+            style: AppTypography.headlineMedium(iconColor),
           ),
           if (caption != null) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -420,6 +433,10 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
             const SizedBox(height: AppSpacing.lg),
             OutlinedButton(
               onPressed: action,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: HakuyColors.darkPrimary,
+                side: const BorderSide(color: HakuyColors.darkBorder),
+              ),
               child: Text(l10n.retry),
             ),
           ],
@@ -440,7 +457,7 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
   }
 }
 
-/// Centered hairline panel used by every non-QR sheet state.
+/// Constrains non-QR sheet states to a comfortable reading width.
 class _SheetState extends StatelessWidget {
   const _SheetState({required this.child});
 

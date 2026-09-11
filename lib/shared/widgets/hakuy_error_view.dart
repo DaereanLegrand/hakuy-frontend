@@ -11,16 +11,21 @@ class HakuyErrorView extends StatelessWidget {
   final VoidCallback? onRetry;
   final String? errorCode;
 
+  /// Forces a palette on deliberately-dark hosts (e.g. the AlleyCat scanner),
+  /// where the ambient scheme would be illegible. Defaults to the host theme.
+  final HakuyColorScheme? colorScheme;
+
   const HakuyErrorView({
     super.key,
     required this.message,
     this.onRetry,
     this.errorCode,
+    this.colorScheme,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.hakuyColors;
+    final colors = colorScheme ?? context.hakuyColors;
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xl),

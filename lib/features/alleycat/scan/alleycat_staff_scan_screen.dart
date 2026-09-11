@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/supabase_schema.dart';
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
@@ -13,6 +15,7 @@ import '../../../generated/l10n/app_localizations.dart';
 import '../../../shared/models/alleycat_checkpoint.dart';
 import '../../../shared/models/alleycat_event.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../../../shared/widgets/hakuy_error_view.dart';
 import '../providers/alleycat_providers.dart';
 import '../providers/alleycat_staff_providers.dart';
 import '../providers/roles_provider.dart';
@@ -63,39 +66,47 @@ class AlleyCatStaffScanScreen extends ConsumerWidget {
         title: Text(l10n.alleycatScanTitle),
       ),
       body: eventAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Center(
+          child: CircularProgressIndicator(color: colors.accentForeground),
+        ),
         error: (e, _) => Center(
-          child: Text(l10n.alleycatEventLoadError('$e'),
-              textAlign: TextAlign.center,
-              style: AppTypography.bodySmall(colors.textMuted)),
+          child: HakuyErrorView(
+            message: e.toAppError().message,
+            onRetry: () => ref.invalidate(_staffEventProvider(eventId)),
+          ),
         ),
         data: (event) {
           if (event == null) {
             return Center(
-              child: Text(l10n.alleycatEventNotFound,
-                  style: AppTypography.bodyMedium(colors.textMuted)),
+              child: HakuyErrorView(message: l10n.alleycatEventNotFound),
             );
           }
           if (!event.qrEnabled) {
             return _QrDisabled(colors: colors);
           }
           if (!isAdmin && scopeAsync.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return Center(
+              child: CircularProgressIndicator(color: colors.accentForeground),
+            );
           }
           final scope = scopeAsync.value;
           if (!isAdmin && scope == null) {
             return Center(
-              child: Text(l10n.alleycatStaffNotStaff,
-                  style: AppTypography.bodyMedium(colors.textMuted)),
+              child: HakuyErrorView(message: l10n.alleycatStaffNotStaff),
             );
           }
 
           return checkpointsAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => Center(
+              child:
+                  CircularProgressIndicator(color: colors.accentForeground),
+            ),
             error: (e, _) => Center(
-              child: Text(l10n.alleycatCheckpointsLoadError('$e'),
-                  textAlign: TextAlign.center,
-                  style: AppTypography.bodySmall(colors.textMuted)),
+              child: HakuyErrorView(
+                message: e.toAppError().message,
+                onRetry: () =>
+                    ref.invalidate(alleycatCheckpointsProvider(eventId)),
+              ),
             ),
             data: (checkpoints) {
               final visible = _visibleCheckpoints(
@@ -142,7 +153,7 @@ class _QrDisabled extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.qr_code_2, size: 48, color: colors.textMuted),
+            Icon(Icons.qr_code_2, size: AppIconSizes.xxl, color: colors.textMuted),
             const SizedBox(height: AppSpacing.md),
             Text(l10n.alleycatStaffQrDisabledTitle,
                 style: AppTypography.headlineSmall(colors.primary)),

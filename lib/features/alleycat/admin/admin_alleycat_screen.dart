@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../../../shared/models/alleycat_event.dart';
+import '../../../shared/widgets/hakuy_error_view.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../providers/alleycat_admin_providers.dart';
 
@@ -38,15 +40,14 @@ class AdminAlleyCatScreen extends ConsumerWidget {
         label: Text(l10n.alleycatAdminCreateEvent),
       ),
       body: eventsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Center(
+          child: CircularProgressIndicator(color: colors.accentForeground),
+        ),
         error: (e, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Text(
-              l10n.alleycatAdminEventsLoadError('$e'),
-              textAlign: TextAlign.center,
-              style: AppTypography.bodySmall(colors.textMuted),
-            ),
+          child: HakuyErrorView(
+            message: e.toAppError().message,
+            onRetry: () =>
+                ref.read(alleycatAdminEventsProvider.notifier).refresh(),
           ),
         ),
         data: (events) {

@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:hakuy/generated/l10n/app_localizations.dart';
 
 import '../../../core/constants/supabase_schema.dart';
+import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_spacing.dart';
+import '../../../core/extensions/error_mapper.dart';
 import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_typography.dart';
@@ -15,6 +17,7 @@ import '../../../shared/models/alleycat_event.dart';
 import '../../../shared/models/alleycat_run.dart';
 import '../../../shared/services/clock_sync_service.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../../../shared/widgets/hakuy_error_view.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../providers/alleycat_providers.dart';
 import '../providers/roles_provider.dart';
@@ -89,7 +92,7 @@ class AlleyCatHomeScreen extends ConsumerWidget {
                   AppSpacing.lg, AppSpacing.lg, AppSpacing.md, 0),
               child: Row(
                 children: [
-                  const AlleyCatBolt(size: 24),
+                  const AlleyCatBolt(size: AppIconSizes.lg),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(l10n.alleycatTitle,
@@ -124,13 +127,15 @@ class AlleyCatHomeScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.md),
             Expanded(
               child: eventsAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => Center(
+                  child: CircularProgressIndicator(
+                    color: colors.accentForeground,
+                  ),
+                ),
                 error: (e, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Text('${l10n.alleycatLoadError}\n$e',
-                        textAlign: TextAlign.center,
-                        style: AppTypography.bodySmall(colors.textMuted)),
+                  child: HakuyErrorView(
+                    message: e.toAppError().message,
+                    onRetry: () => ref.invalidate(alleycatEventsProvider),
                   ),
                 ),
                 data: (infos) {

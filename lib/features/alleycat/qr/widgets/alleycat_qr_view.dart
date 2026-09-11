@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../../core/design_tokens/app_spacing.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// QR geometry on the black sheet (px): the code sits directly on the page and
@@ -13,14 +14,21 @@ import '../../../../core/theme/app_colors.dart';
 const double kAlleyCatQrSide = 250;
 const double kAlleyCatQrRingWidth = 3;
 
+/// Black gap between the modules and the framing ring, so the symbol is not
+/// flush against the ring (QR quiet-zone requirement).
+const double kAlleyCatQrQuietZone = AppSpacing.xl;
+
 /// The plain white-module QR on the black page: transparent background, sharp
-/// square modules, no tile. Sized to [kAlleyCatQrSide] minus the ring band, so
-/// it sits flush INSIDE the ring drawn by its parent.
+/// square modules, no tile, with a black quiet zone inside the framing ring.
+/// Sized to [kAlleyCatQrSide] minus the ring band.
 class AlleyCatQrView extends StatelessWidget {
-  const AlleyCatQrView({super.key, required this.code});
+  const AlleyCatQrView({super.key, required this.code, this.semanticsLabel});
 
   /// The 24-hex rotating code rendered as the QR payload.
   final String code;
+
+  /// Screen-reader description; defaults to a neutral label.
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -29,8 +37,11 @@ class AlleyCatQrView extends StatelessWidget {
       child: QrImageView(
         data: code,
         version: QrVersions.auto,
-        padding: EdgeInsets.zero,
+        // Stronger error correction than the L default for glare/jitter.
+        errorCorrectionLevel: QrErrorCorrectLevel.M,
+        padding: const EdgeInsets.all(kAlleyCatQrQuietZone),
         backgroundColor: Colors.transparent,
+        semanticsLabel: semanticsLabel ?? 'QR',
         eyeStyle: const QrEyeStyle(
           eyeShape: QrEyeShape.square,
           color: HakuyColors.darkPrimary,
@@ -58,6 +69,7 @@ class AlleyCatCountdownQr extends StatefulWidget {
     required this.phaseMs,
     required this.windowSeconds,
     required this.watch,
+    this.semanticsLabel,
   });
 
   final String code;
@@ -69,6 +81,9 @@ class AlleyCatCountdownQr extends StatefulWidget {
   /// Monotonic clock anchored when the session was applied — shared with the
   /// rotation so the border and the QR never disagree.
   final Stopwatch watch;
+
+  /// Screen-reader description forwarded to the QR.
+  final String? semanticsLabel;
 
   @override
   State<AlleyCatCountdownQr> createState() => _AlleyCatCountdownQrState();
@@ -113,7 +128,12 @@ class _AlleyCatCountdownQrState extends State<AlleyCatCountdownQr>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Center(child: AlleyCatQrView(code: widget.code)),
+          Center(
+            child: AlleyCatQrView(
+              code: widget.code,
+              semanticsLabel: widget.semanticsLabel,
+            ),
+          ),
           CustomPaint(painter: _AlleyCatBorderProgressPainter(_progress)),
         ],
       ),
@@ -121,18 +141,18 @@ class _AlleyCatCountdownQrState extends State<AlleyCatCountdownQr>
   }
 }
 
-/// Frames the QR with a ring of exactly [kAlleyCatQrRingWidth]: a WHITE track
-/// drawn along the full path (the QR's only "white padding", same dimension as
-/// the border) with the BLACK countdown fill on top — empty at a fresh code →
-/// full when it rotates. The fill sweeps COUNTER-clockwise from the top-left
-/// corner: left edge → bottom edge → right edge → top edge. [progress] drives
-/// the repaint so only this canvas redraws every frame. Sharp corners, no tile.
+/// Frames the QR with a ring of exactly [kAlleyCatQrRingWidth]: a grey track
+/// drawn along the full path with the white countdown fill on top — empty
+/// (all track) at a fresh code → full (all fill) when it rotates. The fill
+/// sweeps COUNTER-clockwise from the top-left corner: left edge → bottom edge →
+/// right edge → top edge. [progress] drives the repaint so only this canvas
+/// redraws every frame. Sharp corners, no tile.
 ///
 /// Ported from Vive's `_BorderProgressPainter`.
 class _AlleyCatBorderProgressPainter extends CustomPainter {
   _AlleyCatBorderProgressPainter(this.progress) : super(repaint: progress);
 
-  /// Live fill fraction (0 = empty border, 1 = about to rotate).
+  /// Live fill fraction (0 = all track, 1 = about to rotate).
   final ValueListenable<double> progress;
 
   /// The ring's perimeter, traced from the TOP-LEFT corner down the left edge,
@@ -152,27 +172,28 @@ class _AlleyCatBorderProgressPainter extends CustomPainter {
     final path = _ringPath(_ringRect(size));
     final metric = path.computeMetrics().first;
 
-    // White track under the whole ring.
+    // Grey track under the whole ring — always visible on the black page.
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = kAlleyCatQrRingWidth
       ..strokeCap = StrokeCap.butt
-      ..color = HakuyColors.darkPrimary;
+      ..color = HakuyColors.darkSecondary;
     canvas.drawPath(path, track);
 
     if (p <= 0) return;
-    // Black countdown fill over the track.
+    // White countdown fill over the track.
     final fill = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = kAlleyCatQrRingWidth
       ..strokeCap = StrokeCap.butt
-      ..color = HakuyColors.darkBackground;
+      ..color = HakuyColors.darkPrimary;
     final drawn = metric.extractPath(0, metric.length * p);
     canvas.drawPath(drawn, fill);
   }
 
-  /// The ring hugs the QR module square: its stroke covers the outer
-  /// [kAlleyCatQrRingWidth] band, flush against the modules (no gap, no tile).
+  /// The ring hugs the outer edge of the [kAlleyCatQrSide] stage: its stroke
+  /// covers the outer [kAlleyCatQrRingWidth] band, outside the QR's black quiet
+  /// zone ([kAlleyCatQrQuietZone]).
   Rect _ringRect(Size size) {
     final inset = kAlleyCatQrRingWidth / 2;
     return Rect.fromLTRB(

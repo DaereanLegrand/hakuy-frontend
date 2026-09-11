@@ -11,6 +11,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../generated/l10n/app_localizations.dart';
+import '../../../shared/widgets/hakuy_error_view.dart';
 import '../qr/alleycat_qr_service.dart';
 import 'alleycat_scan_providers.dart';
 import 'qr_permission_service.dart';
@@ -262,18 +263,20 @@ class _AlleyCatScanScreenState extends ConsumerState<AlleyCatScanScreen> {
           child: CircularProgressIndicator(color: HakuyColors.darkPrimary),
         );
       case _CameraStatus.unavailable:
-        return _EmptyState(
-          icon: Icons.no_photography_outlined,
-          title: l10n.alleycatScanCameraUnavailable,
-          actionLabel: l10n.retry,
-          onAction: _requestCamera,
+        return Center(
+          child: HakuyErrorView(
+            message: l10n.alleycatScanCameraUnavailable,
+            onRetry: _requestCamera,
+            colorScheme: HakuyColorScheme.dark,
+          ),
         );
       case _CameraStatus.denied:
-        return _EmptyState(
-          icon: Icons.photo_camera_outlined,
-          title: l10n.alleycatScanCameraDenied,
-          actionLabel: l10n.retry,
-          onAction: _requestCamera,
+        return Center(
+          child: HakuyErrorView(
+            message: l10n.alleycatScanCameraDenied,
+            onRetry: _requestCamera,
+            colorScheme: HakuyColorScheme.dark,
+          ),
         );
       case _CameraStatus.granted:
         return Stack(
@@ -293,11 +296,12 @@ class _AlleyCatScanScreenState extends ConsumerState<AlleyCatScanScreen> {
                     }
                   }
                 },
-                errorBuilder: (context, error, child) => _EmptyState(
-                  icon: Icons.no_photography_outlined,
-                  title: l10n.alleycatScanCameraUnavailable,
-                  actionLabel: l10n.retry,
-                  onAction: _requestCamera,
+                errorBuilder: (context, error, child) => Center(
+                  child: HakuyErrorView(
+                    message: l10n.alleycatScanCameraUnavailable,
+                    onRetry: _requestCamera,
+                    colorScheme: HakuyColorScheme.dark,
+                  ),
                 ),
               ),
             const IgnorePointer(child: Center(child: _ScanOverlay())),
@@ -404,7 +408,7 @@ class _AlleyCatScanScreenState extends ConsumerState<AlleyCatScanScreen> {
                     textAlign: TextAlign.center,
                     style: AppTypography.headlineSmall(
                       result == AlleyCatScanResult.alreadyConfirmed
-                          ? HakuyColors.darkPrimary
+                          ? HakuyColors.warning
                           : HakuyColors.error,
                     ),
                   ),
@@ -429,52 +433,15 @@ class _AlleyCatScanScreenState extends ConsumerState<AlleyCatScanScreen> {
                 const SizedBox(height: AppSpacing.md),
                 OutlinedButton(
                   onPressed: _retryLastScan,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: HakuyColors.darkPrimary,
+                    side: const BorderSide(color: HakuyColors.darkBorder),
+                  ),
                   child: Text(l10n.retry),
                 ),
               ],
             ),
         },
-      ),
-    );
-  }
-}
-
-/// Empty/denied/unavailable camera panel.
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({
-    required this.icon,
-    required this.title,
-    required this.actionLabel,
-    required this.onAction,
-  });
-
-  final IconData icon;
-  final String title;
-  final String actionLabel;
-  final VoidCallback onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: HakuyColors.darkPrimary),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: AppTypography.headlineSmall(HakuyColors.darkPrimary),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            OutlinedButton(
-              onPressed: onAction,
-              child: Text(actionLabel),
-            ),
-          ],
-        ),
       ),
     );
   }
