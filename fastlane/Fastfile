@@ -2,8 +2,20 @@ default_platform(:ios)
 
 platform :ios do
   desc "Build ad-hoc IPA locally (no upload)"
+  # TEMPORARY (2026-09): the Apple Developer account is blocked during the
+  # migration to an organization, so com.qallariy.hakuy has no provisioning
+  # profile yet. Until Apple reissues it, the Makefile's ios-adhoc branch patches
+  # the project to the LEGACY com.qallariy.juega identity and passes the
+  # installed "Juega-Adhoc" profile UUID + bundle id through the environment.
+  # Manual signing is required because Xcode has no signed-in account to fall
+  # back on. See tools/ios_adhoc_signing.rb + the Makefile `build` target.
   lane :adhoc_local do
-    flutter_build("ad-hoc")
+    flutter_build(
+      "ad-hoc",
+      ENV["IOS_ADHOC_PROFILE_UUID"],
+      bundle_id: ENV.fetch("IOS_ADHOC_BUNDLE_ID", "com.qallariy.juega"),
+      manual: true
+    )
     rename_ipa("hakuy-adhoc")
   end
 
@@ -40,9 +52,9 @@ platform :ios do
     upload_to_app_store(api_key: api_key)
   end
 
-  def flutter_build(method, provisioning_uuid = nil, prod: false)
+  def flutter_build(method, provisioning_uuid = nil, prod: false, bundle_id: "com.qallariy.hakuy", manual: false)
     plist_path = File.expand_path("../ios/ExportOptions.plist", Dir.pwd)
-    File.write(plist_path, export_plist(method, provisioning_uuid))
+    File.write(plist_path, export_plist(method, provisioning_uuid, bundle_id, manual))
     sh("flutter build ipa --export-options-plist #{plist_path} " \
        "--dart-define=LOCAL=true " \
        "--dart-define=PROD=#{prod} " \
@@ -51,7 +63,7 @@ platform :ios do
     sh("rm #{plist_path}")
   end
 
-  def export_plist(method, provisioning_uuid = nil)
+  def export_plist(method, provisioning_uuid = nil, bundle_id = "com.qallariy.hakuy", manual = false)
     plist = <<~XML
       <?xml version="1.0" encoding="UTF-8"?>
       <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -62,11 +74,19 @@ platform :ios do
         <key>teamID</key>
         <string>G4Z4T2RXP8</string>
     XML
+    if manual
+      plist += <<~XML
+        <key>signingStyle</key>
+        <string>manual</string>
+        <key>signingCertificate</key>
+        <string>Apple Distribution</string>
+      XML
+    end
     if provisioning_uuid
       plist += <<~XML
         <key>provisioningProfiles</key>
         <dict>
-          <key>com.qallariy.hakuy</key>
+          <key>#{bundle_id}</key>
           <string>#{provisioning_uuid}</string>
         </dict>
       XML

@@ -136,8 +136,16 @@ build:
 			make build TARGET=$$t || true; \
 		done; \
 	elif [ "$(TARGET)" = "ios-adhoc" ]; then \
+		echo "⚠️  iOS ad-hoc builds under the LEGACY identity com.qallariy.juega (Juega-Adhoc profile)."; \
+		echo "    The Apple Developer account (team G4Z4T2RXP8) is BLOCKED during the migration to an"; \
+		echo "    organization, so com.qallariy.hakuy has no provisioning profile yet — WHEN THE ACCOUNT"; \
+		echo "    IS RESTORED: issue a Hakuy Ad Hoc profile + distribution certificate, then update"; \
+		echo "    IOS_ADHOC_BUNDLE_ID / IOS_ADHOC_PROFILE in tools/ios_adhoc_signing.rb and drop this bridge."; \
 		set -a; . ./fastlane/.env; set +a; \
-		./bin/fastlane ios adhoc_local && \
+		trap '$(BREW_BUNDLE) exec ruby tools/ios_adhoc_signing.rb restore 2>/dev/null' EXIT INT TERM HUP; \
+		UUID=$$($(BREW_BUNDLE) exec ruby tools/ios_adhoc_signing.rb apply) || exit 1; \
+		echo "🔏  signing with profile $${UUID}"; \
+		IOS_ADHOC_PROFILE_UUID="$${UUID}" ./bin/fastlane ios adhoc_local && \
 		echo "✅  IPA: $(IPA_ADHOC)"; \
 	elif [ "$(TARGET)" = "ios-adhoc-tf" ]; then \
 		set -a; . ./fastlane/.env; set +a; \
@@ -297,20 +305,20 @@ dev:
 
 # ── Install ───────────────────────────────────────────────────────────────────
 
- install:
- 	@	UNAME=$$(uname); \
- 	if [ "$(TARGET)" = "android" ] || [ "$(TARGET)" = "waydroid" ]; then \
- 		if [ ! -f "$(APK)" ]; then \
- 			echo "⚠️  APK not found at $(APK) — run 'make build TARGET=android' first (skipping install)."; \
- 			exit 0; \
- 		fi; \
- 	fi; \
- 	if [ "$(TARGET)" = "all" ]; then \
- 		for t in android waydroid ios-adhoc simulator; do \
- 			echo "━━━ install to $$t ━━━"; \
- 			make install TARGET=$$t || true; \
- 		done; \
- 	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
+install:
+	@	UNAME=$$(uname); \
+	if [ "$(TARGET)" = "android" ] || [ "$(TARGET)" = "waydroid" ]; then \
+		if [ ! -f "$(APK)" ]; then \
+			echo "⚠️  APK not found at $(APK) — run 'make build TARGET=android' first (skipping install)."; \
+			exit 0; \
+		fi; \
+	fi; \
+	if [ "$(TARGET)" = "all" ]; then \
+		for t in android waydroid ios-adhoc simulator; do \
+			echo "━━━ install to $$t ━━━"; \
+			make install TARGET=$$t || true; \
+		done; \
+	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
 		$(call tunnel-android, adb -s localhost:$(TUNNEL_ANDROID_PORT) install -r $(APK)); \
 	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
 		$(call tunnel-waydroid, adb -s localhost:$(TUNNEL_WAYDROID_PORT) install -r $(APK)); \
