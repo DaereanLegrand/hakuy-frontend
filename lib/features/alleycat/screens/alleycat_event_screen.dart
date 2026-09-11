@@ -490,7 +490,8 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
 
   // Opens the rotating-code sheet for one checkpoint, then converges from the
   // server (a staff scan may have confirmed it — or ended the run — meanwhile).
-  Future<void> _openCheckpointQr(String checkpointId, String checkpointName) async {
+  Future<void> _openCheckpointQr(
+      String checkpointId, String checkpointName) async {
     final run = _runForThisEvent();
     if (run == null) return;
     await showAlleyCatQrSheet(
@@ -976,8 +977,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
       body: LayoutBuilder(
         builder: (context, constraints) {
           // [ALLC-031] Keep the camera framing in sync with the real chrome.
-          WidgetsBinding.instance
-              .addPostFrameCallback((_) => _measureChrome());
+          WidgetsBinding.instance.addPostFrameCallback((_) => _measureChrome());
           return Stack(
             children: [
               // ── Map ───────────────────────────────────────────
@@ -993,6 +993,8 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                       _RoundHeaderButton(
                         icon: Icons.arrow_back,
                         onTap: () => Navigator.of(context).pop(),
+                        semanticLabel:
+                            MaterialLocalizations.of(context).backButtonTooltip,
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
@@ -1000,7 +1002,9 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                           padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.md,
                               vertical: AppSpacing.sm),
-                          borderRadius: AppRadius.xl,
+                          // [ALLC-031] Match the home/map HUD card idiom
+                          // (AppRadius.card) rather than a bespoke radius.
+                          borderRadius: AppRadius.card,
                           blur: 14,
                           opacity: 0.12,
                           child: Row(
@@ -1011,7 +1015,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                                 child: Text(e.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.bodyMedium(
+                                    style: AppTypography.headlineSmall(
                                         colors.primary)),
                               ),
                               const SizedBox(width: AppSpacing.sm),
@@ -1047,43 +1051,47 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                 Positioned(
                   right: AppSpacing.md,
                   bottom: _panelHeightPx + AppSpacing.lg,
-                  child: GestureDetector(
-                    onTap: _onCenterButton,
-                    child: Builder(builder: (context) {
-                      final isRider =
-                          _cameraMode == _AlleyCatCameraMode.rider;
-                      final buttonBg = isRider
-                          ? colors.accent
-                          : colors.surface.withValues(alpha: 0.95);
-                      return Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: buttonBg,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isRider
-                                ? colors.surface
-                                : colors.textMuted.withValues(alpha: 0.2),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.18),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
+                  child: Semantics(
+                    button: true,
+                    label: l10n.alleycatAdminUseThisLocation,
+                    child: GestureDetector(
+                      onTap: _onCenterButton,
+                      child: Builder(builder: (context) {
+                        final isRider =
+                            _cameraMode == _AlleyCatCameraMode.rider;
+                        final buttonBg = isRider
+                            ? colors.accent
+                            : colors.surface.withValues(alpha: 0.95);
+                        return Container(
+                          width: 46,
+                          height: 46,
+                          decoration: BoxDecoration(
+                            color: buttonBg,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isRider
+                                  ? colors.surface
+                                  : colors.textMuted.withValues(alpha: 0.2),
                             ),
-                          ],
-                        ),
-                        // [ALLC-031] Readable icon on both backgrounds: black on
-                        // the light surface, contrast colour on the accent.
-                        child: Icon(
-                          Icons.my_location,
-                          color: isRider
-                              ? alleycatOnColor(colors.accent)
-                              : alleycatOnColor(colors.surface),
-                        ),
-                      );
-                    }),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.18),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          // [ALLC-031] Readable icon on both backgrounds: black
+                          // on the light surface, contrast on the accent.
+                          child: Icon(
+                            Icons.my_location,
+                            color: isRider
+                                ? alleycatOnColor(colors.accent)
+                                : alleycatOnColor(colors.surface),
+                          ),
+                        );
+                      }),
+                    ),
                   ),
                 ),
               if (_starting)
@@ -1218,11 +1226,13 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   // [ALLC-028] Expanded panel must always leave enough room for the carousel
   // cards (image + name + distance). 52% of the map height on short devices
   // squeezes the cards and causes RenderFlex overflows — never go below a
-  // comfortable minimum, and never cover more than the map can spare.
+  // comfortable minimum, and never cover more than the map can spare. The
+  // minimum grows with the user's text size so large type is not clipped.
   // Expanded panel height: ~half the map, always leaving map on top.
-  double _expandedPanelHeight(double h) {
-    final upper = max(h * 0.8, 260.0);
-    return (h * 0.5).clamp(260.0, upper);
+  double _expandedPanelHeight(double h, double textScale) {
+    final minH = 260.0 * textScale;
+    final upper = max(h * 0.8, minH);
+    return (h * 0.5).clamp(minH, upper);
   }
 
   Widget _buildPanel(
@@ -1234,8 +1244,14 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     AppLocalizations l10n,
     HakuyColorScheme colors,
   ) {
-    const collapsedH = 86.0;
-    final height = _expanded ? _expandedPanelHeight(maxHeight) : collapsedH;
+    // [ALLC-028] Both heights scale with the user's text size so dynamic type
+    // cannot clip the bar/panel content. The resulting height is still stored
+    // in [_panelHeightPx] so the camera fit insets track the real chrome.
+    final collapsedH = AppSpacing.scale(context, 86.0);
+    final height = _expanded
+        ? _expandedPanelHeight(
+            maxHeight, MediaQuery.textScalerOf(context).scale(1))
+        : collapsedH;
     _panelHeightPx = height;
 
     // No height animation: laying the expanded Column out at intermediate
@@ -1279,7 +1295,8 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
         ? null
         : checkpoints[_selected.clamp(0, checkpoints.length - 1)];
     final finishQr = _shouldShowFinishQr();
-    final showQr = !finishQr && selectedCp != null && _needsQrCheckIn(selectedCp.id);
+    final showQr =
+        !finishQr && selectedCp != null && _needsQrCheckIn(selectedCp.id);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => _setExpanded(true),
@@ -1313,8 +1330,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
               _QrCheckInBadge(
                 colors: colors,
                 compact: true,
-                onTap: () => _openCheckpointQr(
-                    selectedCp.id, selectedCp.name),
+                onTap: () => _openCheckpointQr(selectedCp.id, selectedCp.name),
               ),
               const SizedBox(width: AppSpacing.sm),
             ],
@@ -1347,14 +1363,18 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => _setExpanded(false),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-            child: Row(
-              children: [
-                const Spacer(),
-                Icon(Icons.keyboard_arrow_down, color: colors.textMuted),
-              ],
+          child: Semantics(
+            button: true,
+            label: l10n.close,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg, vertical: AppSpacing.sm + 4),
+              child: Row(
+                children: [
+                  const Spacer(),
+                  Icon(Icons.keyboard_arrow_down, color: colors.textMuted),
+                ],
+              ),
             ),
           ),
         ),
@@ -1541,14 +1561,21 @@ class _PrimaryCta extends StatelessWidget {
     // Active run: auto-resumed on open, no manual continue.
     if (run != null && run.isActive) return const SizedBox.shrink();
 
-    // Finished/abandoned: status word only, accent + all caps, no background.
+    // Finished/abandoned: status word only, all caps, no background. Abandoned
+    // runs must not display the success word ("COMPLETADO") as if they finished.
     if (run != null) {
+      final abandoned = run.isAbandoned;
+      final label =
+          (abandoned ? l10n.alleycatMyRunAbandoned : l10n.alleycatCompleted)
+              .toUpperCase();
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
         child: Text(
-          l10n.alleycatCompleted.toUpperCase(),
+          label,
           maxLines: 1,
-          style: AppTypography.labelMedium(colors.accentForeground).copyWith(
+          style: AppTypography.labelMedium(
+                  abandoned ? colors.textMuted : colors.accentForeground)
+              .copyWith(
             fontWeight: FontWeight.w800,
             letterSpacing: 0.6,
           ),
@@ -1574,6 +1601,10 @@ class _PrimaryCta extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        // [ALLC-031] Keep the visual button compact but guarantee a 44 dp tap
+        // target (the collapsed bar has the vertical room for it).
+        constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+        alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md, vertical: AppSpacing.sm),
         decoration: BoxDecoration(
@@ -1730,7 +1761,7 @@ class _StationCard extends StatelessWidget {
                           onTap: onQrTap,
                         ),
                       ),
-                    // Visited stamp: golden check + split time (or PARTIDA)
+                    // Visited stamp: success check + split time (or PARTIDA)
                     // over the image. Sized up so it reads clearly on a photo.
                     if (visited && stampLabel != null)
                       Center(
@@ -1742,19 +1773,21 @@ class _StationCard extends StatelessWidget {
                               height: 60,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: colors.accent,
+                                // Confirmed station → success, matching the
+                                // QR sheet's terminal confirmation.
+                                color: colors.success,
                                 border: Border.all(
-                                    color: alleycatOnColor(colors.accent),
+                                    color: alleycatOnColor(colors.success),
                                     width: 3),
                               ),
                               child: Icon(Icons.check,
                                   size: 38,
-                                  color: alleycatOnColor(colors.accent)),
+                                  color: alleycatOnColor(colors.success)),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             Text(stampLabel!,
                                 style: AppTypography.headlineSmall(
-                                        alleycatOnColor(colors.accent))
+                                        alleycatOnColor(colors.success))
                                     .copyWith(
                                   fontWeight: FontWeight.w800,
                                   shadows: const [
@@ -1797,7 +1830,6 @@ class _StationCard extends StatelessWidget {
                           if (needsQr && !visited)
                             _ArrivalRow(
                               arrivalLabel: arrivalLabel,
-                              colors: colors,
                             )
                           else
                             _DistanceRow(
@@ -1875,9 +1907,8 @@ class _DistanceRow extends StatelessWidget {
 // not yet staff-confirmed (replaces the distance row).
 class _ArrivalRow extends StatelessWidget {
   final String? arrivalLabel;
-  final HakuyColorScheme colors;
 
-  const _ArrivalRow({required this.arrivalLabel, required this.colors});
+  const _ArrivalRow({required this.arrivalLabel});
 
   @override
   Widget build(BuildContext context) {
@@ -1885,16 +1916,18 @@ class _ArrivalRow extends StatelessWidget {
     final label = arrivalLabel == null
         ? l10n.alleycatQrPending
         : l10n.alleycatQrArrivalWithTime(arrivalLabel!);
+    // [ALLC-QR-002] Arrived but not staff-confirmed = pending (warning).
+    const pending = HakuyColors.warning;
     return Row(
       children: [
-        Icon(Icons.access_time, size: 14, color: colors.accentForeground),
+        const Icon(Icons.access_time, size: 14, color: pending),
         const SizedBox(width: AppSpacing.xs),
         Expanded(
           child: Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.labelMedium(colors.accentForeground),
+            style: AppTypography.labelMedium(pending),
           ),
         ),
       ],
@@ -1923,7 +1956,7 @@ class _QrCheckInBadgeState extends State<_QrCheckInBadge>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1100),
+    duration: AppDurations.slow,
   )..repeat(reverse: true);
   late final Animation<double> _scale = Tween<double>(begin: 0.94, end: 1.08)
       .animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
@@ -1936,65 +1969,86 @@ class _QrCheckInBadgeState extends State<_QrCheckInBadge>
 
   @override
   Widget build(BuildContext context) {
-    final colors = widget.colors;
-    final onAccent = alleycatOnColor(colors.accent);
+    final l10n = AppLocalizations.of(context);
+    // [ALLC-QR-002] Arrived + awaiting a staff scan is a PENDING state: use the
+    // warning token. Confirmed stations use success (see the QR sheet).
+    const pending = HakuyColors.warning;
+    final onPending = alleycatOnColor(pending);
     if (widget.compact) {
-      return GestureDetector(
-        onTap: widget.onTap,
-        behavior: HitTestBehavior.opaque,
-        child: ScaleTransition(
-          scale: _scale,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: colors.accent,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: colors.accent.withValues(alpha: 0.45),
-                  blurRadius: 12,
-                  spreadRadius: 1,
-                ),
-              ],
+      return Semantics(
+        button: true,
+        label: l10n.alleycatQrCheckIn,
+        child: GestureDetector(
+          onTap: widget.onTap,
+          behavior: HitTestBehavior.opaque,
+          child: ScaleTransition(
+            scale: _scale,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: pending,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: pending.withValues(alpha: 0.45),
+                    blurRadius: 12,
+                    spreadRadius: 1,
+                  ),
+                ],
+              ),
+              child: Icon(Icons.qr_code_2, color: onPending, size: 22),
             ),
-            child: Icon(Icons.qr_code_2, color: onAccent, size: 22),
           ),
         ),
       );
     }
-    return GestureDetector(
-      onTap: widget.onTap,
-      behavior: HitTestBehavior.opaque,
-      child: ScaleTransition(
-        scale: _scale,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: colors.accent,
-                border: Border.all(color: onAccent, width: 3),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors.accent.withValues(alpha: 0.5),
-                    blurRadius: 16,
-                    spreadRadius: 2,
-                  ),
-                ],
+    return Semantics(
+      button: true,
+      label: l10n.alleycatQrCheckIn,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        behavior: HitTestBehavior.opaque,
+        child: ScaleTransition(
+          scale: _scale,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: pending,
+                  border: Border.all(color: onPending, width: 3),
+                  boxShadow: [
+                    BoxShadow(
+                      color: pending.withValues(alpha: 0.5),
+                      blurRadius: 16,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+                child: Icon(Icons.qr_code_2, size: 38, color: onPending),
               ),
-              child: Icon(Icons.qr_code_2, size: 38, color: onAccent),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              AppLocalizations.of(context).alleycatQrCheckIn,
-              style: AppTypography.labelMedium(onAccent)
-                  .copyWith(fontWeight: FontWeight.w800),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.sm),
+              // Label on its own surface pill so it stays legible over an
+              // arbitrary station photo.
+              Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm, vertical: 2),
+                decoration: BoxDecoration(
+                  color: widget.colors.surface.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: Text(
+                  l10n.alleycatQrCheckIn,
+                  style: AppTypography.labelMedium(pending)
+                      .copyWith(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -2018,41 +2072,50 @@ class _FinishQrButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final onAccent = alleycatOnColor(colors.accent);
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? AppSpacing.sm : AppSpacing.md,
-          vertical: compact ? AppSpacing.xs : AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: colors.accent,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          boxShadow: [
-            BoxShadow(
-              color: colors.accent.withValues(alpha: 0.4),
-              blurRadius: 12,
-              spreadRadius: 1,
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.qr_code_2, size: compact ? 16 : 20, color: onAccent),
-            const SizedBox(width: AppSpacing.xs),
-            Flexible(
-              child: Text(
-                compact ? l10n.alleycatQrFinishShort : l10n.alleycatQrFinish,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.labelMedium(onAccent)
-                    .copyWith(fontWeight: FontWeight.w800),
+    // Solid affordance: use the bright foreground accent so it is visible on
+    // the dark map (raw #5C0000 is nearly invisible on black).
+    final fill = colors.accentForeground;
+    final onFill = alleycatOnColor(fill);
+    return Semantics(
+      button: true,
+      label: l10n.alleycatQrFinish,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          alignment: Alignment.center,
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? AppSpacing.sm : AppSpacing.md,
+            vertical: compact ? AppSpacing.xs : AppSpacing.sm,
+          ),
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            boxShadow: [
+              BoxShadow(
+                color: fill.withValues(alpha: 0.4),
+                blurRadius: 12,
+                spreadRadius: 1,
               ),
-            ),
-          ],
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.qr_code_2, size: compact ? 16 : 20, color: onFill),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  compact ? l10n.alleycatQrFinishShort : l10n.alleycatQrFinish,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.labelMedium(onFill)
+                      .copyWith(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -2067,11 +2130,15 @@ class _RiderMarker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Bright foreground accent: the raw dark-theme accent is invisible on the
+    // dark map for a marker the rider must be able to spot.
+    final accent = colors.accentForeground;
+    final onMarker = alleycatOnColor(accent);
     return Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: colors.accent.withValues(alpha: 0.18),
-        border: Border.all(color: colors.accent.withValues(alpha: 0.45)),
+        color: accent.withValues(alpha: 0.18),
+        border: Border.all(color: accent.withValues(alpha: 0.45)),
       ),
       child: Center(
         child: Container(
@@ -2079,18 +2146,17 @@ class _RiderMarker extends StatelessWidget {
           height: 42,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: colors.accent,
-            border: Border.all(color: alleycatOnColor(colors.accent), width: 2.5),
+            color: accent,
+            border: Border.all(color: onMarker, width: 2.5),
             boxShadow: [
               BoxShadow(
-                color: colors.accent.withValues(alpha: 0.5),
+                color: accent.withValues(alpha: 0.5),
                 blurRadius: 10,
                 spreadRadius: 1,
               ),
             ],
           ),
-          child: Icon(Icons.directions_bike,
-              size: 24, color: alleycatOnColor(colors.accent)),
+          child: Icon(Icons.directions_bike, size: 24, color: onMarker),
         ),
       ),
     );
@@ -2117,8 +2183,10 @@ class _CheckpointMapMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.hakuyColors;
+    // Confirmed stations read success (same semantic as the QR sheet); the
+    // start owns the flag and unvisited stations stay on primary.
     final bg = isVisited
-        ? colors.accent
+        ? colors.success
         : isStart
             ? HakuyColors.prismaLegendary
             : colors.primary;
@@ -2182,22 +2250,31 @@ class _CheckpointMapMarker extends StatelessWidget {
 class _RoundHeaderButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
-  const _RoundHeaderButton({required this.icon, required this.onTap});
+  final String? semanticLabel;
+  const _RoundHeaderButton({
+    required this.icon,
+    required this.onTap,
+    this.semanticLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.hakuyColors;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: colors.surface.withValues(alpha: 0.9),
-          shape: BoxShape.circle,
-          border: Border.all(color: colors.textMuted.withValues(alpha: 0.2)),
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: colors.surface.withValues(alpha: 0.9),
+            shape: BoxShape.circle,
+            border: Border.all(color: colors.textMuted.withValues(alpha: 0.2)),
+          ),
+          child: Icon(icon, color: colors.primary, size: 22),
         ),
-        child: Icon(icon, color: colors.primary, size: 22),
       ),
     );
   }
@@ -2304,6 +2381,9 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
         label: formatElapsed(elapsed),
         color: colors.accentForeground,
         colors: colors,
+        // Tabular figures + a fixed floor keep the title from reflowing when
+        // the readout flips M:SS → H:MM:SS.
+        minWidth: 64,
       );
     }
 
@@ -2317,6 +2397,7 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
         label: formatElapsed(Duration(seconds: finishedSeconds)),
         color: colors.accentForeground,
         colors: colors,
+        minWidth: 64,
       );
     }
 
@@ -2329,7 +2410,7 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
       ),
       child: AnimatedOpacity(
         opacity: _pulseOn ? 0.35 : 1.0,
-        duration: const Duration(milliseconds: 600),
+        duration: AppDurations.slow,
         curve: Curves.easeInOut,
         child: Container(
           width: 8,
@@ -2348,11 +2429,13 @@ class _StatusPill extends StatelessWidget {
   final String label;
   final Color color;
   final HakuyColorScheme colors;
+  final double? minWidth;
 
   const _StatusPill({
     required this.label,
     required this.color,
     required this.colors,
+    this.minWidth,
   });
 
   @override
@@ -2363,7 +2446,19 @@ class _StatusPill extends StatelessWidget {
         color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
-      child: Text(label, style: AppTypography.labelSmall(color)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: minWidth ?? 0),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          // [ALLC-035] Legible numeric style with equal-width digits so the
+          // live timer stops jittering the header title every second.
+          style: AppTypography.labelLarge(color).copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+            letterSpacing: 0,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -2371,11 +2466,13 @@ class _StatusPill extends StatelessWidget {
 // ── Shared helpers ───────────────────────────────────────────────────────────
 
 // [ALLC-031] Readable foreground for content drawn on a solid [bg] (marker
-// letters, badges, icons). Picks near-black on light backgrounds (white / gold
-// / the dark theme's white primary) and white on dark ones — so the letters no
-// longer vanish as white-on-white / white-on-grey in the dark & beast themes.
+// letters, badges, icons). Picks near-black on light/gold/amber backgrounds
+// (gold, warning, the dark theme's white primary) and white on dark ones — so
+// content never vanishes as white-on-gold / white-on-amber. The 0.30 cutoff is
+// tuned so the amber pending badge and the light-theme gold take dark content
+// while the dark-theme accent keeps white.
 Color alleycatOnColor(Color bg) =>
-    bg.computeLuminance() > 0.55 ? Colors.black : Colors.white;
+    bg.computeLuminance() > 0.30 ? Colors.black : Colors.white;
 
 // [ALLC-020] Rally letter for the checkpoint at [index] of the (ordered)
 // manifest [checkpoints]. Timed stations are lettered A, B, C… in route order;
