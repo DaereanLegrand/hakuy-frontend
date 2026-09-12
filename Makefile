@@ -3,10 +3,10 @@
         flutter-analyze lint check secrets-check install-hooks define-env migrate-check \
         test test-unit test-backend test-integration test-all test-backend-static \
         supabase-start supabase-stop supabase-status supabase-reset supabase-init \
-        supabase-seed-config supabase-seed-test supabase-reset-seed-test \
+        supabase-seed-config supabase-seed-test supabase-reset-seed \
         supabase-db-test supabase-backend-tests supabase-stack-check \
         supabase-testing-start supabase-testing-stop supabase-testing-status \
-        supabase-testing-reset supabase-testing-init supabase-testing-reset-seed-test \
+        supabase-testing-reset supabase-testing-init supabase-testing-reset-seed \
         ios-beta ios-release android-alpha android-release bundle-install
 
 # ── Help ─────────────────────────────────────────────────────────────────────
@@ -47,18 +47,20 @@ help:
 	@echo "    define-env               print the effective dart-define flags"
 	@echo ""
 	@echo "  SUPABASE STACKS (two self-hosted compose stacks, concurrent-safe)"
+	@echo "    prod stack targets use SMTP_PASS from 'pass'; testing stack targets"
+	@echo "    use supabase-testing/.env only (no 'pass') — see PASS POLICY in the Makefile."
 	@echo "    supabase-start/stop/status/reset   prod stack lifecycle (ports 5432/54321/54323/8443)"
 	@echo "    supabase-init            prod stack + migrate + seed-config (fresh DB)"
 	@echo "    supabase-seed-config     idempotent re-apply of required app config"
 	@echo "    supabase-seed-test       explicit sample/test data (never automatic)"
-	@echo "    supabase-reset-seed-test reset prod stack, then seed the sample world"
+	@echo "    supabase-reset-seed       reset PROD stack (uses 'pass'), then seed the sample world"
 	@echo "    supabase-db-test         pgTAP/pg schema tests (needs the stack up)"
 	@echo "    supabase-backend-tests   backend opt-test suite (needs the stack up)"
 	@echo "    supabase-stack-check     static stack gates (no stack needed)"
 	@echo "    supabase-testing-start/stop/status/reset   testing stack lifecycle"
 	@echo "                             (dedicated ports 54372-54376/54476 — never official/Samay)"
 	@echo "    supabase-testing-init    testing stack + migrate + seed-config"
-	@echo "    supabase-testing-reset-seed-test  reset testing stack, then seed the sample world"
+	@echo "    supabase-testing-reset-seed  reset TESTING stack (NO 'pass'), then seed the sample world"
 	@echo "    in-db                    psql REPL into the running stack's DB"
 	@echo ""
 	@echo "  RELEASE / DEPLOY"
@@ -513,23 +515,33 @@ clean:
 # testing binds the dedicated block (54372-54376/54476). tools/check_ports.sh
 # enforces the split (see AGENTS-port contract in that file).
 #
+# PASS POLICY (strict):
+#   * PROD stack targets — supabase-start/stop/status/reset/init and
+#     supabase-reset-seed — inject SMTP_PASS from `pass`; never read the
+#     repo `.env` for the real mail credential.
+#   * TESTING targets — everything prefixed supabase-testing-* — read config
+#     ONLY from supabase-testing/.env (mailpit SMTP, autoconfirm on) and MUST
+#     NEVER call `pass`. Reset+seed the testing stack with the single no-`pass`
+#     command:
+#         make supabase-testing-reset-seed
+#
 # The testing stack is a deterministic mirror of supabase/ — regenerate it
 # after touching compose/.env/seed files with:
 #     bash tools/sync_supabase_testing.sh
 # NEVER hand-edit supabase-testing/ (the sync overwrites it).
 
 supabase-start:
-	cd supabase && SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d --wait && \
+	@cd supabase && SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d --wait && \
 	docker compose exec -T db psql -U postgres -c "SELECT public.update_daily_prisma_seed();" -q
 
 supabase-stop:
-	cd supabase && docker compose down
+	@cd supabase && docker compose down
 
 supabase-status:
-	cd supabase && docker compose ps
+	@cd supabase && docker compose ps
 
 supabase-reset:
-	cd supabase && docker compose down -v && \
+	@cd supabase && docker compose down -v && \
 	rm -rf volumes/storage && \
 	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d && \
 	sh ../tools/wait_stack_ready.sh . && \
@@ -538,22 +550,24 @@ supabase-reset:
 # First-run bootstrap: start the stack NON-destructively, apply migrations +
 # required seed-config (idempotent, no sample data). Safe on a fresh volume.
 supabase-init:
-	cd supabase && SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d && \
+	@cd supabase && SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d && \
 	sh ../tools/wait_stack_ready.sh . && \
 	echo "Running migrations + seed-config..." && sh migrate.sh
 
 # Explicit re-apply of required app config (migrate.sh already runs it; this is
 # the idempotent standalone re-run).
 supabase-seed-config:
-	cd supabase && docker compose exec -T db psql -U postgres -f /dev/stdin -q < seed-config.sql
+	@cd supabase && docker compose exec -T db psql -U postgres -f /dev/stdin -q < seed-config.sql
 
 # Sample/test data — EXPLICIT ONLY, never automatic (user directive).
 supabase-seed-test:
-	cd supabase && docker compose exec -T db psql -U postgres -f /dev/stdin -q < seed-test.sql
+	@cd supabase && docker compose exec -T db psql -U postgres -f /dev/stdin -q < seed-test.sql
 
 # One-shot dev bootstrap: clean reset (migrate + seed-config) THEN the explicit
 # sample world (privacy zones, businesses, pit stops, AlleyCat demo, testers).
-supabase-reset-seed-test: supabase-reset supabase-seed-test
+# PROD ONLY — injects SMTP_PASS from `pass`. Testing uses the single no-`pass`
+# `supabase-testing-reset-seed`.
+supabase-reset-seed: supabase-reset supabase-seed-test
 
 # pgTAP-style DB tests (schema_test.sql) against the running stack.
 # Fallback (no CLI/docker image): run the SQL file straight with psql.
@@ -574,30 +588,34 @@ supabase-stack-check:
 	tools/check_ports.sh --strict
 
 # ── Testing stack lifecycle (dedicated free ports 54372-54376/54476) ────────
+# Config comes ONLY from supabase-testing/.env — no `pass`, ever. The explicit
+# --env-file keeps the testing stack from inheriting a prod SMTP_PASS from the
+# caller's environment.
 supabase-testing-start:
-	cd supabase-testing && docker compose up -d --wait
+	@cd supabase-testing && docker compose --env-file .env up -d --wait
 
 supabase-testing-stop:
-	cd supabase-testing && docker compose down
+	@cd supabase-testing && docker compose --env-file .env down
 
 supabase-testing-status:
-	cd supabase-testing && docker compose ps
+	@cd supabase-testing && docker compose --env-file .env ps
 
 supabase-testing-reset:
-	cd supabase-testing && docker compose down -v && \
+	@cd supabase-testing && docker compose --env-file .env down -v && \
 	rm -rf volumes/storage && \
-	docker compose up -d && \
+	docker compose --env-file .env up -d && \
 	sh ../tools/wait_stack_ready.sh . && \
 	sh migrate.sh
 
 supabase-testing-init:
-	cd supabase-testing && docker compose up -d && \
+	@cd supabase-testing && docker compose --env-file .env up -d && \
 	sh ../tools/wait_stack_ready.sh . && \
 	echo "Running migrations + seed-config..." && sh migrate.sh
 
-# Testing-stack equivalent of supabase-reset-seed-test.
-supabase-testing-reset-seed-test: supabase-testing-reset
-	cd supabase-testing && docker compose exec -T db psql -U postgres -f /dev/stdin -q < seed-test.sql
+# Testing-stack equivalent of supabase-reset-seed — the single no-`pass`
+# reset+seed command for the testing stack.
+supabase-testing-reset-seed: supabase-testing-reset
+	@cd supabase-testing && docker compose --env-file .env exec -T db psql -U postgres -f /dev/stdin -q < seed-test.sql
 
 in-db:
 	@bash -c 'nc -z 127.0.0.1 $${POSTGRES_PORT:-5432} 2>/dev/null' || { echo "❌  PostgreSQL not reachable on $${POSTGRES_PORT:-5432} — start the stack first: make supabase-start"; exit 1; }

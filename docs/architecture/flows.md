@@ -605,16 +605,19 @@ Admin stats read model ([ALLC-STATS]):
     → one JSON with event meta; checkpoints (+ imageUrl); staff; registered
       players; standings.
     → standings = finished runs only (total_seconds IS NOT NULL) with is_flagged
-      excluded, ranked by total_seconds ASC. There is NO abandoned state:
-      non-finishers stay status='active' and are never ranked.
+      excluded, ranked by total_seconds ASC. Non-finishers stay status='active';
+      an explicit abandon flips a run to status='abandoned' (never ranked).
 ```
 
-### Standings / no-abandoned semantics
+### Standings / abandon semantics
 
-`alleycat_runs.status ∈ {active, finished}` (constraint recreated in
-`20260911000002`; previous `abandoned` rows migrated to `active`). A participant
-who never completes all checkpoints stays `active` ("registered / in progress")
-and is omitted from standings; `alleycat_dnf` was dropped. Ranks come only from
-server-side scan timestamps (`started_at` anchor, per-visit `confirmed_at`,
-`finished_at` / `total_seconds`), and `is_flagged` runs are excluded.
+`alleycat_runs.status ∈ {active, finished, abandoned}` (constraint recreated in
+`20260912201915`; the `abandoned` value was briefly removed in
+`20260911000002`). A participant who never completes all checkpoints stays
+`active` ("registered / in progress") and is omitted from standings. An explicit
+`alleycat_abandon` marks the run `abandoned`, deletes the recorded ride and
+keeps every completed visit/arrival; the rider shows as `ABANDON` in the admin
+console. Ranks come only from server-side scan timestamps (`started_at` anchor,
+per-visit `confirmed_at`, `finished_at` / `total_seconds`), and `is_flagged`
+runs are excluded.
 

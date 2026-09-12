@@ -1309,6 +1309,55 @@ class AppLocalizationsPl extends AppLocalizations {
   String get alleycatSaveAndExit => 'Guardar recorrido y salir';
 
   @override
+  String get alleycatAbandonTitle => '¡AVISO!';
+
+  @override
+  String get alleycatAbandonMessage =>
+      'Esto cuenta como abandonar el AlleyCat. Ve a tu ritmo, tranquilo.';
+
+  @override
+  String get alleycatAbandonConfirm => '¿Continuar igual?';
+
+  @override
+  String get alleycatAbandonStay => 'Quedarme';
+
+  @override
+  String get alleycatAbandonButton => 'ABANDONAR';
+
+  @override
+  String get alleycatAbandoned => 'ABANDONASTE';
+
+  @override
+  String get alleycatAbandonFailed =>
+      'No se pudo abandonar la carrera. Inténtalo de nuevo.';
+
+  @override
+  String get alleycatFinishedTitle => '¡Felicidades por terminar!';
+
+  @override
+  String get alleycatFinishedMessage => 'Gracias por participar.';
+
+  @override
+  String get alleycatJoinConditionsTitle => 'Condiciones de participación';
+
+  @override
+  String get alleycatJoinConditionsMessage =>
+      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.';
+
+  @override
+  String get alleycatJoinConditionsConfirm => 'Registrarme';
+
+  @override
+  String get alleycatFinishRouteTitle => 'Estás en un AlleyCat';
+
+  @override
+  String get alleycatFinishRouteMessage =>
+      'Finalizar la ruta aquí abandona la carrera: el recorrido se elimina y quedarás como ABANDON. Las estaciones visitadas se conservan.';
+
+  @override
+  String get alleycatAdminStatusAbandoned => 'ABANDON';
+
+  @override
   String get alleycatAdminTitle => 'AlleyCat · Admin';
 
   @override

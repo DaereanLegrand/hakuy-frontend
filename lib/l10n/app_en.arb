@@ -2437,5 +2437,65 @@
   "alleycatAdminSaveDraftDiscard": "Discard",
   "@alleycatAdminSaveDraftDiscard": {
     "description": "Action that leaves the create flow without saving"
+  },
+  "alleycatAbandonTitle": "BEWARE",
+  "@alleycatAbandonTitle": {
+    "description": "Title of the abandon safety guard shown before leaving an active run"
+  },
+  "alleycatAbandonMessage": "This counts as abandoning the AlleyCat. Go at your rhythm, chill.",
+  "@alleycatAbandonMessage": {
+    "description": "Body of the abandon safety guard shown before leaving an active run"
+  },
+  "alleycatAbandonConfirm": "Continue anyway?",
+  "@alleycatAbandonConfirm": {
+    "description": "Confirm action of the abandon guard; quitting abandons the active run"
+  },
+  "alleycatAbandonStay": "Stay",
+  "@alleycatAbandonStay": {
+    "description": "Cancel action of the abandon guard; keeps the rider in the active run"
+  },
+  "alleycatAbandonButton": "ABANDON",
+  "@alleycatAbandonButton": {
+    "description": "Red, background-less carousel action that abandons an active run"
+  },
+  "alleycatAbandoned": "YOU ABANDONED",
+  "@alleycatAbandoned": {
+    "description": "Red carousel status shown once the rider has abandoned the rally"
+  },
+  "alleycatAbandonFailed": "Could not abandon the race. Try again.",
+  "@alleycatAbandonFailed": {
+    "description": "Shown when the abandon RPC fails"
+  },
+  "alleycatFinishedTitle": "Congrats on finishing!",
+  "@alleycatFinishedTitle": {
+    "description": "Finish celebration title shown when the rider completes the rally"
+  },
+  "alleycatFinishedMessage": "Thanks for participating.",
+  "@alleycatFinishedMessage": {
+    "description": "Finish celebration body shown when the rider completes the rally"
+  },
+  "alleycatJoinConditionsTitle": "Participation conditions",
+  "@alleycatJoinConditionsTitle": {
+    "description": "Title of the participation conditions shown on Register"
+  },
+  "alleycatJoinConditionsMessage": "Your ride will be public by default. If you quit mid-race, the ride is deleted and you are marked ABANDON. The stations you already visited are kept.",
+  "@alleycatJoinConditionsMessage": {
+    "description": "Participation conditions: public ride, abandoned ride is deleted, visits kept"
+  },
+  "alleycatJoinConditionsConfirm": "Register",
+  "@alleycatJoinConditionsConfirm": {
+    "description": "Accept action of the participation conditions dialog"
+  },
+  "alleycatFinishRouteTitle": "You are in an AlleyCat",
+  "@alleycatFinishRouteTitle": {
+    "description": "Title of the tracking-screen finish warning while a rally is active"
+  },
+  "alleycatFinishRouteMessage": "Finishing the route here quits the race: the ride is deleted and you are marked ABANDON. Visited stations are kept.",
+  "@alleycatFinishRouteMessage": {
+    "description": "Body of the tracking-screen finish warning while a rally is active"
+  },
+  "alleycatAdminStatusAbandoned": "ABANDON",
+  "@alleycatAdminStatusAbandoned": {
+    "description": "Admin console status for a player who abandoned the rally"
   }
 }

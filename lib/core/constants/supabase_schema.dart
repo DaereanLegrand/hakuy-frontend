@@ -64,6 +64,7 @@ abstract class SupabaseSchema {
   static const String alleycatStart = 'alleycat_start';
   static const String alleycatCheckIn = 'alleycat_check_in';
   static const String alleycatFinish = 'alleycat_finish';
+  static const String alleycatAbandon = 'alleycat_abandon';
   static const String alleycatLinkRide = 'alleycat_link_ride';
   // [ALLC-ROLE] Admin event/checkpoint/staff RPCs.
   static const String alleycatCreateEvent = 'alleycat_create_event';

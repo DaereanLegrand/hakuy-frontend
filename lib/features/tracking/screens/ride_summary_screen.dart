@@ -88,7 +88,10 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
       return;
     }
 
-    final privacyDefault = profileData.profile.isPublicByDefault;
+    // [ALLC-ABANDON] AlleyCat participation conditions: the rally ride is
+    // fully public by default, regardless of the profile privacy preference.
+    final privacyDefault =
+        widget.isCompetition ? 'public' : profileData.profile.isPublicByDefault;
     final ride = ref.read(trackingProvider).asData?.value.lastRide;
     if (ride == null) return;
 

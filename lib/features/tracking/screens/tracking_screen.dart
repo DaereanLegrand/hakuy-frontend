@@ -15,6 +15,8 @@ import '../../../core/utils/app_logger.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../../shared/widgets/premium_card.dart';
+import '../../../shared/widgets/hakuy_alert_dialog.dart';
+import '../../alleycat/providers/alleycat_run_provider.dart';
 
 // [TRACK-023]
 class TrackingScreen extends ConsumerStatefulWidget {
@@ -42,6 +44,40 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
 
   // [TRACK-025]
   Future<void> _stop() async {
+    // [ALLC-ABANDON] This route view is shared with AlleyCat. Finishing here
+    // while a rally is running means quitting the race, so warn first and
+    // abandon (the recorded ride is deleted; visited stations are kept).
+    final run = ref.read(alleycatRunProvider);
+    if (run != null && !run.finished && !run.abandoned) {
+      final l10n = AppLocalizations.of(context);
+      final confirmed = await HakuyAlertDialog.show(
+        context,
+        title: l10n.alleycatFinishRouteTitle,
+        message: l10n.alleycatFinishRouteMessage,
+        confirmText: l10n.alleycatAbandonConfirm,
+        cancelText: l10n.cancel,
+        isDestructive: true,
+      );
+      if (confirmed != true || !mounted) return;
+      setState(() => _isStopping = true);
+      final ok = await ref.read(alleycatRunProvider.notifier).abandon();
+      if (!ok) {
+        if (mounted) {
+          setState(() => _isStopping = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.alleycatAbandonFailed)),
+          );
+        }
+        return;
+      }
+      await ref.read(trackingProvider.notifier).stopTracking();
+      ref.read(trackingProvider.notifier).discardRide();
+      if (!mounted) return;
+      setState(() => _isStopping = false);
+      context.pop();
+      return;
+    }
+
     setState(() => _isStopping = true);
     await ref.read(trackingProvider.notifier).stopTracking();
     if (!mounted) return;

@@ -232,10 +232,13 @@ class AdminAlleyCatEventDetailScreen extends ConsumerWidget {
             _PlayerTile(
               name: player.displayName ?? player.userId,
               avatarUrl: player.avatarUrl,
-              trailing: player.totalSeconds != null
-                  ? formatElapsed(Duration(seconds: player.totalSeconds!))
-                  : l10n.alleycatAdminInProgress,
+              trailing: player.isAbandoned
+                  ? l10n.alleycatAdminStatusAbandoned
+                  : player.totalSeconds != null
+                      ? formatElapsed(Duration(seconds: player.totalSeconds!))
+                      : l10n.alleycatAdminInProgress,
               finished: player.totalSeconds != null,
+              abandoned: player.isAbandoned,
             ),
       ],
     );
@@ -533,12 +536,14 @@ class _PlayerTile extends StatelessWidget {
     required this.avatarUrl,
     required this.trailing,
     required this.finished,
+    this.abandoned = false,
   });
 
   final String name;
   final String? avatarUrl;
   final String trailing;
   final bool finished;
+  final bool abandoned;
 
   @override
   Widget build(BuildContext context) {
@@ -558,8 +563,11 @@ class _PlayerTile extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Text(
             trailing,
-            style: AppTypography.labelSmall(
-                finished ? colors.success : colors.textMuted),
+            style: AppTypography.labelSmall(abandoned
+                ? colors.error
+                : finished
+                    ? colors.success
+                    : colors.textMuted),
           ),
         ],
       ),

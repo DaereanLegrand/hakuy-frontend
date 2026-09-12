@@ -82,6 +82,9 @@ enum AlleyCatCodeFetchStatus {
   alreadyConfirmed,
   eventClosed,
   qrDisabled,
+  // [ALLC-FINISH] The rider completed the rally (distinct from the event being
+  // closed): the finish celebration replaces the "event closed" message.
+  finished,
 }
 
 /// A code fetch as the QR sheet needs it: a session when [ok], or a non-fatal
@@ -106,6 +109,10 @@ class AlleyCatCodeFetch {
       : status = AlleyCatCodeFetchStatus.qrDisabled,
         session = null,
         serverOffsetMs = 0;
+  const AlleyCatCodeFetch.finished()
+      : status = AlleyCatCodeFetchStatus.finished,
+        session = null,
+        serverOffsetMs = 0;
 
   final AlleyCatCodeFetchStatus status;
   final AlleyCatCodeSession? session;
@@ -123,6 +130,7 @@ class AlleyCatCodeFetch {
       'not_arrived' => const AlleyCatCodeFetch.notArrived(),
       'already_confirmed' => const AlleyCatCodeFetch.alreadyConfirmed(),
       'qr_disabled' => const AlleyCatCodeFetch.qrDisabled(),
+      'finished' => const AlleyCatCodeFetch.finished(),
       _ => const AlleyCatCodeFetch.eventClosed(),
     };
   }

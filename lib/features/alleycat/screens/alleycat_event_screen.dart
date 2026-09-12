@@ -34,6 +34,7 @@ import '../../../shared/services/location_integrity_service.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/services/retry_vector_tile_provider.dart';
 import '../../../shared/utils/map_camera_animator.dart';
+import '../../../shared/widgets/hakuy_alert_dialog.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../tracking/screens/ride_summary_screen.dart';
 import '../../tracking/engine/tracking_engine.dart';
@@ -43,6 +44,7 @@ import '../providers/alleycat_run_provider.dart';
 import '../qr/alleycat_qr_sheet.dart';
 import '../utils/alleycat_camera_math.dart';
 import '../widgets/alleycat_bolt.dart';
+import '../widgets/alleycat_celebration.dart';
 
 // [ALLC-031] Event-map camera behaviours:
 //  * free  — the rider marker keeps updating but the camera never follows.
@@ -165,7 +167,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     final currentRoute = ModalRoute.of(context);
     if (currentRoute != null && !currentRoute.isCurrent) return;
     final run = _runForThisEvent();
-    if (run == null || run.finished || _finishing) return;
+    if (run == null || run.finished || run.abandoned || _finishing) return;
     final notifier = ref.read(alleycatRunProvider.notifier);
     final target = nearestTarget(run, fix.latitude, fix.longitude);
     if (target != null) {
@@ -233,7 +235,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     if (_finishing || _finishHandled) return;
     if (_integrityBlocked) return;
     final run = _runForThisEvent();
-    if (run == null || !run.allVisited) return;
+    if (run == null || run.abandoned || !run.allVisited) return;
     // [ALLC-QR-002] QR events are finished by a staff scan at the start line,
     // never by GPS (`alleycat_finish` refuses them with `qr_required`).
     if (run.qrEnabled) return;
@@ -277,6 +279,13 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     await ref.read(trackingProvider.notifier).stopTracking();
     if (!mounted) return;
 
+    // [ALLC-FINISH] GPS events finish automatically (no QR sheet), so the
+    // celebration is shown here; QR events already celebrated in the sheet.
+    if (!run.qrEnabled) {
+      await showAlleyCatFinishCelebration(context);
+      if (!mounted) return;
+    }
+
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => RideSummaryScreen(
@@ -300,7 +309,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   void _checkEventEnded() {
     if (!mounted || _finishHandled) return;
     final run = _runForThisEvent();
-    if (run == null || run.finished) return;
+    if (run == null || run.finished || run.abandoned) return;
     if (!_eventLive()) {
       unawaited(_exitAfterEventEnd());
     }
@@ -331,6 +340,45 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
         builder: (_) => const RideSummaryScreen(),
       ),
     );
+    _refreshAfterReturn();
+    if (mounted) setState(() => _finishing = false);
+  }
+
+  // [ALLC-ABANDON] Safety guard in front of the carousel ABANDONAR action (and
+  // the tracking-screen finish warning delegates here through the run provider).
+  Future<void> _confirmAbandon() async {
+    if (_finishing) return;
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await HakuyAlertDialog.show(
+      context,
+      title: l10n.alleycatAbandonTitle,
+      message: l10n.alleycatAbandonMessage,
+      confirmText: l10n.alleycatAbandonConfirm,
+      cancelText: l10n.alleycatAbandonStay,
+      isDestructive: true,
+    );
+    if (confirmed == true && mounted) {
+      await _abandonRun();
+    }
+  }
+
+  // [ALLC-ABANDON] Mark the run abandoned server-side (visits are kept), stop
+  // and discard the recorded ride, and stay on the map so the carousel shows
+  // the "Abandonaste" state.
+  Future<void> _abandonRun() async {
+    if (_finishHandled) return;
+    setState(() => _finishing = true);
+    final ok = await ref.read(alleycatRunProvider.notifier).abandon();
+    if (!ok) {
+      if (mounted) {
+        setState(() => _finishing = false);
+        _snack(AppLocalizations.of(context).alleycatAbandonFailed);
+      }
+      return;
+    }
+    _finishHandled = true;
+    await ref.read(trackingProvider.notifier).stopTracking();
+    ref.read(trackingProvider.notifier).discardRide();
     _refreshAfterReturn();
     if (mounted) setState(() => _finishing = false);
   }
@@ -508,7 +556,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   // "arrived, QR-required, not confirmed" → the pulsating QR affordance.
   bool _needsQrCheckIn(String cpId) {
     final run = _runForThisEvent();
-    if (run == null || !run.qrEnabled) return false;
+    if (run == null || !run.qrEnabled || run.abandoned) return false;
     return run.uiStatusFor(cpId) == AlleyCatCheckpointUiStatus.arrivedQrPending;
   }
 
@@ -517,7 +565,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   // code (the staff scanner infers the finish phase).
   bool _shouldShowFinishQr() {
     final run = _runForThisEvent();
-    if (run == null || !run.qrEnabled || run.finished) {
+    if (run == null || !run.qrEnabled || run.finished || run.abandoned) {
       return false;
     }
     if (!run.allStationsConfirmed) return false;
@@ -814,6 +862,16 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
       _snack(l10n.alleycatMockBlocked);
       return;
     }
+    // [ALLC-ABANDON] Participation conditions: the ride is public and an
+    // abandon deletes it (visited stations are kept). Accept before registering.
+    final accepted = await HakuyAlertDialog.show(
+      context,
+      title: l10n.alleycatJoinConditionsTitle,
+      message: l10n.alleycatJoinConditionsMessage,
+      confirmText: l10n.alleycatJoinConditionsConfirm,
+      cancelText: l10n.cancel,
+    );
+    if (accepted != true || !mounted) return;
     setState(() => _starting = true);
     try {
       if (!await LocationPermissionService.ensureForegroundPermission()) {
@@ -1349,7 +1407,13 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
         !finishQr && selectedCp != null && _needsQrCheckIn(selectedCp.id);
     // [ALLC-QR-003] Single source of truth for "already registered": the live
     // notifier. The cached provider row is only a fallback while it loads.
-    final hasActiveRun = _runForThisEvent() != null;
+    // [ALLC-ABANDON] In-memory state wins; the server row covers a cold open.
+    final runState = _runForThisEvent();
+    final abandoned =
+        (runState?.abandoned ?? false) || (myRun?.isAbandoned ?? false);
+    final runActive =
+        (runState != null && !runState.finished && !runState.abandoned) ||
+            (myRun?.isActive ?? false);
     return AlleyCatCollapsedBar(
       l10n: l10n,
       colors: colors,
@@ -1360,7 +1424,9 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
       event: widget.event,
       finishQr: finishQr,
       showQr: showQr,
-      hasActiveRun: hasActiveRun,
+      abandoned: abandoned,
+      runActive: runActive,
+      onAbandon: _confirmAbandon,
       onExpand: () => _setExpanded(true),
       onJoin: _handleJoin,
       onFinishQr: _openFinishQr,
@@ -1379,6 +1445,13 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     HakuyColorScheme colors,
   ) {
     final finishQr = _shouldShowFinishQr();
+    // [ALLC-ABANDON] Mirror the collapsed bar's abandon state.
+    final runState = _runForThisEvent();
+    final abandoned =
+        (runState?.abandoned ?? false) || (myRun?.isAbandoned ?? false);
+    final runActive =
+        (runState != null && !runState.finished && !runState.abandoned) ||
+            (myRun?.isActive ?? false);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1495,7 +1568,9 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                 onJoin: _handleJoin,
                 l10n: l10n,
                 colors: colors,
-                liveRunActive: _runForThisEvent() != null,
+                liveRunActive: runActive,
+                abandoned: abandoned,
+                onAbandon: _confirmAbandon,
               ),
             ],
           ),
@@ -1562,8 +1637,11 @@ class AlleyCatCollapsedBar extends StatelessWidget {
   final AlleyCatEvent event;
   final bool finishQr;
   final bool showQr;
-  // [ALLC-QR-003] A live run exists in the notifier for this event.
-  final bool hasActiveRun;
+  // [ALLC-ABANDON] The run was abandoned / is still active, plus the abandon
+  // action (red text, no background) surfaced by the carousel footer.
+  final bool abandoned;
+  final bool runActive;
+  final VoidCallback onAbandon;
   final VoidCallback onExpand;
   final Future<void> Function() onJoin;
   final VoidCallback onFinishQr;
@@ -1583,9 +1661,13 @@ class AlleyCatCollapsedBar extends StatelessWidget {
     required this.onExpand,
     required this.onJoin,
     required this.onFinishQr,
-    this.hasActiveRun = false,
+    this.abandoned = false,
+    this.runActive = false,
+    this.onAbandon = _noop,
     this.onCheckpointQr,
   });
+
+  static void _noop() {}
 
   @override
   Widget build(BuildContext context) {
@@ -1648,7 +1730,9 @@ class AlleyCatCollapsedBar extends StatelessWidget {
                     l10n: l10n,
                     colors: colors,
                     compact: true,
-                    liveRunActive: hasActiveRun),
+                    liveRunActive: runActive,
+                    abandoned: abandoned,
+                    onAbandon: onAbandon),
               ),
           ],
         ),
@@ -1657,10 +1741,10 @@ class AlleyCatCollapsedBar extends StatelessWidget {
   }
 }
 
-// ── Primary CTA (Registrarme / COMPLETADO) ───────────────────────────────────
+// ── Primary CTA (Registrarme / ABANDONAR / COMPLETADO) ───────────────────────
 //  * no run + live        → "Registrarme" (golden button).
-//  * run active           → nothing: the run auto-resumes and the timer ticks;
-//                           the back arrow is the only exit.
+//  * run active           → red, background-less "ABANDONAR" (guarded popup).
+//  * run abandoned        → red all-caps "ABANDONASTE" label, not tappable.
 //  * run finished         → an accent ALL-CAPS "COMPLETADO"/"FINISHED" label,
 //                           no background, not tappable.
 //  * no run + not live    → muted "Finalizado"/"No abierto" label.
@@ -1684,6 +1768,10 @@ class _PrimaryCta extends StatelessWidget {
   // used to disagree during the post-join refresh).
   final bool liveRunActive;
 
+  // [ALLC-ABANDON] The run was abandoned, and the guarded abandon action.
+  final bool abandoned;
+  final VoidCallback onAbandon;
+
   const _PrimaryCta({
     required this.myRun,
     required this.loading,
@@ -1694,7 +1782,11 @@ class _PrimaryCta extends StatelessWidget {
     required this.colors,
     this.compact = false,
     this.liveRunActive = false,
+    this.abandoned = false,
+    this.onAbandon = _noop,
   });
+
+  static void _noop() {}
 
   @override
   Widget build(BuildContext context) {
@@ -1704,26 +1796,23 @@ class _PrimaryCta extends StatelessWidget {
     // that would fail with "already have a run").
     if (loading) return const SizedBox.shrink();
 
-    // Active run (in the notifier or the cached provider row): auto-resumed on
-    // open, no manual continue, and never a "Registrarme" alongside a QR.
+    // Abandoned: red status word only, no background.
+    if (abandoned) {
+      return _statusLabel(
+          l10n.alleycatAbandoned.toUpperCase(), HakuyColors.error);
+    }
+
+    // Active run: the carousel action is the red, background-less ABANDONAR,
+    // which always goes through the safety popup.
     if (liveRunActive || (run != null && run.isActive)) {
-      return const SizedBox.shrink();
+      return _textAction(
+          l10n.alleycatAbandonButton, HakuyColors.error, onAbandon);
     }
 
     // Finished: status word only, all caps, no background.
     if (run != null) {
-      final label = l10n.alleycatCompleted.toUpperCase();
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-        child: Text(
-          label,
-          maxLines: 1,
-          style: AppTypography.labelMedium(colors.accentForeground).copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.6,
-          ),
-        ),
-      );
+      return _statusLabel(
+          l10n.alleycatCompleted.toUpperCase(), colors.accentForeground);
     }
 
     if (live) {
@@ -1749,6 +1838,38 @@ class _PrimaryCta extends StatelessWidget {
       child: Text(label, style: AppTypography.labelSmall(colors.textMuted)),
     );
   }
+
+  Widget _statusLabel(String label, Color color) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: AppTypography.labelMedium(color).copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.6,
+          ),
+        ),
+      );
+
+  // Red text, no background, with a 44 dp tap target.
+  Widget _textAction(String label, Color color, VoidCallback onTap) =>
+      GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          child: Text(
+            label,
+            maxLines: 1,
+            style: AppTypography.labelMedium(color).copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.6,
+            ),
+          ),
+        ),
+      );
 
   Widget _ctaButton({
     required String label,
@@ -2572,7 +2693,10 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
         (sameEventRun?.visitedIds.contains(sameEventRun.startCheckpoint.id) ??
             false);
     DateTime? startedUtc;
-    if (sameEventRun != null && !sameEventRun.finished && qrStartConfirmed) {
+    if (sameEventRun != null &&
+        !sameEventRun.finished &&
+        !sameEventRun.abandoned &&
+        qrStartConfirmed) {
       startedUtc = sameEventRun.startedAtUtc;
     } else if (!e.qrEnabled && (myRun?.isActive ?? false)) {
       startedUtc = myRun!.startedAt?.toUtc();

@@ -2506,6 +2506,96 @@ abstract class AppLocalizations {
   /// **'Guardar recorrido y salir'**
   String get alleycatSaveAndExit;
 
+  /// Title of the abandon safety guard shown before leaving an active run
+  ///
+  /// In es, this message translates to:
+  /// **'¡AVISO!'**
+  String get alleycatAbandonTitle;
+
+  /// Body of the abandon safety guard shown before leaving an active run
+  ///
+  /// In es, this message translates to:
+  /// **'Esto cuenta como abandonar el AlleyCat. Ve a tu ritmo, tranquilo.'**
+  String get alleycatAbandonMessage;
+
+  /// Confirm action of the abandon guard; quitting abandons the active run
+  ///
+  /// In es, this message translates to:
+  /// **'¿Continuar igual?'**
+  String get alleycatAbandonConfirm;
+
+  /// Cancel action of the abandon guard; keeps the rider in the active run
+  ///
+  /// In es, this message translates to:
+  /// **'Quedarme'**
+  String get alleycatAbandonStay;
+
+  /// Red, background-less carousel action that abandons an active run
+  ///
+  /// In es, this message translates to:
+  /// **'ABANDONAR'**
+  String get alleycatAbandonButton;
+
+  /// Red carousel status shown once the rider has abandoned the rally
+  ///
+  /// In es, this message translates to:
+  /// **'ABANDONASTE'**
+  String get alleycatAbandoned;
+
+  /// Shown when the abandon RPC fails
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abandonar la carrera. Inténtalo de nuevo.'**
+  String get alleycatAbandonFailed;
+
+  /// Finish celebration title shown when the rider completes the rally
+  ///
+  /// In es, this message translates to:
+  /// **'¡Felicidades por terminar!'**
+  String get alleycatFinishedTitle;
+
+  /// Finish celebration body shown when the rider completes the rally
+  ///
+  /// In es, this message translates to:
+  /// **'Gracias por participar.'**
+  String get alleycatFinishedMessage;
+
+  /// Title of the participation conditions shown on Registrarme
+  ///
+  /// In es, this message translates to:
+  /// **'Condiciones de participación'**
+  String get alleycatJoinConditionsTitle;
+
+  /// Participation conditions: public ride, abandoned ride is deleted, visits kept
+  ///
+  /// In es, this message translates to:
+  /// **'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.'**
+  String get alleycatJoinConditionsMessage;
+
+  /// Accept action of the participation conditions dialog
+  ///
+  /// In es, this message translates to:
+  /// **'Registrarme'**
+  String get alleycatJoinConditionsConfirm;
+
+  /// Title of the tracking-screen finish warning while a rally is active
+  ///
+  /// In es, this message translates to:
+  /// **'Estás en un AlleyCat'**
+  String get alleycatFinishRouteTitle;
+
+  /// Body of the tracking-screen finish warning while a rally is active
+  ///
+  /// In es, this message translates to:
+  /// **'Finalizar la ruta aquí abandona la carrera: el recorrido se elimina y quedarás como ABANDON. Las estaciones visitadas se conservan.'**
+  String get alleycatFinishRouteMessage;
+
+  /// Admin console status for a player who abandoned the rally
+  ///
+  /// In es, this message translates to:
+  /// **'ABANDON'**
+  String get alleycatAdminStatusAbandoned;
+
   /// Title of the AlleyCat admin console
   ///
   /// In es, this message translates to:

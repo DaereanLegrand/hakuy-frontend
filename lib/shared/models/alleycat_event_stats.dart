@@ -155,6 +155,7 @@ class AlleyCatStatsPlayer {
   final int? totalSeconds;
 
   bool get isFinished => totalSeconds != null;
+  bool get isAbandoned => status == 'abandoned';
 
   factory AlleyCatStatsPlayer.fromJson(Map<String, dynamic> json) {
     return AlleyCatStatsPlayer(

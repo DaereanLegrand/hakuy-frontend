@@ -12,6 +12,7 @@ import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../generated/l10n/app_localizations.dart';
+import '../widgets/alleycat_celebration.dart';
 import 'alleycat_code_providers.dart';
 import 'alleycat_qr_code.dart';
 import 'widgets/alleycat_qr_view.dart';
@@ -343,7 +344,31 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
           title: l10n.alleycatQrDisabledTitle,
           caption: l10n.alleycatQrDisabledCaption,
         );
+      case AlleyCatCodeFetchStatus.finished:
+        // [ALLC-FINISH] The rider completed the rally. Celebrate instead of
+        // showing "event closed", then close the sheet.
+        if (!_terminal) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _enterFinished();
+          });
+        }
+        return _terminalView();
     }
+  }
+
+  // [ALLC-FINISH] Finished: stop the code loop, show the confetti celebration,
+  // then pop the sheet. The event map takes over once this returns.
+  void _enterFinished() {
+    if (_terminal) return;
+    setState(() => _terminal = true);
+    _clock.stop();
+    _pollTimer?.cancel();
+    unawaited(_celebrateThenClose());
+  }
+
+  Future<void> _celebrateThenClose() async {
+    await showAlleyCatFinishCelebration(context);
+    if (mounted) Navigator.of(context).maybePop();
   }
 
   Widget _buildQr() {
