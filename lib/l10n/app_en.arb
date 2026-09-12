@@ -1929,6 +1929,14 @@
   "@alleycatCameraRecenter": {
     "description": "Semantic label for the participant map camera recenter control"
   },
+  "alleycatJoinPrimary": "Register",
+  "@alleycatJoinPrimary": {
+    "description": "First line of the collapsed-bar join button"
+  },
+  "alleycatJoinSecondary": "(I''m at the start)",
+  "@alleycatJoinSecondary": {
+    "description": "Second line of the collapsed-bar join button"
+  },
   "alleycatAdminNewEvent": "New event",
   "@alleycatAdminNewEvent": {
     "description": "Event editor title in create mode"
@@ -2288,6 +2296,10 @@
   "@alleycatScanNotStaff": {
     "description": "Scan result: caller is not staff"
   },
+  "alleycatScanOwnRun": "You cannot scan your own QR",
+  "@alleycatScanOwnRun": {
+    "description": "Scan result: staff tried to confirm their own run"
+  },
   "alleycatScanEventClosed": "The event is closed",
   "@alleycatScanEventClosed": {
     "description": "Scan result / QR state: event window closed"
@@ -2389,5 +2401,41 @@
   "alleycatAdminThisUser": "this user",
   "@alleycatAdminThisUser": {
     "description": "Fallback display name when removing a staff member with no profile name"
+  },
+  "alleycatAdminEventDetailTitle": "Event detail",
+  "@alleycatAdminEventDetailTitle": {
+    "description": "Title of the read-only admin event detail screen"
+  },
+  "alleycatAdminRegisteredSection": "Registered",
+  "@alleycatAdminRegisteredSection": {
+    "description": "Section header for the registered players on the event detail"
+  },
+  "alleycatAdminNoRegistered": "No registered players yet.",
+  "@alleycatAdminNoRegistered": {
+    "description": "Empty registered players list on the event detail"
+  },
+  "alleycatAdminInProgress": "In progress",
+  "@alleycatAdminInProgress": {
+    "description": "Status for a registered player who has not finished"
+  },
+  "alleycatAdminQrInactive": "QR inactive",
+  "@alleycatAdminQrInactive": {
+    "description": "Event detail meta chip when QR check-in is disabled"
+  },
+  "alleycatAdminSaveDraftTitle": "Save as draft",
+  "@alleycatAdminSaveDraftTitle": {
+    "description": "Title of the dialog shown when leaving a create flow with unsaved input"
+  },
+  "alleycatAdminSaveDraftMessage": "You have unsaved changes. Save the event as a draft before leaving?",
+  "@alleycatAdminSaveDraftMessage": {
+    "description": "Message of the unsaved-create dialog"
+  },
+  "alleycatAdminSaveDraftConfirm": "Save as draft",
+  "@alleycatAdminSaveDraftConfirm": {
+    "description": "Confirm action that saves the in-progress event as a draft"
+  },
+  "alleycatAdminSaveDraftDiscard": "Discard",
+  "@alleycatAdminSaveDraftDiscard": {
+    "description": "Action that leaves the create flow without saving"
   }
 }

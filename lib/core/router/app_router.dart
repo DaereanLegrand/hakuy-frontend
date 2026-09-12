@@ -14,6 +14,7 @@ import '../../features/auth/screens/onboarding_screen.dart';
 import '../../features/map/screens/map_screen.dart';
 import '../../features/alleycat/screens/alleycat_home_screen.dart';
 import '../../features/alleycat/admin/admin_alleycat_screen.dart';
+import '../../features/alleycat/admin/admin_event_detail_screen.dart';
 import '../../features/alleycat/admin/admin_event_screen.dart';
 import '../../features/alleycat/scan/alleycat_scan_screen.dart';
 import '../../features/alleycat/scan/alleycat_staff_scan_screen.dart';
@@ -44,6 +45,8 @@ abstract class Routes {
   static const alleycat              = '/alleycat';
   static const adminAlleycat         = '/admin/alleycat';
   static const adminAlleycatEvent    = '/admin/alleycat/event/:eventId';
+  static const adminAlleycatEventDetail =
+      '/admin/alleycat/detail/:eventId';
   static const alleycatScan          = '/alleycat/scan/:eventId';
   static const alleycatStaff         = '/alleycat/staff/:eventId';
   static const forgotPassword        = '/forgot-password';
@@ -51,6 +54,8 @@ abstract class Routes {
 
   static String adminAlleycatEventFor(String eventId) =>
       '/admin/alleycat/event/$eventId';
+  static String adminAlleycatEventDetailFor(String eventId) =>
+      '/admin/alleycat/detail/$eventId';
   static String alleycatScanFor(String eventId, {String? checkpointId}) =>
       checkpointId == null
           ? '/alleycat/scan/$eventId'
@@ -187,6 +192,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.adminAlleycatEvent,
         builder: (_, state) => AdminAlleyCatEventScreen(
+          eventId: state.pathParameters['eventId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: Routes.adminAlleycatEventDetail,
+        builder: (_, state) => AdminAlleyCatEventDetailScreen(
           eventId: state.pathParameters['eventId'] ?? '',
         ),
       ),

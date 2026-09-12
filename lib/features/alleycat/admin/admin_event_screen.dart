@@ -47,6 +47,37 @@ final _adminEventByIdProvider =
 bool isQrEditable({required bool isCreate, required String status}) =>
     isCreate || status == 'draft';
 
+/// [ALLC-009] A create flow has unsaved input when the user typed a name or
+/// description, enabled QR, or moved either date away from the defaults the
+/// form opened with. Pure + top-level so it stays unit-testable.
+bool hasUnsavedCreateInput({
+  required String name,
+  required String description,
+  required DateTime? startsAt,
+  required DateTime? endsAt,
+  required DateTime? defaultStartsAt,
+  required DateTime? defaultEndsAt,
+  required bool qrEnabled,
+}) {
+  if (name.trim().isNotEmpty) return true;
+  if (description.trim().isNotEmpty) return true;
+  if (qrEnabled) return true;
+  if (startsAt != null &&
+      defaultStartsAt != null &&
+      !startsAt.isAtSameMomentAs(defaultStartsAt)) {
+    return true;
+  }
+  if (endsAt != null &&
+      defaultEndsAt != null &&
+      !endsAt.isAtSameMomentAs(defaultEndsAt)) {
+    return true;
+  }
+  return false;
+}
+
+// [ALLC-009] Three-way outcome of the "Save as draft?" prompt.
+enum _SaveDraftChoice { save, discard, cancel }
+
 class AdminAlleyCatEventScreen extends ConsumerStatefulWidget {
   const AdminAlleyCatEventScreen({super.key, required this.eventId});
 
@@ -66,6 +97,10 @@ class _AdminAlleyCatEventScreenState
 
   DateTime? _startsAt;
   DateTime? _endsAt;
+  // Create-mode defaults captured once, so the leave prompt can tell whether
+  // the user actually changed the window.
+  DateTime? _createDefaultStarts;
+  DateTime? _createDefaultEnds;
   bool _qrEnabled = false;
   bool _initialized = false;
   bool _saving = false;
@@ -128,12 +163,13 @@ class _AdminAlleyCatEventScreenState
     return null;
   }
 
-  Future<void> _save() async {
+  // [ALLC-009] Returns true only when the event was persisted (and popped).
+  Future<bool> _save() async {
     final l10n = AppLocalizations.of(context);
     final error = _validate(l10n);
     if (error != null) {
       _snack(error);
-      return;
+      return false;
     }
     setState(() => _saving = true);
     final admin = ref.read(alleycatEventAdminProvider);
@@ -149,14 +185,15 @@ class _AdminAlleyCatEventScreenState
         endsAt: _endsAt!.toUtc(),
         qrEnabled: _qrEnabled,
       );
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() => _saving = false);
       if (result.isOk) {
         ref.invalidate(alleycatAdminEventsProvider);
         context.pop();
-      } else {
-        _snack(l10n.alleycatAdminCreateFailed);
+        return true;
       }
+      _snack(l10n.alleycatAdminCreateFailed);
+      return false;
     } else {
       final result = await admin.updateEvent(
         eventId: widget.eventId,
@@ -165,16 +202,80 @@ class _AdminAlleyCatEventScreenState
         startsAt: _startsAt!.toUtc(),
         endsAt: _endsAt!.toUtc(),
       );
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() => _saving = false);
       if (result.isOk) {
         ref.invalidate(alleycatAdminEventsProvider);
         ref.invalidate(_adminEventByIdProvider(widget.eventId));
+        ref.invalidate(alleycatEventStatsProvider(widget.eventId));
         context.pop();
-      } else {
-        _snack(l10n.alleycatAdminSaveFailed);
+        return true;
       }
+      _snack(l10n.alleycatAdminSaveFailed);
+      return false;
     }
+  }
+
+  // ── Create-mode leave guard (Save as draft?) ───────────────────────────────
+
+  bool get _hasUnsavedCreateInput => hasUnsavedCreateInput(
+        name: _nameController.text,
+        description: _descController.text,
+        startsAt: _startsAt,
+        endsAt: _endsAt,
+        defaultStartsAt: _createDefaultStarts,
+        defaultEndsAt: _createDefaultEnds,
+        qrEnabled: _qrEnabled,
+      );
+
+  Future<void> _handleCreatePop() async {
+    if (!_hasUnsavedCreateInput) {
+      if (mounted) context.pop();
+      return;
+    }
+    final choice = await _showSaveDraftDialog();
+    if (!mounted) return;
+    switch (choice) {
+      case _SaveDraftChoice.save:
+        await _save();
+      case _SaveDraftChoice.discard:
+        if (mounted) context.pop();
+      case _SaveDraftChoice.cancel:
+      case null:
+        break;
+    }
+  }
+
+  Future<_SaveDraftChoice?> _showSaveDraftDialog() {
+    final colors = context.hakuyColors;
+    final l10n = AppLocalizations.of(context);
+    return showDialog<_SaveDraftChoice>(
+      context: context,
+      builder: (ctx) => HakuyAlertDialog(
+        title: l10n.alleycatAdminSaveDraftTitle,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.alleycatAdminSaveDraftMessage,
+                style: AppTypography.bodyMedium(colors.textMuted)),
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => Navigator.pop(ctx, _SaveDraftChoice.discard),
+                child: Text(l10n.alleycatAdminSaveDraftDiscard,
+                    style: AppTypography.labelMedium(colors.textMuted)),
+              ),
+            ),
+          ],
+        ),
+        confirmText: l10n.alleycatAdminSaveDraftConfirm,
+        cancelText: l10n.cancel,
+        onConfirm: () => Navigator.pop(ctx, _SaveDraftChoice.save),
+        onCancel: () => Navigator.pop(ctx, _SaveDraftChoice.cancel),
+      ),
+    );
   }
 
   Future<void> _publish() async {
@@ -196,6 +297,7 @@ class _AdminAlleyCatEventScreenState
     if (result.isOk) {
       ref.invalidate(_adminEventByIdProvider(widget.eventId));
       ref.invalidate(alleycatAdminEventsProvider);
+      ref.invalidate(alleycatEventStatsProvider(widget.eventId));
       _snack(l10n.alleycatAdminEventPublished);
     } else {
       _snack(l10n.alleycatAdminPublishFailed);
@@ -213,6 +315,7 @@ class _AdminAlleyCatEventScreenState
     );
     if (saved == true) {
       ref.invalidate(alleycatCheckpointsProvider(widget.eventId));
+      ref.invalidate(alleycatEventStatsProvider(widget.eventId));
     }
   }
 
@@ -225,6 +328,7 @@ class _AdminAlleyCatEventScreenState
     );
     if (saved == true) {
       ref.invalidate(alleycatCheckpointsProvider(widget.eventId));
+      ref.invalidate(alleycatEventStatsProvider(widget.eventId));
     }
   }
 
@@ -245,6 +349,7 @@ class _AdminAlleyCatEventScreenState
     if (!mounted) return;
     if (result.isOk) {
       ref.invalidate(alleycatCheckpointsProvider(widget.eventId));
+      ref.invalidate(alleycatEventStatsProvider(widget.eventId));
     } else {
       _snack(l10n.alleycatAdminDeleteCheckpointFailed);
     }
@@ -258,6 +363,7 @@ class _AdminAlleyCatEventScreenState
     );
     if (assigned == true) {
       ref.invalidate(eventStaffProvider(widget.eventId));
+      ref.invalidate(alleycatEventStatsProvider(widget.eventId));
     }
   }
 
@@ -279,6 +385,7 @@ class _AdminAlleyCatEventScreenState
     if (!mounted) return;
     if (result.isOk) {
       ref.invalidate(eventStaffProvider(widget.eventId));
+      ref.invalidate(alleycatEventStatsProvider(widget.eventId));
     } else {
       _snack(l10n.alleycatAdminRemoveStaffFailed);
     }
@@ -303,9 +410,22 @@ class _AdminAlleyCatEventScreenState
         final now = ref.read(clockSyncProvider).serverNow().toLocal();
         _startsAt = now;
         _endsAt = now.add(const Duration(hours: 4));
+        _createDefaultStarts = _startsAt;
+        _createDefaultEnds = _endsAt;
         _initialized = true;
       }
-      return _buildScaffold(context, isCreate: true, status: 'draft');
+      // [ALLC-009] Never lose a partially-built event: intercept back while
+      // there is unsaved input and offer "Save as draft?". After a successful
+      // save/`discard` the direct pop bypasses this guard.
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) {
+          if (didPop) return;
+          _handleCreatePop();
+        },
+        child: _buildScaffold(context,
+            isCreate: true, status: 'draft', qrEnabled: false),
+      );
     }
 
     final eventAsync = ref.watch(_adminEventByIdProvider(widget.eventId));
@@ -346,7 +466,8 @@ class _AdminAlleyCatEventScreenState
           );
         }
         if (!_initialized) _applyEvent(event);
-        return _buildScaffold(context, isCreate: false, status: event.status);
+        return _buildScaffold(context,
+            isCreate: false, status: event.status, qrEnabled: event.qrEnabled);
       },
     );
   }
@@ -355,6 +476,7 @@ class _AdminAlleyCatEventScreenState
     BuildContext context, {
     required bool isCreate,
     required String status,
+    required bool qrEnabled,
   }) {
     final colors = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
@@ -363,10 +485,11 @@ class _AdminAlleyCatEventScreenState
       appBar: AppBar(
         backgroundColor: colors.background,
         foregroundColor: colors.primary,
-        title: Text(
-            isCreate ? l10n.alleycatAdminNewEvent : l10n.alleycatAdminEditEvent),
+        title: Text(isCreate
+            ? l10n.alleycatAdminNewEvent
+            : l10n.alleycatAdminEditEvent),
         actions: [
-          if (!isCreate)
+          if (!isCreate && qrEnabled)
             IconButton(
               tooltip: l10n.alleycatScanTitle,
               icon: const Icon(Icons.qr_code_scanner),
@@ -391,8 +514,7 @@ class _AdminAlleyCatEventScreenState
             maxLength: 250,
             maxLines: 3,
             style: AppTypography.bodyMedium(colors.primary),
-            decoration:
-                _decoration(l10n.alleycatAdminDescriptionLabel, colors),
+            decoration: _decoration(l10n.alleycatAdminDescriptionLabel, colors),
           ),
           const SizedBox(height: AppSpacing.sm),
           _dateTile(l10n.alleycatAdminStartLabel, _startsAt,
@@ -470,10 +592,16 @@ class _AdminAlleyCatEventScreenState
               l10n.alleycatAdminSaveEventHint,
               style: AppTypography.bodySmall(colors.textMuted),
             )
+          // [ALLC-009] Defense-in-depth for deep links: mirror the editability
+          // matrix even though the backend also enforces it. Checkpoints are
+          // draft-only; staff is draft or live; finished/cancelled is
+          // read-only (no sections at all).
           else ...[
-            _checkpointsSection(colors),
-            const SizedBox(height: AppSpacing.xl),
-            _staffSection(colors),
+            if (status == 'draft') ...[
+              _checkpointsSection(colors),
+              const SizedBox(height: AppSpacing.xl),
+            ],
+            if (status == 'draft' || status == 'live') _staffSection(colors),
           ],
         ],
       ),

@@ -1832,7 +1832,7 @@
   },
   "alleycatCompleted": "Completado",
   "@alleycatCompleted": {
-    "description": "All-caps status shown in place of the CTA once an AlleyCat run is finished/abandoned"
+    "description": "All-caps status shown in place of the CTA once an AlleyCat run is finished"
   },
   "alleycatStations": "{count} estaciones",
   "@alleycatStations": {
@@ -1852,10 +1852,6 @@
       "time": { "type": "String" }
     }
   },
-  "alleycatMyRunAbandoned": "Carrera abandonada",
-  "@alleycatMyRunAbandoned": {
-    "description": "Badge on an event card when the user abandoned their run"
-  },
   "alleycatGoHome": "Volver",
   "@alleycatGoHome": {
     "description": "Button to leave the event detail screen"
@@ -1871,6 +1867,14 @@
   "alleycatJoin": "Registrarme (estoy en la salida)",
   "@alleycatJoin": {
     "description": "Primary button to join and start an AlleyCat run"
+  },
+  "alleycatJoinPrimary": "Registrarme",
+  "@alleycatJoinPrimary": {
+    "description": "First line of the collapsed-bar join button"
+  },
+  "alleycatJoinSecondary": "(estoy en la salida)",
+  "@alleycatJoinSecondary": {
+    "description": "Second line of the collapsed-bar join button"
   },
   "alleycatJoinHint": "Debes estar físicamente en la estación de salida para comenzar.",
   "@alleycatJoinHint": {
@@ -1913,18 +1917,6 @@
   "alleycatBackToStartHint": "El reloj corre. Vuelve al punto de salida al terminar.",
   "@alleycatBackToStartHint": {
     "description": "Persistent hint at the bottom of the run screen"
-  },
-  "alleycatAbandon": "Abandonar",
-  "@alleycatAbandon": {
-    "description": "Button/confirm to abandon an AlleyCat run"
-  },
-  "alleycatAbandonTitle": "¿Abandonar la carrera?",
-  "@alleycatAbandonTitle": {
-    "description": "Dialog title before abandoning"
-  },
-  "alleycatAbandonMsg": "Perderás el tiempo acumulado y no saldrás en la clasificación.",
-  "@alleycatAbandonMsg": {
-    "description": "Dialog message before abandoning"
   },
   "alleycatRideSavedNote": "Recorrido guardado. ¡Buen rally!",
   "@alleycatRideSavedNote": {
@@ -2500,6 +2492,10 @@
   "@alleycatScanNotStaff": {
     "description": "Scan result: caller is not staff"
   },
+  "alleycatScanOwnRun": "No puedes escanear tu propio QR",
+  "@alleycatScanOwnRun": {
+    "description": "Scan result: staff tried to confirm their own run"
+  },
   "alleycatScanEventClosed": "El evento está cerrado",
   "@alleycatScanEventClosed": {
     "description": "Scan result / QR state: event window closed"
@@ -2601,5 +2597,41 @@
   "alleycatAdminThisUser": "este usuario",
   "@alleycatAdminThisUser": {
     "description": "Fallback display name when removing a staff member with no profile name"
+  },
+  "alleycatAdminEventDetailTitle": "Detalle del evento",
+  "@alleycatAdminEventDetailTitle": {
+    "description": "Title of the read-only admin event detail screen"
+  },
+  "alleycatAdminRegisteredSection": "Inscritos",
+  "@alleycatAdminRegisteredSection": {
+    "description": "Section header for the registered players on the event detail"
+  },
+  "alleycatAdminNoRegistered": "Sin inscritos todavía.",
+  "@alleycatAdminNoRegistered": {
+    "description": "Empty registered players list on the event detail"
+  },
+  "alleycatAdminInProgress": "En progreso",
+  "@alleycatAdminInProgress": {
+    "description": "Status for a registered player who has not finished"
+  },
+  "alleycatAdminQrInactive": "QR inactivo",
+  "@alleycatAdminQrInactive": {
+    "description": "Event detail meta chip when QR check-in is disabled"
+  },
+  "alleycatAdminSaveDraftTitle": "Guardar como borrador",
+  "@alleycatAdminSaveDraftTitle": {
+    "description": "Title of the dialog shown when leaving a create flow with unsaved input"
+  },
+  "alleycatAdminSaveDraftMessage": "Tienes cambios sin guardar. ¿Quieres guardar el evento como borrador antes de salir?",
+  "@alleycatAdminSaveDraftMessage": {
+    "description": "Message of the unsaved-create dialog"
+  },
+  "alleycatAdminSaveDraftConfirm": "Guardar como borrador",
+  "@alleycatAdminSaveDraftConfirm": {
+    "description": "Confirm action that saves the in-progress event as a draft"
+  },
+  "alleycatAdminSaveDraftDiscard": "Descartar",
+  "@alleycatAdminSaveDraftDiscard": {
+    "description": "Action that leaves the create flow without saving"
   }
 }

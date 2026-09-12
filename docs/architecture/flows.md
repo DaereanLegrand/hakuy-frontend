@@ -1,6 +1,6 @@
 # Hakuy — Data Flows
 
-**Last Updated:** 2026-09-10 (full codebase audit — AlleyCat Roles & QR check-in added)
+**Last Updated:** 2026-09-11 (AlleyCat timing/stats + no-abandoned audit)
 
 ## Authentication Flow
 
@@ -547,43 +547,74 @@ RBAC (authoritative server-side):
 
 Participant GPS arrival:
   Map screen live fix → alleycat_arrive(run, checkpoint, lat, lng, acc)
-    → server verifies status='live', window, accuracy ≤ 100 m,
+    → server verifies status='live', the activation window, accuracy ≤ 100 m,
       ST_DWithin(location, submitted, radius_m), ≥10 s gap and ≤90 km/h.
     → writes alleycat_arrivals (run_id, checkpoint_id) — arrival ALONE does NOT confirm.
     → non-QR checkpoints also keep the legacy auto-confirmed alleycat_visits row.
 
-Rotating QR (Vive-parity design, GPS-gated per checkpoint):
+Activation window (config-driven, [ALLC-CFG-002]):
+  app_config.qr.activation_minutes_before (seeded '30') → private.alleycat_activation_minutes()
+    → every participation RPC (get/scan/start/arrive/check_in/finish) accepts from
+      starts_at − activation_minutes until ends_at.
+  app_config.code.window_seconds (seeded '10') → private.alleycat_window_seconds()
+    → the rotating-code window (fallback 30 if missing/non-numeric/<5).
+  The Flutter side reads the same key via alleycatActivationMinutesProvider and
+  gate-opens events with AlleyCatEvent.isOpenAt(nowUtc, activationMinutes:).
+
+Rotating QR (event-wide code resolution design, GPS-gated per checkpoint):
   Participant opens the QR sheet → alleycat_get_checkpoint_code(run, checkpoint)
     → requires an existing arrival; lazily mints a 32-byte secret in
       alleycat_qr_keys (FORCE RLS, no policies, RPC-only).
     → returns code = left(hex(hmac_sha256(
-         "hakuy.alleycat.v1:<checkpoint>:<counter>", secret)), 24), 30 s window,
-      plus windowStart/windowEnd/serverNowMs.
+         "hakuy.alleycat.v1:<checkpoint>:<counter>", secret)), 24), the config
+      window, plus windowStart/windowEnd/serverNowMs.
     → code is derived LOCALLY from the returned secret and rotated on a
-      server-anchored monotonic Stopwatch (device skew cannot move it off the
-      server's lattice). While open the sheet re-polls ~3 s and on app resume,
-      so a scan flips it to the terminal check-mark live.
+      server-anchored monotonic frame clock (`Ticker`) (device skew cannot move
+      it off the server's lattice). While open the sheet re-polls ~3 s and on
+      app resume, so a scan flips it to the terminal check-mark live.
 
 Staff scan — single confirmation:
   Staff scanner (/alleycat/scan/:eventId) → alleycat_scan_checkpoint(
       checkpoint, code, lat, lng, acc, phase)
     → private.is_event_staff(checkpoint, ...) gate; recomputes the code for the
-      current 30 s counter ±1 (clock-skew tolerance).
-    → writes ONE confirmed alleycat_visits row with confirmed_by_user_id
-      (upgrades the GPS/legacy row for the start/non-QR case; duplicates return
-      already_confirmed).
+      current config-window counter ±1 (clock-skew tolerance).
+    → writes ONE confirmed alleycat_visits row with confirmed_by_user_id AND
+      confirmed_at = server clock_timestamp() (upgrades the GPS/legacy row for
+      the start/non-QR case; duplicates return already_confirmed).
+    → the scanner normalizes the payload (trim + lowercase of the 24-hex code)
+      before the RPC, so a valid scan no longer reports "invalid QR".
     → returns confirmed | already_confirmed | not_arrived | invalid_code |
       not_staff | event_closed.
 
 Start & finish both require a scan:
   Start: after GPS arrival at the start line, the participant shows the start QR;
-    the staff scan confirms the start visit (phase='checkpoint').
+    the staff scan confirms the start visit AND anchors alleycat_runs.started_at
+    to that scan instant, so the whole run clock is scan-anchored.
   Finish: once every non-start checkpoint is confirmed and the rider is back in
-    the start radius, the start QR re-opens; the staff scan is inferred as the
-    finish (phase='finish') and closes the run.
+    the start radius, the start QR re-opens; the staff scan auto-finishes the
+    run. The old p_phase='finish' bypass is gone — a finish ALWAYS requires all
+    non-start checkpoints.
   alleycat_finish (legacy GPS path) refuses qr_enabled events with reason
     'qr_required'; alleycat_check_in likewise refuses them — the QR gate cannot
     be bypassed. QR secrets are purged by the
     alleycat_qr_key_purge_on_finish trigger the moment the run finishes.
+
+Admin stats read model ([ALLC-STATS]):
+  Admin event detail screen → alleycat_event_stats(event_id)
+    → SECURITY DEFINER, search_path='', gated by private.is_event_staff.
+    → one JSON with event meta; checkpoints (+ imageUrl, resolved qrRequired,
+      raw nullable qrOverride); staff; registered players; standings.
+    → standings = finished runs only (total_seconds IS NOT NULL) with is_flagged
+      excluded, ranked by total_seconds ASC. There is NO abandoned state:
+      non-finishers stay status='active' and are never ranked.
 ```
+
+### Standings / no-abandoned semantics
+
+`alleycat_runs.status ∈ {active, finished}` (constraint recreated in
+`20260911000002`; previous `abandoned` rows migrated to `active`). A participant
+who never completes all checkpoints stays `active` ("registered / in progress")
+and is omitted from standings; `alleycat_dnf` was dropped. Ranks come only from
+server-side scan timestamps (`started_at` anchor, per-visit `confirmed_at`,
+`finished_at` / `total_seconds`), and `is_flagged` runs are excluded.
 

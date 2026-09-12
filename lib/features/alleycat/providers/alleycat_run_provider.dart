@@ -66,7 +66,6 @@ class AlleyCatRunState {
   final bool finished;
   final DateTime? finishedAtUtc;
   final int? totalSeconds;
-  final bool abandoned;
   final bool busy;
   final AlleyCatStampOutcome? lastStamp;
   final String? statusText;
@@ -85,7 +84,6 @@ class AlleyCatRunState {
     this.finished = false,
     this.finishedAtUtc,
     this.totalSeconds,
-    this.abandoned = false,
     this.busy = false,
     this.lastStamp,
     this.statusText,
@@ -132,8 +130,8 @@ class AlleyCatRunState {
   AlleyCatRunState copyWith({
     bool? finished,
     DateTime? finishedAtUtc,
+    DateTime? startedAtUtc,
     int? totalSeconds,
-    bool? abandoned,
     bool? busy,
     Set<String>? visitedIds,
     Map<String, DateTime>? visitTimes,
@@ -159,11 +157,10 @@ class AlleyCatRunState {
             ? const {}
             : (arrivalTimes ?? this.arrivalTimes),
         qrEnabled: qrEnabled ?? this.qrEnabled,
-        startedAtUtc: startedAtUtc,
+        startedAtUtc: startedAtUtc ?? this.startedAtUtc,
         finished: finished ?? this.finished,
         finishedAtUtc: finishedAtUtc ?? this.finishedAtUtc,
         totalSeconds: totalSeconds ?? this.totalSeconds,
-        abandoned: abandoned ?? this.abandoned,
         busy: busy ?? this.busy,
         lastStamp: clearStamp ? null : (lastStamp ?? this.lastStamp),
         statusText: clearStatusText ? null : (statusText ?? this.statusText),
@@ -238,7 +235,7 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
     _scanInFlight = true;
     try {
       final run = state;
-      if (run == null || run.finished || run.abandoned) {
+      if (run == null || run.finished) {
         return AlleyCatArriveOutcome.runNotActive;
       }
       // Already confirmed or already arrived — no repeat RPC while inside the
@@ -266,7 +263,7 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
       String checkpointId, double lat, double lng,
       {double accuracyM = 0}) async {
     final run = state;
-    if (run == null || run.finished || run.abandoned) {
+    if (run == null || run.finished) {
       return AlleyCatArriveOutcome.runNotActive;
     }
     if (_inFlight.contains(checkpointId)) return AlleyCatArriveOutcome.error;
@@ -350,7 +347,7 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
   // refresh. [refreshFromServer] is still the authoritative follow-up.
   void confirmExternally(String checkpointId, {DateTime? at}) {
     final run = state;
-    if (run == null || run.finished || run.abandoned) return;
+    if (run == null || run.finished) return;
     _markVisited(checkpointId, at: at);
   }
 
@@ -418,14 +415,18 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
       }
 
       // Lifecycle: a staff finish scan flips the server run to `finished`.
+      // A run that never finishes simply stays `active`. `started_at` is
+      // re-anchored by the server on the start staff scan, so pick it up here
+      // (a QR run's timer must start at the scan, not at registration).
       var finished = run.finished;
-      var abandoned = run.abandoned;
       var finishedAtUtc = run.finishedAtUtc;
       var totalSeconds = run.totalSeconds;
+      var startedAtUtc = run.startedAtUtc;
       try {
         final runRows = (await client
             .from(SupabaseSchema.alleycatRuns)
-            .select('status, ${SupabaseSchema.colFinishedAt}, '
+            .select('status, ${SupabaseSchema.colStartedAt}, '
+                '${SupabaseSchema.colFinishedAt}, '
                 '${SupabaseSchema.colTotalSeconds}')
             .eq(SupabaseSchema.colId, run.runId)
             .limit(1)) as List<dynamic>?;
@@ -435,7 +436,8 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
         if (first is Map<String, dynamic>) {
           final status = first['status'] as String?;
           finished = status == 'finished';
-          abandoned = status == 'abandoned';
+          startedAtUtc =
+              _parseUtc(first[SupabaseSchema.colStartedAt]) ?? startedAtUtc;
           finishedAtUtc =
               _parseUtc(first[SupabaseSchema.colFinishedAt]) ?? finishedAtUtc;
           totalSeconds = (first[SupabaseSchema.colTotalSeconds] as num?)
@@ -453,8 +455,8 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
         visitTimes: visitTimes,
         arrivedIds: arrived,
         arrivalTimes: arrivalTimes,
+        startedAtUtc: startedAtUtc,
         finished: finished,
-        abandoned: abandoned,
         finishedAtUtc: finishedAtUtc,
         totalSeconds: totalSeconds,
       );
@@ -478,7 +480,7 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
     _scanInFlight = true;
     try {
       final run = state;
-      if (run == null || run.finished || run.abandoned) return null;
+      if (run == null || run.finished) return null;
       if (run.visitedIds.contains(checkpointId)) return null;
       final last = _lastAttemptAt[checkpointId];
       if (last != null && DateTime.now().difference(last).inSeconds < 2) {
@@ -493,7 +495,7 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
 
   bool shouldTryFinish(double lat, double lng) {
     final run = state;
-    if (run == null || run.finished || run.abandoned) return false;
+    if (run == null || run.finished) return false;
     if (!run.allVisited || !isAtStart(run, lat, lng)) return false;
     final last = _lastAttemptAt['__finish__'];
     if (last != null && DateTime.now().difference(last).inSeconds < 5) {
@@ -508,7 +510,7 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
       String checkpointId, double lat, double lng,
       {double accuracyM = 0, bool mock = false}) async {
     final run = state;
-    if (run == null || run.finished || run.abandoned) {
+    if (run == null || run.finished) {
       return AlleyCatStampOutcome.runNotActive;
     }
     if (_inFlight.contains(checkpointId)) return AlleyCatStampOutcome.error;
@@ -585,7 +587,7 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
   // (the server refuses it with `qr_required`); their finish is a staff scan.
   Future<bool> finish(double lat, double lng) async {
     final run = state;
-    if (run == null || run.finished || run.abandoned) return false;
+    if (run == null || run.finished) return false;
     if (run.qrEnabled) return false;
 
     try {
@@ -630,20 +632,6 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
       _setLastOutcome(AlleyCatStampOutcome.error);
       return false;
     }
-  }
-
-  Future<void> abandon() async {
-    final run = state;
-    if (run == null || run.finished || run.abandoned) return;
-    try {
-      await SupabaseConfig.client.rpc(
-        SupabaseSchema.alleycatDnf,
-        params: {'p_run_id': run.runId},
-      );
-    } catch (e) {
-      _log.warn('dnf RPC error', e);
-    }
-    state = state!.copyWith(abandoned: true, clearStamp: false);
   }
 
   // linkRide(..) is called by the summary screen callback after the user saves

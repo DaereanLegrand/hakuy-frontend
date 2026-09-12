@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
-/// AlleyCat rotating checkpoint-code domain (ported from Vive's attendance
+/// AlleyCat rotating checkpoint-code domain (ported from the reference app's attendance
 /// code, `060_events/07_code.sql` + `logic/code.dart`).
 ///
 /// A participant who has GPS-arrived at a checkpoint displays a plain QR

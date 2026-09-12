@@ -19,6 +19,7 @@ import '../../../shared/services/clock_sync_service.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../../shared/widgets/hakuy_error_view.dart';
 import '../../../shared/widgets/premium_card.dart';
+import '../providers/alleycat_config_providers.dart';
 import '../providers/alleycat_providers.dart';
 import '../providers/roles_provider.dart';
 import '../widgets/alleycat_bolt.dart';
@@ -53,9 +54,8 @@ final myStaffEventsProvider =
       final eventId = row[SupabaseSchema.colEventId] as String?;
       if (eventId == null || eventId.isEmpty) continue;
       final event = row[SupabaseSchema.alleycatEvents];
-      final name = event is Map
-          ? (event[SupabaseSchema.colName] as String? ?? '')
-          : '';
+      final name =
+          event is Map ? (event[SupabaseSchema.colName] as String? ?? '') : '';
       entries.add(AlleyCatStaffEventEntry(eventId: eventId, name: name));
     }
     return entries;
@@ -76,6 +76,11 @@ class AlleyCatHomeScreen extends ConsumerWidget {
     final eventsAsync = ref.watch(alleycatEventsProvider);
     // [ALLC-SEC-005] Status uses the server-synced clock, never the device's.
     final live = ref.watch(clockSyncProvider).serverNow();
+    // [ALLC-QR] Backend-open window starts `activationMinutes` before
+    // `starts_at`. Null while app_config loads, so a live pre-start event is
+    // never mislabeled "finished" during the load.
+    final activationMinutes =
+        ref.watch(alleycatActivationMinutesProvider).value;
     // [ALLC-ROLE] Admin console / staff scanner entry points.
     final isAdmin = ref.watch(isAdminProvider);
     final staffEvents = ref.watch(myStaffEventsProvider).value ??
@@ -101,7 +106,7 @@ class AlleyCatHomeScreen extends ConsumerWidget {
                   if (isAdmin)
                     IconButton(
                       tooltip: l10n.alleycatAdminEntry,
-                       icon: Icon(Icons.admin_panel_settings_outlined,
+                      icon: Icon(Icons.admin_panel_settings_outlined,
                           color: colors.accentForeground),
                       onPressed: () => context.push(Routes.adminAlleycat),
                     )
@@ -158,6 +163,7 @@ class AlleyCatHomeScreen extends ConsumerWidget {
                         return _EventCard(
                           info: info,
                           serverNow: live,
+                          activationMinutes: activationMinutes,
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) =>
@@ -184,11 +190,13 @@ class AlleyCatHomeScreen extends ConsumerWidget {
 class _EventCard extends StatelessWidget {
   final AlleyCatEventInfo info;
   final DateTime serverNow;
+  final int? activationMinutes;
   final VoidCallback onTap;
 
   const _EventCard({
     required this.info,
     required this.serverNow,
+    required this.activationMinutes,
     required this.onTap,
   });
 
@@ -198,21 +206,34 @@ class _EventCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final e = info.event;
     final myRun = info.myRun;
-    final live = e.isLiveAt(serverNow);
-
-    final statusLabel = live
-        ? l10n.alleycatLive
-        : e.status == 'draft'
-            ? l10n.alleycatNotOpen
-            : l10n.alleycatFinished;
+    // Only a terminal status or a passed `ends_at` is "finished". Before the
+    // activation config loads, a live event that is not over is treated as
+    // open rather than blocked/mislabeled.
+    final isDraft = e.status == 'draft';
+    final isTerminal = e.status == 'finished' || e.status == 'cancelled';
+    final isOver = !serverNow.isBefore(e.endsAt);
+    final activation = activationMinutes;
+    final bool live;
+    final String statusLabel;
+    if (isDraft) {
+      live = false;
+      statusLabel = l10n.alleycatNotOpen;
+    } else if (isTerminal || isOver) {
+      live = false;
+      statusLabel = l10n.alleycatFinished;
+    } else if (activation == null) {
+      live = true;
+      statusLabel = l10n.alleycatLive;
+    } else {
+      live = e.isOpenAt(serverNow, activationMinutes: activation);
+      statusLabel = live ? l10n.alleycatLive : l10n.alleycatNotOpen;
+    }
 
     final myRunLabel = myRun == null
         ? null
-        : myRun.isActive
-            ? l10n.alleycatMyRunActive
-            : myRun.isFinished
-                ? l10n.alleycatMyRunFinished(_fmt(myRun.totalSeconds ?? 0))
-                : l10n.alleycatMyRunAbandoned;
+        : myRun.isFinished
+            ? l10n.alleycatMyRunFinished(_fmt(myRun.totalSeconds ?? 0))
+            : l10n.alleycatMyRunActive;
 
     final chipColor = live ? colors.accentForeground : colors.textMuted;
 
@@ -321,9 +342,7 @@ void _openStaffEntry(
               leading: Icon(Icons.qr_code_scanner,
                   color: context.hakuyColors.accentForeground),
               title: Text(
-                  event.name.isEmpty
-                      ? l10n.alleycatEventFallback
-                      : event.name,
+                  event.name.isEmpty ? l10n.alleycatEventFallback : event.name,
                   style: AppTypography.bodyMedium(context.hakuyColors.primary)),
               onTap: () {
                 Navigator.of(ctx).pop();

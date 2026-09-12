@@ -67,8 +67,8 @@ class AdminAlleyCatScreen extends ConsumerWidget {
               itemCount: events.length,
               itemBuilder: (context, i) => _EventCard(
                 event: events[i],
-                onTap: () =>
-                    context.push(Routes.adminAlleycatEventFor(events[i].id)),
+                onTap: () => context
+                    .push(Routes.adminAlleycatEventDetailFor(events[i].id)),
               ),
             ),
           );

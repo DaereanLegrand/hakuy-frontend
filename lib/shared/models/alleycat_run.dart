@@ -53,5 +53,4 @@ DateTime? _parseDt(dynamic raw) =>
 extension AlleyCatRunStatusX on AlleyCatRun {
   bool get isActive => status == 'active';
   bool get isFinished => status == 'finished';
-  bool get isAbandoned => status == 'abandoned';
 }

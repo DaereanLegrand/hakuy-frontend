@@ -2272,7 +2272,7 @@ abstract class AppLocalizations {
   /// **'No abierto'**
   String get alleycatNotOpen;
 
-  /// All-caps status shown in place of the CTA once an AlleyCat run is finished/abandoned
+  /// All-caps status shown in place of the CTA once an AlleyCat run is finished
   ///
   /// In es, this message translates to:
   /// **'Completado'**
@@ -2295,12 +2295,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mi mejor tiempo: {time}'**
   String alleycatMyRunFinished(String time);
-
-  /// Badge on an event card when the user abandoned their run
-  ///
-  /// In es, this message translates to:
-  /// **'Carrera abandonada'**
-  String get alleycatMyRunAbandoned;
 
   /// Button to leave the event detail screen
   ///
@@ -2325,6 +2319,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Registrarme (estoy en la salida)'**
   String get alleycatJoin;
+
+  /// First line of the collapsed-bar join button
+  ///
+  /// In es, this message translates to:
+  /// **'Registrarme'**
+  String get alleycatJoinPrimary;
+
+  /// Second line of the collapsed-bar join button
+  ///
+  /// In es, this message translates to:
+  /// **'(estoy en la salida)'**
+  String get alleycatJoinSecondary;
 
   /// Hint below the join button
   ///
@@ -2379,24 +2385,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El reloj corre. Vuelve al punto de salida al terminar.'**
   String get alleycatBackToStartHint;
-
-  /// Button/confirm to abandon an AlleyCat run
-  ///
-  /// In es, this message translates to:
-  /// **'Abandonar'**
-  String get alleycatAbandon;
-
-  /// Dialog title before abandoning
-  ///
-  /// In es, this message translates to:
-  /// **'¿Abandonar la carrera?'**
-  String get alleycatAbandonTitle;
-
-  /// Dialog message before abandoning
-  ///
-  /// In es, this message translates to:
-  /// **'Perderás el tiempo acumulado y no saldrás en la clasificación.'**
-  String get alleycatAbandonMsg;
 
   /// Snack shown after the rally ride is saved
   ///
@@ -3196,6 +3184,12 @@ abstract class AppLocalizations {
   /// **'No eres staff de este evento'**
   String get alleycatScanNotStaff;
 
+  /// Scan result: staff tried to confirm their own run
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes escanear tu propio QR'**
+  String get alleycatScanOwnRun;
+
   /// Scan result / QR state: event window closed
   ///
   /// In es, this message translates to:
@@ -3333,6 +3327,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'este usuario'**
   String get alleycatAdminThisUser;
+
+  /// Title of the read-only admin event detail screen
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle del evento'**
+  String get alleycatAdminEventDetailTitle;
+
+  /// Section header for the registered players on the event detail
+  ///
+  /// In es, this message translates to:
+  /// **'Inscritos'**
+  String get alleycatAdminRegisteredSection;
+
+  /// Empty registered players list on the event detail
+  ///
+  /// In es, this message translates to:
+  /// **'Sin inscritos todavía.'**
+  String get alleycatAdminNoRegistered;
+
+  /// Status for a registered player who has not finished
+  ///
+  /// In es, this message translates to:
+  /// **'En progreso'**
+  String get alleycatAdminInProgress;
+
+  /// Event detail meta chip when QR check-in is disabled
+  ///
+  /// In es, this message translates to:
+  /// **'QR inactivo'**
+  String get alleycatAdminQrInactive;
+
+  /// Title of the dialog shown when leaving a create flow with unsaved input
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar como borrador'**
+  String get alleycatAdminSaveDraftTitle;
+
+  /// Message of the unsaved-create dialog
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes cambios sin guardar. ¿Quieres guardar el evento como borrador antes de salir?'**
+  String get alleycatAdminSaveDraftMessage;
+
+  /// Confirm action that saves the in-progress event as a draft
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar como borrador'**
+  String get alleycatAdminSaveDraftConfirm;
+
+  /// Action that leaves the create flow without saving
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get alleycatAdminSaveDraftDiscard;
 }
 
 class _AppLocalizationsDelegate

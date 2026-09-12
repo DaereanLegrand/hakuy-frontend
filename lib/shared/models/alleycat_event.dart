@@ -42,5 +42,16 @@ extension AlleyCatEventStatusX on AlleyCatEvent {
   bool isLiveAt(DateTime nowUtc) =>
       status == 'live' && nowUtc.isAfter(startsAt) && nowUtc.isBefore(endsAt);
 
+  /// [ALLC-QR] Backend-open window: participation (registration + arrival
+  /// stamping) is allowed from [startsAt] minus [activationMinutes] through
+  /// [endsAt] for a live event. Mirrors `qr.activation_minutes_before`. Unlike
+  /// [isLiveAt] the boundary instants are inclusive, so a scan exactly at the
+  /// activation edge is accepted.
+  bool isOpenAt(DateTime nowUtc, {int activationMinutes = 0}) {
+    if (status != 'live') return false;
+    final opensAt = startsAt.subtract(Duration(minutes: activationMinutes));
+    return !nowUtc.isBefore(opensAt) && !nowUtc.isAfter(endsAt);
+  }
+
   bool get isLive => isLiveAt(DateTime.now().toUtc());
 }

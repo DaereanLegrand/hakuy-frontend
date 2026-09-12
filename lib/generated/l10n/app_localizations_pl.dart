@@ -1184,9 +1184,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get alleycatMyRunAbandoned => 'Carrera abandonada';
-
-  @override
   String get alleycatGoHome => 'Volver';
 
   @override
@@ -1197,6 +1194,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get alleycatJoin => 'Registrarme (estoy en la salida)';
+
+  @override
+  String get alleycatJoinPrimary => 'Registrarme';
+
+  @override
+  String get alleycatJoinSecondary => '(estoy en la salida)';
 
   @override
   String get alleycatJoinHint =>
@@ -1232,16 +1235,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get alleycatBackToStartHint =>
       'El reloj corre. Vuelve al punto de salida al terminar.';
-
-  @override
-  String get alleycatAbandon => 'Abandonar';
-
-  @override
-  String get alleycatAbandonTitle => '¿Abandonar la carrera?';
-
-  @override
-  String get alleycatAbandonMsg =>
-      'Perderás el tiempo acumulado y no saldrás en la clasificación.';
 
   @override
   String get alleycatRideSavedNote => 'Recorrido guardado. ¡Buen rally!';
@@ -1698,6 +1691,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get alleycatScanNotStaff => 'No eres staff de este evento';
 
   @override
+  String get alleycatScanOwnRun => 'No puedes escanear tu propio QR';
+
+  @override
   String get alleycatScanEventClosed => 'El evento está cerrado';
 
   @override
@@ -1775,4 +1771,32 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get alleycatAdminThisUser => 'este usuario';
+
+  @override
+  String get alleycatAdminEventDetailTitle => 'Detalle del evento';
+
+  @override
+  String get alleycatAdminRegisteredSection => 'Inscritos';
+
+  @override
+  String get alleycatAdminNoRegistered => 'Sin inscritos todavía.';
+
+  @override
+  String get alleycatAdminInProgress => 'En progreso';
+
+  @override
+  String get alleycatAdminQrInactive => 'QR inactivo';
+
+  @override
+  String get alleycatAdminSaveDraftTitle => 'Guardar como borrador';
+
+  @override
+  String get alleycatAdminSaveDraftMessage =>
+      'Tienes cambios sin guardar. ¿Quieres guardar el evento como borrador antes de salir?';
+
+  @override
+  String get alleycatAdminSaveDraftConfirm => 'Guardar como borrador';
+
+  @override
+  String get alleycatAdminSaveDraftDiscard => 'Descartar';
 }

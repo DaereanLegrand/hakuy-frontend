@@ -6,7 +6,7 @@ import '../../../shared/services/supabase_config.dart';
 /// Injection seam for the two AlleyCat QR RPCs. The concrete class wraps
 /// [SupabaseConfig.client]; tests override [alleycatQrServiceProvider] with a
 /// fake so no platform/network channel is needed (same thin-wrapper pattern as
-/// the Vive `EventService`).
+/// the the reference app `EventService`).
 ///
 /// Both methods return the raw jsonb payload (`Map`) or null; status handling
 /// is the caller's job (see `AlleyCatCodeFetch.fromRpc` /

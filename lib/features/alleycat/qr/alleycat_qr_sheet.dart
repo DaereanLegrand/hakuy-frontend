@@ -8,7 +8,7 @@ import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/extensions/error_mapper.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../generated/l10n/app_localizations.dart';
@@ -24,8 +24,8 @@ final _log = AppLogger('AlleyCatQrSheet');
 /// session so every open re-anchors on the server's current window (the sheet
 /// itself owns its own refresh/poll loop once mounted).
 ///
-/// Not yet wired into `alleycat_event_screen.dart` — the event-screen agent
-/// calls this helper from the arrival/QR affordance.
+/// Wired into `alleycat_event_screen.dart`, which calls this helper from the
+/// arrival/QR affordance and again for the finish scan.
 Future<void> showAlleyCatQrSheet(
   BuildContext context,
   WidgetRef ref, {
@@ -51,14 +51,14 @@ Future<void> showAlleyCatQrSheet(
   );
 }
 
-/// Participant-side rotating QR sheet (ported from Vive's
+/// Participant-side rotating QR sheet (ported from the reference app's
 /// `AttendanceCodeScreen`):
 ///
 /// * **ok** — the 24-hex code derived LOCALLY from the session secret, shown as
-///   a white-module QR framed by the countdown ring. Rotation is anchored to
-///   the server's clock via a monotonic frame clock + server phase (see
-///   [_applySession]) so device skew or a mid-session NTP correction cannot
-///   move the code off the server's lattice.
+///   a theme-aware QR on the sheet surface, framed by the countdown ring.
+///   Rotation is anchored to the server's clock via a monotonic frame clock +
+///   server phase (see [_applySession]) so device skew or a mid-session NTP
+///   correction cannot move the code off the server's lattice.
 /// * **notArrived** — "You must arrive first".
 /// * **alreadyConfirmed** — terminal check-mark state; pops shortly after.
 /// * **eventClosed / qrDisabled** — non-fatal message states.
@@ -262,32 +262,36 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
   Widget build(BuildContext context) {
     ref.listen(alleycatCheckpointCodeProvider(_key), _onFetchChange);
     final async = ref.watch(alleycatCheckpointCodeProvider(_key));
+    final colors = context.hakuyColors;
 
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: HakuyColors.darkBackground,
-        borderRadius: BorderRadius.vertical(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: const BorderRadius.vertical(
           top: Radius.circular(AppRadius.bottomSheet),
         ),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.xl,
+            AppSpacing.xl,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               _grabber(),
               const SizedBox(height: AppSpacing.lg),
               async.when(
-                loading: () => const _SheetState(
+                loading: () => _SheetState(
                   child: SizedBox(
-                    height: 220,
+                    height: 260,
                     child: Center(
-                      child: CircularProgressIndicator(
-                        color: HakuyColors.darkPrimary,
-                      ),
+                      child: CircularProgressIndicator(color: colors.primary),
                     ),
                   ),
                 ),
@@ -344,6 +348,7 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
 
   Widget _buildQr() {
     final l10n = AppLocalizations.of(context);
+    final colors = context.hakuyColors;
     final windowSeconds = _session?.windowSeconds ?? 10;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -351,13 +356,13 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
         Text(
           widget.checkpointName,
           textAlign: TextAlign.center,
-          style: AppTypography.headlineMedium(HakuyColors.darkPrimary),
+          style: AppTypography.headlineMedium(colors.primary),
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
           l10n.alleycatQrShowStaff,
           textAlign: TextAlign.center,
-          style: AppTypography.bodySmall(HakuyColors.darkSecondary),
+          style: AppTypography.bodySmall(colors.textMuted),
         ),
         const SizedBox(height: AppSpacing.lg),
         FittedBox(
@@ -377,26 +382,27 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
 
   Widget _terminalView() {
     final l10n = AppLocalizations.of(context);
+    final colors = context.hakuyColors;
     return _SheetState(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.check_circle,
             size: AppIconSizes.xxl,
-            color: HakuyColors.success,
+            color: colors.success,
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
             l10n.alleycatCheckInConfirmed,
             textAlign: TextAlign.center,
-            style: AppTypography.headlineMedium(HakuyColors.darkPrimary),
+            style: AppTypography.headlineMedium(colors.primary),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
             widget.checkpointName,
             textAlign: TextAlign.center,
-            style: AppTypography.bodySmall(HakuyColors.darkSecondary),
+            style: AppTypography.bodySmall(colors.textMuted),
           ),
         ],
       ),
@@ -411,10 +417,10 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
     bool isError = false,
   }) {
     final l10n = AppLocalizations.of(context);
-    // The sheet is forced black, so the message chrome must be legible against
-    // it regardless of the ambient theme; error states use the error colour.
-    final iconColor =
-        isError ? HakuyColors.error : HakuyColors.darkPrimary;
+    final colors = context.hakuyColors;
+    // The sheet follows the ambient theme, so the message chrome uses the
+    // theme's primary for neutral states and the theme's error for failures.
+    final iconColor = isError ? colors.error : colors.primary;
     return _SheetState(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -431,7 +437,7 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
             Text(
               caption,
               textAlign: TextAlign.center,
-              style: AppTypography.bodySmall(HakuyColors.darkSecondary),
+              style: AppTypography.bodySmall(colors.textMuted),
             ),
           ],
           if (action != null) ...[
@@ -439,8 +445,8 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
             OutlinedButton(
               onPressed: action,
               style: OutlinedButton.styleFrom(
-                foregroundColor: HakuyColors.darkPrimary,
-                side: const BorderSide(color: HakuyColors.darkBorder),
+                foregroundColor: colors.primary,
+                side: BorderSide(color: colors.border),
               ),
               child: Text(l10n.retry),
             ),
@@ -455,7 +461,7 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
       width: 40,
       height: 4,
       decoration: BoxDecoration(
-        color: HakuyColors.darkTextMuted,
+        color: context.hakuyColors.textMuted,
         borderRadius: BorderRadius.circular(AppRadius.full),
       ),
     );

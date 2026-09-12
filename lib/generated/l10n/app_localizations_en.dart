@@ -1176,9 +1176,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get alleycatMyRunAbandoned => 'Carrera abandonada';
-
-  @override
   String get alleycatGoHome => 'Volver';
 
   @override
@@ -1189,6 +1186,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alleycatJoin => 'Registrarme (estoy en la salida)';
+
+  @override
+  String get alleycatJoinPrimary => 'Register';
+
+  @override
+  String get alleycatJoinSecondary => '(I\'m at the start)';
 
   @override
   String get alleycatJoinHint =>
@@ -1224,16 +1227,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get alleycatBackToStartHint =>
       'El reloj corre. Vuelve al punto de salida al terminar.';
-
-  @override
-  String get alleycatAbandon => 'Abandonar';
-
-  @override
-  String get alleycatAbandonTitle => '¿Abandonar la carrera?';
-
-  @override
-  String get alleycatAbandonMsg =>
-      'Perderás el tiempo acumulado y no saldrás en la clasificación.';
 
   @override
   String get alleycatRideSavedNote => 'Recorrido guardado. ¡Buen rally!';
@@ -1688,6 +1681,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alleycatScanNotStaff => 'You are not staff for this event';
 
   @override
+  String get alleycatScanOwnRun => 'You cannot scan your own QR';
+
+  @override
   String get alleycatScanEventClosed => 'The event is closed';
 
   @override
@@ -1765,4 +1761,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alleycatAdminThisUser => 'this user';
+
+  @override
+  String get alleycatAdminEventDetailTitle => 'Event detail';
+
+  @override
+  String get alleycatAdminRegisteredSection => 'Registered';
+
+  @override
+  String get alleycatAdminNoRegistered => 'No registered players yet.';
+
+  @override
+  String get alleycatAdminInProgress => 'In progress';
+
+  @override
+  String get alleycatAdminQrInactive => 'QR inactive';
+
+  @override
+  String get alleycatAdminSaveDraftTitle => 'Save as draft';
+
+  @override
+  String get alleycatAdminSaveDraftMessage =>
+      'You have unsaved changes. Save the event as a draft before leaving?';
+
+  @override
+  String get alleycatAdminSaveDraftConfirm => 'Save as draft';
+
+  @override
+  String get alleycatAdminSaveDraftDiscard => 'Discard';
 }

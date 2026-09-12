@@ -1,25 +1,28 @@
 # UI Review — AlleyCat QR view (`qr_view`)
 
-Verdict: A clean, faithful port with crisp square modules and a well-engineered shared clock, but it ships a raw inverted QR with no quiet zone, no accessible alternative, and a countdown ring that literally dissolves into the black page as the code expires.
+> **Status update (2026-09-11):** the two P1s and both P2s below are **resolved**
+> (Round 3, "theme-correct QR/scan chrome"). The symbol now renders
+> dark-on-light on an explicit light plate with a real quiet zone, the countdown
+> ring no longer dissolves, and the QR exposes a semantics label. The remaining
+> P3 items are noted as still-deferred. The score is the Round-1 baseline; no
+> re-scoring was done.
 
-**Score: 5/10.** The module rendering and token-based colors are correct and the timing model is solid, but the widget's one job is scanability and it violates two QR fundamentals — an inverted symbol and no quiet zone between modules and the white ring — with no text fallback if a scanner rejects the inversion. The framing affordance is also self-erasing, so near rotation the QR floats unframed.
+Verdict (baseline): A clean, faithful port with crisp square modules and a well-engineered shared clock, but it ships a raw inverted QR with no quiet zone, no accessible alternative, and a countdown ring that literally dissolves into the black page as the code expires.
 
-## Strengths
-- Module craft is right: `QrDataModuleShape.square` + `QrEyeShape.square`, transparent background, sharp eyes and finders, no tile/gradient (`alleycat_qr_view.dart:34-41`).
-- Countdown and rotation share ONE monotonic clock (`Stopwatch` + server phase), so the ring can never disagree with the code, and only the ring canvas repaints (`:95-107,132-133,187-188`).
-- Colors come from tokens (`HakuyColors.darkPrimary`/`darkBackground`), not raw hex — color-level consistency is good.
-- Geometry is deliberate and matches Vive exactly (250 side, 3px ring flush inside; `:13-14,176-184`).
+**Score: 5/10 (baseline).**
 
 ## Defects (prioritized)
-- **[P1] Inverted QR (white on black) with no fallback.** `darkPrimary` modules on `darkBackground` (`:33-41`) scan on modern iOS/Android cameras but fail many handheld/rugged scanners at checkpoints, and there is no manual-code fallback in the sheet (`alleycat_qr_sheet.dart:334-363`). Minimal fix: keep the dark stage but render the symbol black-on-white on a small white rounded tile (or at minimum add a short human-readable code under the ring and keep inversion only as enhancement).
-- **[P1] No quiet zone; the white ring abuts the modules.** `padding: EdgeInsets.zero` (`:32`) plus a white track drawn 1.5px from module edge (`:176-184`) leaves ~0.3 modules of separation, far below the required 4-module quiet zone, so a white-on-white frame can be read as part of the symbol. Minimal fix: give the `QrImageView` a black quiet zone (`padding >= 4 modules`) and draw the ring OUTSIDE that gap.
-- **[P2] Countdown ring vanishes at expiry and inverts its documented meaning.** The "fill" is `HakuyColors.darkBackground` (`:169`) = the sheet's own black (`alleycat_qr_sheet.dart:263`), so progress erases the white track: full frame at a fresh code → no frame at rotation, opposite of the doc comment "empty at a fresh code → full when it rotates" (`:124-128`). Minimal fix: track `HakuyColors.darkSecondary`, fill `HakuyColors.darkPrimary` — a persistent grey frame that fills white, always framing the QR.
-- **[P2] No accessible / non-QR representation of the code.** `QrImageView` is built without a `semanticsLabel` (`:29-42`), so screen readers announce the library default "qr code"; the rotating code and instruction exist only visually. Minimal fix: pass `semanticsLabel` (checkpoint + "show this to staff") from l10n.
-- **[P3] Golden has zero coverage of the actual hero frame.** `qr_view` renders the bare `AlleyCatQrView` with no ring (`alleycat_screens_golden_test.dart:423-439`), so the countdown/framing — the part most likely to regress — is untested. Minimal fix: add a golden for `AlleyCatCountdownQr` at a fixed phase.
-- **[P3] Fractional scaling can blur modules.** The sheet wraps the code in `FittedBox(fit: BoxFit.scaleDown)` (`alleycat_qr_sheet.dart:352-360`); on short/narrow viewports this scales 250/25 down non-integrally and anti-aliases module edges. Minimal fix: constrain with the fixed size (or a scrollable column) rather than scaling the QR.
-- **[P3] Defaults left at minimum robustness.** `errorCorrectionLevel` is not set, so it defaults to L/7% for a screen-to-screen scan (`:29-42`); a one-line bump to M materially improves read reliability under glare.
+
+- **[P1] Inverted QR (white on black) with no fallback.** ✅ **RESOLVED R3.** `alleycat_qr_view.dart` now paints near-black modules/eyes (`HakuyColors.lightPrimary`) on an explicit near-white plate (`HakuyColors.lightSurface`, `:51-55`) in BOTH themes, with `QrImageView` transparent and zero-padded (`:58-72`). Scannability wins over a literal theme-aware module colour — documented at `:28-37`.
+- **[P1] No quiet zone; the white ring abuts the modules.** ✅ **RESOLVED R3.** The symbol sits inside `Padding(kAlleyCatQrPlatePadding = 16)` on the light plate (`:21,:56-57`) — that margin *is* the quiet zone — and `_ringRect` draws the ring flush **outside** the plate (`:216-227`), so the ring can never be read as part of the symbol.
+- **[P2] Countdown ring vanishes at expiry and inverts its documented meaning.** ✅ **RESOLVED R3.** The painter now draws a persistent muted track (`colors.textMuted`) under a primary fill (`colors.primary`) (`:126-133,197-213`) that consumes the track — empty at a fresh code → full at rotation, matching the doc comment.
+- **[P2] No accessible / non-QR representation of the code.** ✅ **RESOLVED R3.** `AlleyCatQrView` accepts `semanticsLabel` (`:39,45,63`) and the sheet passes the checkpoint name + instruction (`alleycat_qr_sheet.dart:375`).
+- **[P3] Golden has zero coverage of the actual hero frame.** ⏳ **Still deferred.** The `qr_view` golden still renders the bare `AlleyCatQrView` with no countdown ring (`test/ui/alleycat_screens_golden_test.dart:537-553`); `qr_view.png` was regenerated for the light-plate symbol only.
+- **[P3] Fractional scaling can blur modules.** ⏳ **Still deferred.** The sheet still wraps the code in `FittedBox(fit: BoxFit.scaleDown)` (`alleycat_qr_sheet.dart:368`).
+- **[P3] Defaults left at minimum robustness.** **Partially resolved.** No `errorCorrectionLevel` is set, so it remains `qr_flutter`'s default **L** (7%). (An earlier revision of the closure note incorrectly claimed R3 raised this to M; the code does not set it.)
 
 ## Consistency deltas
-- **Vs Vive:** logic and geometry ported 1:1 (same painter, same CCW sweep, cap `butt`); colors correctly re-pointed `AppColors.white`/`discoBlack` → `HakuyColors.darkPrimary`/`darkBackground`. But Vive also had no quiet zone / fallback — the port inherited those flaws rather than fixing them.
-- **Vs Juega tokens:** `kAlleyCatQrSide = 250` and `kAlleyCatQrRingWidth = 3` (`:13-14`) are magic numbers living in the widget instead of `AppSpacing`/`AppRadius`; the ring is a hand-rolled `CustomPainter` where the app otherwise uses token radii. `Colors.transparent` (`:33`) is used where `HakuyColors.transparent` exists (`app_colors.dart:72`).
-- **Vs sheet container:** the countdown fill equals the sheet background exactly (`darkBackground`), so the frame has no independent visual identity on the black page — on any non-black host theme the ring semantics would break.
+
+- **Vs the reference app:** logic and geometry ported 1:1 (same painter, same CCW sweep, cap `butt`). the reference app had no quiet zone / fallback; the port now fixes those with an explicit light plate + plate padding.
+- **Vs Hakuy tokens:** `kAlleyCatQrSide = 290`, `kAlleyCatQrRingWidth = 3`, `kAlleyCatQrPlatePadding = 16` and `kAlleyCatQrPlateRadius` (`:15-26`) now live in the widget; the ring remains a hand-rolled `CustomPainter`. `Colors.transparent` is still used for the `QrImageView` background (`:62`).
+- **Vs sheet container:** the sheet background is now theme-aware `colors.surface` (`alleycat_qr_sheet.dart:270`) rather than forced black, so the ring has independent identity in every theme.

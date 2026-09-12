@@ -6,6 +6,7 @@ import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/alleycat_event.dart';
 import '../../../shared/models/alleycat_event_staff.dart';
+import '../../../shared/models/alleycat_event_stats.dart';
 import '../../../shared/services/supabase_config.dart';
 
 final _log = AppLogger('AlleyCatAdmin');
@@ -252,3 +253,22 @@ class AlleycatEventAdminService {
 
 final alleycatEventAdminProvider =
     Provider<AlleycatEventAdminService>((ref) => AlleycatEventAdminService());
+
+// [ALLC-009] Read-only detail for one event. Single RPC (`alleycat_event_stats`)
+// returns event meta + checkpoints + staff + registered + standings; the SQL
+// function authorizes the caller (staff or admin) and returns `not_staff` /
+// `not_found` instead of throwing. Invalidate after any staff/checkpoint
+// mutation so the detail screen converges on the server state.
+final alleycatEventStatsProvider = FutureProvider.autoDispose
+    .family<AlleyCatEventStats, String>((ref, eventId) async {
+  try {
+    final raw = await SupabaseConfig.client
+        .rpc(SupabaseSchema.alleycatEventStats, params: {'p_event_id': eventId});
+    final map = _asMap(raw);
+    if (map == null) throw const ServerError();
+    return AlleyCatEventStats.fromJson(map);
+  } catch (e, st) {
+    _log.error('event stats fetch error', e, st);
+    throw e.toAppError();
+  }
+});

@@ -419,7 +419,7 @@
 
 ---
 
-## AlleyCat — Anti-Cheat / Mock GPS (PLANNED, not implemented)
+## AlleyCat — Anti-Cheat / Mock GPS (landed; attestation/telemetry pending)
 
 ### ALLC-SEC-001 🟠 Mock/fake GPS can forge AlleyCat check-ins
 - **Status**: 🟡 PARTIAL — client + audit layers DONE; attestation + server telemetry PENDING
@@ -525,8 +525,9 @@
     (`AlleyCatEvent.isLiveAt`), fixing the bogus FINALIZADO and re-enabling
     live check-in scanning.
   - Active run hides the CTA (auto-resumes via `_hydrateActiveRun`, timer uses
-    the stored `started_at`); finished/abandoned shows a non-tappable ALL-CAPS
-    accent `COMPLETADO`/`FINISHED` label with no background.
+    the stored `started_at`); finished runs show a non-tappable ALL-CAPS accent
+    `COMPLETADO`/`FINISHED` label with no background. (The `abandoned` run state
+    was subsequently removed — `20260911000002`; non-finishers stay `active`.)
   - Checkpoints provider orders start-first, so Campo Redondo heads the
     carousel.
   - Tests: `test/features/alleycat/alleycat_camera_math_test.dart`,

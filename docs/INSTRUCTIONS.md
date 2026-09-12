@@ -1,7 +1,7 @@
 # Hakuy — Project Navigation Instructions
 
 > **For:** New developers, LLMs, and anyone analyzing this codebase.  
-> **Last Updated:** 2026-08-10
+> **Last Updated:** 2026-09-11
 
 ---
 
@@ -199,7 +199,7 @@ supabase/                            # Backend (Docker Compose)
 ├── dev/                              # Dev-only overrides (docker-compose.dev.yml, data.sql)
 ├── tests/                            # Backend test scripts
 ├── volumes/                          # Docker named volumes
-└── migrations/                       # Ordered SQL migrations — 55 files (2026-04-28 → 2026-09-10)
+└── migrations/                       # Ordered SQL migrations — 57 files (2026-04-28 → 2026-09-11)
     ├── 20260428000000_initial_schema.sql
     ├── 20260429000000_avatars_storage_bucket.sql
     ├── 20260503000000_prisma_collections_respawn.sql
@@ -254,9 +254,11 @@ supabase/                            # Backend (Docker Compose)
     ├── 20260910000003_alleycat_checkpoint_images.sql          # [ALLC-006] checkpoint imagery + bucket
     ├── 20260910000004_alleycat_rbac.sql                       # [ALLC-ROLE-001] user_roles + has_app_role
     ├── 20260910000005_alleycat_admin.sql                      # [ALLC-ROLE-002] event staff + admin RPCs
-    └── 20260910000006_alleycat_qr.sql                         # [ALLC-QR-001] arrival + rotating QR check-in
+    ├── 20260910000006_alleycat_qr.sql                         # [ALLC-QR-001] arrival + rotating QR check-in
+    ├── 20260911000001_alleycat_app_config.sql                 # [ALLC-CFG-001] app_config + timing helpers + confirmed_at
+    └── 20260911000002_alleycat_timing_stats.sql               # [ALLC-CFG-002] config window/activation, guards, event stats, no abandoned
 
-> **Note:** the 2026-07/08 migrations close the security & quality audit findings — see `docs/to-fix/README.md` for the full mapping. The 2026-09 `20260908*`/`20260910*` migrations add the AlleyCat RBAC + rotating-QR check-in feature (see `docs/backend/reference.md` → *AlleyCat Roles & QR Check-in*).
+> **Note:** the 2026-07/08 migrations close the security & quality audit findings — see `docs/to-fix/README.md` for the full mapping. The 2026-09 `20260908*`/`20260910*`/`20260911*` migrations add the AlleyCat RBAC + rotating-QR check-in feature, its config-driven timing + event-stats RPC, and the removal of the `abandoned` run status (see `docs/backend/reference.md` → *AlleyCat Roles & QR Check-in*).
 
 test/                                # Unit tests
 ├── README.md
@@ -302,7 +304,7 @@ docs/                                # Documentation
 
 > **AI tooling:** `.opencode/agents/*.md` — generic agent library (184 files, not Hakuy-specific); `.agents/skills/` — 2 project skills (`supabase`, `supabase-postgres-best-practices`); `skills-lock.json` (root) — pinned skill sources + hashes.
 >
-> **TODO.md** (root) — all 3 items completed: password recovery, English l10n, and prettified email templates (`supabase/volumes/auth/templates/confirmation.html` + `recovery.html`).
+> **TODO.md** (root) — AlleyCat status & remaining work: the 1a–1f / 2a–2f worklist is **done** (each item carries an evidence pointer); only two future items remain (realtime stats/scan refresh and defining the full `app_config` tuning-key set).
 
 ---
 
@@ -427,7 +429,7 @@ Defined in two files under `lib/core/constants/`:
 | `supabase_schema.dart` | `SupabaseSchema` | All table names, views, RPCs, column names, storage buckets |
 | `shared_prefs_keys.dart` | `SharedPrefsKeys` | All SharedPreferences keys |
 
-`SupabaseSchema` (≈106 constants in `lib/core/constants/supabase_schema.dart`) enumerates every table, view, RPC, column, and storage-bucket name — that file is the source of truth; see it for the full list.
+`SupabaseSchema` (156 constants in `lib/core/constants/supabase_schema.dart`) enumerates every table, view, RPC, column, and storage-bucket name — that file is the source of truth; see it for the full list.
 
 `SharedPrefsKeys` (11 keys in `lib/core/constants/shared_prefs_keys.dart`): `themePreference`, `cachedLat`, `cachedLng`, `trackingInProgress`, `trackingStartedAt`, `trackingWasPaused`, `otpAttemptsPrefix`, `otpBlockedPrefix`, `locationFgPrompted`, `locationBgPrompted`, `onboardingComplete`. Note: `onboardingComplete` is **dead** — never read or written; onboarding state lives in the `profiles.onboarding_complete` DB column.
 
@@ -513,7 +515,7 @@ cd supabase && docker compose exec db psql -U postgres
 | Legal pages (EULA + Privacy) | `docs/frontend/features.md` (Settings → Legal) | `legal_text_screen.dart`, `eula_screen.dart`, `privacy_policy_screen.dart` |
 | GPS position cache | `docs/architecture/flows.md` (GPS Position Caching), `docs/frontend/misc.md` (GPS Position Caching) | `MapScreen._loadCachedPosition()`, `PlannedRouteEditorScreen._loadCachedPosition()` |
 | Logging standards | `docs/INSTRUCTIONS.md` (§11 Logging Standards), `docs/frontend/core.md` (AppLogger) | `lib/core/utils/app_logger.dart` |
-| AlleyCat roles & QR check-in | `docs/architecture/flows.md` (AlleyCat Roles & QR Check-in), `docs/backend/reference.md` (AlleyCat Roles & QR Check-in) | `roles_provider.dart`, `alleycat_admin_providers.dart`, `alleycat_qr_sheet.dart`, `alleycat_scan_screen.dart`, `alleycat_qr_service.dart` |
+| AlleyCat roles & QR check-in | `docs/architecture/flows.md` (AlleyCat Roles & QR Check-in), `docs/backend/reference.md` (AlleyCat Roles & QR Check-in) | `roles_provider.dart`, `alleycat_admin_providers.dart`, `alleycat_config_providers.dart`, `alleycat_qr_sheet.dart`, `alleycat_qr_view.dart`, `alleycat_scan_screen.dart`, `alleycat_qr_service.dart`, `lib/shared/models/alleycat_event_stats.dart`, `admin_event_detail_screen.dart` |
 
 ---
 

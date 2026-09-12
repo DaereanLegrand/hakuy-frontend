@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
 
 /// Outcome of an OS permission request, collapsed to the three states the UI
-/// needs to act on. Ported from Vive's `permission_service.dart`.
+/// needs to act on. Ported from the reference app's `permission_service.dart`.
 enum PermissionOutcome { granted, denied, permanentlyDenied }
 
 /// Injection seam for the `permission_handler` plugin (a MethodChannel plugin

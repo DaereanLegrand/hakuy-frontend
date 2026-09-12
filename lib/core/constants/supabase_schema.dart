@@ -31,6 +31,9 @@ abstract class SupabaseSchema {
   static const String alleycatEventStaff = 'alleycat_event_staff';
   static const String alleycatArrivals = 'alleycat_arrivals';
   static const String alleycatQrKeys = 'alleycat_qr_keys';
+  // [ALLC-QR] General tuning store: holds `qr.*` / `code.*`
+  // keys such as `qr.activation_minutes_before`. anon/authenticated SELECT.
+  static const String appConfig = 'app_config';
 
   // ── Views ───────────────────────────────────────────────────────────────────
 
@@ -61,7 +64,6 @@ abstract class SupabaseSchema {
   static const String alleycatStart = 'alleycat_start';
   static const String alleycatCheckIn = 'alleycat_check_in';
   static const String alleycatFinish = 'alleycat_finish';
-  static const String alleycatDnf = 'alleycat_dnf';
   static const String alleycatLinkRide = 'alleycat_link_ride';
   // [ALLC-ROLE] Admin event/checkpoint/staff RPCs.
   static const String alleycatCreateEvent = 'alleycat_create_event';
@@ -71,9 +73,13 @@ abstract class SupabaseSchema {
   static const String alleycatDeleteCheckpoint = 'alleycat_delete_checkpoint';
   static const String alleycatAssignStaff = 'alleycat_assign_staff';
   static const String alleycatRemoveStaff = 'alleycat_remove_staff';
+  // [ALLC-009] Admin read-only detail stats (event + checkpoints + staff +
+  // registered + standings) in a single call.
+  static const String alleycatEventStats = 'alleycat_event_stats';
   // [ALLC-QR] Arrival + rotating QR check-in RPCs.
   static const String alleycatArrive = 'alleycat_arrive';
-  static const String alleycatGetCheckpointCode = 'alleycat_get_checkpoint_code';
+  static const String alleycatGetCheckpointCode =
+      'alleycat_get_checkpoint_code';
   static const String alleycatScanCheckpoint = 'alleycat_scan_checkpoint';
 
   // [ALLC-SEC-005] Authoritative clock for client offset calibration.
@@ -238,4 +244,9 @@ abstract class SupabaseSchema {
   // [ALLC-QR] Arrival (GPS) vs confirmation (staff scan) split.
   static const String colArrivedAt = 'arrived_at';
   static const String colConfirmedByUserId = 'confirmed_by_user_id';
+
+  // ── Columns (app_config) ───────────────────────────────────────────────────
+
+  static const String colConfigKey = 'key';
+  static const String colConfigValue = 'value';
 }

@@ -110,7 +110,7 @@ DART_DEFINES = --dart-define=LOCAL=true \
 #
 # Port scheme: every (repo, target) pair uses its own LOCAL port so waydroid
 # AND android (emulator) can tunnel at the same time, and Hakuy (5555/5556)
-# and Vive (5565/5566) can tunnel concurrently from the same Mac. The
+# and the reference app (5565/5566) can tunnel concurrently from the same Mac. The
 # laptop-side device ports stay 5555 (emulator adbd / waydroid adbd).
 TUNNEL_ANDROID_PORT  ?= 5555
 TUNNEL_WAYDROID_PORT ?= 5556
@@ -246,7 +246,7 @@ prepare-ios:
 # NOTE: the ios branch calls `make prepare-ios` with a LITERAL `make`, not
 # $(MAKE) — GNU make -n EXECUTES recipe lines containing $(MAKE) (recursive-
 # make tracing), which would run prepare-ios under any dry-run (same lesson
-# as Vive's opt-008 gate).
+# as the reference app's opt-008 gate).
 
 dev:
 	@if [ ! -f supabase/.env.local ]; then \
@@ -505,7 +505,7 @@ ios-signing-restore:
 clean:
 	flutter clean
 
-# ── Supabase stacks (Docker Compose) — Vive naming ──────────────────────────
+# ── Supabase stacks (Docker Compose) — the reference app naming ──────────────────────────
 # TWO self-hosted compose stacks run CONCURRENTLY (prod + testing). Their host
 # ports never overlap: prod binds the official block (5432/54321/54323/8443),
 # testing binds the dedicated block (54372-54376/54476). tools/check_ports.sh
@@ -540,11 +540,11 @@ supabase-init:
 	echo "Running migrations + seed-config..." && sh migrate.sh
 
 # Explicit re-apply of required app config (migrate.sh already runs it; this is
-# the idempotent standalone re-run, Vive parity).
+# the idempotent standalone re-run).
 supabase-seed-config:
 	cd supabase && docker compose exec -T db psql -U postgres -f /dev/stdin -q < seed-config.sql
 
-# Sample/test data — EXPLICIT ONLY, never automatic (user directive, Vive parity).
+# Sample/test data — EXPLICIT ONLY, never automatic (user directive).
 supabase-seed-test:
 	cd supabase && docker compose exec -T db psql -U postgres -f /dev/stdin -q < seed-test.sql
 
@@ -591,7 +591,7 @@ in-db:
 	@bash -c 'nc -z 127.0.0.1 $${POSTGRES_PORT:-5432} 2>/dev/null' || { echo "❌  PostgreSQL not reachable on $${POSTGRES_PORT:-5432} — start the stack first: make supabase-start"; exit 1; }
 	PGPASSWORD=postgres psql -h localhost -p $${POSTGRES_PORT:-5432} -U postgres -d postgres
 
-# ── Static gates (Vive parity) ──────────────────────────────────────────────
+# ── Static gates ──────────────────────────────────────────────
 # flutter-analyze / lint: flutter analyze (integration_test needs the Flutter
 # analyzer to resolve its SDK package; Hakuy has no Go, so no go vet).
 #
@@ -626,7 +626,7 @@ migrate-check:
 check: flutter-analyze secrets-check migrate-check
 	@tools/check_ports.sh --strict
 
-# ── Pre-commit hooks (Vive parity) ─────────────────────────────────────────
+# ── Pre-commit hooks ─────────────────────────────────────────
 # Wires git's core.hooksPath to the COMMITTED tools/hooks/ dir (never
 # .git/hooks/). The pre-commit hook delegates to tools/pre-commit.sh.
 install-hooks:
@@ -677,11 +677,11 @@ test-integration:
 
 test-all: test-unit test-backend test-integration
 
-# Static opt gate — no stack, no docker needed (Vive parity: opt-008).
+# Static opt gate — no stack, no docker needed (opt-008).
 test-backend-static:
 	@bash test/opt-008-makefile-static.sh
 
-# ── Fastlane lanes (Vive naming; Hakuy's committed Fastfile owns the iOS lanes)
+# ── Fastlane lanes (the reference app naming; Hakuy's committed Fastfile owns the iOS lanes)
 # ── Android release has no fastlane platform: release = `make build PROD=true`.
 ios-beta:
 	@set -a; . ./fastlane/.env; set +a; \

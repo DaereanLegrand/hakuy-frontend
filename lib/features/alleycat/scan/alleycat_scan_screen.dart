@@ -18,6 +18,20 @@ import 'qr_permission_service.dart';
 
 final _log = AppLogger('AlleyCatScan');
 
+/// Matches the server's accepted code shape (`^[0-9a-f]{24}$`) case-
+/// insensitively, so an uppercase payload can be lowercased into validity.
+final _scanCodeHex24 = RegExp(r'^[0-9a-fA-F]{24}$');
+
+/// Normalizes a scanned payload before it reaches `alleycat_scan_checkpoint`:
+/// trims accidental surrounding whitespace/newlines, then lowercases the value
+/// when it is 24 hex digits — the exact shape the server accepts. Anything
+/// else is only trimmed, so garbage is still forwarded (and rejected as
+/// `invalid_code` server-side) rather than silently transformed.
+String normalizeAlleyCatScanCode(String raw) {
+  final trimmed = raw.trim();
+  return _scanCodeHex24.hasMatch(trimmed) ? trimmed.toLowerCase() : trimmed;
+}
+
 /// Camera-widget seam for tests: `mobile_scanner` is a platform plugin that
 /// cannot run in widget tests, so the screen accepts an injectable builder.
 /// The builder receives the on-detect callback and returns the camera widget.
@@ -47,7 +61,7 @@ class _Failure extends _ScanBanner {
   final String message;
 }
 
-/// QRSC — staff checkpoint scanner (ported from Vive's `QrScannerScreen`).
+/// QRSC — staff checkpoint scanner (ported from the reference app's `QrScannerScreen`).
 ///
 /// Full-screen camera via `mobile_scanner`, white scan-frame overlay, the
 /// event context and a "point at the participant's QR" hint. Camera access goes
@@ -188,11 +202,14 @@ class _AlleyCatScanScreenState extends ConsumerState<AlleyCatScanScreen> {
 
   void _onScan(String code) {
     if (_scanning) return;
-    if (code.isEmpty) return;
-    _lastCode = code;
+    final normalized = normalizeAlleyCatScanCode(code);
+    if (normalized.isEmpty) return;
+    _lastCode = normalized;
     _scanning = true;
+    // Never log the code itself — only its normalized shape.
+    _log.debug('scan code normalized (length=${normalized.length})');
     setState(() => _banner = const _Processing());
-    _scan(code);
+    _scan(normalized);
   }
 
   Future<void> _scan(String code) async {
@@ -216,9 +233,11 @@ class _AlleyCatScanScreenState extends ConsumerState<AlleyCatScanScreen> {
             phase: widget.phase,
           );
       if (!mounted) return;
+      final result = alleycatScanResultFromMap(data);
+      _log.info('scan_checkpoint result=${result.name}');
       setState(() {
         _scanning = false;
-        _banner = _Outcome(alleycatScanResultFromMap(data));
+        _banner = _Outcome(result);
       });
       _scheduleClear();
     } catch (e, st) {
@@ -462,7 +481,7 @@ class _AlleyCatScanScreenState extends ConsumerState<AlleyCatScanScreen> {
 
 /// Scan-frame overlay (white outline, corner brackets) + the white scan line
 /// sweeping top→bottom. Reduced motion → static line at the frame's vertical
-/// center. Ported from Vive's `_ScanOverlay`.
+/// center. Ported from the reference app's `_ScanOverlay`.
 class _ScanOverlay extends StatefulWidget {
   const _ScanOverlay();
 

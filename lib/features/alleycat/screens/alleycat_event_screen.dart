@@ -37,6 +37,7 @@ import '../../../shared/utils/map_camera_animator.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../tracking/screens/ride_summary_screen.dart';
 import '../../tracking/engine/tracking_engine.dart';
+import '../providers/alleycat_config_providers.dart';
 import '../providers/alleycat_providers.dart';
 import '../providers/alleycat_run_provider.dart';
 import '../qr/alleycat_qr_sheet.dart';
@@ -136,6 +137,12 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     _eventWatchdog = Timer.periodic(const Duration(seconds: 5), (_) {
       _checkEventEnded();
     });
+    // [ALLC-QR] Retry the activation-config fetch once the first frame is up:
+    // a transient fetch failure must not pin the gate to the 0-minute fallback
+    // (which would block legitimate pre-start arrivals).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.invalidate(alleycatActivationMinutesProvider);
+    });
   }
 
   @override
@@ -158,7 +165,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     final currentRoute = ModalRoute.of(context);
     if (currentRoute != null && !currentRoute.isCurrent) return;
     final run = _runForThisEvent();
-    if (run == null || run.finished || run.abandoned || _finishing) return;
+    if (run == null || run.finished || _finishing) return;
     final notifier = ref.read(alleycatRunProvider.notifier);
     final target = nearestTarget(run, fix.latitude, fix.longitude);
     if (target != null) {
@@ -293,15 +300,25 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   void _checkEventEnded() {
     if (!mounted || _finishHandled) return;
     final run = _runForThisEvent();
-    if (run == null || run.finished || run.abandoned) return;
+    if (run == null || run.finished) return;
     if (!_eventLive()) {
       unawaited(_exitAfterEventEnd());
     }
   }
 
-  // [ALLC-SEC-005] Live-window check on the server-synced clock.
-  bool _eventLive() =>
-      widget.event.isLiveAt(ref.read(clockSyncProvider).serverNow());
+  // [ALLC-QR] Backend-open check (activation window) on the server-synced
+  // clock. While the config is still loading the activation window is unknown,
+  // so we do not gate participation on it: a live event that has not ended is
+  // treated as open (the backend still enforces the real window). When the
+  // value IS known the strict `[starts_at - activation, ends_at]` bound holds.
+  bool _eventLive() {
+    final now = ref.read(clockSyncProvider).serverNow();
+    final activation = ref.read(alleycatActivationMinutesProvider).value;
+    if (activation == null) {
+      return widget.event.status == 'live' && !now.isAfter(widget.event.endsAt);
+    }
+    return widget.event.isOpenAt(now, activationMinutes: activation);
+  }
 
   Future<void> _exitAfterEventEnd() async {
     if (_finishHandled || _finishing) return;
@@ -430,6 +447,24 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
         final at = DateTime.tryParse(raw is String ? raw : '');
         if (id is String && at != null) stamps[id] = at;
       }
+      // [ALLC-QR] The functional timestamp is the GPS arrival; overlay it onto
+      // already-confirmed stations so a staff scan only validates (never times
+      // the leg). Unconfirmed arrivals are deliberately ignored so they cannot
+      // mark a station as visited.
+      final arrivals = (await SupabaseConfig.client
+          .from(SupabaseSchema.alleycatArrivals)
+          .select('${SupabaseSchema.colCheckpointId},'
+              '${SupabaseSchema.colArrivedAt}')
+          .eq(SupabaseSchema.colRunId, runId)) as List<dynamic>?;
+      for (final r in arrivals ?? []) {
+        if (r is! Map<String, dynamic>) continue;
+        final id = r[SupabaseSchema.colCheckpointId];
+        final raw = r[SupabaseSchema.colArrivedAt];
+        final at = DateTime.tryParse(raw is String ? raw : '');
+        if (id is String && at != null && stamps.containsKey(id)) {
+          stamps[id] = at;
+        }
+      }
       if (mounted) {
         setState(() {
           _visitedAt = stamps;
@@ -451,11 +486,14 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     return _visitedAt.containsKey(cpId);
   }
 
-  // Stamp time for a checkpoint: live run state first (fresh server
-  // `verified_at`), DB visits as the fallback (finished runs, cold loads).
+  // Stamp time for a checkpoint: the GPS ARRIVAL is the functional timestamp
+  // (a QR scan only validates / is logged, never times the leg). Live state
+  // first, DB visits as the fallback (finished runs, cold loads).
   DateTime? _stampTimeOf(String cpId) {
     final run = _runForThisEvent();
     if (run != null) {
+      final arrival = run.arrivalTimes[cpId];
+      if (arrival != null) return arrival;
       final t = run.visitTimes[cpId];
       if (t != null) return t;
     }
@@ -479,7 +517,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   // code (the staff scanner infers the finish phase).
   bool _shouldShowFinishQr() {
     final run = _runForThisEvent();
-    if (run == null || !run.qrEnabled || run.finished || run.abandoned) {
+    if (run == null || !run.qrEnabled || run.finished) {
       return false;
     }
     if (!run.allStationsConfirmed) return false;
@@ -525,12 +563,16 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     return run;
   }
 
-  // Chronologically ordered stamp times (live state merged over DB stamps).
+  // Chronologically ordered functional stamp times (arrival wins over visit,
+  // live state over DB stamps) used to compute the split between two stations.
   List<DateTime> _orderedStampTimes() {
     final merged = <String, DateTime>{};
-    final run = _runForThisEvent();
-    if (run != null) merged.addAll(run.visitTimes);
     merged.addAll(_visitedAt);
+    final run = _runForThisEvent();
+    if (run != null) {
+      merged.addAll(run.visitTimes);
+      merged.addAll(run.arrivalTimes);
+    }
     return merged.values.toList()..sort();
   }
 
@@ -918,9 +960,16 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     final myRun = myRunAsync.whenOrNull(data: (r) => r);
     final myRunLoading = myRunAsync.isLoading;
 
-    // [ALLC-SEC-005] The rally window is evaluated on the SERVER-synced clock,
-    // so a desynced device clock cannot make a live event look closed.
-    final live = e.isLiveAt(ref.watch(clockSyncProvider).serverNow());
+    // [ALLC-QR] The backend-open window (activation minutes before `starts_at`
+    // through `ends_at`) is evaluated on the SERVER-synced clock, so a desynced
+    // device clock cannot make a live event look closed. While the config
+    // loads, an un-ended live event is treated as open rather than blocked.
+    final serverNow = ref.watch(clockSyncProvider).serverNow();
+    final activationMinutes =
+        ref.watch(alleycatActivationMinutesProvider).value;
+    final live = activationMinutes == null
+        ? (e.status == 'live' && !serverNow.isAfter(e.endsAt))
+        : e.isOpenAt(serverNow, activationMinutes: activationMinutes);
 
     // [ALLC-033] Rebuild live when the run provider stamps a station (active
     // run on this map, or a scan done by the run screen underneath).
@@ -1298,63 +1347,22 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     final finishQr = _shouldShowFinishQr();
     final showQr =
         !finishQr && selectedCp != null && _needsQrCheckIn(selectedCp.id);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _setExpanded(true),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-        child: Row(
-          children: [
-            _DragHandle(colors: colors),
-            const SizedBox(width: AppSpacing.md),
-            // [ALLC-036] The title keeps a single line; the CTA is flexible and
-            // wraps to two lines ("Registrarme" / "(estoy en la salida)"), so
-            // the title is never squeezed into wrapping.
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.alleycatStationsListTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.labelMedium(colors.primary)),
-                  Text(l10n.alleycatStations(checkpoints.length),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.labelSmall(colors.textMuted)),
-                ],
-              ),
-            ),
-            if (finishQr) ...[
-              _FinishQrButton(
-                colors: colors,
-                compact: true,
-                onTap: _openFinishQr,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-            ] else if (showQr) ...[
-              _QrCheckInBadge(
-                colors: colors,
-                compact: true,
-                onTap: () => _openCheckpointQr(selectedCp.id, selectedCp.name),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-            ],
-            Flexible(
-              child: _PrimaryCta(
-                  myRun: myRun,
-                  loading: myRunLoading,
-                  live: live,
-                  event: widget.event,
-                  onJoin: _handleJoin,
-                  l10n: l10n,
-                  colors: colors),
-            ),
-          ],
-        ),
-      ),
+    return AlleyCatCollapsedBar(
+      l10n: l10n,
+      colors: colors,
+      checkpointCount: checkpoints.length,
+      myRun: myRun,
+      loading: myRunLoading,
+      live: live,
+      event: widget.event,
+      finishQr: finishQr,
+      showQr: showQr,
+      onExpand: () => _setExpanded(true),
+      onJoin: _handleJoin,
+      onFinishQr: _openFinishQr,
+      onCheckpointQr: selectedCp == null
+          ? null
+          : () => _openCheckpointQr(selectedCp.id, selectedCp.name),
     );
   }
 
@@ -1534,11 +1542,114 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   }
 }
 
+// ── Collapsed bottom bar ─────────────────────────────────────────────────────
+// [ALLC-036] Extracted from the screen state so the two-line compact join CTA
+// and the single-line title can be pumped in isolation (see
+// test/features/alleycat/alleycat_collapsed_bar_test.dart) at large text
+// scales without booting the whole map/geolocator stack.
+class AlleyCatCollapsedBar extends StatelessWidget {
+  final AppLocalizations l10n;
+  final HakuyColorScheme colors;
+  final int checkpointCount;
+  final AlleyCatRun? myRun;
+  final bool loading;
+  final bool live;
+  final AlleyCatEvent event;
+  final bool finishQr;
+  final bool showQr;
+  final VoidCallback onExpand;
+  final Future<void> Function() onJoin;
+  final VoidCallback onFinishQr;
+  final VoidCallback? onCheckpointQr;
+
+  const AlleyCatCollapsedBar({
+    super.key,
+    required this.l10n,
+    required this.colors,
+    required this.checkpointCount,
+    required this.myRun,
+    required this.loading,
+    required this.live,
+    required this.event,
+    required this.finishQr,
+    required this.showQr,
+    required this.onExpand,
+    required this.onJoin,
+    required this.onFinishQr,
+    this.onCheckpointQr,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onExpand,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        child: Row(
+          children: [
+            _DragHandle(colors: colors),
+            const SizedBox(width: AppSpacing.md),
+            // [ALLC-036] The title keeps a single line; the compact CTA renders
+            // "Registrarme" / "(estoy en la salida)" as two explicit lines, so
+            // the title is never squeezed into wrapping.
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.alleycatStationsListTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.labelMedium(colors.primary)),
+                  Text(l10n.alleycatStations(checkpointCount),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.labelSmall(colors.textMuted)),
+                ],
+              ),
+            ),
+            Flexible(
+              child: _PrimaryCta(
+                  myRun: myRun,
+                  loading: loading,
+                  live: live,
+                  event: event,
+                  onJoin: onJoin,
+                  l10n: l10n,
+                  colors: colors,
+                  compact: true),
+            ),
+            // [ALLC-QR-002] Bug B: the compact QR action is the RIGHTMOST
+            // element of the collapsed bar (after the CTA), i.e. right-aligned.
+            if (finishQr) ...[
+              const SizedBox(width: AppSpacing.sm),
+              _FinishQrButton(
+                colors: colors,
+                compact: true,
+                onTap: onFinishQr,
+              ),
+            ] else if (showQr && onCheckpointQr != null) ...[
+              const SizedBox(width: AppSpacing.sm),
+              _QrCheckInBadge(
+                colors: colors,
+                compact: true,
+                onTap: onCheckpointQr!,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // ── Primary CTA (Registrarme / COMPLETADO) ───────────────────────────────────
 //  * no run + live        → "Registrarme" (golden button).
 //  * run active           → nothing: the run auto-resumes and the timer ticks;
 //                           the back arrow is the only exit.
-//  * run finished/abandoned → an accent ALL-CAPS "COMPLETADO"/"FINISHED" label,
+//  * run finished         → an accent ALL-CAPS "COMPLETADO"/"FINISHED" label,
 //                           no background, not tappable.
 //  * no run + not live    → muted "Finalizado"/"No abierto" label.
 
@@ -1551,6 +1662,10 @@ class _PrimaryCta extends StatelessWidget {
   final AppLocalizations l10n;
   final HakuyColorScheme colors;
 
+  // [ALLC-036] Collapsed-bar variant: the join CTA renders as two explicit
+  // lines ("Registrarme" / "(estoy en la salida)") instead of soft-wrapping.
+  final bool compact;
+
   const _PrimaryCta({
     required this.myRun,
     required this.loading,
@@ -1559,6 +1674,7 @@ class _PrimaryCta extends StatelessWidget {
     required this.onJoin,
     required this.l10n,
     required this.colors,
+    this.compact = false,
   });
 
   @override
@@ -1572,21 +1688,15 @@ class _PrimaryCta extends StatelessWidget {
     // Active run: auto-resumed on open, no manual continue.
     if (run != null && run.isActive) return const SizedBox.shrink();
 
-    // Finished/abandoned: status word only, all caps, no background. Abandoned
-    // runs must not display the success word ("COMPLETADO") as if they finished.
+    // Finished: status word only, all caps, no background.
     if (run != null) {
-      final abandoned = run.isAbandoned;
-      final label =
-          (abandoned ? l10n.alleycatMyRunAbandoned : l10n.alleycatCompleted)
-              .toUpperCase();
+      final label = l10n.alleycatCompleted.toUpperCase();
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
         child: Text(
           label,
           maxLines: 1,
-          style: AppTypography.labelMedium(
-                  abandoned ? colors.textMuted : colors.accentForeground)
-              .copyWith(
+          style: AppTypography.labelMedium(colors.accentForeground).copyWith(
             fontWeight: FontWeight.w800,
             letterSpacing: 0.6,
           ),
@@ -1595,6 +1705,16 @@ class _PrimaryCta extends StatelessWidget {
     }
 
     if (live) {
+      // [ALLC-036] Collapsed bar renders the two lines explicitly; the expanded
+      // panel keeps the single soft-wrapping label.
+      if (compact) {
+        return _ctaButton(
+          label: l10n.alleycatJoin,
+          primary: l10n.alleycatJoinPrimary,
+          secondary: l10n.alleycatJoinSecondary,
+          onTap: onJoin,
+        );
+      }
       return _ctaButton(label: l10n.alleycatJoin, onTap: onJoin);
     }
 
@@ -1608,7 +1728,17 @@ class _PrimaryCta extends StatelessWidget {
     );
   }
 
-  Widget _ctaButton({required String label, required VoidCallback onTap}) {
+  Widget _ctaButton({
+    required String label,
+    required VoidCallback onTap,
+    String? primary,
+    String? secondary,
+  }) {
+    final onAccent = alleycatOnColor(colors.accent);
+    // [ALLC-036] Explicit two-line form: each line is a separate single-line
+    // Text (never soft-wrapped) so the collapsed bar can clip/ellipsise safely
+    // at small widths and large text scales without a RenderFlex overflow.
+    final twoLine = primary != null && secondary != null;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -1622,14 +1752,37 @@ class _PrimaryCta extends StatelessWidget {
           color: colors.accent,
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
-        // [ALLC-036] Two lines allowed: the collapsed bar gives this CTA the
-        // narrow half of the row, so the label wraps naturally.
-        child: Text(
-          label,
-          maxLines: 2,
-          textAlign: TextAlign.center,
-          style: AppTypography.labelMedium(alleycatOnColor(colors.accent)),
-        ),
+        child: twoLine
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    primary,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.labelMedium(onAccent),
+                  ),
+                  Text(
+                    secondary,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.labelMedium(onAccent),
+                  ),
+                ],
+              )
+            // [ALLC-036] Expanded panel keeps the single label wrapping to at
+            // most two lines.
+            : Text(
+                label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                style: AppTypography.labelMedium(onAccent),
+              ),
       ),
     );
   }
@@ -2359,7 +2512,7 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
     final e = widget.event;
 
     // Live run state first (stamped stations / active run on this screen),
-    // then the server run row for finished/abandoned states. The run provider
+    // then the server run row for finished states. The run provider
     // is app-wide, so its state only counts when it belongs to this event.
     final runState = ref.watch(alleycatRunProvider);
     final sameEventRun =
@@ -2368,20 +2521,33 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
         ref.watch(alleycatMyRunProvider(e.id)).whenOrNull(data: (r) => r);
 
     if (!widget.live) {
+      // A live event that simply has not reached its open window yet (or whose
+      // activation config is still loading) must not read as "Finished" — only
+      // a genuinely closed/over event does. `widget.live` already folds in the
+      // activation lead time and the server-anchored clock.
+      final now = ref.watch(clockSyncProvider).serverNow();
       final draft = e.status == 'draft';
+      final cancelled = e.status == 'cancelled';
+      final over = e.status == 'finished' || now.isAfter(e.endsAt);
+      final closed = !draft && (cancelled || over);
       return _StatusPill(
-        label: draft ? l10n.alleycatNotOpen : l10n.alleycatFinished,
-        color: draft ? colors.textMuted : colors.error,
+        label: closed ? l10n.alleycatFinished : l10n.alleycatNotOpen,
+        color: closed ? colors.error : colors.textMuted,
         colors: colors,
       );
     }
 
+    // [ALLC-QR] A QR run's clock is anchored to the START STAFF SCAN: the server
+    // re-anchors `started_at` to that instant. Until the start checkpoint is
+    // confirmed the elapsed readout must not count from registration, so fall
+    // through to the pulsing live dot instead.
+    final qrStartConfirmed = !e.qrEnabled ||
+        (sameEventRun?.visitedIds.contains(sameEventRun.startCheckpoint.id) ??
+            false);
     DateTime? startedUtc;
-    if (sameEventRun != null &&
-        !sameEventRun.finished &&
-        !sameEventRun.abandoned) {
+    if (sameEventRun != null && !sameEventRun.finished && qrStartConfirmed) {
       startedUtc = sameEventRun.startedAtUtc;
-    } else if (myRun?.isActive ?? false) {
+    } else if (!e.qrEnabled && (myRun?.isActive ?? false)) {
       startedUtc = myRun!.startedAt?.toUtc();
     }
 
