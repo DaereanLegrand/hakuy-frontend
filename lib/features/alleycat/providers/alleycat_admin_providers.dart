@@ -176,7 +176,6 @@ class AlleycatEventAdminService {
     required double radiusM,
     required int sortOrder,
     required bool isStart,
-    bool? qrRequired,
   }) async {
     try {
       final map = await _rpc(SupabaseSchema.alleycatUpsertCheckpoint, {
@@ -189,7 +188,6 @@ class AlleycatEventAdminService {
         'p_radius_m': radiusM,
         'p_sort_order': sortOrder,
         'p_is_start': isStart,
-        'p_qr_required': qrRequired,
       });
       return _voidResult(map);
     } catch (e, st) {
@@ -262,8 +260,9 @@ final alleycatEventAdminProvider =
 final alleycatEventStatsProvider = FutureProvider.autoDispose
     .family<AlleyCatEventStats, String>((ref, eventId) async {
   try {
-    final raw = await SupabaseConfig.client
-        .rpc(SupabaseSchema.alleycatEventStats, params: {'p_event_id': eventId});
+    final raw = await SupabaseConfig.client.rpc(
+        SupabaseSchema.alleycatEventStats,
+        params: {'p_event_id': eventId});
     final map = _asMap(raw);
     if (map == null) throw const ServerError();
     return AlleyCatEventStats.fromJson(map);

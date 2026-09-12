@@ -20,12 +20,12 @@ sealed class AlleyCatCheckpoint with _$AlleyCatCheckpoint {
     @JsonKey(name: 'image_url') String? imageUrl,
     // [S-CQ-007] parseGeography returns null on failure (never a fake 0,0).
     @JsonKey(fromJson: _parseGeography) required LatLng? location,
-    @JsonKey(name: 'radius_m') @Default(AppConstants.alleycatCheckpointRadiusMeters) double radiusM,
+    @JsonKey(name: 'radius_m')
+    @Default(AppConstants.alleycatCheckpointRadiusMeters)
+    double radiusM,
     @JsonKey(name: 'sort_order') required int sortOrder,
     @JsonKey(name: 'is_start') required bool isStart,
     @JsonKey(name: 'is_active') @Default(true) bool isActive,
-    // [ALLC-QR] NULL = inherit the event's `qr_enabled`.
-    @JsonKey(name: 'qr_required') bool? qrRequired,
   }) = _AlleyCatCheckpoint;
 
   factory AlleyCatCheckpoint.fromJson(Map<String, dynamic> json) {
@@ -36,11 +36,11 @@ sealed class AlleyCatCheckpoint with _$AlleyCatCheckpoint {
       description: json['description'] as String?,
       imageUrl: json['image_url'] as String?,
       location: _parseGeography(json['location']),
-      radiusM: (json['radius_m'] as num?)?.toDouble() ?? AppConstants.alleycatCheckpointRadiusMeters,
+      radiusM: (json['radius_m'] as num?)?.toDouble() ??
+          AppConstants.alleycatCheckpointRadiusMeters,
       sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
       isStart: json['is_start'] as bool? ?? false,
       isActive: json['is_active'] as bool? ?? true,
-      qrRequired: json['qr_required'] as bool?,
     );
   }
 }

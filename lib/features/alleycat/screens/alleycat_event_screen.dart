@@ -1347,6 +1347,9 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     final finishQr = _shouldShowFinishQr();
     final showQr =
         !finishQr && selectedCp != null && _needsQrCheckIn(selectedCp.id);
+    // [ALLC-QR-003] Single source of truth for "already registered": the live
+    // notifier. The cached provider row is only a fallback while it loads.
+    final hasActiveRun = _runForThisEvent() != null;
     return AlleyCatCollapsedBar(
       l10n: l10n,
       colors: colors,
@@ -1357,6 +1360,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
       event: widget.event,
       finishQr: finishQr,
       showQr: showQr,
+      hasActiveRun: hasActiveRun,
       onExpand: () => _setExpanded(true),
       onJoin: _handleJoin,
       onFinishQr: _openFinishQr,
@@ -1491,6 +1495,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
                 onJoin: _handleJoin,
                 l10n: l10n,
                 colors: colors,
+                liveRunActive: _runForThisEvent() != null,
               ),
             ],
           ),
@@ -1557,6 +1562,8 @@ class AlleyCatCollapsedBar extends StatelessWidget {
   final AlleyCatEvent event;
   final bool finishQr;
   final bool showQr;
+  // [ALLC-QR-003] A live run exists in the notifier for this event.
+  final bool hasActiveRun;
   final VoidCallback onExpand;
   final Future<void> Function() onJoin;
   final VoidCallback onFinishQr;
@@ -1576,6 +1583,7 @@ class AlleyCatCollapsedBar extends StatelessWidget {
     required this.onExpand,
     required this.onJoin,
     required this.onFinishQr,
+    this.hasActiveRun = false,
     this.onCheckpointQr,
   });
 
@@ -1610,19 +1618,11 @@ class AlleyCatCollapsedBar extends StatelessWidget {
                 ],
               ),
             ),
-            Flexible(
-              child: _PrimaryCta(
-                  myRun: myRun,
-                  loading: loading,
-                  live: live,
-                  event: event,
-                  onJoin: onJoin,
-                  l10n: l10n,
-                  colors: colors,
-                  compact: true),
-            ),
-            // [ALLC-QR-002] Bug B: the compact QR action is the RIGHTMOST
-            // element of the collapsed bar (after the CTA), i.e. right-aligned.
+            // [ALLC-QR-003] The join CTA and a QR action are mutually
+            // exclusive: once a run exists the only trailing action is the QR
+            // (or the finish QR). When no QR action is due the CTA trails;
+            // otherwise the QR is the RIGHTMOST element, and the flexible title
+            // pushes it flush to the bar's trailing edge.
             if (finishQr) ...[
               const SizedBox(width: AppSpacing.sm),
               _FinishQrButton(
@@ -1637,7 +1637,19 @@ class AlleyCatCollapsedBar extends StatelessWidget {
                 compact: true,
                 onTap: onCheckpointQr!,
               ),
-            ],
+            ] else
+              Flexible(
+                child: _PrimaryCta(
+                    myRun: myRun,
+                    loading: loading,
+                    live: live,
+                    event: event,
+                    onJoin: onJoin,
+                    l10n: l10n,
+                    colors: colors,
+                    compact: true,
+                    liveRunActive: hasActiveRun),
+              ),
           ],
         ),
       ),
@@ -1666,6 +1678,12 @@ class _PrimaryCta extends StatelessWidget {
   // lines ("Registrarme" / "(estoy en la salida)") instead of soft-wrapping.
   final bool compact;
 
+  // [ALLC-QR-003] A live run exists in the notifier for this event. This is the
+  // single source of truth for "already registered", so the CTA and the QR
+  // affordances can never both render (the provider lookup and the notifier
+  // used to disagree during the post-join refresh).
+  final bool liveRunActive;
+
   const _PrimaryCta({
     required this.myRun,
     required this.loading,
@@ -1675,6 +1693,7 @@ class _PrimaryCta extends StatelessWidget {
     required this.l10n,
     required this.colors,
     this.compact = false,
+    this.liveRunActive = false,
   });
 
   @override
@@ -1685,8 +1704,11 @@ class _PrimaryCta extends StatelessWidget {
     // that would fail with "already have a run").
     if (loading) return const SizedBox.shrink();
 
-    // Active run: auto-resumed on open, no manual continue.
-    if (run != null && run.isActive) return const SizedBox.shrink();
+    // Active run (in the notifier or the cached provider row): auto-resumed on
+    // open, no manual continue, and never a "Registrarme" alongside a QR.
+    if (liveRunActive || (run != null && run.isActive)) {
+      return const SizedBox.shrink();
+    }
 
     // Finished: status word only, all caps, no background.
     if (run != null) {
@@ -1746,8 +1768,12 @@ class _PrimaryCta extends StatelessWidget {
         // target (the collapsed bar has the vertical room for it).
         constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
         alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+        // The two-line compact CTA needs every pixel of the collapsed bar's
+        // fixed height (a shorter 3-button nav inset + fallback font metrics
+        // used to overflow the Column by ~2px).
+        padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: twoLine ? AppSpacing.xs : AppSpacing.sm),
         decoration: BoxDecoration(
           color: colors.accent,
           borderRadius: BorderRadius.circular(AppRadius.card),
@@ -2137,10 +2163,11 @@ class _QrCheckInBadgeState extends State<_QrCheckInBadge>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // [ALLC-QR-002] Arrived + awaiting a staff scan is a PENDING state: use the
-    // warning token. Confirmed stations use success (see the QR sheet).
-    const pending = HakuyColors.warning;
-    final onPending = alleycatOnColor(pending);
+    // [ALLC-QR-002] The pulsating affordance uses the theme's monochrome
+    // foreground — black in the light theme, white in the dark theme — never an
+    // accent hue. Confirmed stations use success (see the QR sheet).
+    final fill = widget.colors.primary;
+    final onFill = alleycatOnColor(fill);
     if (widget.compact) {
       return Semantics(
         button: true,
@@ -2154,17 +2181,17 @@ class _QrCheckInBadgeState extends State<_QrCheckInBadge>
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: pending,
+                color: fill,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: pending.withValues(alpha: 0.45),
+                    color: fill.withValues(alpha: 0.45),
                     blurRadius: 12,
                     spreadRadius: 1,
                   ),
                 ],
               ),
-              child: Icon(Icons.qr_code_2, color: onPending, size: 22),
+              child: Icon(Icons.qr_code_2, color: onFill, size: 22),
             ),
           ),
         ),
@@ -2186,17 +2213,17 @@ class _QrCheckInBadgeState extends State<_QrCheckInBadge>
                 height: 64,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: pending,
-                  border: Border.all(color: onPending, width: 3),
+                  color: fill,
+                  border: Border.all(color: onFill, width: 3),
                   boxShadow: [
                     BoxShadow(
-                      color: pending.withValues(alpha: 0.5),
+                      color: fill.withValues(alpha: 0.5),
                       blurRadius: 16,
                       spreadRadius: 2,
                     ),
                   ],
                 ),
-                child: Icon(Icons.qr_code_2, size: 38, color: onPending),
+                child: Icon(Icons.qr_code_2, size: 38, color: onFill),
               ),
               const SizedBox(height: AppSpacing.sm),
               // Label on its own surface pill so it stays legible over an
@@ -2210,7 +2237,7 @@ class _QrCheckInBadgeState extends State<_QrCheckInBadge>
                 ),
                 child: Text(
                   l10n.alleycatQrCheckIn,
-                  style: AppTypography.labelMedium(pending)
+                  style: AppTypography.labelMedium(fill)
                       .copyWith(fontWeight: FontWeight.w800),
                 ),
               ),

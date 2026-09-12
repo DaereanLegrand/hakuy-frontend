@@ -299,6 +299,7 @@ class AdminAlleyCatEventDetailScreen extends ConsumerWidget {
           for (final cp in stats.checkpoints)
             _CheckpointTile(
               checkpoint: cp,
+              qrEnabled: stats.event?.qrEnabled ?? false,
               editable: editable,
               onEdit: () => _editCheckpoint(context, ref, cp),
               onDelete: () => _deleteCheckpoint(context, ref, cp),
@@ -322,9 +323,6 @@ class AdminAlleyCatEventDetailScreen extends ConsumerWidget {
       sortOrder: cp.sortOrder,
       isStart: cp.isStart,
       isActive: cp.isActive,
-      // [ALLC-QR] Pass the RAW override, not the resolved effective value, so
-      // the editor's inherit/require/disable tri-state survives a round-trip.
-      qrRequired: cp.qrOverride,
     );
   }
 
@@ -631,12 +629,14 @@ class _StandingTile extends StatelessWidget {
 class _CheckpointTile extends StatelessWidget {
   const _CheckpointTile({
     required this.checkpoint,
+    required this.qrEnabled,
     required this.editable,
     required this.onEdit,
     required this.onDelete,
   });
 
   final AlleyCatStatsCheckpoint checkpoint;
+  final bool qrEnabled;
   final bool editable;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -714,7 +714,7 @@ class _CheckpointTile extends StatelessWidget {
                       l10n.alleycatAdminCheckpointMeta(
                         checkpoint.radiusM.round(),
                         checkpoint.sortOrder,
-                        _qrLabel(checkpoint.qrOverride, l10n),
+                        _qrLabel(qrEnabled, l10n),
                       ),
                       style: AppTypography.labelSmall(colors.textMuted),
                     ),
@@ -733,10 +733,8 @@ class _CheckpointTile extends StatelessWidget {
     );
   }
 
-  String _qrLabel(bool? value, AppLocalizations l10n) {
-    if (value == null) return l10n.alleycatQrInheritInline;
-    return value ? l10n.alleycatQrRequireInline : l10n.alleycatQrDisableInline;
-  }
+  String _qrLabel(bool enabled, AppLocalizations l10n) =>
+      enabled ? l10n.alleycatQrRequireInline : l10n.alleycatQrDisableInline;
 }
 
 class _Avatar extends StatelessWidget {

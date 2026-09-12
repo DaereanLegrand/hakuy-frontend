@@ -80,8 +80,6 @@ class AlleyCatStatsCheckpoint {
     this.sortOrder = 0,
     this.isStart = false,
     this.isActive = true,
-    this.qrRequired,
-    this.qrOverride,
   });
 
   final String id;
@@ -94,11 +92,6 @@ class AlleyCatStatsCheckpoint {
   final int sortOrder;
   final bool isStart;
   final bool isActive;
-  // Resolved effective value (`private.alleycat_qr_required`). Non-null.
-  final bool? qrRequired;
-  // Raw `alleycat_checkpoints.qr_required`; null means "inherit the event
-  // switch". Preserved so the admin editor round-trips the tri-state.
-  final bool? qrOverride;
 
   factory AlleyCatStatsCheckpoint.fromJson(Map<String, dynamic> json) {
     return AlleyCatStatsCheckpoint(
@@ -112,8 +105,6 @@ class AlleyCatStatsCheckpoint {
       sortOrder: _int(json['sortOrder'] ?? json['sort_order']) ?? 0,
       isStart: _bool(json['isStart'] ?? json['is_start']) ?? false,
       isActive: _bool(json['isActive'] ?? json['is_active']) ?? true,
-      qrRequired: _bool(json['qrRequired'] ?? json['qr_required']),
-      qrOverride: _bool(json['qrOverride'] ?? json['qr_override']),
     );
   }
 }

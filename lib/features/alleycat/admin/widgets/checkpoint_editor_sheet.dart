@@ -12,28 +12,6 @@ import '../../../../shared/models/alleycat_checkpoint.dart';
 import '../../providers/alleycat_admin_providers.dart';
 import 'location_picker_sheet.dart';
 
-// [ALLC-QR] Tri-state checkpoint override: null inherits the event switch.
-enum QrRequirement { inherit, require, disable }
-
-extension QrRequirementX on QrRequirement {
-  bool? get dbValue => switch (this) {
-        QrRequirement.inherit => null,
-        QrRequirement.require => true,
-        QrRequirement.disable => false,
-      };
-
-  String label(AppLocalizations l10n) => switch (this) {
-        QrRequirement.inherit => l10n.alleycatQrInheritShort,
-        QrRequirement.require => l10n.alleycatQrRequired,
-        QrRequirement.disable => l10n.alleycatQrDisabled,
-      };
-}
-
-QrRequirement qrRequirementFromValue(bool? value) {
-  if (value == null) return QrRequirement.inherit;
-  return value ? QrRequirement.require : QrRequirement.disable;
-}
-
 /// [ALLC-ROLE] Opens the checkpoint editor. Returns true when saved.
 Future<bool?> showCheckpointEditorSheet(
   BuildContext context, {
@@ -77,7 +55,6 @@ class _CheckpointEditorSheetState extends ConsumerState<CheckpointEditorSheet> {
 
   double _radius = 50;
   bool _isStart = false;
-  QrRequirement _qr = QrRequirement.inherit;
   LatLng? _location;
   bool _saving = false;
   String? _error;
@@ -95,7 +72,6 @@ class _CheckpointEditorSheetState extends ConsumerState<CheckpointEditorSheet> {
     );
     _radius = cp?.radiusM ?? 50;
     _isStart = cp?.isStart ?? false;
-    _qr = qrRequirementFromValue(cp?.qrRequired);
     _location = cp?.location;
   }
 
@@ -149,7 +125,6 @@ class _CheckpointEditorSheetState extends ConsumerState<CheckpointEditorSheet> {
           radiusM: _radius,
           sortOrder: sortOrder,
           isStart: _isStart,
-          qrRequired: _qr.dbValue,
         );
 
     if (!mounted) return;
@@ -247,20 +222,6 @@ class _CheckpointEditorSheetState extends ConsumerState<CheckpointEditorSheet> {
                       value: _isStart,
                       activeThumbColor: colors.accentForeground,
                       onChanged: (value) => setState(() => _isStart = value),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(l10n.alleycatAdminQrOnStation,
-                        style: AppTypography.labelMedium(colors.primary)),
-                    const SizedBox(height: AppSpacing.xs),
-                    SegmentedButton<QrRequirement>(
-                      segments: [
-                        for (final option in QrRequirement.values)
-                          ButtonSegment(
-                              value: option, label: Text(option.label(l10n))),
-                      ],
-                      selected: {_qr},
-                      onSelectionChanged: (selection) =>
-                          setState(() => _qr = selection.first),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     PremiumLocationRow(

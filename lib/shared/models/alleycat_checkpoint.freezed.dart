@@ -30,8 +30,6 @@ mixin _$AlleyCatCheckpoint {
   bool get isStart;
   @JsonKey(name: 'is_active')
   bool get isActive;
-  @JsonKey(name: 'qr_required')
-  bool? get qrRequired;
 
   /// Create a copy of AlleyCatCheckpoint
   /// with the given fields replaced by the non-null parameter values.
@@ -60,18 +58,16 @@ mixin _$AlleyCatCheckpoint {
                 other.sortOrder == sortOrder) &&
             (identical(other.isStart, isStart) || other.isStart == isStart) &&
             (identical(other.isActive, isActive) ||
-                other.isActive == isActive) &&
-            (identical(other.qrRequired, qrRequired) ||
-                other.qrRequired == qrRequired));
+                other.isActive == isActive));
   }
 
   @override
   int get hashCode => Object.hash(runtimeType, id, eventId, name, description,
-      imageUrl, location, radiusM, sortOrder, isStart, isActive, qrRequired);
+      imageUrl, location, radiusM, sortOrder, isStart, isActive);
 
   @override
   String toString() {
-    return 'AlleyCatCheckpoint(id: $id, eventId: $eventId, name: $name, description: $description, imageUrl: $imageUrl, location: $location, radiusM: $radiusM, sortOrder: $sortOrder, isStart: $isStart, isActive: $isActive, qrRequired: $qrRequired)';
+    return 'AlleyCatCheckpoint(id: $id, eventId: $eventId, name: $name, description: $description, imageUrl: $imageUrl, location: $location, radiusM: $radiusM, sortOrder: $sortOrder, isStart: $isStart, isActive: $isActive)';
   }
 }
 
@@ -91,8 +87,7 @@ abstract mixin class $AlleyCatCheckpointCopyWith<$Res> {
       @JsonKey(name: 'radius_m') double radiusM,
       @JsonKey(name: 'sort_order') int sortOrder,
       @JsonKey(name: 'is_start') bool isStart,
-      @JsonKey(name: 'is_active') bool isActive,
-      @JsonKey(name: 'qr_required') bool? qrRequired});
+      @JsonKey(name: 'is_active') bool isActive});
 }
 
 /// @nodoc
@@ -118,7 +113,6 @@ class _$AlleyCatCheckpointCopyWithImpl<$Res>
     Object? sortOrder = null,
     Object? isStart = null,
     Object? isActive = null,
-    Object? qrRequired = freezed,
   }) {
     return _then(_self.copyWith(
       id: null == id
@@ -161,10 +155,6 @@ class _$AlleyCatCheckpointCopyWithImpl<$Res>
           ? _self.isActive
           : isActive // ignore: cast_nullable_to_non_nullable
               as bool,
-      qrRequired: freezed == qrRequired
-          ? _self.qrRequired
-          : qrRequired // ignore: cast_nullable_to_non_nullable
-              as bool?,
     ));
   }
 }
@@ -270,8 +260,7 @@ extension AlleyCatCheckpointPatterns on AlleyCatCheckpoint {
             @JsonKey(name: 'radius_m') double radiusM,
             @JsonKey(name: 'sort_order') int sortOrder,
             @JsonKey(name: 'is_start') bool isStart,
-            @JsonKey(name: 'is_active') bool isActive,
-            @JsonKey(name: 'qr_required') bool? qrRequired)?
+            @JsonKey(name: 'is_active') bool isActive)?
         $default, {
     required TResult orElse(),
   }) {
@@ -288,8 +277,7 @@ extension AlleyCatCheckpointPatterns on AlleyCatCheckpoint {
             _that.radiusM,
             _that.sortOrder,
             _that.isStart,
-            _that.isActive,
-            _that.qrRequired);
+            _that.isActive);
       case _:
         return orElse();
     }
@@ -320,8 +308,7 @@ extension AlleyCatCheckpointPatterns on AlleyCatCheckpoint {
             @JsonKey(name: 'radius_m') double radiusM,
             @JsonKey(name: 'sort_order') int sortOrder,
             @JsonKey(name: 'is_start') bool isStart,
-            @JsonKey(name: 'is_active') bool isActive,
-            @JsonKey(name: 'qr_required') bool? qrRequired)
+            @JsonKey(name: 'is_active') bool isActive)
         $default,
   ) {
     final _that = this;
@@ -337,8 +324,7 @@ extension AlleyCatCheckpointPatterns on AlleyCatCheckpoint {
             _that.radiusM,
             _that.sortOrder,
             _that.isStart,
-            _that.isActive,
-            _that.qrRequired);
+            _that.isActive);
     }
   }
 
@@ -366,8 +352,7 @@ extension AlleyCatCheckpointPatterns on AlleyCatCheckpoint {
             @JsonKey(name: 'radius_m') double radiusM,
             @JsonKey(name: 'sort_order') int sortOrder,
             @JsonKey(name: 'is_start') bool isStart,
-            @JsonKey(name: 'is_active') bool isActive,
-            @JsonKey(name: 'qr_required') bool? qrRequired)?
+            @JsonKey(name: 'is_active') bool isActive)?
         $default,
   ) {
     final _that = this;
@@ -383,8 +368,7 @@ extension AlleyCatCheckpointPatterns on AlleyCatCheckpoint {
             _that.radiusM,
             _that.sortOrder,
             _that.isStart,
-            _that.isActive,
-            _that.qrRequired);
+            _that.isActive);
       case _:
         return null;
     }
@@ -405,8 +389,7 @@ class _AlleyCatCheckpoint implements AlleyCatCheckpoint {
       this.radiusM = AppConstants.alleycatCheckpointRadiusMeters,
       @JsonKey(name: 'sort_order') required this.sortOrder,
       @JsonKey(name: 'is_start') required this.isStart,
-      @JsonKey(name: 'is_active') this.isActive = true,
-      @JsonKey(name: 'qr_required') this.qrRequired});
+      @JsonKey(name: 'is_active') this.isActive = true});
 
   @override
   final String id;
@@ -434,9 +417,6 @@ class _AlleyCatCheckpoint implements AlleyCatCheckpoint {
   @override
   @JsonKey(name: 'is_active')
   final bool isActive;
-  @override
-  @JsonKey(name: 'qr_required')
-  final bool? qrRequired;
 
   /// Create a copy of AlleyCatCheckpoint
   /// with the given fields replaced by the non-null parameter values.
@@ -465,18 +445,16 @@ class _AlleyCatCheckpoint implements AlleyCatCheckpoint {
                 other.sortOrder == sortOrder) &&
             (identical(other.isStart, isStart) || other.isStart == isStart) &&
             (identical(other.isActive, isActive) ||
-                other.isActive == isActive) &&
-            (identical(other.qrRequired, qrRequired) ||
-                other.qrRequired == qrRequired));
+                other.isActive == isActive));
   }
 
   @override
   int get hashCode => Object.hash(runtimeType, id, eventId, name, description,
-      imageUrl, location, radiusM, sortOrder, isStart, isActive, qrRequired);
+      imageUrl, location, radiusM, sortOrder, isStart, isActive);
 
   @override
   String toString() {
-    return 'AlleyCatCheckpoint(id: $id, eventId: $eventId, name: $name, description: $description, imageUrl: $imageUrl, location: $location, radiusM: $radiusM, sortOrder: $sortOrder, isStart: $isStart, isActive: $isActive, qrRequired: $qrRequired)';
+    return 'AlleyCatCheckpoint(id: $id, eventId: $eventId, name: $name, description: $description, imageUrl: $imageUrl, location: $location, radiusM: $radiusM, sortOrder: $sortOrder, isStart: $isStart, isActive: $isActive)';
   }
 }
 
@@ -498,8 +476,7 @@ abstract mixin class _$AlleyCatCheckpointCopyWith<$Res>
       @JsonKey(name: 'radius_m') double radiusM,
       @JsonKey(name: 'sort_order') int sortOrder,
       @JsonKey(name: 'is_start') bool isStart,
-      @JsonKey(name: 'is_active') bool isActive,
-      @JsonKey(name: 'qr_required') bool? qrRequired});
+      @JsonKey(name: 'is_active') bool isActive});
 }
 
 /// @nodoc
@@ -525,7 +502,6 @@ class __$AlleyCatCheckpointCopyWithImpl<$Res>
     Object? sortOrder = null,
     Object? isStart = null,
     Object? isActive = null,
-    Object? qrRequired = freezed,
   }) {
     return _then(_AlleyCatCheckpoint(
       id: null == id
@@ -568,10 +544,6 @@ class __$AlleyCatCheckpointCopyWithImpl<$Res>
           ? _self.isActive
           : isActive // ignore: cast_nullable_to_non_nullable
               as bool,
-      qrRequired: freezed == qrRequired
-          ? _self.qrRequired
-          : qrRequired // ignore: cast_nullable_to_non_nullable
-              as bool?,
     ));
   }
 }

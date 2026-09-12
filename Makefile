@@ -3,10 +3,10 @@
         flutter-analyze lint check secrets-check install-hooks define-env migrate-check \
         test test-unit test-backend test-integration test-all test-backend-static \
         supabase-start supabase-stop supabase-status supabase-reset supabase-init \
-        supabase-seed-config supabase-seed-test \
+        supabase-seed-config supabase-seed-test supabase-reset-seed-test \
         supabase-db-test supabase-backend-tests supabase-stack-check \
         supabase-testing-start supabase-testing-stop supabase-testing-status \
-        supabase-testing-reset supabase-testing-init \
+        supabase-testing-reset supabase-testing-init supabase-testing-reset-seed-test \
         ios-beta ios-release android-alpha android-release bundle-install
 
 # ── Help ─────────────────────────────────────────────────────────────────────
@@ -31,7 +31,7 @@ help:
 	@echo ""
 	@echo "  TESTS"
 	@echo "    test                     alias → test-all"
-	@echo "    test-unit                Flutter unit/widget tests (dart-defines from supabase/.env.local)"
+	@echo "    test-unit                no-op (Dart suite removed; see test-backend)"
 	@echo "    test-backend             backend opt-test suite (needs the stack up)"
 	@echo "    test-integration [TARGET] integration flows (TARGET = on-device run)"
 	@echo "    test-all                 all of the above"
@@ -51,12 +51,14 @@ help:
 	@echo "    supabase-init            prod stack + migrate + seed-config (fresh DB)"
 	@echo "    supabase-seed-config     idempotent re-apply of required app config"
 	@echo "    supabase-seed-test       explicit sample/test data (never automatic)"
+	@echo "    supabase-reset-seed-test reset prod stack, then seed the sample world"
 	@echo "    supabase-db-test         pgTAP/pg schema tests (needs the stack up)"
 	@echo "    supabase-backend-tests   backend opt-test suite (needs the stack up)"
 	@echo "    supabase-stack-check     static stack gates (no stack needed)"
 	@echo "    supabase-testing-start/stop/status/reset   testing stack lifecycle"
 	@echo "                             (dedicated ports 54372-54376/54476 — never official/Samay)"
 	@echo "    supabase-testing-init    testing stack + migrate + seed-config"
+	@echo "    supabase-testing-reset-seed-test  reset testing stack, then seed the sample world"
 	@echo "    in-db                    psql REPL into the running stack's DB"
 	@echo ""
 	@echo "  RELEASE / DEPLOY"
@@ -527,16 +529,17 @@ supabase-status:
 	cd supabase && docker compose ps
 
 supabase-reset:
-	cd supabase && docker compose down && \
+	cd supabase && docker compose down -v && \
 	rm -rf volumes/storage && \
-	docker volume rm supabase_db-data 2>/dev/null || true && \
-	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d --wait && \
+	SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d && \
+	sh ../tools/wait_stack_ready.sh . && \
 	sh migrate.sh
 
 # First-run bootstrap: start the stack NON-destructively, apply migrations +
 # required seed-config (idempotent, no sample data). Safe on a fresh volume.
 supabase-init:
-	cd supabase && SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d --wait && \
+	cd supabase && SMTP_PASS=$$(pass mail/juegaverif@qallariy.lat) docker compose up -d && \
+	sh ../tools/wait_stack_ready.sh . && \
 	echo "Running migrations + seed-config..." && sh migrate.sh
 
 # Explicit re-apply of required app config (migrate.sh already runs it; this is
@@ -547,6 +550,10 @@ supabase-seed-config:
 # Sample/test data — EXPLICIT ONLY, never automatic (user directive).
 supabase-seed-test:
 	cd supabase && docker compose exec -T db psql -U postgres -f /dev/stdin -q < seed-test.sql
+
+# One-shot dev bootstrap: clean reset (migrate + seed-config) THEN the explicit
+# sample world (privacy zones, businesses, pit stops, AlleyCat demo, testers).
+supabase-reset-seed-test: supabase-reset supabase-seed-test
 
 # pgTAP-style DB tests (schema_test.sql) against the running stack.
 # Fallback (no CLI/docker image): run the SQL file straight with psql.
@@ -577,15 +584,20 @@ supabase-testing-status:
 	cd supabase-testing && docker compose ps
 
 supabase-testing-reset:
-	cd supabase-testing && docker compose down && \
+	cd supabase-testing && docker compose down -v && \
 	rm -rf volumes/storage && \
-	docker volume rm supabase-testing_db-data 2>/dev/null || true && \
-	docker compose up -d --wait && \
+	docker compose up -d && \
+	sh ../tools/wait_stack_ready.sh . && \
 	sh migrate.sh
 
 supabase-testing-init:
-	cd supabase-testing && docker compose up -d --wait && \
+	cd supabase-testing && docker compose up -d && \
+	sh ../tools/wait_stack_ready.sh . && \
 	echo "Running migrations + seed-config..." && sh migrate.sh
+
+# Testing-stack equivalent of supabase-reset-seed-test.
+supabase-testing-reset-seed-test: supabase-testing-reset
+	cd supabase-testing && docker compose exec -T db psql -U postgres -f /dev/stdin -q < seed-test.sql
 
 in-db:
 	@bash -c 'nc -z 127.0.0.1 $${POSTGRES_PORT:-5432} 2>/dev/null' || { echo "❌  PostgreSQL not reachable on $${POSTGRES_PORT:-5432} — start the stack first: make supabase-start"; exit 1; }
@@ -640,12 +652,8 @@ install-hooks:
 test: test-all
 
 test-unit:
-	@if [ ! -f supabase/.env.local ]; then \
-		echo "❌  supabase/.env.local not found. Run 'supabase start' and copy the anon key."; \
-		exit 1; \
-	fi
-	@set -a; . ./supabase/.env.local; set +a; \
-	flutter test test/ $(DART_DEFINES)
+	@echo "ℹ️  No Dart/Flutter unit tests: the Dart suite under test/ was removed."
+	@echo "    The backend integration suite is the test surface — run 'make test-backend'."
 
 test-backend:
 	@for f in test/opt-*.sh; do \

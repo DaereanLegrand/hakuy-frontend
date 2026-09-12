@@ -637,6 +637,7 @@ class _AdminAlleyCatEventScreenState
                 for (final cp in checkpoints)
                   _CheckpointRow(
                     checkpoint: cp,
+                    qrEnabled: _qrEnabled,
                     onEdit: () => _editCheckpoint(cp),
                     onDelete: () => _deleteCheckpoint(cp),
                   ),
@@ -766,11 +767,13 @@ class _AdminAlleyCatEventScreenState
 class _CheckpointRow extends StatelessWidget {
   const _CheckpointRow({
     required this.checkpoint,
+    required this.qrEnabled,
     required this.onEdit,
     required this.onDelete,
   });
 
   final AlleyCatCheckpoint checkpoint;
+  final bool qrEnabled;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -815,7 +818,7 @@ class _CheckpointRow extends StatelessWidget {
                       l10n.alleycatAdminCheckpointMeta(
                         checkpoint.radiusM.round(),
                         checkpoint.sortOrder,
-                        _qrLabel(checkpoint.qrRequired, l10n),
+                        _qrLabel(qrEnabled, l10n),
                       ),
                       style: AppTypography.labelSmall(colors.textMuted),
                     ),
@@ -833,10 +836,8 @@ class _CheckpointRow extends StatelessWidget {
     );
   }
 
-  String _qrLabel(bool? value, AppLocalizations l10n) {
-    if (value == null) return l10n.alleycatQrInheritInline;
-    return value ? l10n.alleycatQrRequireInline : l10n.alleycatQrDisableInline;
-  }
+  String _qrLabel(bool enabled, AppLocalizations l10n) =>
+      enabled ? l10n.alleycatQrRequireInline : l10n.alleycatQrDisableInline;
 }
 
 class _StaffRow extends StatelessWidget {

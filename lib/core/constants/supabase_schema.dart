@@ -208,8 +208,8 @@ abstract class SupabaseSchema {
 
   static const String colStartsAt = 'starts_at';
   static const String colEndsAt = 'ends_at';
-  // [ALLC-QR] Event-level master switch: true = every checkpoint requires a
-  // staff QR scan to confirm (per-checkpoint `qr_required` overrides).
+  // [ALLC-QR] Event-level switch: true = EVERY checkpoint (start/finish
+  // included) requires a staff QR scan to confirm; false = none ever does.
   static const String colQrEnabled = 'qr_enabled';
 
   // ── Columns (alleycat_checkpoints) ─────────────────────────────────────────
@@ -217,8 +217,6 @@ abstract class SupabaseSchema {
   static const String colEventId = 'event_id';
   static const String colSortOrder = 'sort_order';
   static const String colIsStart = 'is_start';
-  // [ALLC-QR] NULL = inherit the event's `qr_enabled`.
-  static const String colQrRequired = 'qr_required';
 
   // ── Columns (alleycat_event_staff) ─────────────────────────────────────────
 

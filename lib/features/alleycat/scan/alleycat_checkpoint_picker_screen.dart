@@ -60,7 +60,8 @@ class AlleyCatCheckpointPickerList extends StatelessWidget {
                         Row(
                           children: [
                             if (cp.isStart) ...[
-                              Icon(Icons.flag, size: 14, color: colors.accentForeground),
+                              Icon(Icons.flag,
+                                  size: 14, color: colors.accentForeground),
                               const SizedBox(width: AppSpacing.xs),
                             ],
                             Expanded(
@@ -73,7 +74,7 @@ class AlleyCatCheckpointPickerList extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           l10n.alleycatCheckpointMeta(
-                              cp.radiusM.round(), _qrLabel(cp, l10n)),
+                              cp.radiusM.round(), l10n.alleycatQrRequired),
                           style: AppTypography.labelSmall(colors.textMuted),
                         ),
                       ],
@@ -87,11 +88,5 @@ class AlleyCatCheckpointPickerList extends StatelessWidget {
         );
       },
     );
-  }
-
-  String _qrLabel(AlleyCatCheckpoint cp, AppLocalizations l10n) {
-    final value = cp.qrRequired;
-    if (value == null) return l10n.alleycatQrInherited;
-    return value ? l10n.alleycatQrRequired : l10n.alleycatQrDisabled;
   }
 }

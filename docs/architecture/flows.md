@@ -602,8 +602,8 @@ Start & finish both require a scan:
 Admin stats read model ([ALLC-STATS]):
   Admin event detail screen → alleycat_event_stats(event_id)
     → SECURITY DEFINER, search_path='', gated by private.is_event_staff.
-    → one JSON with event meta; checkpoints (+ imageUrl, resolved qrRequired,
-      raw nullable qrOverride); staff; registered players; standings.
+    → one JSON with event meta; checkpoints (+ imageUrl); staff; registered
+      players; standings.
     → standings = finished runs only (total_seconds IS NOT NULL) with is_flagged
       excluded, ranked by total_seconds ASC. There is NO abandoned state:
       non-finishers stay status='active' and are never ranked.

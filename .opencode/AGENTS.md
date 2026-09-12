@@ -31,3 +31,10 @@ absolute path instead. Only change directory when it is genuinely necessary
 
 Do not reference other repositories, apps, or codebases by name in source,
 comments, tests, or documentation. Describe behavior on its own terms.
+
+## Tests
+
+There is no Dart/Flutter test suite under `test/` (the Dart tests and the UI
+golden harness were deliberately removed). Verification is the backend
+integration suite `test/opt-*.sh` — run `bash test/run_all_backend.sh` or
+`make test-backend` — plus the static Makefile gate `test/opt-008-...`.
