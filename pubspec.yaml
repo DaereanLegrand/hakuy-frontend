@@ -54,7 +54,7 @@ dependencies:
 
   # ── QR / Camera (AlleyCat checkpoint check-in) ────────────
   qr_flutter: ^4.1.0
-  mobile_scanner: ^5.2.3
+  mobile_scanner: ^7.4.0
 
   # ── Utils ─────────────────────────────────────────────────
   http: ^1.4.0

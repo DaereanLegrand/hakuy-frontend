@@ -328,7 +328,7 @@ class _AlleyCatScanScreenState extends ConsumerState<AlleyCatScanScreen> {
                     }
                   }
                 },
-                errorBuilder: (context, error, child) => Center(
+                errorBuilder: (context, error) => Center(
                   child: HakuyErrorView(
                     message: l10n.alleycatScanCameraUnavailable,
                     onRetry: _requestCamera,
