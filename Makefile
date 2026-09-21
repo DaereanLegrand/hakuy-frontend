@@ -15,6 +15,13 @@
 help:
 	@echo "Hakuy — make targets (TARGET=all|android|waydroid|ios|ios-adhoc|simulator)"
 	@echo ""
+	@echo "  BACKEND (default = STANDARD/production, UNSIGNED APK)"
+	@echo "    build/dev default to the standard backend (supabase/.env.local,"
+	@echo "    https://hakuy-api.qallariy.lat) as an unsigned APK — no keystore/'pass'."
+	@echo "    TESTING=true → local testing stack (Kong 127.0.0.1:53386, no 'pass');"
+	@echo "    URL=<url> → ad-hoc command-line target; PROD=true → signed release AAB."
+	@echo "    Physical device on the testing stack: TESTING_HOST=<Mac LAN IP>."
+	@echo ""
 	@echo "  BUILD / RUN"
 	@echo "    build [TARGET]           build for a platform: ios-adhoc (device IPA),"
 	@echo "                             android (APK), all (sweep, skips unavailable)"
@@ -58,7 +65,7 @@ help:
 	@echo "    supabase-backend-tests   backend opt-test suite (needs the stack up)"
 	@echo "    supabase-stack-check     static stack gates (no stack needed)"
 	@echo "    supabase-testing-start/stop/status/reset   testing stack lifecycle"
-	@echo "                             (dedicated ports 54372-54376/54476 — never official/Samay)"
+	@echo "                             (dedicated ports 53381-53386/53443 — never official/Samay)"
 	@echo "    supabase-testing-init    testing stack + migrate + seed-config"
 	@echo "    supabase-testing-reset-seed  reset TESTING stack (NO 'pass'), then seed the sample world"
 	@echo "    in-db                    psql REPL into the running stack's DB"
@@ -93,7 +100,42 @@ IOS_ADHOC_TEAM      ?= G4Z4T2RXP8
 NO_PUB    ?= true
 TARGET    ?=
 PROD      ?= false
+TESTING   ?= false
 SKIP_STRIP ?= false
+
+# Command-line overrides for ad-hoc/CLI testing against any backend:
+#   URL=<url>          → SUPABASE_URL (wins over TESTING and the standard default)
+#   KEY=<publishable>  → SUPABASE_ANON_KEY (defaults to the active stack's key)
+URL ?=
+KEY ?=
+
+# ── Backend target (DEFAULT = STANDARD / production, UNSIGNED) ──────────────
+# Default build/dev target the standard (production) backend and produce an
+# UNSIGNED, debug-signed APK — no keystore, no `pass`:
+#   * build/dev         → supabase/.env.local (https://hakuy-api.qallariy.lat),
+#                         LOCAL=false, PROD=false.
+#   * TESTING=true      → the LOCAL testing stack (supabase-testing/.env, Kong
+#                         $(TESTING_HOST):$(TESTING_KONG_PORT)); never `pass`.
+#   * URL=<url>         → ad-hoc command-line target (wins over the above).
+#   * PROD=true         → SIGNED release AAB (keystore + `pass`) on the standard
+#                         backend; mutually exclusive with TESTING.
+#
+# A physical device cannot reach the Mac's 127.0.0.1 testing stack; override the
+# host with the Mac's LAN address, e.g.:
+#     make build TARGET=android TESTING=true TESTING_HOST=192.168.0.212
+TESTING_HOST      ?= 127.0.0.1
+TESTING_KONG_PORT ?= 53386
+TESTING_ANON_KEY    := $(shell sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' supabase-testing/.env 2>/dev/null | head -1)
+TESTING_SUPABASE_URL := http://$(TESTING_HOST):$(TESTING_KONG_PORT)
+
+ifeq ($(PROD),true)
+ifeq ($(TESTING),true)
+$(error PROD=true and TESTING=true are mutually exclusive)
+endif
+ifneq ($(URL),)
+$(error PROD=true cannot be combined with URL= — PROD is the signed standard build)
+endif
+endif
 
 ifeq ($(NO_PUB),false)
 PUB_FLAG :=
@@ -101,10 +143,23 @@ else
 PUB_FLAG := --no-pub
 endif
 
+PROD_DEFINE := $(if $(filter true,$(PROD)),true,false)
+ifeq ($(TESTING),true)
 DART_DEFINES = --dart-define=LOCAL=true \
-               --dart-define=PROD=$(PROD) \
+               --dart-define=PROD=false \
+               --dart-define=SUPABASE_URL="$(TESTING_SUPABASE_URL)" \
+               --dart-define=SUPABASE_ANON_KEY="$(TESTING_ANON_KEY)"
+else ifneq ($(URL),)
+DART_DEFINES = --dart-define=LOCAL=$(if $(filter http://127.0.0.1% http://localhost%,$(URL)),true,false) \
+               --dart-define=PROD=$(PROD_DEFINE) \
+               --dart-define=SUPABASE_URL="$(URL)" \
+               --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$(shell sed -n 's/^SUPABASE_ANON_KEY=//p' supabase/.env.local 2>/dev/null | head -1))"
+else
+DART_DEFINES = --dart-define=LOCAL=false \
+               --dart-define=PROD=$(PROD_DEFINE) \
                --dart-define=SUPABASE_URL="$$SUPABASE_URL" \
-               --dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"
+               --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$$SUPABASE_ANON_KEY)"
+endif
 
 # ── SSH Tunnel Helpers (macOS → laptop) ─────────────────────────────────
 # The SSH host is resolved at runtime by tools/pick_tunnel_host.sh: the
@@ -139,11 +194,17 @@ endef
 # ── Build ─────────────────────────────────────────────────────────────────────
 
 build:
-	@if [ ! -f supabase/.env.local ]; then \
-		echo "❌  supabase/.env.local not found. Run 'supabase start' and copy the anon key."; \
+	@if [ "$(TESTING)" = "true" ] && [ -z "$(TESTING_ANON_KEY)" ]; then \
+		echo "❌  No testing anon key in supabase-testing/.env (SUPABASE_PUBLISHABLE_KEY)."; \
+		echo "    Start the stack: make supabase-testing-start"; \
 		exit 1; \
 	fi
-	@set -a; . ./supabase/.env.local; set +a; \
+	@if [ "$(TESTING)" != "true" ] && [ -z "$(URL)" ] && [ ! -f supabase/.env.local ]; then \
+		echo "❌  supabase/.env.local not found (required for the standard backend)."; \
+		echo "    Create it, or pass TESTING=true (local stack) / URL=<url> (ad-hoc)."; \
+		exit 1; \
+	fi
+	@set -a; [ -f ./supabase/.env.local ] && . ./supabase/.env.local; set +a; \
 	if [ "$(TARGET)" = "all" ]; then \
 		for t in ios-adhoc android; do \
 			echo "━━━ build for $$t ━━━"; \
@@ -253,11 +314,17 @@ prepare-ios:
 # as the reference app's opt-008 gate).
 
 dev:
-	@if [ ! -f supabase/.env.local ]; then \
-		echo "❌  supabase/.env.local not found. Run 'supabase start' and copy the anon key."; \
+	@if [ "$(TESTING)" = "true" ] && [ -z "$(TESTING_ANON_KEY)" ]; then \
+		echo "❌  No testing anon key in supabase-testing/.env (SUPABASE_PUBLISHABLE_KEY)."; \
+		echo "    Start the stack: make supabase-testing-start"; \
 		exit 1; \
 	fi
-	@set -a; . ./supabase/.env.local; set +a; \
+	@if [ "$(TESTING)" != "true" ] && [ -z "$(URL)" ] && [ ! -f supabase/.env.local ]; then \
+		echo "❌  supabase/.env.local not found (required for the standard backend)."; \
+		echo "    Create it, or pass TESTING=true (local stack) / URL=<url> (ad-hoc)."; \
+		exit 1; \
+	fi
+	@set -a; [ -f ./supabase/.env.local ] && . ./supabase/.env.local; set +a; \
 	UNAME=$$(uname); \
 	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
 		$(call tunnel-android, flutter run $(PUB_FLAG) -d localhost:$(TUNNEL_ANDROID_PORT) $(DART_DEFINES)); \
@@ -511,9 +578,10 @@ clean:
 
 # ── Supabase stacks (Docker Compose) — the reference app naming ──────────────────────────
 # TWO self-hosted compose stacks run CONCURRENTLY (prod + testing). Their host
-# ports never overlap: prod binds the official block (5432/54321/54323/8443),
-# testing binds the dedicated block (54372-54376/54476). tools/check_ports.sh
-# enforces the split (see AGENTS-port contract in that file).
+# ports never overlap: prod binds the approved block (53881/53882/53883/53884/
+# 53886/53943), testing binds the dedicated block (53381/53382/53383/53384/
+# 53386/53443). tools/check_ports.sh enforces the split (see AGENTS-port
+# contract in that file).
 #
 # PASS POLICY (strict):
 #   * PROD stack targets — supabase-start/stop/status/reset/init and
@@ -538,7 +606,7 @@ supabase-stop:
 	@cd supabase && docker compose down
 
 supabase-status:
-	@cd supabase && docker compose ps
+	cd supabase && docker compose ps --format 'table {{.Name}}\t{{.Service}}\t{{.Status}}\t{{.Ports}}'
 
 supabase-reset:
 	@cd supabase && docker compose down -v && \
@@ -587,7 +655,7 @@ supabase-stack-check:
 	tools/check_migrations.sh
 	tools/check_ports.sh --strict
 
-# ── Testing stack lifecycle (dedicated free ports 54372-54376/54476) ────────
+# ── Testing stack lifecycle (dedicated free ports 53381-53386/53443) ────────
 # Config comes ONLY from supabase-testing/.env — no `pass`, ever. The explicit
 # --env-file keeps the testing stack from inheriting a prod SMTP_PASS from the
 # caller's environment.
@@ -598,7 +666,7 @@ supabase-testing-stop:
 	@cd supabase-testing && docker compose --env-file .env down
 
 supabase-testing-status:
-	@cd supabase-testing && docker compose --env-file .env ps
+	cd supabase-testing && docker compose --env-file .env ps --format 'table {{.Name}}\t{{.Service}}\t{{.Status}}\t{{.Ports}}'
 
 supabase-testing-reset:
 	@cd supabase-testing && docker compose --env-file .env down -v && \
@@ -641,10 +709,25 @@ flutter-analyze:
 lint: flutter-analyze
 
 define-env:
-	@echo "Effective dart-defines for build/dev (sourced from supabase/.env.local at runtime):"
-	@echo "  LOCAL=true"
-	@echo "  SUPABASE_URL=$$SUPABASE_URL"
-	@echo "  SUPABASE_ANON_KEY=$$SUPABASE_ANON_KEY"
+	@echo "Effective backend for build/dev:"
+	@if [ "$(TESTING)" = "true" ]; then \
+		echo "  TESTING=true → LOCAL testing stack (no 'pass')"; \
+		echo "  LOCAL=true"; \
+		echo "  SUPABASE_URL=$(TESTING_SUPABASE_URL)"; \
+		echo "  SUPABASE_ANON_KEY=$(TESTING_ANON_KEY)"; \
+	elif [ -n "$(URL)" ]; then \
+		echo "  URL override → ad-hoc backend"; \
+		echo "  LOCAL=$(if $(filter http://127.0.0.1% http://localhost%,$(URL)),true,false)"; \
+		echo "  SUPABASE_URL=$(URL)"; \
+		echo "  SUPABASE_ANON_KEY=$(if $(KEY),$(KEY),<from supabase/.env.local>)"; \
+	else \
+		echo "  standard (production) backend — UNSIGNED build (no keystore/'pass')"; \
+		echo "  LOCAL=false"; \
+		set -a; [ -f ./supabase/.env.local ] && . ./supabase/.env.local; set +a; \
+		echo "  SUPABASE_URL=$${SUPABASE_URL:-<unset — create supabase/.env.local>}"; \
+		echo "  SUPABASE_ANON_KEY=$${SUPABASE_ANON_KEY:-<unset — create supabase/.env.local>}"; \
+	fi
+	@echo "  PROD=$(PROD)  (PROD=true → signed release AAB via keystore + pass)"
 
 secrets-check:
 	@tools/check_secrets.sh

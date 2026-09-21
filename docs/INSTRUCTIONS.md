@@ -459,7 +459,10 @@ make dev TARGET=<id>    # Run on specific device
 make dev TARGET=ios     # Run on connected iOS physical device (auto-runs make prepare-ios)
 make dev TARGET=simulator # Run on booted iOS simulator
 make prepare-ios        # Prepare Xcode device support for a connected iPhone (used by dev TARGET=ios)
-make build              # Build release APK (add PROD=true for AAB)
+make build              # Build unsigned APK against the standard (prod) backend
+make build TESTING=true # Build unsigned APK against the local testing stack
+make build URL=https://host  # Build unsigned APK against an ad-hoc URL
+make build PROD=true   # Build signed release AAB (keystore + pass)
 make build TARGET=ios-adhoc    # Build ad-hoc IPA via fastlane (no upload)
 make build TARGET=ios-adhoc-tf # Build ad-hoc IPA + upload to TestFlight
 make build TARGET=ios-release  # Build app-store IPA locally (no upload)
@@ -475,7 +478,7 @@ make test-all           # Run all test suites
 flutter analyze         # Static analysis
 ```
 
-> **Prereqs:** `build` and `dev` source `supabase/.env.local` and fail without it (Makefile:46,133). `build PROD=true` additionally requires `android/key.properties` and the keystore password from `pass show hakuy/android/keystore-password` (Makefile:67-95). Makefile vars: `NO_PUB` (default `true`, skips `flutter pub get`), `PROD` (default `false`, AAB + signed release), `TARGET` (device/build variant), `SKIP_STRIP` (default `false`, keep unstripped native libs if strip fails).
+> **Prereqs:** `build` and `dev` default to the **standard (production) backend** as an **unsigned** APK — credentials come from `supabase/.env.local` (required unless overridden), no keystore/`pass`. Set `TESTING=true` for the local testing stack (`supabase-testing/.env`), or `URL=<url>` for an ad-hoc command-line target. `PROD=true` builds the signed release AAB and additionally requires `android/key.properties` and the keystore password from `pass show hakuy/android/keystore-password`. Makefile vars: `NO_PUB` (default `true`, skips `flutter pub get`), `PROD` (default `false`, signed AAB), `TESTING` (default `false`, local testing stack), `URL`/`KEY` (ad-hoc URL/key override), `TESTING_HOST` (default `127.0.0.1`, set to the Mac's LAN IP for a physical device), `TARGET` (device/build variant), `SKIP_STRIP` (default `false`, keep unstripped native libs if strip fails).
 
 DB access:
 ```bash

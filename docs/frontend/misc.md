@@ -24,13 +24,13 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 | `make supabase-stop` | Stops local stack |
 | `make supabase-status` | Show Supabase Docker container status |
 | `make supabase-reset` | Resets DB and re-applies migrations + seeds |
-| `make dev` | Runs Flutter against local Supabase (reads `.env.local`) |
+| `make dev` | Runs Flutter against the standard (production) backend; `TESTING=true` uses the local testing stack (Kong `53386`), `URL=<url>` overrides |
 | `make dev TARGET=waydroid` | Resolves Waydroid IP and runs on Waydroid Android emulator |
 | `make dev TARGET=android` | Runs on first emulator device |
 | `make dev TARGET=<device-id>` | Runs on a specific Android device |
 | `make dev TARGET=ios` | Runs on connected iOS physical device via `idevice_id` |
 | `make dev TARGET=simulator` | Runs on booted iOS simulator via `xcrun simctl` |
-| `make build` | Build release APK (add `PROD=true` for AAB) |
+| `make build` | Build unsigned APK against the standard backend (`TESTING=true` for local, `URL=` override, `PROD=true` for signed AAB) |
 | `make build TARGET=ios-adhoc` | Build ad-hoc IPA locally via fastlane (no upload) |
 | `make build TARGET=ios-adhoc-tf` | Build ad-hoc IPA and upload to TestFlight via fastlane |
 | `make build TARGET=ios-release` | Build app-store IPA locally via fastlane (no upload) |
@@ -45,10 +45,17 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 | `make test-all` | Runs all three test suites |
 
 **Dart Defines:**
-The `Makefile` sources `supabase/.env.local` at build/run time and injects:
-- `LOCAL=true`
-- `SUPABASE_URL=<from .env.local>`
-- `SUPABASE_ANON_KEY=<from .env.local>`
+By default build/dev target the **standard (production) backend** and produce an **unsigned** (debug-signed) APK — no keystore, no `pass`. Credentials come from `supabase/.env.local`:
+- `LOCAL=false`, `PROD=false`
+- `SUPABASE_URL=https://hakuy-api.qallariy.lat`
+- `SUPABASE_ANON_KEY=<SUPABASE_ANON_KEY from supabase/.env.local>`
+
+With `TESTING=true`, build/dev target the **local testing stack** and read `supabase-testing/.env` (never `pass`):
+- `LOCAL=true`, `PROD=false`
+- `SUPABASE_URL=http://<TESTING_HOST>:53386` (`TESTING_HOST` defaults to `127.0.0.1`)
+- `SUPABASE_ANON_KEY=<SUPABASE_PUBLISHABLE_KEY from supabase-testing/.env>`
+
+`URL=<url>` overrides the target for ad-hoc command-line testing (`KEY=<publishable>` optionally overrides the key). `PROD=true` builds the signed release AAB (keystore + `pass`) on the standard backend.
 
 ## Notable Implementation Details
 
