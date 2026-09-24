@@ -86,3 +86,41 @@ final myEventStaffScopeProvider = FutureProvider.autoDispose
     throw e.toAppError();
   }
 });
+
+// [ALLC-ROLE] Staff events for the caller — RLS returns only the caller's own
+// staff rows. Powers the hub header entry and the non-admin single-event bypass.
+class AlleyCatStaffEventEntry {
+  const AlleyCatStaffEventEntry({required this.eventId, required this.name});
+
+  final String eventId;
+  final String name;
+}
+
+final myStaffEventsProvider =
+    FutureProvider.autoDispose<List<AlleyCatStaffEventEntry>>((ref) async {
+  final uid = SupabaseConfig.currentUser?.id;
+  if (uid == null) return const [];
+
+  try {
+    final rows = (await SupabaseConfig.client
+        .from(SupabaseSchema.alleycatEventStaff)
+        .select('${SupabaseSchema.colEventId}, '
+            '${SupabaseSchema.alleycatEvents}(${SupabaseSchema.colName})')
+        .eq(SupabaseSchema.colUserId, uid)) as List<dynamic>?;
+
+    final entries = <AlleyCatStaffEventEntry>[];
+    for (final row in rows ?? []) {
+      if (row is! Map<String, dynamic>) continue;
+      final eventId = row[SupabaseSchema.colEventId] as String?;
+      if (eventId == null || eventId.isEmpty) continue;
+      final event = row[SupabaseSchema.alleycatEvents];
+      final name =
+          event is Map ? (event[SupabaseSchema.colName] as String? ?? '') : '';
+      entries.add(AlleyCatStaffEventEntry(eventId: eventId, name: name));
+    }
+    return entries;
+  } catch (e, st) {
+    _log.error('my staff events fetch error', e, st);
+    return const [];
+  }
+});

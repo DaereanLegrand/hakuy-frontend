@@ -4,9 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/router/app_router.dart';
+import '../../../shared/models/app_role.dart';
 import '../providers/alleycat_mode_provider.dart';
 import '../providers/alleycat_providers.dart';
 import '../providers/alleycat_run_provider.dart';
+import '../providers/alleycat_staff_providers.dart';
+import '../providers/roles_provider.dart';
 import 'alleycat_bolt.dart';
 
 // [ALLC-SHELL] AlleyCat's entry point and immersive-mode helpers. The map owns
@@ -15,10 +18,12 @@ import 'alleycat_bolt.dart';
 // so the map screen stays free of AlleyCat branch logic.
 
 /// Opens AlleyCat on the home screen. An active run resumes straight into its
-/// rally (the home map gains the AlleyCat chrome); otherwise the hub opens so
-/// the rider can pick one. The mode is presentation only — the home map/NavBar
-/// are replaced and restored, never a separate screen.
-void openEventShell(BuildContext context, WidgetRef ref) {
+/// rally (the home map gains the AlleyCat chrome). A non-admin, non-staff rider
+/// with exactly one event enters it directly — the hub would be a pointless
+/// one-row detour. Otherwise the hub opens so the rider can pick one. The mode
+/// is presentation only — the home map/NavBar are replaced and restored, never
+/// a separate screen.
+Future<void> openEventShell(BuildContext context, WidgetRef ref) async {
   final run = ref.read(alleycatRunProvider);
   debugPrint('[EventShell] open: run=${run?.runId} event=${run?.eventId} '
       'finished=${run?.finished} abandoned=${run?.abandoned} '
@@ -33,11 +38,51 @@ void openEventShell(BuildContext context, WidgetRef ref) {
       }
     }
   }
+
+  // [ALLC-ROLE] Skip the hub when there is exactly one event to show. The map
+  // is already mounted under this call, so entering the mode is enough.
+  final single = await _singleEventToEnter(ref);
+  if (single != null) {
+    debugPrint('[EventShell] single event -> direct enter ${single.event.id}');
+    ref.read(eventModeProvider.notifier).enter(single.event);
+    return;
+  }
+
+  if (!context.mounted) return;
   debugPrint('[EventShell] pushing event hub');
   context.push(Routes.alleycat);
 }
 
-// [ALLC-024] EventEntryButton — round ⚡ button that opens the AlleyCat
+// Resolves roles (awaiting the first fetch) and staff grants, then returns the
+// one visible event to enter directly, or null when the hub should open. Admin
+// or any staff grant keeps the hub so those entry points stay reachable. A
+// roles or events failure returns null so the hub can surface the error.
+Future<AlleyCatEventInfo?> _singleEventToEnter(WidgetRef ref) async {
+  final rolesAsync = ref.read(userRolesProvider);
+  final roles = rolesAsync.value ?? await _rolesOrNull(ref);
+  if (roles == null || roles.contains(AppRole.admin)) return null;
+
+  final staff = await ref.read(myStaffEventsProvider.future);
+  if (staff.isNotEmpty) return null;
+
+  final List<AlleyCatEventInfo> events;
+  try {
+    events = await ref.read(alleycatEventsProvider.future);
+  } catch (_) {
+    return null;
+  }
+  return events.length == 1 ? events.first : null;
+}
+
+Future<Set<AppRole>?> _rolesOrNull(WidgetRef ref) async {
+  try {
+    return await ref.read(userRolesProvider.future);
+  } catch (_) {
+    return null;
+  }
+}
+
+// [ALLC-024] EventEntryButton — round cat button that opens the AlleyCat
 // chrome. Mirrors the Start/Stop circle language but floats top-right under the
 // HUD with the same edge inset (AppSpacing.lg - 4).
 class EventEntryButton extends StatelessWidget {

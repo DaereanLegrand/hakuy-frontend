@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hakuy/generated/l10n/app_localizations.dart';
 
-import '../../../core/constants/supabase_schema.dart';
 import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_spacing.dart';
@@ -12,58 +11,17 @@ import '../../../core/extensions/error_mapper.dart';
 import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/alleycat_event.dart';
 import '../../../shared/models/alleycat_run.dart';
 import '../../../shared/services/clock_sync_service.dart';
-import '../../../shared/services/supabase_config.dart';
 import '../../../shared/widgets/hakuy_error_view.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../providers/alleycat_config_providers.dart';
 import '../providers/alleycat_mode_provider.dart';
 import '../providers/alleycat_providers.dart';
+import '../providers/alleycat_staff_providers.dart';
 import '../providers/roles_provider.dart';
 import '../widgets/alleycat_bolt.dart';
-
-final _log = AppLogger('AlleyCatHome');
-
-// [ALLC-ROLE] Staff events for the caller — powers the header entry when the
-// user is not an admin. RLS returns only the caller's own staff rows.
-class AlleyCatStaffEventEntry {
-  const AlleyCatStaffEventEntry({required this.eventId, required this.name});
-
-  final String eventId;
-  final String name;
-}
-
-final myStaffEventsProvider =
-    FutureProvider.autoDispose<List<AlleyCatStaffEventEntry>>((ref) async {
-  final uid = SupabaseConfig.currentUser?.id;
-  if (uid == null) return const [];
-
-  try {
-    final rows = (await SupabaseConfig.client
-        .from(SupabaseSchema.alleycatEventStaff)
-        .select('${SupabaseSchema.colEventId}, '
-            '${SupabaseSchema.alleycatEvents}(${SupabaseSchema.colName})')
-        .eq(SupabaseSchema.colUserId, uid)) as List<dynamic>?;
-
-    final entries = <AlleyCatStaffEventEntry>[];
-    for (final row in rows ?? []) {
-      if (row is! Map<String, dynamic>) continue;
-      final eventId = row[SupabaseSchema.colEventId] as String?;
-      if (eventId == null || eventId.isEmpty) continue;
-      final event = row[SupabaseSchema.alleycatEvents];
-      final name =
-          event is Map ? (event[SupabaseSchema.colName] as String? ?? '') : '';
-      entries.add(AlleyCatStaffEventEntry(eventId: eventId, name: name));
-    }
-    return entries;
-  } catch (e, st) {
-    _log.error('my staff events fetch error', e, st);
-    return const [];
-  }
-});
 
 // [ALLC-018]
 class AlleyCatHomeScreen extends ConsumerWidget {

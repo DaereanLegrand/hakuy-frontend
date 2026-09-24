@@ -249,7 +249,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       );
       return;
     }
-    if (mounted) openEventShell(context, ref);
+    if (mounted) await openEventShell(context, ref);
   }
 
   // [MAPS-007] _checkProximity — iterates all prismas; triggers collection if within 50m and not on cooldown.
@@ -759,40 +759,49 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 children: [
                   Row(
                     children: [
-                      PremiumCard(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                        borderRadius: AppRadius.card,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          heightFactor: 1,
+                          child: PremiumCard(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                            borderRadius: AppRadius.card,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  l10n.mapHudTitle,
-                                  style: AppTypography.headlineLarge(
-                                    isBeast ? HakuyColors.beastAccent : colors.accent,
-                                  ),
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        l10n.mapHudTitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.headlineLarge(
+                                          isBeast ? HakuyColors.beastAccent : colors.accent,
+                                        ),
+                                      ),
+                                    ),
+                                    if (isBeast) ...[
+                                      const SizedBox(width: AppSpacing.sm),
+                                      Text(l10n.beastBadge, style: TextStyle(color: HakuyColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
+                                    ],
+                                  ],
                                 ),
-                                if (isBeast) ...[
-                                  const SizedBox(width: AppSpacing.sm),
-                                  Text(l10n.beastBadge, style: TextStyle(color: HakuyColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
-                                ],
+                                // [ALLC-SHELL] The selected rally name sits smaller
+                                // under the app name while a mode is active.
+                                if (alleyCatOn && alleyCatEvent != null)
+                                  Text(
+                                    alleyCatEvent.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.labelSmall(colors.textMuted),
+                                  ),
                               ],
                             ),
-                            // [ALLC-SHELL] The selected rally name sits smaller
-                            // under the app name while a mode is active.
-                            if (alleyCatOn && alleyCatEvent != null)
-                              Text(
-                                alleyCatEvent.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.labelSmall(colors.textMuted),
-                              ),
-                          ],
+                          ),
                         ),
                       ),
-                      const Spacer(),
                       // Shard counter — bounces on change
                       _ShardCounter(
                         count: prismaShards,
@@ -805,28 +814,36 @@ class _MapScreenState extends ConsumerState<MapScreen>
                         colors: colors,
                         onToggleTheme: () => ref.read(themeProvider.notifier).togglePreference(),
                         // [ALLC-SHELL] In rally mode the AlleyCat status takes
-                        // the slot the satellite/layers button used to occupy.
+                        // the slot the satellite/layers button used to occupy,
+                        // with the `X` to its right on the same line.
                         status: alleyCatOn ? alleyCatStatusWidget() : null,
                       ),
+                      // [ALLC-SHELL] The `X` sits at the right of the status
+                      // chip, vertically centered with it. It exits the rally
+                      // view without stopping the run.
+                      if (alleyCatOn) ...[
+                        const SizedBox(width: AppSpacing.sm),
+                        _AlleyCatExitButton(onTap: alleyCatExit),
+                      ],
                     ],
                   ),
                   // [ALLC-024] AlleyCat entry point lives on the main map,
                   // top-right with the same edge spacing as the Start/Stop
-                  // circle. In the default map mode it is the ⚡ entry button;
-                  // while a rally is active the `X` REPLACES it (only then),
-                  // exiting the rally view without stopping the run.
-                  const SizedBox(height: AppSpacing.md),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.xs),
-                      child: alleyCatOn
-                          ? _AlleyCatExitButton(onTap: alleyCatExit)
-                          : EventEntryButton(
-                              onTap: () => _handleAlleyCatEntry(trackingState),
-                            ),
+                  // circle. It is the cat entry button in the default map mode
+                  // only; while a rally is active the `X` takes over beside the
+                  // status chip instead.
+                  if (!alleyCatOn) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.xs),
+                        child: EventEntryButton(
+                          onTap: () => _handleAlleyCatEntry(trackingState),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -1017,8 +1034,9 @@ class _ShardCounterState extends State<_ShardCounter> with SingleTickerProviderS
   }
 }
 
-// [ALLC-SHELL] _AlleyCatExitButton — the `X` under the ⚡ that reverts the home
-// map to its default view. The rally run (if any) keeps recording.
+// [ALLC-SHELL] _AlleyCatExitButton — the `X` beside the AlleyCat status chip
+// that reverts the home map to its default view. The rally run (if any) keeps
+// recording.
 class _AlleyCatExitButton extends StatelessWidget {
   final VoidCallback onTap;
   const _AlleyCatExitButton({required this.onTap});
