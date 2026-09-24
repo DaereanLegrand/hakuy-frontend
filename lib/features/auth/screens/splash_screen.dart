@@ -17,6 +17,7 @@ import '../../../shared/services/supabase_config.dart';
 import '../../../shared/services/tracking_secure_store.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../tracking/providers/recovery_provider.dart';
+import '../../alleycat/providers/alleycat_providers.dart';
 import '../../../core/constants/supabase_schema.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -113,10 +114,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           // [TRACK-031] Offer recovery only to the account that owns the run.
           final owner = await TrackingSecureStore.readOwnerId();
           if (owner == user.id) {
-            // [TRACK-030] Differentiate paused vs active for recovery UX
-            final wasPaused = await TrackingSecureStore.wasPaused();
-            ref.read(pendingRecoveryRideIdProvider.notifier).state =
-                wasPaused ? 'recovery_paused' : 'recovery';
+            // [ALLC-036] A local ride started by the event shell belongs to a
+            // rally run. If that run's event is still open the rally timer must
+            // always auto-continue (no Continue/Discard prompt); if the event
+            // closed before every station was reached the run is abandoned and
+            // the local ride is cleared.
+            final autoHandled = await _handleEventRide();
+            if (!autoHandled) {
+              // [TRACK-030] Differentiate paused vs active for recovery UX
+              final wasPaused = await TrackingSecureStore.wasPaused();
+              ref.read(pendingRecoveryRideIdProvider.notifier).state =
+                  wasPaused ? 'recovery_paused' : 'recovery';
+            }
           } else {
             debugPrint('[SplashDebug] stale recovery owner=$owner != user=${user.id} — clearing');
             await TrackingSecureStore.clearAll();
@@ -134,6 +143,60 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final route = done ? Routes.map : Routes.onboarding;
     debugPrint('[SplashDebug] navigating to $route');
     context.go(route);
+  }
+
+  // [ALLC-036] Resolve whether the recovered local ride belongs to an AlleyCat
+  // run. Returns true when startup fully handled it (auto-continue for an open
+  // event, or abandon for a closed incomplete one) so the generic
+  // Continue/Discard dialog is skipped. Any probe failure returns false and the
+  // normal dialog path runs — a flaky network must never lose the ride.
+  Future<bool> _handleEventRide() async {
+    AlleyCatRecoverableRun? activeRun;
+    try {
+      activeRun = await ref.read(activeAlleycatRunProvider.future);
+    } catch (e, st) {
+      debugPrint('[SplashDebug] active_run probe threw: $e\n$st');
+      return false;
+    }
+    if (activeRun == null) return false;
+
+    if (activeRun.isOpen) {
+      debugPrint(
+          '[SplashDebug] open event run ${activeRun.runId} — auto-continue');
+      ref.read(pendingRecoveryRideIdProvider.notifier).state = 'recovery_event';
+      return true;
+    }
+
+    // Event closed. A rider who never reached every station is abandoned; the
+    // visited stations are kept server-side by `alleycat_abandon`.
+    if (!activeRun.allVisited) {
+      debugPrint('[SplashDebug] event run ${activeRun.runId} closed '
+          'incomplete (${activeRun.visitedCount}/${activeRun.totalCount}) '
+          '— abandoning');
+      if (await _abandonStaleRun(activeRun.runId)) {
+        await TrackingSecureStore.clearAll();
+        await TrackingPointStore.clearPoints();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Future<bool> _abandonStaleRun(String runId) async {
+    try {
+      final res = await SupabaseConfig.client.rpc(
+        SupabaseSchema.alleycatAbandon,
+        params: {'p_run_id': runId},
+      );
+      final status = res is Map ? res['status'] : null;
+      debugPrint('[SplashDebug] abandon stale run status=$status');
+      return status == 'ok' ||
+          status == 'run_not_active' ||
+          status == 'not_found';
+    } catch (e, st) {
+      debugPrint('[SplashDebug] abandon stale run failed: $e\n$st');
+      return false;
+    }
   }
 
   Future<void> _clearSessionAndGoToLogin() async {

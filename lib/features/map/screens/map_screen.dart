@@ -172,6 +172,15 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final recoveryId = ref.read(pendingRecoveryRideIdProvider);
     if (recoveryId == null) return;
 
+    // [ALLC-036] An open rally run always auto-continues: no Continue/Discard
+    // prompt, and the rider stays on the home map (the rally surface is opened
+    // manually). The engine hydrates the persisted points, like Continue does.
+    if (recoveryId == 'recovery_event') {
+      ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
+      _autoResumeEventRide();
+      return;
+    }
+
     final bool wasPaused = recoveryId == 'recovery_paused';
     ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
 
@@ -211,6 +220,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
         ],
       ),
     );
+  }
+
+  // [ALLC-036] Resume a recovered rally ride silently. Mirrors the dialog's
+  // Continue action (which relies on TrackingScreen.initState calling
+  // startTracking) without navigating away from the map.
+  void _autoResumeEventRide() {
+    final status = ref.read(trackingProvider).whenOrNull(data: (s) => s.status);
+    if (status != TrackingStatus.idle) return;
+    _log.info('recovery_event — auto-resuming tracking');
+    ref.read(trackingProvider.notifier).startTracking();
   }
 
   // [MAPS-004] _handleStartTracking — gates navigation to tracking behind background permission check.

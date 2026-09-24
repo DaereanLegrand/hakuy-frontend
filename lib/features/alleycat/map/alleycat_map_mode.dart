@@ -371,8 +371,29 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     if (_finishHandled || _finishing) return;
     _finishHandled = true;
     setState(() => _finishing = true);
+
+    final run = _runForThisEvent();
+    // [ALLC-036] The event closed before every station was reached: mark the
+    // run abandoned (visited stations are kept server-side) and drop the
+    // recorded ride, instead of leaving the run 'active' forever.
+    final incomplete = run != null && !run.allVisited;
+    if (incomplete) {
+      await ref.read(alleycatRunProvider.notifier).abandon();
+    }
+
     await ref.read(trackingProvider.notifier).stopTracking();
+    if (incomplete) {
+      ref.read(trackingProvider.notifier).discardRide();
+    }
     if (!mounted) return;
+
+    if (incomplete) {
+      _snack(AppLocalizations.of(context).alleycatAbandoned);
+      _refreshAfterReturn();
+      if (mounted) setState(() => _finishing = false);
+      return;
+    }
+
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const RideSummaryScreen(),

@@ -78,6 +78,8 @@ abstract class SupabaseSchema {
   // registered + standings) in a single call.
   static const String alleycatEventStats = 'alleycat_event_stats';
   // [ALLC-QR] Arrival + rotating QR check-in RPCs.
+  // [ALLC-036] App-start recovery probe for the caller's active rally run.
+  static const String alleycatActiveRun = 'alleycat_active_run';
   static const String alleycatArrive = 'alleycat_arrive';
   static const String alleycatGetCheckpointCode =
       'alleycat_get_checkpoint_code';

@@ -16,9 +16,12 @@ User → SplashScreen (2200ms) → isUserAuthenticated(SupabaseConfig.currentUse
                     → updateUser(password) → session created → onboarding? → OnboardingScreen
     → user exists → onboarding_complete?
                       → false → OnboardingScreen (4-step wizard) → UPDATE profiles → MapScreen
-                       → true → check TrackingNotifier.hasActiveRide()
-                                → recovery? → set pendingRecoveryRideIdProvider.state = 'recovery' or 'recovery_paused'
-                                                                → MapScreen (Main Shell)
+                        → true → check TrackingNotifier.hasActiveRide()
+                                 → recovery? → alleycat_active_run probe [ALLC-036]
+                                                → open event run → 'recovery_event' (auto-continue)
+                                                → closed event run, not all stations → abandon + clear
+                                                → else → 'recovery' or 'recovery_paused'
+                                                                 → MapScreen (Main Shell)
 ```
 
 **Note:** The recovery check (`hasActiveRide()`) only runs in `SplashScreen._navigate()`. If a user signs in after a crash (rather than cold-starting the app), recovery is NOT triggered. The `isUserAuthenticated()` utility is defined in `lib/core/utils/auth_check.dart` [OPT-002].
@@ -87,10 +90,14 @@ User clicks recovery link in email → /reset-password (type=recovery, GoTrue au
 If the app is killed mid-ride (native iOS kill, crash, force-close):
 1. `TrackingNotifier.startTracking()` writes `tracking_in_progress = true`, `trackingStartedAt`, and `tracking_was_paused` to **`TrackingSecureStore` (flutter_secure_storage)** — encrypted, not plaintext SharedPreferences (S-APP-008, [TRACK-030]). The GPS point buffer is also persisted to a JSON file (`TrackingPointStore`, write-ahead log on every emit).
 2. On next launch, `SplashScreen._navigate()` calls `TrackingNotifier.hasActiveRide()` to check the flag
-3. If an active ride is found, sets `pendingRecoveryRideIdProvider.state = 'recovery'` (or `'recovery_paused'` if `TrackingSecureStore.wasPaused()` — S-TRK-013)
-4. `MapScreen._checkRecovery()` [MAPS-022] detects the pending recovery and shows a dialog offering "Continue" or "Discard". The `'recovery_paused'` variant shows a different dialog title and message.
-5. Continue navigates to `/tracking`; `startTracking()` calls `_hydrateFromRecovery()` to load the persisted points **before** the iOS native buffer clear (S-TRK-001)
+3. If an active ride is found, `SplashScreen._handleEventRide()` calls the `alleycat_active_run()` probe [ALLC-036] (own active run joined to its event window; NULL on any failure, so a flaky network never loses the ride):
+   - **Open event run** → sets `'recovery_event'`. An AlleyCat timer must always auto-continue: no prompt, and `MapScreen._autoResumeEventRide()` calls `startTracking()` to hydrate the persisted points while the rider stays on the home map.
+   - **Closed event run, not every station reached** (`all_visited = false`) → the run is abandoned via `alleycat_abandon` (visited stations kept) and the local ride is cleared.
+   - **Otherwise** → sets `'recovery'` (or `'recovery_paused'` if `TrackingSecureStore.wasPaused()` — S-TRK-013).
+4. `MapScreen._checkRecovery()` [MAPS-022] shows the Continue/Discard dialog for `'recovery'`/`'recovery_paused'`; `'recovery_event'` bypasses it. The paused variant shows a different dialog title and message.
+5. Continue navigates to `/tracking`; `startTracking()` calls `_hydrateFromRecovery()` to load the persisted points **before** the iOS native buffer clear (S-TRK-001). The event auto-resume path reuses the same hydration without navigating.
 6. Discard clears the secure-store flags; `TrackingNotifier.stopTracking()` clears them too. `discardRide()` clears `lastRide` from in-memory state AND calls `TrackingSecureStore.clearAll()` + `TrackingPointStore.clearPoints()` (tracking_engine.dart:948-956). The map's Discard button in the recovery dialog performs the same two clears directly (map_screen.dart:142-143).
+7. [ALLC-036] While the rally surface is open, `AlleyCatMapMode._exitAfterEventEnd()` abandons the run when the event closes before every station was reached (visited stations kept; ride discarded) instead of leaving it `active` forever.
 
 **Known gap:** the recovery check only runs on cold start (`SplashScreen._navigate()`). A fresh sign-in after a crash does not trigger recovery.
 

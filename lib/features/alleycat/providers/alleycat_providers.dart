@@ -150,6 +150,64 @@ final alleycatMyRunProvider = FutureProvider.autoDispose
   return row is Map<String, dynamic> ? alleycatRunFromRow(row) : null;
 });
 
+// [ALLC-036] Result of the app-start recovery probe `alleycat_active_run()`.
+// Carries the caller's active run joined to its event window so startup can
+// decide: open -> auto-continue; closed and incomplete -> abandon.
+class AlleyCatRecoverableRun {
+  final String runId;
+  final String eventId;
+  final String eventName;
+  final DateTime? startedAt;
+  final bool isOpen;
+  final int totalCount;
+  final int visitedCount;
+  final bool allVisited;
+
+  const AlleyCatRecoverableRun({
+    required this.runId,
+    required this.eventId,
+    required this.eventName,
+    required this.startedAt,
+    required this.isOpen,
+    required this.totalCount,
+    required this.visitedCount,
+    required this.allVisited,
+  });
+
+  factory AlleyCatRecoverableRun.fromJson(Map<String, dynamic> json) {
+    final raw = json['started_at'];
+    return AlleyCatRecoverableRun(
+      runId: json['run_id'] as String? ?? '',
+      eventId: json['event_id'] as String? ?? '',
+      eventName: json['event_name'] as String? ?? '',
+      startedAt:
+          raw is String ? DateTime.tryParse(raw)?.toUtc() : null,
+      isOpen: json['is_open'] as bool? ?? false,
+      totalCount: (json['total_count'] as num?)?.toInt() ?? 0,
+      visitedCount: (json['visited_count'] as num?)?.toInt() ?? 0,
+      allVisited: json['all_visited'] as bool? ?? false,
+    );
+  }
+}
+
+// [ALLC-036] activeAlleycatRunProvider — the caller's in-progress rally run (if
+// any), read through the server probe so the join to the event window and the
+// completion counts are authoritative. Resilient: any failure yields null so a
+// flaky network can never block app start or clear the local session.
+final activeAlleycatRunProvider =
+    FutureProvider.autoDispose<AlleyCatRecoverableRun?>((ref) async {
+  try {
+    final res = await SupabaseConfig.client
+        .rpc(SupabaseSchema.alleycatActiveRun);
+    if (res is! Map<String, dynamic>) return null;
+    final run = AlleyCatRecoverableRun.fromJson(res);
+    return run.runId.isEmpty ? null : run;
+  } catch (e, st) {
+    _log.warn('active_run probe failed', e, st);
+    return null;
+  }
+});
+
 // [ALLC-011b] Parses a raw `alleycat_runs` row into an [AlleyCatRun]. The table
 // stores the id under `id` while the model + RPC responses use `run_id`.
 AlleyCatRun? alleycatRunFromRow(Map<String, dynamic> row) {
