@@ -85,6 +85,13 @@ enum AlleyCatCodeFetchStatus {
   // [ALLC-FINISH] The rider completed the rally (distinct from the event being
   // closed): the finish celebration replaces the "event closed" message.
   finished,
+  // [ALLC-QR-004] The rider abandoned the rally: no code is ever issued.
+  abandoned,
+  // [ALLC-QR-004] The current fix is outside the checkpoint radius (or missing),
+  // so the location-gated code is refused until the rider is back.
+  outsideRadius,
+  // [ALLC-QR-004] The current fix is too imprecise to trust for the gate.
+  accuracyLow,
 }
 
 /// A code fetch as the QR sheet needs it: a session when [ok], or a non-fatal
@@ -113,6 +120,18 @@ class AlleyCatCodeFetch {
       : status = AlleyCatCodeFetchStatus.finished,
         session = null,
         serverOffsetMs = 0;
+  const AlleyCatCodeFetch.abandoned()
+      : status = AlleyCatCodeFetchStatus.abandoned,
+        session = null,
+        serverOffsetMs = 0;
+  const AlleyCatCodeFetch.outsideRadius()
+      : status = AlleyCatCodeFetchStatus.outsideRadius,
+        session = null,
+        serverOffsetMs = 0;
+  const AlleyCatCodeFetch.accuracyLow()
+      : status = AlleyCatCodeFetchStatus.accuracyLow,
+        session = null,
+        serverOffsetMs = 0;
 
   final AlleyCatCodeFetchStatus status;
   final AlleyCatCodeSession? session;
@@ -131,6 +150,9 @@ class AlleyCatCodeFetch {
       'already_confirmed' => const AlleyCatCodeFetch.alreadyConfirmed(),
       'qr_disabled' => const AlleyCatCodeFetch.qrDisabled(),
       'finished' => const AlleyCatCodeFetch.finished(),
+      'abandoned' => const AlleyCatCodeFetch.abandoned(),
+      'outside_radius' => const AlleyCatCodeFetch.outsideRadius(),
+      'accuracy_low' => const AlleyCatCodeFetch.accuracyLow(),
       _ => const AlleyCatCodeFetch.eventClosed(),
     };
   }

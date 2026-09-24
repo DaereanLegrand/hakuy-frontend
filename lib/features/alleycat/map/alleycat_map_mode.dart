@@ -94,6 +94,9 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   bool _finishing = false;
   bool _finishHandled = false;
   Timer? _eventWatchdog;
+  // [ALLC-QR-DIAG] One-shot state fingerprint so the console shows exactly what
+  // drives the carousel QR affordances without spamming every map rebuild.
+  String _lastQrDiag = '';
 
   // Latest data mirrored by [alleyCatBuild] for the host to render.
   List<AlleyCatCheckpoint> _checkpoints = const [];
@@ -554,10 +557,85 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   DateTime? _arrivalTimeOf(String cpId) =>
       _runForThisEvent()?.arrivalTimes[cpId];
 
+  // [ALLC-QR-002] Participant QR state per station. Whether QR is in play comes
+  // from the EVENT master switch (never from the in-memory run's captured copy,
+  // which can lag/desync); the per-station status comes from the live run when
+  // present, else from server-loaded confirmations. This keeps the affordances
+  // correct even before the run is hydrated and while it re-syncs.
+  bool get _participantQrEnabled => _alleyEvent?.qrEnabled ?? false;
+
+  AlleyCatCheckpointUiStatus _uiStatusFor(String cpId) {
+    final run = _runForThisEvent();
+    if (run == null) {
+      return _isVisitedCp(cpId)
+          ? AlleyCatCheckpointUiStatus.confirmed
+          : AlleyCatCheckpointUiStatus.notArrived;
+    }
+    return run.uiStatusFor(cpId);
+  }
+
   bool _needsQrCheckIn(String cpId) {
     final run = _runForThisEvent();
-    if (run == null || !run.qrEnabled || run.abandoned) return false;
-    return run.uiStatusFor(cpId) == AlleyCatCheckpointUiStatus.arrivedQrPending;
+    if (run == null || run.abandoned) return false;
+    return _uiStatusFor(cpId) == AlleyCatCheckpointUiStatus.arrivedQrPending;
+  }
+
+  // [ALLC-QR-004] Client-side proximity gate. The code is location-gated on the
+  // server; the client mirrors the same radius (+ the server's 30 m jitter
+  // grace) so the live affordance disappears the moment the rider walks away
+  // instead of relying on a failed round-trip.
+  bool _withinRadius(AlleyCatCheckpoint cp) {
+    final d = _distanceTo(cp);
+    return d != null && d <= cp.radiusM + AppConstants.alleycatGpsGraceMeters;
+  }
+
+  bool get _isAbandonedRun {
+    final run = _runForThisEvent();
+    if (run != null && run.abandoned) return true;
+    return _myRun?.isAbandoned ?? false;
+  }
+
+  // [ALLC-QR-002] The locked QR preview: a QR-enabled event, station not
+  // confirmed and not currently live. On an abandoned run this is the ONLY
+  // non-visited state — the start's register affordance and the check-in badge
+  // are both suppressed, so a rider who abandoned cannot show a code.
+  bool _qrLockedFor(String cpId, {required bool active}) {
+    if (!_participantQrEnabled) return false;
+    if (_isVisitedCp(cpId)) return false;
+    if (!_isAbandonedRun) {
+      final run = _runForThisEvent();
+      if (run != null && run.finished) return false;
+    }
+    return !active;
+  }
+
+  // [ALLC-QR-REGISTER] Unregistered rider physically at the start of a QR rally:
+  // the start card's locked preview becomes a live "Register and Check In"
+  // affordance instead. Mirrors the CTA's "Registrarme (estoy en la salida)"
+  // gate: QR event, open window, no run yet, and inside the start radius.
+  AlleyCatCheckpoint? get _startCheckpoint {
+    for (final cp in _checkpoints) {
+      if (cp.isStart) return cp;
+    }
+    return null;
+  }
+
+  bool get _canRegisterHere {
+    if (!_participantQrEnabled || !_live) return false;
+    if (_runForThisEvent() != null || _myRun != null) return false;
+    final start = _startCheckpoint;
+    if (start == null) return false;
+    return _withinRadius(start);
+  }
+
+  // One-tap register + check-in from the start card's live badge.
+  Future<void> _registerAndCheckIn() async {
+    final start = _startCheckpoint;
+    if (start == null) return;
+    await _handleJoin();
+    if (!mounted) return;
+    if (_runForThisEvent() == null) return; // cancelled or failed
+    await _openCheckpointQr(start.id, start.name);
   }
 
   bool _shouldShowFinishQr() {
@@ -898,13 +976,38 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   // ── Station selection (carousel swipe/tap or map marker) ─────────────────────
 
-  void alleyCatSelectStation(int index, {bool expand = false}) {
+  void alleyCatSelectStation(int index,
+      {bool expand = false, bool syncCarousel = true}) {
     if (index < 0 || index >= _checkpoints.length) return;
     setState(() {
       _selected = index;
       if (expand) _expanded = true;
     });
     _recenterSelected(_checkpoints[index]);
+    if (syncCarousel) _syncCarouselTo(index);
+  }
+
+  // Keeps the PageView in lockstep with `_selected` on programmatic selection
+  // (card tap, map marker). A user swipe already owns the PageView position, so
+  // `onPageChanged` updates selection with `syncCarousel: false` and never
+  // fights the in-flight gesture. If the carousel is not mounted yet (marker
+  // tap while collapsed), the sync is deferred to the next frame.
+  void _syncCarouselTo(int index) {
+    void sync() {
+      if (!mounted || !_pageController.hasClients) return;
+      if ((_pageController.page ?? 0).round() == index) return;
+      _pageController.animateToPage(
+        index,
+        duration: AppDurations.normal,
+        curve: Curves.easeOutCubic,
+      );
+    }
+
+    if (_pageController.hasClients) {
+      sync();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => sync());
+    }
   }
 
   void alleyCatToggleExpanded([bool? value]) {
@@ -918,6 +1021,7 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       if (next) {
         if (_checkpoints.isEmpty) return;
         _recenterSelected(_checkpoints[_selected.clamp(0, _checkpoints.length - 1)]);
+        _syncCarouselTo(_selected);
         return;
       }
       final pos = _userPos;
@@ -1183,8 +1287,10 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         ? null
         : checkpoints[_selected.clamp(0, checkpoints.length - 1)];
     final finishQr = _shouldShowFinishQr();
-    final showQr =
-        !finishQr && selectedCp != null && _needsQrCheckIn(selectedCp.id);
+    final showQr = !finishQr &&
+        selectedCp != null &&
+        _needsQrCheckIn(selectedCp.id) &&
+        _withinRadius(selectedCp);
     final runState = _runForThisEvent();
     final abandoned =
         (runState?.abandoned ?? false) || (myRun?.isAbandoned ?? false);
@@ -1218,6 +1324,20 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     final myRun = _myRun;
     final finishQr = _shouldShowFinishQr();
     final runState = _runForThisEvent();
+
+    // [ALLC-QR-DIAG] Fingerprint of what actually drives the card QR overlays.
+    // Logged only when it changes, so it is cheap and shows in the console.
+    final qrDiag = 'eventQr=$_participantQrEnabled '
+        'run=${runState != null} '
+        'runQr=${runState?.qrEnabled} '
+        'visited=${runState?.visitedIds.length} '
+        'arrived=${runState?.arrivedIds.length} '
+        'abandoned=${runState?.abandoned} finished=${runState?.finished} '
+        'myRun=${myRun?.status}';
+    if (qrDiag != _lastQrDiag) {
+      _lastQrDiag = qrDiag;
+      _log.info('carousel qr diag: $qrDiag');
+    }
     final abandoned =
         (runState?.abandoned ?? false) || (myRun?.isAbandoned ?? false);
     final runActive =
@@ -1270,10 +1390,15 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
             child: PageView.builder(
               controller: _pageController,
               itemCount: checkpoints.length,
-              onPageChanged: (i) => alleyCatSelectStation(i),
+              onPageChanged: (i) =>
+                  alleyCatSelectStation(i, syncCarousel: false),
               itemBuilder: (context, i) {
                 final cp = checkpoints[i];
                 final arrivalAt = _arrivalTimeOf(cp.id);
+                final registerHere = cp.isStart && _canRegisterHere;
+                final needsQr =
+                    _needsQrCheckIn(cp.id) && _withinRadius(cp);
+                final activeQr = registerHere || needsQr;
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => alleyCatSelectStation(i),
@@ -1283,11 +1408,15 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
                     distanceM: _distanceTo(cp),
                     insideRadius: _insideRadius(cp),
                     isVisited: _isVisitedCp(cp.id),
-                    needsQr: _needsQrCheckIn(cp.id),
+                    needsQr: needsQr,
+                    qrRegister: registerHere,
+                    qrLocked: _qrLockedFor(cp.id, active: activeQr),
                     arrivalLabel:
                         arrivalAt == null ? null : _arrivalLabel(arrivalAt),
                     stampLabel: _stampLabel(cp, l10n),
-                    onQrTap: () => _openCheckpointQr(cp.id, cp.name),
+                    onQrTap: registerHere
+                        ? () => _registerAndCheckIn()
+                        : () => _openCheckpointQr(cp.id, cp.name),
                     l10n: l10n,
                     colors: colors,
                   ),
@@ -1460,6 +1589,7 @@ class _EventCollapsedBar extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               _QrCheckInBadge(
                 colors: colors,
+                label: l10n.alleycatQrCheckIn,
                 compact: true,
                 onTap: onCheckpointQr!,
               ),
@@ -1697,6 +1827,8 @@ class _StationCard extends StatelessWidget {
   final bool insideRadius;
   final bool isVisited;
   final bool needsQr;
+  final bool qrRegister;
+  final bool qrLocked;
   final String? arrivalLabel;
   final String? stampLabel;
   final VoidCallback onQrTap;
@@ -1710,6 +1842,8 @@ class _StationCard extends StatelessWidget {
     required this.insideRadius,
     required this.isVisited,
     required this.needsQr,
+    this.qrRegister = false,
+    this.qrLocked = false,
     required this.arrivalLabel,
     required this.stampLabel,
     required this.onQrTap,
@@ -1764,12 +1898,29 @@ class _StationCard extends StatelessWidget {
                       ),
                     if (visited && cp.imageUrl != null)
                       Container(color: muted.withValues(alpha: 0.45)),
-                    if (needsQr && !visited)
+                    // [ALLC-QR-002] Locked preview: a slight tint so the photo
+                    // never implies the station is open/reachable yet.
+                    if (qrLocked && !visited && cp.imageUrl != null)
+                      Container(color: Colors.black.withValues(alpha: 0.22)),
+                    if (!visited && qrRegister)
                       Center(
                         child: _QrCheckInBadge(
                           colors: colors,
+                          label: l10n.alleycatQrRegisterCheckIn,
                           onTap: onQrTap,
                         ),
+                      )
+                    else if (!visited && needsQr)
+                      Center(
+                        child: _QrCheckInBadge(
+                          colors: colors,
+                          label: l10n.alleycatQrCheckIn,
+                          onTap: onQrTap,
+                        ),
+                      )
+                    else if (!visited && qrLocked)
+                      Center(
+                        child: _LockedQrBadge(colors: colors),
                       ),
                     if (visited && stampLabel != null)
                       Center(
@@ -1935,14 +2086,51 @@ class _ArrivalRow extends StatelessWidget {
   }
 }
 
+// [ALLC-QR-002] Locked QR preview for a station the rider has not reached yet.
+// Mirrors the live check-in badge's footprint but is static (no ticker), muted,
+// and non-interactive, with a lock over a faint QR.
+class _LockedQrBadge extends StatelessWidget {
+  final HakuyColorScheme colors;
+  const _LockedQrBadge({required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = colors.textMuted;
+    return IgnorePointer(
+      child: Semantics(
+        enabled: false,
+        label: AppLocalizations.of(context).alleycatQrCheckIn,
+        child: Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: colors.surface.withValues(alpha: 0.85),
+            border: Border.all(color: muted.withValues(alpha: 0.45), width: 2),
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(Icons.qr_code_2, size: 38, color: muted.withValues(alpha: 0.35)),
+              Icon(Icons.lock, size: 26, color: muted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _QrCheckInBadge extends StatefulWidget {
   final HakuyColorScheme colors;
   final VoidCallback onTap;
+  final String label;
   final bool compact;
 
   const _QrCheckInBadge({
     required this.colors,
     required this.onTap,
+    required this.label,
     this.compact = false,
   });
 
@@ -1952,9 +2140,10 @@ class _QrCheckInBadge extends StatefulWidget {
 
 class _QrCheckInBadgeState extends State<_QrCheckInBadge>
     with SingleTickerProviderStateMixin {
+  // [ALLC-QR-PULSE] Deliberately gentle (850 ms half-period = 1.7 s cycle).
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: AppDurations.slow,
+    duration: const Duration(milliseconds: 850),
   )..repeat(reverse: true);
   late final Animation<double> _scale = Tween<double>(begin: 0.94, end: 1.08)
       .animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
@@ -1967,13 +2156,12 @@ class _QrCheckInBadgeState extends State<_QrCheckInBadge>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final fill = widget.colors.primary;
     final onFill = alleycatOnColor(fill);
     if (widget.compact) {
       return Semantics(
         button: true,
-        label: l10n.alleycatQrCheckIn,
+        label: widget.label,
         child: GestureDetector(
           onTap: widget.onTap,
           behavior: HitTestBehavior.opaque,
@@ -2001,7 +2189,7 @@ class _QrCheckInBadgeState extends State<_QrCheckInBadge>
     }
     return Semantics(
       button: true,
-      label: l10n.alleycatQrCheckIn,
+      label: widget.label,
       child: GestureDetector(
         onTap: widget.onTap,
         behavior: HitTestBehavior.opaque,
@@ -2028,17 +2216,23 @@ class _QrCheckInBadgeState extends State<_QrCheckInBadge>
                 child: Icon(Icons.qr_code_2, size: 38, color: onFill),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm, vertical: 2),
-                decoration: BoxDecoration(
-                  color: widget.colors.surface.withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-                child: Text(
-                  l10n.alleycatQrCheckIn,
-                  style: AppTypography.labelMedium(fill)
-                      .copyWith(fontWeight: FontWeight.w800),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 220),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: widget.colors.surface.withValues(alpha: 0.85),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: Text(
+                    widget.label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.labelMedium(fill)
+                        .copyWith(fontWeight: FontWeight.w800),
+                  ),
                 ),
               ),
             ],

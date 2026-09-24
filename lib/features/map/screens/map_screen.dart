@@ -812,26 +812,19 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   ),
                   // [ALLC-024] AlleyCat entry point lives on the main map,
                   // top-right with the same edge spacing as the Start/Stop
-                  // circle. Always visible; tapping while a plain tracking ride
-                  // is recording warns the rider first. The `X` under it exits
-                  // the rally view without stopping the run.
+                  // circle. In the default map mode it is the ⚡ entry button;
+                  // while a rally is active the `X` REPLACES it (only then),
+                  // exiting the rally view without stopping the run.
                   const SizedBox(height: AppSpacing.md),
                   Align(
                     alignment: Alignment.centerRight,
                     child: Padding(
                       padding: const EdgeInsets.only(right: AppSpacing.xs),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          EventEntryButton(
-                            onTap: () => _handleAlleyCatEntry(trackingState),
-                          ),
-                          if (alleyCatOn) ...[
-                            const SizedBox(height: AppSpacing.sm),
-                            _AlleyCatExitButton(onTap: alleyCatExit),
-                          ],
-                        ],
-                      ),
+                      child: alleyCatOn
+                          ? _AlleyCatExitButton(onTap: alleyCatExit)
+                          : EventEntryButton(
+                              onTap: () => _handleAlleyCatEntry(trackingState),
+                            ),
                     ),
                   ),
                 ],
@@ -899,11 +892,15 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     },
                   ).animate().scale().fadeIn(),
                 const Spacer(),
-                _StartStopButton(
-                  status: trackingState.whenOrNull(data: (s) => s.status) ?? TrackingStatus.idle,
-                  isBeast: isBeast,
-                  onTap: () => _handleStartTracking(),
-                ),
+                // [ALLC-SHELL] The start/stop ride button is hidden while a
+                // rally is active; the carousel owns the run lifecycle. It
+                // returns when the default (non-rally) map mode is restored.
+                if (!alleyCatOn)
+                  _StartStopButton(
+                    status: trackingState.whenOrNull(data: (s) => s.status) ?? TrackingStatus.idle,
+                    isBeast: isBeast,
+                    onTap: () => _handleStartTracking(),
+                  ),
               ],
             ),
           ),

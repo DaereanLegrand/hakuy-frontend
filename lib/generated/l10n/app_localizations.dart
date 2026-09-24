@@ -3376,6 +3376,48 @@ abstract class AppLocalizations {
   /// **'Check-in'**
   String get alleycatQrCheckIn;
 
+  /// Label under the pulsating start-card QR before the rider registers (registers and checks in)
+  ///
+  /// In es, this message translates to:
+  /// **'Registrarme y Check-in'**
+  String get alleycatQrRegisterCheckIn;
+
+  /// QR sheet title when the rally was abandoned (no code can be shown)
+  ///
+  /// In es, this message translates to:
+  /// **'Abandonado'**
+  String get alleycatQrAbandonedTitle;
+
+  /// QR sheet body when the rally was abandoned
+  ///
+  /// In es, this message translates to:
+  /// **'Abandonaste el rally. Ya no se puede mostrar el código.'**
+  String get alleycatQrAbandonedCaption;
+
+  /// QR sheet title when the current fix is outside the checkpoint radius
+  ///
+  /// In es, this message translates to:
+  /// **'Acércate a la estación'**
+  String get alleycatQrOutsideRadiusTitle;
+
+  /// QR sheet body when the current fix is outside the checkpoint radius
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve al punto para mostrar tu código.'**
+  String get alleycatQrOutsideRadiusCaption;
+
+  /// QR sheet title when the current fix is too imprecise to gate the code
+  ///
+  /// In es, this message translates to:
+  /// **'Señal GPS débil'**
+  String get alleycatQrAccuracyLowTitle;
+
+  /// QR sheet body when the current fix is too imprecise
+  ///
+  /// In es, this message translates to:
+  /// **'Espera una mejor señal para mostrar el código.'**
+  String get alleycatQrAccuracyLowCaption;
+
   /// Compact finish-QR button label
   ///
   /// In es, this message translates to:

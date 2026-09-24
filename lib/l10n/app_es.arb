@@ -2627,6 +2627,34 @@
   "@alleycatQrCheckIn": {
     "description": "Label under the pulsating check-in QR glyph"
   },
+  "alleycatQrRegisterCheckIn": "Registrarme y Check-in",
+  "@alleycatQrRegisterCheckIn": {
+    "description": "Label under the pulsating start-card QR before the rider registers (registers and checks in)"
+  },
+  "alleycatQrAbandonedTitle": "Abandonado",
+  "@alleycatQrAbandonedTitle": {
+    "description": "QR sheet title when the rally was abandoned (no code can be shown)"
+  },
+  "alleycatQrAbandonedCaption": "Abandonaste el rally. Ya no se puede mostrar el código.",
+  "@alleycatQrAbandonedCaption": {
+    "description": "QR sheet body when the rally was abandoned"
+  },
+  "alleycatQrOutsideRadiusTitle": "Acércate a la estación",
+  "@alleycatQrOutsideRadiusTitle": {
+    "description": "QR sheet title when the current fix is outside the checkpoint radius"
+  },
+  "alleycatQrOutsideRadiusCaption": "Vuelve al punto para mostrar tu código.",
+  "@alleycatQrOutsideRadiusCaption": {
+    "description": "QR sheet body when the current fix is outside the checkpoint radius"
+  },
+  "alleycatQrAccuracyLowTitle": "Señal GPS débil",
+  "@alleycatQrAccuracyLowTitle": {
+    "description": "QR sheet title when the current fix is too imprecise to gate the code"
+  },
+  "alleycatQrAccuracyLowCaption": "Espera una mejor señal para mostrar el código.",
+  "@alleycatQrAccuracyLowCaption": {
+    "description": "QR sheet body when the current fix is too imprecise"
+  },
   "alleycatQrFinishShort": "QR meta",
   "@alleycatQrFinishShort": {
     "description": "Compact finish-QR button label"

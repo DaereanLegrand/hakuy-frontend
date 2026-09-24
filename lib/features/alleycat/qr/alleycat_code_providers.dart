@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../shared/services/live_position_provider.dart';
 import 'alleycat_qr_code.dart';
 import 'alleycat_qr_service.dart';
 
@@ -54,11 +55,18 @@ class AlleyCatCheckpointCodeNotifier extends AsyncNotifier<AlleyCatCodeFetch> {
 
   Future<AlleyCatCodeFetch> _fetch() async {
     final service = ref.read(alleycatQrServiceProvider);
+    // [ALLC-QR-004] The code is location-gated: send the current shared fix on
+    // every fetch AND poll, so a rider who walks away stops minting and the
+    // sheet converges the moment they return.
+    final fix = ref.read(livePositionProvider);
     final t0 = DateTime.now().millisecondsSinceEpoch;
     try {
       final res = await service.getCheckpointCode(
         runId: key.runId,
         checkpointId: key.checkpointId,
+        lat: fix?.latitude,
+        lng: fix?.longitude,
+        accuracyM: fix?.accuracy,
       );
       final t1 = DateTime.now().millisecondsSinceEpoch;
       // `serverNowMs` travels inside the session payload; read it before the

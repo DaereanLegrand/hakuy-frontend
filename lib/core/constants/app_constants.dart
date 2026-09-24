@@ -60,6 +60,11 @@ class AppConstants {
   /// Client fallback radius when a checkpoint row is missing radius_m.
   static const double alleycatCheckpointRadiusMeters = 50.0;
 
+  /// [ALLC-QR-004] GPS jitter allowance added to a checkpoint radius by the
+  /// client's proximity gate. Mirrors the server's
+  /// `private.alleycat_gps_grace_m()` so both ends agree on "at the station".
+  static const double alleycatGpsGraceMeters = 30.0;
+
   /// How often the AlleyCat map checks the (shared, live) position against
   /// checkpoint radii. Kept as a reference cadence; the live pass-by scanner is
   /// driven directly by the ~1 Hz shared position stream.

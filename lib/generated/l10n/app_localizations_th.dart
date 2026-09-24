@@ -1795,6 +1795,30 @@ class AppLocalizationsTh extends AppLocalizations {
   String get alleycatQrCheckIn => 'Check-in';
 
   @override
+  String get alleycatQrRegisterCheckIn => 'Registrarme y Check-in';
+
+  @override
+  String get alleycatQrAbandonedTitle => 'Abandonado';
+
+  @override
+  String get alleycatQrAbandonedCaption =>
+      'Abandonaste el rally. Ya no se puede mostrar el código.';
+
+  @override
+  String get alleycatQrOutsideRadiusTitle => 'Acércate a la estación';
+
+  @override
+  String get alleycatQrOutsideRadiusCaption =>
+      'Vuelve al punto para mostrar tu código.';
+
+  @override
+  String get alleycatQrAccuracyLowTitle => 'Señal GPS débil';
+
+  @override
+  String get alleycatQrAccuracyLowCaption =>
+      'Espera una mejor señal para mostrar el código.';
+
+  @override
   String get alleycatQrFinishShort => 'QR meta';
 
   @override

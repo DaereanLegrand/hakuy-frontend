@@ -353,6 +353,27 @@ class _AlleyCatQrSheetState extends ConsumerState<AlleyCatQrSheet>
           });
         }
         return _terminalView();
+      case AlleyCatCodeFetchStatus.abandoned:
+        // [ALLC-QR-004] Abandoned: no code is ever issued. Terminal.
+        return _message(
+          icon: Icons.block,
+          title: l10n.alleycatQrAbandonedTitle,
+          caption: l10n.alleycatQrAbandonedCaption,
+        );
+      case AlleyCatCodeFetchStatus.outsideRadius:
+        // [ALLC-QR-004] Location-gated: self-heals on the next poll once the
+        // rider is back inside the checkpoint radius.
+        return _message(
+          icon: Icons.location_searching,
+          title: l10n.alleycatQrOutsideRadiusTitle,
+          caption: l10n.alleycatQrOutsideRadiusCaption,
+        );
+      case AlleyCatCodeFetchStatus.accuracyLow:
+        return _message(
+          icon: Icons.gps_off,
+          title: l10n.alleycatQrAccuracyLowTitle,
+          caption: l10n.alleycatQrAccuracyLowCaption,
+        );
     }
   }
 
