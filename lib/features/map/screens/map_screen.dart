@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -49,6 +50,11 @@ import '../../../shared/widgets/hakuy_bottom_sheet.dart';
 
 final _log = AppLogger('MapScreen');
 
+// [ALLC-SHELL] Mode-transition motion for the map chrome (carousel, HUD,
+// controls). Matched to the shell's NavBar choreography: 300 ms motions with a
+// 50 ms overlap, so the carousel leads and the NavBar trails.
+const _eventMotion = Duration(milliseconds: 300);
+
 // [MAPS-001] MapScreen — main interactive map with prisma/pit-stop markers, trail overlay, cooldowns, and shard counter.
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
@@ -88,12 +94,37 @@ class _MapScreenState extends ConsumerState<MapScreen>
   String? _lastLoggedTheme;
   bool? _lastLoggedMode;
 
+  // [ALLC-SHELL] True for one transition window after AlleyCat mode starts, so
+  // the rally chrome can wait for the NavBar to finish leaving before it rises.
+  bool _modeEntering = false;
+  Timer? _modeEnterTimer;
+  ProviderSubscription<EventModeState>? _eventModeSub;
+
   @override
   void initState() {
     super.initState();
     _mapInstanceId = identityHashCode(this).toRadixString(16);
     _log.info('MapScreen[$_mapInstanceId] initState — a new map instance exists');
     alleyCatInit();
+    // [ALLC-SHELL] Sequencing: on entry the NavBar leaves over the first
+    // motion, so the rally chrome holds one motion before rising; on exit the
+    // chrome leaves immediately and the NavBar follows after.
+    _eventModeSub = ref.listenManual<EventModeState>(eventModeProvider, (prev, next) {
+      final was = prev?.active ?? false;
+      final now = next.active;
+      if (!was && now) {
+        _modeEnterTimer?.cancel();
+        _modeEntering = true;
+        // Keep the flag for the whole two-motion window (NavBar out, chrome in)
+        // so the chrome's timing config never changes mid-animation.
+        _modeEnterTimer = Timer(_eventMotion * 2, () {
+          if (mounted) setState(() => _modeEntering = false);
+        });
+      } else if (was && !now) {
+        _modeEnterTimer?.cancel();
+        _modeEntering = false;
+      }
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _log.info('MapScreen[$_mapInstanceId] postFrameCallback: refreshing cooldowns');
       ref.read(mapDataProvider.notifier).fetchCooldowns();
@@ -400,6 +431,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
   @override
   void dispose() {
     _log.info('MapScreen[$_mapInstanceId] dispose');
+    _modeEnterTimer?.cancel();
+    _eventModeSub?.close();
     alleyCatDispose();
     _cameraAnimInstance?.dispose();
     _mapController.dispose();
@@ -503,6 +536,21 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final alleyCatState = ref.watch(eventModeProvider);
     final alleyCatOn = alleyCatState.active;
     final alleyCatEvent = alleyCatState.event;
+
+    // [ALLC-SHELL] Strictly sequential hand-off: on entry the NavBar clears
+    // the bottom edge first and the rally chrome then rises from it (held back
+    // one motion via [_modeEntering]); on exit the chrome leaves first and the
+    // NavBar follows. The two never animate at the same time.
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final transitionMotion = reduceMotion
+        ? Duration.zero
+        : (_modeEntering ? _eventMotion * 2 : _eventMotion);
+    final transitionCurve = (_modeEntering && !reduceMotion)
+        ? const Interval(0.5, 1.0, curve: Curves.easeOutCubic)
+        : Curves.easeOutCubic;
+    final transitionFade = reduceMotion ? Duration.zero : _eventMotion;
+    final transitionFadeDelay =
+        (_modeEntering && !reduceMotion) ? _eventMotion : Duration.zero;
 
     final themeAsync    = ref.watch(themeProvider);
     final trackingState = ref.watch(trackingProvider);
@@ -763,41 +811,56 @@ class _MapScreenState extends ConsumerState<MapScreen>
                         child: Align(
                           alignment: Alignment.centerLeft,
                           heightFactor: 1,
-                          child: PremiumCard(
-                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                            borderRadius: AppRadius.card,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        l10n.mapHudTitle,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.headlineLarge(
-                                          isBeast ? HakuyColors.beastAccent : colors.accent,
+                          child: AnimatedSize(
+                            duration: transitionMotion,
+                            curve: transitionCurve,
+                            alignment: Alignment.topLeft,
+                            // [ALLC-SHELL] The card grows taller to make room
+                            // for the rally name while a mode is active.
+                            child: PremiumCard(
+                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                              borderRadius: AppRadius.card,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          l10n.mapHudTitle,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTypography.headlineLarge(
+                                            isBeast ? HakuyColors.beastAccent : colors.accent,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    if (isBeast) ...[
-                                      const SizedBox(width: AppSpacing.sm),
-                                      Text(l10n.beastBadge, style: TextStyle(color: HakuyColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
+                                      if (isBeast) ...[
+                                        const SizedBox(width: AppSpacing.sm),
+                                        Text(l10n.beastBadge, style: TextStyle(color: HakuyColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
+                                      ],
                                     ],
-                                  ],
-                                ),
-                                // [ALLC-SHELL] The selected rally name sits smaller
-                                // under the app name while a mode is active.
-                                if (alleyCatOn && alleyCatEvent != null)
-                                  Text(
-                                    alleyCatEvent.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.labelSmall(colors.textMuted),
                                   ),
-                              ],
+                                  // [ALLC-SHELL] The selected rally name sits
+                                  // smaller under the app name while a mode is
+                                  // active; it fades/slides in as the card grows.
+                                  if (alleyCatOn && alleyCatEvent != null)
+                                    Text(
+                                      alleyCatEvent.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.labelSmall(colors.textMuted),
+                                    )
+                                        .animate(delay: transitionFadeDelay)
+                                        .fadeIn(
+                                            duration: transitionFade,
+                                            curve: Curves.easeOut)
+                                        .slideY(
+                                            begin: 0.25,
+                                            duration: transitionFade),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -808,42 +871,74 @@ class _MapScreenState extends ConsumerState<MapScreen>
                         colors: colors,
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      _MapControlPill(
-                        isDark: isDark,
-                        isBeast: isBeast,
-                        colors: colors,
-                        onToggleTheme: () => ref.read(themeProvider.notifier).togglePreference(),
-                        // [ALLC-SHELL] In rally mode the AlleyCat status takes
-                        // the slot the satellite/layers button used to occupy,
-                        // with the `X` to its right on the same line.
-                        status: alleyCatOn ? alleyCatStatusWidget() : null,
+                      // [ALLC-SHELL] The pill widens as the status chip eases
+                      // in; the shard counter and later icons slide to make room.
+                      AnimatedSize(
+                        duration: transitionMotion,
+                        curve: transitionCurve,
+                        alignment: Alignment.centerRight,
+                        child: _MapControlPill(
+                          isDark: isDark,
+                          isBeast: isBeast,
+                          colors: colors,
+                          onToggleTheme: () => ref.read(themeProvider.notifier).togglePreference(),
+                          // [ALLC-SHELL] In rally mode the AlleyCat status takes
+                          // the slot the satellite/layers button used to occupy,
+                          // with the `X` to its right on the same line.
+                          status: alleyCatOn ? alleyCatStatusWidget() : null,
+                        ),
                       ),
                       // [ALLC-SHELL] The `X` sits at the right of the status
-                      // chip, vertically centered with it. It exits the rally
-                      // view without stopping the run.
-                      if (alleyCatOn) ...[
-                        const SizedBox(width: AppSpacing.sm),
-                        _AlleyCatExitButton(onTap: alleyCatExit),
-                      ],
+                      // chip, vertically centered with it. It expands into place
+                      // (fading/scaling) and exits the rally view without
+                      // stopping the run.
+                      AnimatedSize(
+                        duration: transitionMotion,
+                        curve: transitionCurve,
+                        alignment: Alignment.centerRight,
+                        child: alleyCatOn
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const SizedBox(width: AppSpacing.sm),
+                                  _AlleyCatExitButton(onTap: alleyCatExit)
+                                      .animate(delay: transitionFadeDelay)
+                                      .fadeIn(
+                                          duration: transitionFade,
+                                          curve: Curves.easeOut)
+                                      .scale(
+                                          begin: const Offset(0.6, 0.6),
+                                          duration: transitionFade),
+                                ],
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                     ],
                   ),
                   // [ALLC-024] AlleyCat entry point lives on the main map,
                   // top-right with the same edge spacing as the Start/Stop
                   // circle. It is the cat entry button in the default map mode
                   // only; while a rally is active the `X` takes over beside the
-                  // status chip instead.
-                  if (!alleyCatOn) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.xs),
-                        child: EventEntryButton(
-                          onTap: () => _handleAlleyCatEntry(trackingState),
-                        ),
-                      ),
-                    ),
-                  ],
+                  // status chip instead, and this row collapses away.
+                  AnimatedSize(
+                    duration: transitionMotion,
+                    curve: transitionCurve,
+                    alignment: Alignment.topRight,
+                    child: alleyCatOn
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.md),
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                                child: EventEntryButton(
+                                  onTap: () => _handleAlleyCatEntry(trackingState),
+                                ),
+                              ),
+                            ),
+                          ),
+                  ),
                 ],
               ),
             ),
@@ -867,23 +962,74 @@ class _MapScreenState extends ConsumerState<MapScreen>
             ),
 
           // ── Bottom Floating Controls ──────────────────────
-          if (alleyCatOn) ...[
-            // [ALLC-SHELL] The station carousel occupies the NavBar slot.
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: alleyCatPanel(MediaQuery.sizeOf(context).height),
-            ),
-            // [ALLC-SEC-004] Anti-cheat banner sits just above the carousel.
-            Positioned(
-              left: AppSpacing.md,
-              right: AppSpacing.md,
-              bottom: alleyCatPanelHeightPx + AppSpacing.sm,
-              child: alleyCatIntegrityBanner(),
-            ),
-          ],
+          // [ALLC-SHELL] The station carousel rises from the bottom edge (the
+          // NavBar's slot) on enter and slides back down on exit.
           Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: AnimatedSwitcher(
+              duration: transitionMotion,
+              switchInCurve: transitionCurve,
+              switchOutCurve: transitionCurve,
+              transitionBuilder: (child, animation) => SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 1),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: FadeTransition(opacity: animation, child: child),
+              ),
+              layoutBuilder: (currentChild, previousChildren) => Stack(
+                alignment: Alignment.bottomCenter,
+                children: [
+                  ...previousChildren,
+                  if (currentChild != null) currentChild,
+                ],
+              ),
+              child: alleyCatOn
+                  ? KeyedSubtree(
+                      key: const ValueKey('alleycat-panel'),
+                      child: alleyCatPanel(
+                        MediaQuery.sizeOf(context).height,
+                        motion: transitionMotion,
+                      ),
+                    )
+                  : const SizedBox.shrink(
+                      key: ValueKey('alleycat-panel-none')),
+            ),
+          ),
+          // [ALLC-SEC-004] Anti-cheat banner sits just above the carousel and
+          // eases in/out with it (and whenever the integrity gate flips).
+          AnimatedPositioned(
+            duration: transitionMotion,
+            curve: transitionCurve,
+            left: AppSpacing.md,
+            right: AppSpacing.md,
+            bottom: alleyCatPanelHeightPx + AppSpacing.sm,
+            child: AnimatedSwitcher(
+              duration: transitionMotion,
+              switchInCurve: transitionCurve,
+              switchOutCurve: transitionCurve,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.25),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              ),
+              child: alleyCatOn
+                  ? alleyCatIntegrityBanner()
+                  : const SizedBox.shrink(key: ValueKey('integrity-none')),
+            ),
+          ),
+          // [ALLC-SHELL] The floating controls ride up as the carousel arrives
+          // (and as it expands), easing between the home and rally anchors.
+          AnimatedPositioned(
+            duration: transitionMotion,
+            curve: transitionCurve,
             bottom: alleyCatOn
                 ? alleyCatPanelHeightPx + AppSpacing.lg
                 : MediaQuery.of(context).padding.bottom + AppSpacing.lg - 4,
@@ -895,29 +1041,49 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 // AlleyCat: the "Current location" camera view (exact when the
                 // carousel is collapsed, parked above it when expanded). No
                 // second my_location widget exists.
-                if (realUserLatLng != null &&
-                    (alleyCatOn ? !alleyCatFollowing : !_followUser))
-                  _FloatingMapButton(
-                    icon: Icons.my_location,
-                    onTap: () {
-                      if (alleyCatActive) {
-                        alleyCatCenterOnUser();
-                      } else {
-                        setState(() => _followUser = true);
-                        _mapController.move(realUserLatLng, AppConstants.trackingMapZoom);
-                      }
-                    },
-                  ).animate().scale().fadeIn(),
+                AnimatedSwitcher(
+                  duration: transitionMotion,
+                  switchInCurve: transitionCurve,
+                  switchOutCurve: transitionCurve,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(scale: animation, child: child),
+                  ),
+                  child: realUserLatLng != null &&
+                          (alleyCatOn ? !alleyCatFollowing : !_followUser)
+                      ? _FloatingMapButton(
+                          icon: Icons.my_location,
+                          onTap: () {
+                            if (alleyCatActive) {
+                              alleyCatCenterOnUser();
+                            } else {
+                              setState(() => _followUser = true);
+                              _mapController.move(realUserLatLng, AppConstants.trackingMapZoom);
+                            }
+                          },
+                        )
+                      : const SizedBox.shrink(key: ValueKey('recenter-none')),
+                ),
                 const Spacer(),
                 // [ALLC-SHELL] The start/stop ride button is hidden while a
                 // rally is active; the carousel owns the run lifecycle. It
                 // returns when the default (non-rally) map mode is restored.
-                if (!alleyCatOn)
-                  _StartStopButton(
-                    status: trackingState.whenOrNull(data: (s) => s.status) ?? TrackingStatus.idle,
-                    isBeast: isBeast,
-                    onTap: () => _handleStartTracking(),
+                AnimatedSwitcher(
+                  duration: transitionMotion,
+                  switchInCurve: transitionCurve,
+                  switchOutCurve: transitionCurve,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(scale: animation, child: child),
                   ),
+                  child: alleyCatOn
+                      ? const SizedBox.shrink(key: ValueKey('startstop-none'))
+                      : _StartStopButton(
+                          status: trackingState.whenOrNull(data: (s) => s.status) ?? TrackingStatus.idle,
+                          isBeast: isBeast,
+                          onTap: () => _handleStartTracking(),
+                        ),
+                ),
               ],
             ),
           ),

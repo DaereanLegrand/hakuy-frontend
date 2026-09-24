@@ -11,6 +11,14 @@ import '../../features/alleycat/providers/alleycat_mode_provider.dart';
 import '../../features/social/providers/friends_groups_provider.dart';
 import 'premium_card.dart';
 
+// [ALLC-SHELL] Mode-transition choreography. Both motions run [_eventMotion]
+// and are strictly sequential: the carousel (map chrome) animates first, then
+// the NavBar follows with no overlap, so the two never cross the same edge at
+// the same time. The NavBar is held back [_navStagger] inside a [_navSlot].
+const _eventMotion = Duration(milliseconds: 300);
+const _navStagger = Duration(milliseconds: 300);
+const _navSlot = Duration(milliseconds: 600);
+
 class MainShell extends ConsumerWidget {
   final Widget child;
   const MainShell({super.key, required this.child});
@@ -46,23 +54,58 @@ class MainShell extends ConsumerWidget {
         : child.animate(key: ValueKey(location))
             .fadeIn(duration: 150.ms, curve: Curves.easeOut);
 
+    // [ALLC-SHELL] The carousel animates over [_eventMotion] first; the NavBar
+    // then waits [_navStagger] before easing in/out over its own [_eventMotion]
+    // — sequential, no intersection. Reduced motion snaps.
+    final navMotion = prefersReducedMotion ? Duration.zero : _navSlot;
+    final staggerFraction =
+        _navStagger.inMilliseconds / _navSlot.inMilliseconds;
+    // The NavBar and the rally carousel never animate at the same time: the
+    // NavBar plays its half of the slot, the carousel plays the other half.
+    // Incoming (forward): stay put for the first half, then ease up into place.
+    // Outgoing (reverse): leave over the first half, then stay gone.
+    final navCurve = prefersReducedMotion
+        ? Curves.linear
+        : Interval(staggerFraction, 1.0, curve: Curves.easeOutCubic);
+
     return Scaffold(
       extendBody: true,
       body: body,
-      bottomNavigationBar: alleyCatActive
-          ? null
-          : _FloatingNavBar(
-              selectedIndex: currentIndex,
-              onTap: (i) {
-                switch (i) {
-                  case 0: context.go(Routes.map);
-                  case 1: context.go(Routes.feed);
-                  case 2: context.go(Routes.leaderboard);
-                  case 3: context.go(Routes.profile);
-                  case 4: context.go(Routes.settings);
-                }
-              },
-            ),
+      bottomNavigationBar: AnimatedSwitcher(
+        duration: navMotion,
+        reverseDuration: navMotion,
+        switchInCurve: navCurve,
+        switchOutCurve: navCurve,
+        transitionBuilder: (child, animation) => SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 1),
+            end: Offset.zero,
+          ).animate(animation),
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+        layoutBuilder: (currentChild, previousChildren) => Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            ...previousChildren,
+            if (currentChild != null) currentChild,
+          ],
+        ),
+        child: alleyCatActive
+            ? const SizedBox.shrink(key: ValueKey('nav-none'))
+            : _FloatingNavBar(
+                key: const ValueKey('nav'),
+                selectedIndex: currentIndex,
+                onTap: (i) {
+                  switch (i) {
+                    case 0: context.go(Routes.map);
+                    case 1: context.go(Routes.feed);
+                    case 2: context.go(Routes.leaderboard);
+                    case 3: context.go(Routes.profile);
+                    case 4: context.go(Routes.settings);
+                  }
+                },
+              ),
+      ),
     );
   }
 }
@@ -70,7 +113,7 @@ class MainShell extends ConsumerWidget {
 class _FloatingNavBar extends ConsumerWidget {
   final int selectedIndex;
   final void Function(int) onTap;
-  const _FloatingNavBar({required this.selectedIndex, required this.onTap});
+  const _FloatingNavBar({super.key, required this.selectedIndex, required this.onTap});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

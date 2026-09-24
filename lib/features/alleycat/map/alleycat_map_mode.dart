@@ -1244,37 +1244,58 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     return (h * 0.5).clamp(minH, upper);
   }
 
-  Widget alleyCatPanel(double maxHeight) {
+  Widget alleyCatPanel(double maxHeight, {Duration motion = AppDurations.normal}) {
     if (!alleyCatActive) return const SizedBox.shrink();
     final colors = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
-    final collapsedH =
-        AppSpacing.scale(context, 64.0) + MediaQuery.paddingOf(context).bottom;
+    // [ALLC-SHELL] Reserve the true safe-area inset, never the
+    // Scaffold-adjusted `padding` — the host's NavBar raises the body's
+    // padding.bottom to its own height while it animates away, which must not
+    // leak into the carousel's height.
+    final viewPadding = MediaQuery.viewPaddingOf(context);
+    final bottomInset = viewPadding.bottom;
+    final collapsedH = AppSpacing.scale(context, 64.0) + bottomInset;
     final height = _expanded
         ? _expandedPanelHeight(
             maxHeight, MediaQuery.textScalerOf(context).scale(1))
         : collapsedH;
     _panelHeightPx = height;
 
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: colors.surface.withValues(alpha: 0.96),
-        borderRadius:
-            const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 24,
-            offset: const Offset(0, -6),
+    // [ALLC-SHELL] Collapsed↔expanded eases the strip's height. The host's
+    // bottom controls and banner read [alleyCatPanelHeightPx] and animate over
+    // the same duration, so they stay locked to the panel edge.
+    final anim = MediaQuery.of(context).disableAnimations
+        ? Duration.zero
+        : motion;
+
+    return AnimatedSize(
+      duration: anim,
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.bottomCenter,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: colors.surface.withValues(alpha: 0.96),
+          borderRadius:
+              const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.18),
+              blurRadius: 24,
+              offset: const Offset(0, -6),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: viewPadding.left,
+            right: viewPadding.right,
+            bottom: bottomInset,
           ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: _expanded
-            ? _buildExpandedPanel(l10n, colors)
-            : _buildCollapsedBar(l10n, colors),
+          child: _expanded
+              ? _buildExpandedPanel(l10n, colors)
+              : _buildCollapsedBar(l10n, colors),
+        ),
       ),
     );
   }
