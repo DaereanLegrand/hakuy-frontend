@@ -25,7 +25,7 @@ final _log = AppLogger('AlleyCatQrSheet');
 /// session so every open re-anchors on the server's current window (the sheet
 /// itself owns its own refresh/poll loop once mounted).
 ///
-/// Wired into `alleycat_event_screen.dart`, which calls this helper from the
+/// Wired into the map's AlleyCat event mode, which calls this helper from the
 /// arrival/QR affordance and again for the finish scan.
 Future<void> showAlleyCatQrSheet(
   BuildContext context,

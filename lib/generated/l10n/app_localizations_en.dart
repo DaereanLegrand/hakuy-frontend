@@ -1346,6 +1346,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Finishing the route here quits the race: the ride is deleted and you are marked ABANDON. Visited stations are kept.';
 
   @override
+  String get alleycatRideActiveTitle => 'Ride in progress';
+
+  @override
+  String get alleycatRideActiveMessage =>
+      'You have a ride in progress. Finish, trash, or cancel it before entering an AlleyCat.';
+
+  @override
   String get alleycatAdminStatusAbandoned => 'ABANDON';
 
   @override

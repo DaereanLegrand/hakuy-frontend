@@ -7,6 +7,7 @@ import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_durations.dart';
 import '../../../core/router/app_router.dart';
+import '../../features/alleycat/providers/alleycat_mode_provider.dart';
 import '../../features/social/providers/friends_groups_provider.dart';
 import 'premium_card.dart';
 
@@ -31,6 +32,9 @@ class MainShell extends ConsumerWidget {
     final location = GoRouterState.of(context).matchedLocation;
     final currentIndex = _selectedIndex(location);
 
+    // [ALLC-SHELL] While a rally is active its carousel replaces the NavBar.
+    final alleyCatActive = ref.watch(eventModeProvider).active;
+
     // Respect reduced-motion accessibility preference
     final prefersReducedMotion = MediaQuery.of(context).disableAnimations;
 
@@ -45,18 +49,20 @@ class MainShell extends ConsumerWidget {
     return Scaffold(
       extendBody: true,
       body: body,
-      bottomNavigationBar: _FloatingNavBar(
-        selectedIndex: currentIndex,
-        onTap: (i) {
-          switch (i) {
-            case 0: context.go(Routes.map);
-            case 1: context.go(Routes.feed);
-            case 2: context.go(Routes.leaderboard);
-            case 3: context.go(Routes.profile);
-            case 4: context.go(Routes.settings);
-          }
-        },
-      ),
+      bottomNavigationBar: alleyCatActive
+          ? null
+          : _FloatingNavBar(
+              selectedIndex: currentIndex,
+              onTap: (i) {
+                switch (i) {
+                  case 0: context.go(Routes.map);
+                  case 1: context.go(Routes.feed);
+                  case 2: context.go(Routes.leaderboard);
+                  case 3: context.go(Routes.profile);
+                  case 4: context.go(Routes.settings);
+                }
+              },
+            ),
     );
   }
 }

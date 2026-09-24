@@ -2590,6 +2590,18 @@ abstract class AppLocalizations {
   /// **'Finalizar la ruta aquí abandona la carrera: el recorrido se elimina y quedarás como ABANDON. Las estaciones visitadas se conservan.'**
   String get alleycatFinishRouteMessage;
 
+  /// Title shown when opening AlleyCat while a plain tracking ride is recording
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta en curso'**
+  String get alleycatRideActiveTitle;
+
+  /// Body shown when opening AlleyCat while a plain tracking ride is recording
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes una ruta en curso. Finalízala, descártala o cancélala antes de entrar a un AlleyCat.'**
+  String get alleycatRideActiveMessage;
+
   /// Admin console status for a player who abandoned the rally
   ///
   /// In es, this message translates to:

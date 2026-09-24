@@ -7,14 +7,14 @@ import 'alleycat_colors.dart';
 
 // [ALLC-SHELL] Public home-map checkpoint marker. The rally chrome and the home
 // map both render it, so it lives in its own file instead of inside the chrome.
-class AlleyCatCheckpointMarker extends StatelessWidget {
+class EventCheckpointMarker extends StatelessWidget {
   final String letter; // '' means the start/finish (no letter).
   final bool isStart;
   final bool isVisited;
   final bool isSelected;
   final VoidCallback onTap;
 
-  const AlleyCatCheckpointMarker({
+  const EventCheckpointMarker({
     super.key,
     required this.letter,
     required this.isStart,
@@ -84,7 +84,7 @@ class AlleyCatCheckpointMarker extends StatelessWidget {
 }
 
 // Station letter badge (A–Z), skipping the start/flag station.
-String alleyCatStationBadge(List<AlleyCatCheckpoint> checkpoints, int index) {
+String eventStationBadge(List<AlleyCatCheckpoint> checkpoints, int index) {
   if (index < 0 || index >= checkpoints.length) return '';
   if (checkpoints[index].isStart) return '';
   var stationsBefore = 0;

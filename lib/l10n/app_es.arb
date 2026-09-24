@@ -2061,6 +2061,14 @@
   "@alleycatFinishRouteMessage": {
     "description": "Body of the tracking-screen finish warning while a rally is active"
   },
+  "alleycatRideActiveTitle": "Ruta en curso",
+  "@alleycatRideActiveTitle": {
+    "description": "Title shown when opening AlleyCat while a plain tracking ride is recording"
+  },
+  "alleycatRideActiveMessage": "Tienes una ruta en curso. Finalízala, descártala o cancélala antes de entrar a un AlleyCat.",
+  "@alleycatRideActiveMessage": {
+    "description": "Body shown when opening AlleyCat while a plain tracking ride is recording"
+  },
   "alleycatAdminStatusAbandoned": "ABANDON",
   "@alleycatAdminStatusAbandoned": {
     "description": "Admin console status for a player who abandoned the rally"

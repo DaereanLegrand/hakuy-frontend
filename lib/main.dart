@@ -171,7 +171,10 @@ Future<void> main() async {
     final reason = _explainError(msg, stack);
 
     if (msg == 'Cancelled') {
-      originalDebugPrint('[Crash] Filtered expected error: $msg | reason: $reason');
+      // [MAPS-DEBUG] Expected tile cancellation (flutter_map/vector_map_tiles)
+      // during camera moves. The debugPrint suppression above only covers
+      // messages routed through debugPrint — this handler bypassed it and
+      // flooded the console. Drop it entirely.
       return;
     }
 

@@ -1355,6 +1355,13 @@ class AppLocalizationsPl extends AppLocalizations {
       'Finalizar la ruta aquí abandona la carrera: el recorrido se elimina y quedarás como ABANDON. Las estaciones visitadas se conservan.';
 
   @override
+  String get alleycatRideActiveTitle => 'Ruta en curso';
+
+  @override
+  String get alleycatRideActiveMessage =>
+      'Tienes una ruta en curso. Finalízala, descártala o cancélala antes de entrar a un AlleyCat.';
+
+  @override
   String get alleycatAdminStatusAbandoned => 'ABANDON';
 
   @override

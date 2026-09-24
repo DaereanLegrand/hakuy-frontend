@@ -20,10 +20,10 @@ import '../../../shared/services/supabase_config.dart';
 import '../../../shared/widgets/hakuy_error_view.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../providers/alleycat_config_providers.dart';
+import '../providers/alleycat_mode_provider.dart';
 import '../providers/alleycat_providers.dart';
 import '../providers/roles_provider.dart';
 import '../widgets/alleycat_bolt.dart';
-import 'alleycat_event_screen.dart';
 
 final _log = AppLogger('AlleyCatHome');
 
@@ -164,12 +164,23 @@ class AlleyCatHomeScreen extends ConsumerWidget {
                           info: info,
                           serverNow: live,
                           activationMinutes: activationMinutes,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  AlleyCatEventScreen(event: info.event),
-                            ),
-                          ),
+                          // [ALLC-SHELL] Selecting an event enters AlleyCat mode
+                          // on the home map instead of a standalone map screen.
+                          // Pop back to the map that is already mounted under
+                          // this hub — `go('/map')` rebuilt the shell/map and
+                          // re-fetched every tile.
+                          onTap: () {
+                            debugPrint('[EventShell] select event=${info.event.id} '
+                                'canPop=${context.canPop()}');
+                            ref
+                                .read(eventModeProvider.notifier)
+                                .enter(info.event);
+                            if (context.canPop()) {
+                              context.pop();
+                            } else {
+                              context.go(Routes.map);
+                            }
+                          },
                         )
                             .animate(delay: Duration(milliseconds: i * 60))
                             .fadeIn()

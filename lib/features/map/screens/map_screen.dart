@@ -31,7 +31,10 @@ import '../../../core/utils/app_logger.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../tracking/providers/recovery_provider.dart';
 import '../../profile/providers/profile_provider.dart';
-import '../../alleycat/widgets/alleycat_bolt.dart';
+import '../../alleycat/map/alleycat_map_mode.dart';
+import '../../alleycat/providers/alleycat_mode_provider.dart';
+import '../../alleycat/providers/alleycat_run_provider.dart';
+import '../../alleycat/widgets/alleycat_entry.dart';
 import '../painters/trail_painter.dart';
 import '../providers/map_data_provider.dart';
 import '../providers/seed_provider.dart';
@@ -56,13 +59,20 @@ class MapScreen extends ConsumerStatefulWidget {
 
 // [MAPS-002] _MapScreenState — manages GPS position, proximity checks, prisma collection, and map follow mode.
 class _MapScreenState extends ConsumerState<MapScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, EventMapMode<MapScreen> {
   final _mapController = MapController();
   MapCameraAnimator? _cameraAnimInstance;
 
   MapCameraAnimator get _cameraAnim =>
       _cameraAnimInstance ??=
           MapCameraAnimator(vsync: this, controller: _mapController);
+
+  // [ALLC-SHELL] Host contract for the AlleyCat rally surface.
+  @override
+  MapController get alleyCatMapController => _mapController;
+
+  @override
+  MapCameraAnimator get alleyCatCameraAnim => _cameraAnim;
   bool _followUser = true;
   LatLng? _gpsPosition;
   LatLng? _lastMovedToPosition;
@@ -71,11 +81,21 @@ class _MapScreenState extends ConsumerState<MapScreen>
   final Set<String> _collectingPrismaIds = {};
   bool _shownSeedError = false;
 
+  // [MAPS-DEBUG] Instance identity + a single, reused tile provider. Rebuilding
+  // the provider every build made flutter_map discard and re-fetch every tile.
+  late final String _mapInstanceId;
+  RetryVectorTileProvider? _tileProvider;
+  String? _lastLoggedTheme;
+  bool? _lastLoggedMode;
+
   @override
   void initState() {
     super.initState();
+    _mapInstanceId = identityHashCode(this).toRadixString(16);
+    _log.info('MapScreen[$_mapInstanceId] initState — a new map instance exists');
+    alleyCatInit();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _log.info('postFrameCallback: refreshing cooldowns');
+      _log.info('MapScreen[$_mapInstanceId] postFrameCallback: refreshing cooldowns');
       ref.read(mapDataProvider.notifier).fetchCooldowns();
       ref.invalidate(profileProvider);
       _checkRecovery();
@@ -210,6 +230,26 @@ class _MapScreenState extends ConsumerState<MapScreen>
       confirmText: l10n.openSettings,
       onConfirmAction: () => Geolocator.openLocationSettings(),
     );
+  }
+
+  // [ALLC-SHELL] Entry to the rally from the home map. A plain tracking ride
+  // (not an AlleyCat run) must be wound down first — the rider is told to
+  // finish, trash, or cancel it.
+  Future<void> _handleAlleyCatEntry(AsyncValue<TrackingState> trackingState) async {
+    final status = trackingState.whenOrNull(data: (s) => s.status) ??
+        TrackingStatus.idle;
+    final alleyRun = ref.read(alleycatRunProvider);
+    if (status == TrackingStatus.active && alleyRun == null) {
+      final l10n = AppLocalizations.of(context);
+      await HakuyAlertDialog.show(
+        context,
+        title: l10n.alleycatRideActiveTitle,
+        message: l10n.alleycatRideActiveMessage,
+        confirmText: l10n.understood,
+      );
+      return;
+    }
+    if (mounted) openEventShell(context, ref);
   }
 
   // [MAPS-007] _checkProximity — iterates all prismas; triggers collection if within 50m and not on cooldown.
@@ -359,7 +399,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   @override
   void dispose() {
-    _log.info('destroyed');
+    _log.info('MapScreen[$_mapInstanceId] dispose');
+    alleyCatDispose();
     _cameraAnimInstance?.dispose();
     _mapController.dispose();
     super.dispose();
@@ -367,6 +408,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   // [MAPS-011] _onMapEvent — disables follow-user mode on manual pan.
   void _onMapEvent(MapEvent event) {
+    // [ALLC-SHELL] In AlleyCat mode the rally camera modes own panning.
+    alleyCatOnMapEvent(event);
+    if (alleyCatActive) return;
     if (event is MapEventMove && event.source != MapEventSource.mapController) {
       setState(() => _followUser = false);
     }
@@ -447,6 +491,19 @@ class _MapScreenState extends ConsumerState<MapScreen>
       }
     });
 
+    // [ALLC-SHELL] Mirror the AlleyCat rally surface (checkpoint layers, camera
+    // modes, run lifecycle) when a rally is active. The map owns the only
+    // FlutterMap; the mode mixin contributes layers and chrome.
+    try {
+      alleyCatBuild(context);
+    } catch (e, st) {
+      // Never let the rally overlay take down the home map.
+      _log.error('MapScreen[$_mapInstanceId] alleyCatBuild failed', e, st);
+    }
+    final alleyCatState = ref.watch(eventModeProvider);
+    final alleyCatOn = alleyCatState.active;
+    final alleyCatEvent = alleyCatState.event;
+
     final themeAsync    = ref.watch(themeProvider);
     final trackingState = ref.watch(trackingProvider);
     final mapDataState  = ref.watch(mapDataProvider);
@@ -491,7 +548,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final profileAsync = ref.watch(profileProvider);
     final prismaShards = profileAsync.whenOrNull(data: (d) => d.profile.prismaShards) ?? 0;
 
-    if (_followUser && realUserLatLng != null) {
+    if (!alleyCatOn && _followUser && realUserLatLng != null) {
       // Only move map if position changed by meaningful threshold to avoid
       // registering post-frame callbacks on every rebuild
       final lastMoved = _lastMovedToPosition;
@@ -515,12 +572,23 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     final mapTheme = isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
     final resolvedTheme = mapTheme.copyWith(id: isDark ? 'dark_v4' : 'light_v4');
-    final tileProvider = RetryVectorTileProvider(
+    // [MAPS-DEBUG] One provider per map instance — recreating it every build
+    // made flutter_map throw away every loaded tile and re-fetch the world.
+    final tileProvider = _tileProvider ??= RetryVectorTileProvider(
       delegate: NetworkVectorTileProvider(
         urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
         maximumZoom: 15,
       ),
     );
+    final themeName = themeAsync.whenOrNull(data: (t) => t.effectiveTheme.name) ?? 'light';
+    if (_lastLoggedTheme != themeName) {
+      _log.info('MapScreen[$_mapInstanceId] theme -> $themeName (layer key reset)');
+      _lastLoggedTheme = themeName;
+    }
+    if (_lastLoggedMode != alleyCatOn) {
+      _lastLoggedMode = alleyCatOn;
+      _log.info('MapScreen[$_mapInstanceId] event-mode -> $alleyCatOn event=${alleyCatEvent?.id} provider=${identityHashCode(tileProvider)}');
+    }
 
     final mapCenter = realUserLatLng ?? const LatLng(AppConstants.defaultLatitude, AppConstants.defaultLongitude);
 
@@ -565,13 +633,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
           : 0.0;
       return Marker(
         point: location,
-        width: 36,
-        height: 36,
+        width: alleyCatOn ? 18 : 36,
+        height: alleyCatOn ? 18 : 36,
         rotate: true,
         child: _PrismaMarker(
           rarity: p.rarity,
           isGhosted: isOnCooldown && !isCollecting,
           isCollecting: isCollecting,
+          // [ALLC-SHELL] Shard markers halve while a rally is active so the
+          // checkpoint stations stay dominant.
+          compact: alleyCatOn,
           onTap: () {
             final cd = mapDataState.whenOrNull(data: (d) => d.getPrismaCooldown(p.id));
             _showPrismaSheet(p, cooldown: cd, distanceM: dist);
@@ -591,10 +662,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
               initialZoom: AppConstants.defaultMapZoom,
               maxZoom: 19,
               onMapEvent: _onMapEvent,
+              onMapReady: () {
+                final c = _mapController.camera;
+                _log.info('MapScreen[$_mapInstanceId] onMapReady '
+                    'center=${c.center} zoom=${c.zoom.toStringAsFixed(3)} '
+                    'size=${c.nonRotatedSize}');
+              },
             ),
             children: [
               VectorTileLayer(
-                key: ValueKey(themeAsync.whenOrNull(data: (t) => t.effectiveTheme.name) ?? 'light'),
+                key: ValueKey(themeName),
                 tileProviders: TileProviders({'protomaps': tileProvider}),
                 theme: resolvedTheme,
                 maximumZoom: 19,
@@ -647,6 +724,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
               // Prismas
               if (prismaMarkers.isNotEmpty)
                 MarkerLayer(markers: prismaMarkers),
+              // [ALLC-SHELL] Rally checkpoint layers (radius + stations + rider)
+              ...alleyCatMapLayers(),
               // User location dot — only when we have real coordinates
               if (realUserLatLng != null)
                 MarkerLayer(
@@ -668,8 +747,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
           // ── Premium Top HUD ───────────────────────────────
           SafeArea(
             child: Padding(
+              key: alleyCatHudKey,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+              // [MAPS-DEBUG] Must wrap its content: as a loose Stack child a
+              // max-size Column fills the whole screen, which made the rally's
+              // measured HUD bottom equal the screen height (top inset ≈ H →
+              // camera offset by km and a degenerate fit).
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
@@ -677,18 +762,33 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       PremiumCard(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                         borderRadius: AppRadius.card,
-                        child: Row(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              l10n.mapHudTitle,
-                              style: AppTypography.headlineLarge(
-                                isBeast ? HakuyColors.beastAccent : colors.accent,
-                              ),
+                            Row(
+                              children: [
+                                Text(
+                                  l10n.mapHudTitle,
+                                  style: AppTypography.headlineLarge(
+                                    isBeast ? HakuyColors.beastAccent : colors.accent,
+                                  ),
+                                ),
+                                if (isBeast) ...[
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Text(l10n.beastBadge, style: TextStyle(color: HakuyColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
+                                ],
+                              ],
                             ),
-                            if (isBeast) ...[
-                              const SizedBox(width: AppSpacing.sm),
-                              Text(l10n.beastBadge, style: TextStyle(color: HakuyColors.beastAccent, fontWeight: FontWeight.bold, fontSize: 10)),
-                            ],
+                            // [ALLC-SHELL] The selected rally name sits smaller
+                            // under the app name while a mode is active.
+                            if (alleyCatOn && alleyCatEvent != null)
+                              Text(
+                                alleyCatEvent.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.labelSmall(colors.textMuted),
+                              ),
                           ],
                         ),
                       ),
@@ -704,26 +804,36 @@ class _MapScreenState extends ConsumerState<MapScreen>
                         isBeast: isBeast,
                         colors: colors,
                         onToggleTheme: () => ref.read(themeProvider.notifier).togglePreference(),
+                        // [ALLC-SHELL] In rally mode the AlleyCat status takes
+                        // the slot the satellite/layers button used to occupy.
+                        status: alleyCatOn ? alleyCatStatusWidget() : null,
                       ),
                     ],
                   ),
                   // [ALLC-024] AlleyCat entry point lives on the main map,
                   // top-right with the same edge spacing as the Start/Stop
-                  // circle. Hidden while a ride is in progress so the rally
-                  // flow can't fight the tracking engine.
-                  if ((trackingState.whenOrNull(data: (s) => s.status) ?? TrackingStatus.idle) ==
-                      TrackingStatus.idle) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.xs),
-                        child: _AlleyCatEntryButton(
-                          onTap: () => context.push(Routes.alleycat),
-                        ),
+                  // circle. Always visible; tapping while a plain tracking ride
+                  // is recording warns the rider first. The `X` under it exits
+                  // the rally view without stopping the run.
+                  const SizedBox(height: AppSpacing.md),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.xs),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          EventEntryButton(
+                            onTap: () => _handleAlleyCatEntry(trackingState),
+                          ),
+                          if (alleyCatOn) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            _AlleyCatExitButton(onTap: alleyCatExit),
+                          ],
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
@@ -747,18 +857,45 @@ class _MapScreenState extends ConsumerState<MapScreen>
             ),
 
           // ── Bottom Floating Controls ──────────────────────
+          if (alleyCatOn) ...[
+            // [ALLC-SHELL] The station carousel occupies the NavBar slot.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: alleyCatPanel(MediaQuery.sizeOf(context).height),
+            ),
+            // [ALLC-SEC-004] Anti-cheat banner sits just above the carousel.
+            Positioned(
+              left: AppSpacing.md,
+              right: AppSpacing.md,
+              bottom: alleyCatPanelHeightPx + AppSpacing.sm,
+              child: alleyCatIntegrityBanner(),
+            ),
+          ],
           Positioned(
-            bottom: MediaQuery.of(context).padding.bottom + AppSpacing.lg - 4,
+            bottom: alleyCatOn
+                ? alleyCatPanelHeightPx + AppSpacing.lg
+                : MediaQuery.of(context).padding.bottom + AppSpacing.lg - 4,
             left: AppSpacing.lg - 4,
             right: AppSpacing.lg - 4,
             child: Row(
               children: [
-                if (!_followUser && realUserLatLng != null)
+                // [ALLC-SHELL] ONE location control. Home: exact recenter.
+                // AlleyCat: the "Current location" camera view (exact when the
+                // carousel is collapsed, parked above it when expanded). No
+                // second my_location widget exists.
+                if (realUserLatLng != null &&
+                    (alleyCatOn ? !alleyCatFollowing : !_followUser))
                   _FloatingMapButton(
                     icon: Icons.my_location,
                     onTap: () {
-                      setState(() => _followUser = true);
-                      _mapController.move(realUserLatLng, AppConstants.trackingMapZoom);
+                      if (alleyCatActive) {
+                        alleyCatCenterOnUser();
+                      } else {
+                        setState(() => _followUser = true);
+                        _mapController.move(realUserLatLng, AppConstants.trackingMapZoom);
+                      }
                     },
                   ).animate().scale().fadeIn(),
                 const Spacer(),
@@ -770,6 +907,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
               ],
             ),
           ),
+          if (alleyCatStarting)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Container(
+                  color: Colors.black26,
+                  alignment: Alignment.center,
+                  child: CircularProgressIndicator(color: colors.accentForeground),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -873,50 +1020,52 @@ class _ShardCounterState extends State<_ShardCounter> with SingleTickerProviderS
   }
 }
 
-// [ALLC-024] _AlleyCatEntryButton — round ⚡ button that opens the AlleyCat
-// hub. Mirrors the Start/Stop circle language but floats top-right under the
-// HUD with the same edge inset (AppSpacing.lg - 4).
-class _AlleyCatEntryButton extends StatelessWidget {
+// [ALLC-SHELL] _AlleyCatExitButton — the `X` under the ⚡ that reverts the home
+// map to its default view. The rally run (if any) keeps recording.
+class _AlleyCatExitButton extends StatelessWidget {
   final VoidCallback onTap;
-  const _AlleyCatEntryButton({required this.onTap});
+  const _AlleyCatExitButton({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final colors = context.hakuyColors;
     return Tooltip(
-      message: 'AlleyCat',
+      message: MaterialLocalizations.of(context).closeButtonTooltip,
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 52,
-          height: 52,
+          width: 40,
+          height: 40,
           decoration: BoxDecoration(
             color: colors.surface.withValues(alpha: 0.9),
             shape: BoxShape.circle,
-            border: Border.all(color: colors.accent.withValues(alpha: 0.5), width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: colors.accent.withValues(alpha: 0.18),
-                blurRadius: 12,
-                spreadRadius: 1,
-              ),
-            ],
+            border: Border.all(
+                color: colors.textMuted.withValues(alpha: 0.35), width: 1.5),
           ),
-          child: const Center(child: AlleyCatBolt(size: 26)),
+          child: Icon(Icons.close, color: colors.primary, size: 20),
         ),
       ),
     );
   }
 }
 
-// [MAPS-015] _MapControlPill — theme toggle + layers button in the top-right HUD.
+// [MAPS-015] _MapControlPill — theme toggle in the top-right HUD. The old
+// satellite/layers button was removed; in AlleyCat mode its slot carries the
+// rally status instead.
 class _MapControlPill extends StatelessWidget {
   final bool isDark;
   final bool isBeast;
   final HakuyColorScheme colors;
   final VoidCallback onToggleTheme;
+  final Widget? status;
 
-  const _MapControlPill({required this.isDark, required this.isBeast, required this.colors, required this.onToggleTheme});
+  const _MapControlPill({
+    required this.isDark,
+    required this.isBeast,
+    required this.colors,
+    required this.onToggleTheme,
+    this.status,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -931,12 +1080,13 @@ class _MapControlPill extends StatelessWidget {
             onPressed: onToggleTheme,
             color: primary,
           ),
-          Container(width: 1, height: AppIconSizes.md, color: primary.withValues(alpha: 0.1)),
-          IconButton(
-            icon: const Icon(Icons.layers_outlined, size: AppIconSizes.md),
-            onPressed: () {},
-            color: primary,
-          ),
+          if (status != null) ...[
+            Container(width: 1, height: AppIconSizes.md, color: primary.withValues(alpha: 0.1)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: status!,
+            ),
+          ],
         ],
       ),
     );
@@ -1072,12 +1222,15 @@ class _PrismaMarker extends StatefulWidget {
   final String rarity;
   final bool isGhosted;
   final bool isCollecting;
+  // [ALLC-SHELL] Halved circle + icon while an AlleyCat mode is active.
+  final bool compact;
   final VoidCallback? onTap;
 
   const _PrismaMarker({
     required this.rarity,
     this.isGhosted = false,
     this.isCollecting = false,
+    this.compact = false,
     this.onTap,
   });
 
@@ -1151,17 +1304,17 @@ class _PrismaMarkerState extends State<_PrismaMarker> with SingleTickerProviderS
         shape: BoxShape.circle,
         border: Border.all(
           color: color.withValues(alpha: widget.isGhosted ? 0.40 : 1.0),
-          width: widget.isGhosted ? 1 : 2,
+          width: widget.isGhosted ? 1 : (widget.compact ? 1 : 2),
         ),
         boxShadow: widget.isGhosted
             ? null
-            : [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 12, spreadRadius: 2)],
+            : [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: widget.compact ? 6 : 12, spreadRadius: widget.compact ? 1 : 2)],
       ),
       child: Center(
         child: Icon(
           Icons.diamond,
           color: color.withValues(alpha: widget.isGhosted ? 0.45 : 1.0),
-          size: 16,
+          size: widget.compact ? 8 : 16,
         ),
       ),
     );

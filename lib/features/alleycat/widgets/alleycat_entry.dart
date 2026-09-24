@@ -18,26 +18,31 @@ import 'alleycat_bolt.dart';
 /// rally (the home map gains the AlleyCat chrome); otherwise the hub opens so
 /// the rider can pick one. The mode is presentation only — the home map/NavBar
 /// are replaced and restored, never a separate screen.
-void openAlleyCatShell(BuildContext context, WidgetRef ref) {
+void openEventShell(BuildContext context, WidgetRef ref) {
   final run = ref.read(alleycatRunProvider);
+  debugPrint('[EventShell] open: run=${run?.runId} event=${run?.eventId} '
+      'finished=${run?.finished} abandoned=${run?.abandoned} '
+      'canPop=${context.canPop()}');
   if (run != null && !run.finished && !run.abandoned && run.eventId.isNotEmpty) {
     for (final info in ref.read(alleycatEventsProvider).value ?? const []) {
       if (info.event.id == run.eventId) {
-        ref.read(alleycatModeProvider.notifier).enter(info.event);
+        debugPrint('[EventShell] resuming active run -> enter + go(/map)');
+        ref.read(eventModeProvider.notifier).enter(info.event);
         context.go(Routes.map);
         return;
       }
     }
   }
+  debugPrint('[EventShell] pushing event hub');
   context.push(Routes.alleycat);
 }
 
-// [ALLC-024] AlleyCatEntryButton — round ⚡ button that opens the AlleyCat
+// [ALLC-024] EventEntryButton — round ⚡ button that opens the AlleyCat
 // chrome. Mirrors the Start/Stop circle language but floats top-right under the
 // HUD with the same edge inset (AppSpacing.lg - 4).
-class AlleyCatEntryButton extends StatelessWidget {
+class EventEntryButton extends StatelessWidget {
   final VoidCallback onTap;
-  const AlleyCatEntryButton({super.key, required this.onTap});
+  const EventEntryButton({super.key, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

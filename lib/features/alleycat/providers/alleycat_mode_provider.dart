@@ -1,19 +1,19 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../shared/models/alleycat_event.dart';
+import '../../../shared/models/event.dart';
 
-// [ALLC-SHELL] The active AlleyCat mode, owned by the home shell. When
-// [event] is non-null the home map becomes the rally surface: the stock HUD and
-// NavBar are replaced by the AlleyCat chrome, prismas shrink, and the shared
-// map renders the checkpoint overlays. `X` clears it and the home screen
-// returns to normal. The run clock stays server-anchored; mode is presentation
-// only.
-class AlleyCatModeState {
-  final AlleyCatEvent? event;
+// [EVT-SHELL] Generic event-mode state, owned by the home shell. When [event]
+// is non-null the home map becomes that event's surface: the stock NavBar is
+// replaced by the event's panel, prismas shrink, and the map renders the
+// event's overlays. `X` clears it and the home screen returns to normal. AlleyCat
+// is the current instantiation ([AlleyCatEvent] implements [Event]).
+class EventModeState {
+  final Event? event;
   final int selected;
   final bool expanded;
 
-  const AlleyCatModeState({
+  const EventModeState({
     this.event,
     this.selected = 0,
     this.expanded = false,
@@ -22,29 +22,31 @@ class AlleyCatModeState {
   bool get active => event != null;
   String? get eventId => event?.id;
 
-  AlleyCatModeState copyWith({
-    AlleyCatEvent? event,
+  EventModeState copyWith({
+    Event? event,
     bool clearEvent = false,
     int? selected,
     bool? expanded,
   }) =>
-      AlleyCatModeState(
+      EventModeState(
         event: clearEvent ? null : (event ?? this.event),
         selected: selected ?? this.selected,
         expanded: expanded ?? this.expanded,
       );
 }
 
-class AlleyCatModeController extends Notifier<AlleyCatModeState> {
+class EventModeController extends Notifier<EventModeState> {
   @override
-  AlleyCatModeState build() => const AlleyCatModeState();
+  EventModeState build() => const EventModeState();
 
-  void enter(AlleyCatEvent event) {
-    state = AlleyCatModeState(event: event);
+  void enter(Event event) {
+    debugPrint('[EventMode] enter id=${event.id} name="${event.name}"');
+    state = EventModeState(event: event);
   }
 
   void exit() {
-    state = const AlleyCatModeState();
+    debugPrint('[EventMode] exit (was ${state.event?.id})');
+    state = const EventModeState();
   }
 
   void select(int index) {
@@ -60,7 +62,7 @@ class AlleyCatModeController extends Notifier<AlleyCatModeState> {
   void toggleExpanded() => setExpanded(!state.expanded);
 }
 
-final alleycatModeProvider =
-    NotifierProvider<AlleyCatModeController, AlleyCatModeState>(
-  AlleyCatModeController.new,
+final eventModeProvider =
+    NotifierProvider<EventModeController, EventModeState>(
+  EventModeController.new,
 );

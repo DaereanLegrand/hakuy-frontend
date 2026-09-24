@@ -2,11 +2,13 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'event.dart';
+
 part 'alleycat_event.freezed.dart';
 
-// [ALLC-003]
+// [ALLC-003] AlleyCat is an instantiation of the generic [Event] shape.
 @freezed
-sealed class AlleyCatEvent with _$AlleyCatEvent {
+sealed class AlleyCatEvent with _$AlleyCatEvent implements Event {
   const factory AlleyCatEvent({
     required String id,
     required String name,

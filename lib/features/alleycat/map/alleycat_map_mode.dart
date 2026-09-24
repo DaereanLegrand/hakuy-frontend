@@ -1,17 +1,14 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:vector_map_tiles/vector_map_tiles.dart';
-import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 
 import 'package:hakuy/generated/l10n/app_localizations.dart';
-import 'package:hakuy/core/constants/app_constants.dart';
 import 'package:hakuy/core/constants/supabase_schema.dart';
 import 'package:hakuy/core/extensions/error_mapper.dart';
 import 'package:hakuy/core/utils/app_logger.dart';
@@ -19,149 +16,212 @@ import 'package:hakuy/shared/models/alleycat_event.dart';
 import 'package:hakuy/shared/models/alleycat_run.dart';
 import 'package:hakuy/shared/services/supabase_config.dart';
 
+import '../../../core/constants/app_constants.dart';
+import '../../../core/design_tokens/app_durations.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_spacing.dart';
-import '../../../core/design_tokens/app_durations.dart';
 import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/theme/theme_provider.dart';
 import '../../../shared/models/alleycat_checkpoint.dart';
 import '../../../shared/services/clock_sync_service.dart';
 import '../../../shared/services/geolocator_settings.dart';
 import '../../../shared/services/live_position_provider.dart';
 import '../../../shared/services/location_integrity_service.dart';
 import '../../../shared/services/location_permission_service.dart';
-import '../../../shared/services/retry_vector_tile_provider.dart';
 import '../../../shared/utils/map_camera_animator.dart';
 import '../../../shared/widgets/hakuy_alert_dialog.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../tracking/screens/ride_summary_screen.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../providers/alleycat_config_providers.dart';
+import '../providers/alleycat_mode_provider.dart';
 import '../providers/alleycat_providers.dart';
 import '../providers/alleycat_run_provider.dart';
 import '../qr/alleycat_qr_sheet.dart';
 import '../utils/alleycat_camera_math.dart';
-import '../widgets/alleycat_bolt.dart';
 import '../widgets/alleycat_celebration.dart';
+import '../widgets/alleycat_checkpoint_marker.dart';
+import '../widgets/alleycat_colors.dart';
 
-// [ALLC-031] Event-map camera behaviours:
-//  * free  — the rider marker keeps updating but the camera never follows.
-//  * rider — "Player Follow": the bottom-right button centers the rider on
-//            screen and keeps it there as they move.
-//  * goal  — "Location + player follow": CameraFit frames the selected station
-//            (soft goal) together with the rider.
-enum _AlleyCatCameraMode { free, rider, goal }
+// [ALLC-SHELL] The AlleyCat rally surface, hosted by the home map. The map owns
+// the single [FlutterMap]; this mixin contributes the checkpoint layers, the
+// three camera behaviours, the bottom station carousel (which replaces the
+// NavBar) and the whole run lifecycle (register → GPS arrivals → rotating QR →
+// finish/abandon → ride save) exactly as the retired event map screen did.
+//
+// Host contract:
+//  * [alleyCatMapController] / [alleyCatCameraAnim] — the host map's controller.
+//  * [alleyCatHudKey] — the host must attach this key to its top HUD so the
+//    camera framing tracks the real chrome.
+//  * call [alleyCatInit]/[alleyCatDispose] from the host's initState/dispose,
+//    [alleyCatBuild] at the top of build, and [alleyCatOnMapEvent] from the
+//    map's onMapEvent callback.
+enum EventCameraMode { free, rider, goal }
 
-// [ALLC-020] AlleyCat event screen — a live map of the checkpoints over a
-// hideable bottom panel. Collapsed it is a slim bar (handle + summary +
-// Registrarme/Continuar). Tapping the handle slides it up to cover the bottom
-// half of the screen, leaving the map visible on top and turning the panel
-// into a horizontal carousel of station cards (lettered A–Z badges + name +
-// live distance; visited cards grey out and stamp their check-in time).
-class AlleyCatEventScreen extends ConsumerStatefulWidget {
-  final AlleyCatEvent event;
-  const AlleyCatEventScreen({super.key, required this.event});
+// Floor for the initial event fit: ~a few km visible, so a bad/short bounds can
+// never leave the rally map zoomed out to city/global scale.
+const double _minFitZoom = 12.0;
 
-  @override
-  ConsumerState<AlleyCatEventScreen> createState() =>
-      _AlleyCatEventScreenState();
-}
+mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
+  final _log = AppLogger('AlleyCatMap');
 
-class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
-    with SingleTickerProviderStateMixin {
-  final _log = AppLogger('AlleyCatEvent');
-  final _mapController = MapController();
-  final _pageController = PageController(viewportFraction: 0.86);
-  MapCameraAnimator? _cameraAnimInstance;
+  // ── Host-provided ────────────────────────────────────────────────────────────
+  MapController get alleyCatMapController;
+  MapCameraAnimator get alleyCatCameraAnim;
 
-  MapCameraAnimator get _cameraAnim => _cameraAnimInstance ??=
-      MapCameraAnimator(vsync: this, controller: _mapController);
+  // Attached by the host to its top HUD.
+  final GlobalKey alleyCatHudKey = GlobalKey();
 
-  // Live rider mirrors — fed by the shared [livePositionProvider] (the same
-  // single geolocator stream the home map uses), never by a per-screen stream.
+  // ── State ────────────────────────────────────────────────────────────────────
+  EventCameraMode _cameraMode = EventCameraMode.goal;
   LatLng? _userPos;
   double _userAccuracyM = -1;
   bool _locating = false;
-
-  // Camera behaviour: default "Location + player follow"; the bottom-right
-  // button switches to "Player Follow"; panning switches to Free.
-  _AlleyCatCameraMode _cameraMode = _AlleyCatCameraMode.goal;
   LatLng? _lastFollowPos;
-
   bool _expanded = false;
   int _selected = 0;
   bool _fitDone = false;
   bool _starting = false;
-
-  // [ALLC-031] Chrome measurements (px, inset from the map's top edge) so every
-  // camera mode frames inside the strip visible between the HUD and the panel.
-  final GlobalKey _hudKey = GlobalKey();
   double _hudBottomPx = 0;
-
-  // Goal-mode re-fit throttle (see alleycatGoalRefitMin* constants).
   LatLng? _lastGoalFitPos;
   DateTime? _lastGoalFitAt;
-
-  // Panel height at layout time — used to fit the selected checkpoint + the
-  // rider's dot into the map area that stays visible ABOVE the carousel.
   double _panelHeightPx = 0;
-
-  // Checkpoint id → check-in time, loaded from the run's visit stamps.
   Map<String, DateTime> _visitedAt = {};
   String? _visitedForRunId;
-
-  // [ALLC-033] When this screen opens on an ACTIVE run (e.g. app was
-  // restarted mid-run and the rider is still on the event map), hydrate the
-  // run provider so stations convert to golden checks live as the rider rides.
   String? _hydratingRunId;
   ProviderSubscription<Position?>? _liveSub;
-
-  // [ALLC-036] Run lifecycle now lives on this map screen (there is no separate
-  // run screen): finishing, ride save/link, and the event-window watchdog.
   bool _finishing = false;
   bool _finishHandled = false;
   Timer? _eventWatchdog;
 
-  @override
-  void initState() {
-    super.initState();
-    // [ALLC-033] Live pass-by stamping from the shared 1 s GPS while this
-    // screen is on top with an active run — same mechanism as the home-map
-    // prisma live collect.
+  // Latest data mirrored by [alleyCatBuild] for the host to render.
+  List<AlleyCatCheckpoint> _checkpoints = const [];
+  AlleyCatRun? _myRun;
+  bool _myRunLoading = false;
+  bool _live = false;
+  String? _lastEventId;
+
+  // ── Lifecycle hooks (called by the host) ─────────────────────────────────────
+
+  void alleyCatInit() {
+    _log.info('EventMapMode init (host map instance)');
     _liveSub = ref.listenManual<Position?>(
       livePositionProvider,
       (previous, next) => _onLiveFix(next),
     );
-    // [ALLC-036] The rally window can close while a run is active; poll for it
-    // so the rider can still save the recorded ride.
     _eventWatchdog = Timer.periodic(const Duration(seconds: 5), (_) {
       _checkEventEnded();
     });
-    // [ALLC-QR] Retry the activation-config fetch once the first frame is up:
-    // a transient fetch failure must not pin the gate to the 0-minute fallback
-    // (which would block legitimate pre-start arrivals).
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.invalidate(alleycatActivationMinutesProvider);
-    });
   }
 
-  @override
-  void dispose() {
+  void alleyCatDispose() {
     _liveSub?.close();
     _eventWatchdog?.cancel();
-    _cameraAnimInstance?.dispose();
     _pageController.dispose();
-    _mapController.dispose();
-    super.dispose();
   }
 
-  // [ALLC-033] A live fix arrives at ~1 Hz. When an active run is hydrated and
-  // this route is the topmost screen, stamp any unvisited station whose radius
-  // the fix is inside. Throttling/concurrency live in the run notifier.
+  // Mirrors the retired screen's build-time side effects. Safe to call with no
+  // active mode (it is a no-op then).
+  void alleyCatBuild(BuildContext context) {
+    if (!alleyCatActive) return;
+    final e = _alleyEvent!;
+
+    // [ALLC-SHELL] A newly selected event starts with clean mode-local state so
+    // a stale fit/selection/visited set from a previous event can't leak in.
+    if (_lastEventId != e.id) {
+      _lastEventId = e.id;
+      _fitDone = false;
+      _selected = 0;
+      _expanded = false;
+      _visitedAt = {};
+      _visitedForRunId = null;
+      _cameraMode = EventCameraMode.goal;
+      _lastFollowPos = null;
+      _lastGoalFitPos = null;
+      _lastGoalFitAt = null;
+      _log.info('event-mode enter: id=${e.id} name="${e.name}" '
+          'qr=${e.qrEnabled} status=${e.status}');
+    }
+
+    final cpsAsync = ref.watch(alleycatCheckpointsProvider(e.id));
+    final myRunAsync = ref.watch(alleycatMyRunProvider(e.id));
+    _myRun = myRunAsync.whenOrNull(data: (r) => r);
+    _myRunLoading = myRunAsync.isLoading;
+
+    final serverNow = ref.watch(clockSyncProvider).serverNow();
+    final activationMinutes =
+        ref.watch(alleycatActivationMinutesProvider).value;
+    _live = activationMinutes == null
+        ? (e.status == 'live' && !serverNow.isAfter(e.endsAt))
+        : e.isOpenAt(serverNow, activationMinutes: activationMinutes);
+
+    ref.watch(alleycatRunProvider);
+
+    ref.listen<AlleyCatRunState?>(alleycatRunProvider, (prev, next) {
+      if (next == null || next.eventId != e.id || !next.qrEnabled) return;
+      if (!next.finished || _finishHandled || _finishing) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_completeRide());
+      });
+    });
+
+    _syncLivePosition(ref.watch(livePositionProvider));
+
+    ref.listen<AsyncValue<AlleyCatRun?>>(alleycatMyRunProvider(e.id),
+        (prev, next) {
+      final run = next.whenOrNull(data: (r) => r);
+      if (run != null && run.runId != _visitedForRunId) {
+        _loadVisits(run.runId);
+      }
+    });
+
+    final myRun = _myRun;
+    if (myRun != null &&
+        myRun.isActive &&
+        ref.read(alleycatRunProvider) == null) {
+      unawaited(_hydrateActiveRun(myRun));
+    }
+
+    _checkpoints =
+        cpsAsync.whenOrNull(data: (c) => c) ?? const <AlleyCatCheckpoint>[];
+    if (cpsAsync.isLoading == false && !_fitDone) {
+      _fitToEvent(_checkpoints);
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measureChrome());
+  }
+
+  bool get alleyCatActive => ref.read(eventModeProvider).active;
+
+  // AlleyCat is the current concrete [Event]; other event types cast here.
+  AlleyCatEvent? get _alleyEvent {
+    final e = ref.read(eventModeProvider).event;
+    return e is AlleyCatEvent ? e : null;
+  }
+
+  void alleyCatExit() {
+    _log.info('event-mode exit: id=$_lastEventId (run keeps recording)');
+    _lastEventId = null;
+    _fitDone = false;
+    ref.read(eventModeProvider.notifier).exit();
+  }
+
+  double get alleyCatPanelHeightPx => _panelHeightPx;
+
+  int get alleyCatSelected => _selected;
+
+  bool get alleyCatIntegrityBlocked => _integrityBlocked;
+
+  List<AlleyCatCheckpoint> get alleyCatCheckpoints => _checkpoints;
+
+  bool get alleyCatLive => _live;
+
+  // ── Live fixes ───────────────────────────────────────────────────────────────
+
   void _onLiveFix(Position? fix) {
     if (!mounted || fix == null) return;
+    if (!alleyCatActive) return;
     if (!_eventLive()) return;
     if (_integrityBlocked) return;
     final currentRoute = ModalRoute.of(context);
@@ -171,9 +231,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     final notifier = ref.read(alleycatRunProvider.notifier);
     final target = nearestTarget(run, fix.latitude, fix.longitude);
     if (target != null) {
-      // [ALLC-QR-002] GPS arrival (never the legacy `alleycat_check_in`). For
-      // non-QR events this also auto-confirms server-side; for QR events it
-      // only registers the arrival and unlocks the rotating code.
       unawaited(notifier.arriveAt(
         target.id,
         fix.latitude,
@@ -182,9 +239,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
         mock: fix.isMocked,
       ));
     }
-    // [ALLC-QR-002] The start line is excluded from `nearestTarget`, but a QR
-    // event still needs an `alleycat_arrive` there to generate the start QR
-    // (`alleycat_start` only auto-stamps the visit, never an arrival).
     if (run.qrEnabled &&
         !run.arrivedIds.contains(run.startCheckpoint.id) &&
         isAtStart(run, fix.latitude, fix.longitude)) {
@@ -196,20 +250,14 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
         mock: fix.isMocked,
       ));
     }
-    // A stamp (or a prior lap) may have completed the set — finish when back
-    // at the start.
     _tryFinish(LatLng(fix.latitude, fix.longitude));
   }
 
   // ── Run lifecycle ───────────────────────────────────────────────────────────
 
-  // [ALLC-SEC-004] In PROD builds a compromised device (mock GPS / emulator /
-  // root / mock app) cannot participate in AlleyCat. Dev builds are unaffected.
   bool get _integrityBlocked =>
       AlleyCatIntegrityGate.blocks(ref.read(locationIntegrityProvider));
 
-  // Integrity report sent to the server for auditing/flagging (never trusted
-  // for enforcement — a client can lie; the RPCs remain the authority).
   Map<String, dynamic> _integrityPayload() {
     final i = ref.read(locationIntegrityProvider);
     return {
@@ -228,16 +276,11 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     }
   }
 
-  // Attempt the server-verified finish only when every checkpoint is stamped
-  // AND the rider is back inside the start radius — throttled so a rider
-  // parked at the start can't spam the RPC on every live fix.
   void _tryFinish(LatLng pos) {
     if (_finishing || _finishHandled) return;
     if (_integrityBlocked) return;
     final run = _runForThisEvent();
     if (run == null || run.abandoned || !run.allVisited) return;
-    // [ALLC-QR-002] QR events are finished by a staff scan at the start line,
-    // never by GPS (`alleycat_finish` refuses them with `qr_required`).
     if (run.qrEnabled) return;
     if (!isAtStart(run, pos.latitude, pos.longitude)) return;
     final notifier = ref.read(alleycatRunProvider.notifier);
@@ -262,8 +305,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     }
   }
 
-  // [ALLC-023] Stop the device ride, then hand off to the privacy/publish
-  // summary. After it closes, refresh the run/event state and stay on the map.
   Future<void> _completeRide() async {
     if (_finishHandled) return;
     _finishHandled = true;
@@ -279,8 +320,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     await ref.read(trackingProvider.notifier).stopTracking();
     if (!mounted) return;
 
-    // [ALLC-FINISH] GPS events finish automatically (no QR sheet), so the
-    // celebration is shown here; QR events already celebrated in the sheet.
     if (!run.qrEnabled) {
       await showAlleyCatFinishCelebration(context);
       if (!mounted) return;
@@ -304,10 +343,9 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     if (mounted) setState(() => _finishing = false);
   }
 
-  // [ALLC-036] The event window closed mid-run: no finish can be stamped, so
-  // stop the ride and hand it to the normal save/publish summary.
   void _checkEventEnded() {
     if (!mounted || _finishHandled) return;
+    if (!alleyCatActive) return;
     final run = _runForThisEvent();
     if (run == null || run.finished || run.abandoned) return;
     if (!_eventLive()) {
@@ -315,18 +353,15 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     }
   }
 
-  // [ALLC-QR] Backend-open check (activation window) on the server-synced
-  // clock. While the config is still loading the activation window is unknown,
-  // so we do not gate participation on it: a live event that has not ended is
-  // treated as open (the backend still enforces the real window). When the
-  // value IS known the strict `[starts_at - activation, ends_at]` bound holds.
   bool _eventLive() {
+    final e = _alleyEvent;
+    if (e == null) return false;
     final now = ref.read(clockSyncProvider).serverNow();
     final activation = ref.read(alleycatActivationMinutesProvider).value;
     if (activation == null) {
-      return widget.event.status == 'live' && !now.isAfter(widget.event.endsAt);
+      return e.status == 'live' && !now.isAfter(e.endsAt);
     }
-    return widget.event.isOpenAt(now, activationMinutes: activation);
+    return e.isOpenAt(now, activationMinutes: activation);
   }
 
   Future<void> _exitAfterEventEnd() async {
@@ -344,8 +379,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     if (mounted) setState(() => _finishing = false);
   }
 
-  // [ALLC-ABANDON] Safety guard in front of the carousel ABANDONAR action (and
-  // the tracking-screen finish warning delegates here through the run provider).
   Future<void> _confirmAbandon() async {
     if (_finishing) return;
     final l10n = AppLocalizations.of(context);
@@ -362,9 +395,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     }
   }
 
-  // [ALLC-ABANDON] Mark the run abandoned server-side (visits are kept), stop
-  // and discard the recorded ride, and stay on the map so the carousel shows
-  // the "Abandonaste" state.
   Future<void> _abandonRun() async {
     if (_finishHandled) return;
     setState(() => _finishing = true);
@@ -383,40 +413,35 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     if (mounted) setState(() => _finishing = false);
   }
 
-  // [ALLC-033] A resumed active run seen on this screen is brought into the
-  // run provider (visited set + stamp times from the DB) WITHOUT navigating to
-  // the run screen, so the map/carousel already reflect every stamped station.
   Future<void> _hydrateActiveRun(AlleyCatRun myRun) async {
+    final e = _alleyEvent;
+    if (e == null) return;
     final existing = ref.read(alleycatRunProvider);
     if (existing != null && existing.runId == myRun.runId) return;
     if (_hydratingRunId == myRun.runId) return;
     _hydratingRunId = myRun.runId;
     try {
-      // [ALLC-SEC-005] Anchor the clock on a cold open of an active run.
       unawaited(ref.read(clockSyncProvider.notifier).syncNow());
       final cps =
-          await ref.read(alleycatCheckpointsProvider(widget.event.id).future);
+          await ref.read(alleycatCheckpointsProvider(e.id).future);
       if (!mounted) return;
       await _loadVisits(myRun.runId);
       if (!mounted) return;
       ref.read(alleycatRunProvider.notifier).init(
             runId: myRun.runId,
-            eventId: widget.event.id,
-            eventName: widget.event.name,
+            eventId: e.id,
+            eventName: e.name,
             checkpoints: cps,
             startedAtUtc: myRun.startedAt?.toUtc() ?? DateTime.now().toUtc(),
             visited: _visitedAt.keys.toSet(),
             visitTimes: _visitedAt,
-            qrEnabled: widget.event.qrEnabled,
+            qrEnabled: e.qrEnabled,
           );
-      // [ALLC-QR-002] Pick up GPS arrivals (and any staff confirmations that
-      // landed before this screen opened) so the QR state machine resumes.
       await ref.read(alleycatRunProvider.notifier).refreshFromServer();
       if (!mounted) return;
-      // [ALLC-036] Re-opening the map on a live run resumes ride recording.
       await _startTrackingRide();
-    } catch (e, st) {
-      _log.warn('hydrate active run failed run=${myRun.runId}', e, st);
+    } catch (err, st) {
+      _log.warn('hydrate active run failed run=${myRun.runId}', err, st);
     } finally {
       _hydratingRunId = null;
     }
@@ -424,11 +449,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
 
   // ── Live position ───────────────────────────────────────────────────────────
 
-  // [ALLC-029] Mirror the app-wide live position into _userPos/_userAccuracyM
-  // during build (no per-screen stream — mock providers like Waydroid starve
-  // extra geolocator subscriptions, which is why the home map moved while this
-  // screen looked frozen). When the rider actually moves, the follow camera
-  // reframes so movement is always visible.
   void _syncLivePosition(Position? fix) {
     if (fix == null) return;
     final latLng = LatLng(fix.latitude, fix.longitude);
@@ -441,16 +461,9 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     if (!moved && _userAccuracyM == accuracy) return;
     _userPos = latLng;
     _userAccuracyM = accuracy;
-    _log.debug('event map live fix acc=${accuracy}m '
-        '${latLng.latitude.toStringAsFixed(6)},'
-        '${latLng.longitude.toStringAsFixed(6)}');
     if (moved) _maybeFollowRider();
   }
 
-  // One bounded one-shot GPS fix (fallback for the Register action when the
-  // shared position has not produced a fix yet — emulators without a location
-  // set will hit the 10 s timeout and we show a friendly message instead of
-  // spinning forever).
   Future<Position?> _oneShotFix() async {
     if (_locating) return null;
     _locating = true;
@@ -461,8 +474,8 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
           timeLimit: const Duration(seconds: 10),
         ),
       );
-    } catch (e) {
-      _log.warn('event map one-shot fix failed', e);
+    } catch (err) {
+      _log.warn('alleycat one-shot fix failed', err);
       return null;
     } finally {
       _locating = false;
@@ -472,6 +485,8 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   // ── Data ────────────────────────────────────────────────────────────────────
 
   Future<void> _loadVisits(String runId) async {
+    final e = _alleyEvent;
+    if (e == null) return;
     try {
       final rows = (await SupabaseConfig.client
           .from(SupabaseSchema.alleycatVisits)
@@ -483,10 +498,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
       final stamps = <String, DateTime>{};
       for (final r in rows ?? []) {
         if (r is! Map<String, dynamic>) continue;
-        // [ALLC-QR-002] For QR events only a staff-confirmed row counts; the
-        // start's GPS-registration row (`confirmed_by_user_id IS NULL`) must
-        // not be shown as a confirmed check-in.
-        if (widget.event.qrEnabled &&
+        if (e.qrEnabled &&
             r[SupabaseSchema.colConfirmedByUserId] == null) {
           continue;
         }
@@ -495,10 +507,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
         final at = DateTime.tryParse(raw is String ? raw : '');
         if (id is String && at != null) stamps[id] = at;
       }
-      // [ALLC-QR] The functional timestamp is the GPS arrival; overlay it onto
-      // already-confirmed stations so a staff scan only validates (never times
-      // the leg). Unconfirmed arrivals are deliberately ignored so they cannot
-      // mark a station as visited.
       final arrivals = (await SupabaseConfig.client
           .from(SupabaseSchema.alleycatArrivals)
           .select('${SupabaseSchema.colCheckpointId},'
@@ -519,24 +527,17 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
           _visitedForRunId = runId;
         });
       }
-    } catch (e, st) {
-      _log.warn('load visits failed run=$runId', e, st);
+    } catch (err, st) {
+      _log.warn('load visits failed run=$runId', err, st);
     }
   }
 
-  // [ALLC-033] A checkpoint is visited when the live run state stamped it
-  // (updates the instant a check-in verifies) or a DB visit stamp says so.
-  // The run provider is a single app-wide notifier, so its state is only
-  // trusted when it belongs to the event being shown.
   bool _isVisitedCp(String cpId) {
     final run = _runForThisEvent();
     if (run != null && run.visitedIds.contains(cpId)) return true;
     return _visitedAt.containsKey(cpId);
   }
 
-  // Stamp time for a checkpoint: the GPS ARRIVAL is the functional timestamp
-  // (a QR scan only validates / is logged, never times the leg). Live state
-  // first, DB visits as the fallback (finished runs, cold loads).
   DateTime? _stampTimeOf(String cpId) {
     final run = _runForThisEvent();
     if (run != null) {
@@ -553,16 +554,12 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   DateTime? _arrivalTimeOf(String cpId) =>
       _runForThisEvent()?.arrivalTimes[cpId];
 
-  // "arrived, QR-required, not confirmed" → the pulsating QR affordance.
   bool _needsQrCheckIn(String cpId) {
     final run = _runForThisEvent();
     if (run == null || !run.qrEnabled || run.abandoned) return false;
     return run.uiStatusFor(cpId) == AlleyCatCheckpointUiStatus.arrivedQrPending;
   }
 
-  // [ALLC-QR-002] Finish affordance: every non-start station confirmed and the
-  // rider back inside the start radius. The start QR re-opens as the finish
-  // code (the staff scanner infers the finish phase).
   bool _shouldShowFinishQr() {
     final run = _runForThisEvent();
     if (run == null || !run.qrEnabled || run.finished || run.abandoned) {
@@ -574,8 +571,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     return isAtStart(run, pos.latitude, pos.longitude);
   }
 
-  // Opens the rotating-code sheet for one checkpoint, then converges from the
-  // server (a staff scan may have confirmed it — or ended the run — meanwhile).
   Future<void> _openCheckpointQr(
       String checkpointId, String checkpointName) async {
     final run = _runForThisEvent();
@@ -597,7 +592,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     await _openCheckpointQr(run.startCheckpoint.id, run.startCheckpoint.name);
   }
 
-  // Compact HH:MM (device-local) for an arrival stamp.
   String _arrivalLabel(DateTime utc) {
     final local = utc.toLocal();
     final h = local.hour.toString().padLeft(2, '0');
@@ -606,13 +600,13 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   }
 
   AlleyCatRunState? _runForThisEvent() {
+    final e = _alleyEvent;
+    if (e == null) return null;
     final run = ref.read(alleycatRunProvider);
-    if (run == null || run.eventId != widget.event.id) return null;
+    if (run == null || run.eventId != e.id) return null;
     return run;
   }
 
-  // Chronologically ordered functional stamp times (arrival wins over visit,
-  // live state over DB stamps) used to compute the split between two stations.
   List<DateTime> _orderedStampTimes() {
     final merged = <String, DateTime>{};
     merged.addAll(_visitedAt);
@@ -632,9 +626,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     return prev;
   }
 
-  // [ALLC-034] Segment under a visited station card: time elapsed between the
-  // PREVIOUS stamped location and this one (visits are chronological, route
-  // order is never enforced). Null for the start station (no previous).
   Duration? _segmentForCp(String cpId) {
     final t = _stampTimeOf(cpId);
     if (t == null) return null;
@@ -643,8 +634,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     return t.difference(prev);
   }
 
-  // Label shown under the ✓ of a visited card: "PARTIDA" on the start station,
-  // the split time since the previous stamped location everywhere else.
   String? _stampLabel(AlleyCatCheckpoint cp, AppLocalizations l10n) {
     if (cp.isStart) return l10n.alleycatPartida;
     final seg = _segmentForCp(cp.id);
@@ -654,29 +643,46 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
 
   // ── Camera ──────────────────────────────────────────────────────────────────
 
-  // [ALLC-031] Top inset: the measured HUD bottom + a gutter. The HUD sits
-  // under the status bar (SafeArea), so this already includes the notch inset.
   double get _topInsetPx => _hudBottomPx + AppConstants.alleycatMapPaddingTop;
 
-  // Bottom inset: the panel is bottom-aligned, so its top is (mapHeight -
-  // panelHeight); the distance from the map bottom is just the panel height.
   double get _bottomInsetPx =>
       _panelHeightPx + AppConstants.alleycatMapPaddingBottom;
 
-  // Padding used by every CameraFit, derived from the measured HUD/panel so it
-  // tracks the carousel expanding/collapsing.
-  EdgeInsets _framePadding() {
+  // [ALLC-SHELL] Insets must never consume the whole viewport. A stale/oversized
+  // measurement used to make (top + bottom) >= height, collapsing the usable
+  // strip to the 1px guard and throwing the camera off by kilometres — and the
+  // fit's size to 0 → -Infinity zoom (partial tile rendering).
+  ({double top, double bottom}) _clampedInsets(Point<double>? size) {
+    var top = _topInsetPx;
+    var bottom = _bottomInsetPx;
+    if (size != null) {
+      final maxTotal = size.y - 1;
+      if (maxTotal <= 0) {
+        top = 0;
+        bottom = 0;
+      } else if (top + bottom > maxTotal) {
+        final scale = maxTotal / (top + bottom);
+        top *= scale;
+        bottom *= scale;
+      }
+    }
+    if (top < 0) top = 0;
+    if (bottom < 0) bottom = 0;
+    return (top: top, bottom: bottom);
+  }
+
+  EdgeInsets _framePaddingFor(MapCamera? cam) {
+    final insets = _clampedInsets(cam?.nonRotatedSize);
     return EdgeInsets.fromLTRB(
       AppConstants.alleycatMapPaddingLeft,
-      _topInsetPx,
+      insets.top,
       AppConstants.alleycatMapPaddingRight,
-      _bottomInsetPx,
+      insets.bottom,
     );
   }
 
-  // Measure the HUD each frame so the camera framing follows its real position.
   void _measureChrome() {
-    final box = _hudKey.currentContext?.findRenderObject() as RenderBox?;
+    final box = alleyCatHudKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
     final hudBottom = box.localToGlobal(Offset.zero).dy + box.size.height;
     if ((hudBottom - _hudBottomPx).abs() > 0.5) {
@@ -686,42 +692,71 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
 
   void _fitToEvent(List<AlleyCatCheckpoint> checkpoints) {
     if (_fitDone || checkpoints.isEmpty) return;
-    final points = <LatLng>[
+    final cpPoints = <LatLng>[
       for (final cp in checkpoints)
         if (cp.location != null) cp.location!,
     ];
-    if (_userPos != null) points.add(_userPos!);
-    if (points.isEmpty) return;
+    if (cpPoints.isEmpty) return;
+    // [ALLC-SHELL] Frame the EVENT, not the rider. A stale/emulator fix far from
+    // the event (or a bad coordinate) used to blow the bounds up to city/global
+    // scale — the "zoomed way out" symptom. The rider is only included when they
+    // are actually inside the event's box.
+    final bounds = LatLngBounds.fromPoints(cpPoints);
+    final points = [...cpPoints];
+    final user = _userPos;
+    if (user != null && bounds.contains(user)) points.add(user);
     _fitDone = true;
     _lastFollowPos = _userPos;
+    _log.info('fitToEvent: checkpoints=${checkpoints.length} '
+        'points=${points.length} userPos=$user userInEventBox='
+        '${user != null && bounds.contains(user)} bounds='
+        '(${bounds.south},${bounds.west})-(${bounds.north},${bounds.east})');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _cameraAnim.animateFit(
-        CameraFit.bounds(
-          bounds: LatLngBounds.fromPoints(points),
-          // Clear the top HUD and leave room for the (collapsed) panel.
-          padding: _framePadding(),
-          maxZoom: AppConstants.topHalfHUDMapFitMaxZoom,
-        ),
+      final cam = _tryCamera();
+      final padding = _framePaddingFor(cam);
+      final fit = CameraFit.bounds(
+        bounds: bounds,
+        padding: padding,
+        maxZoom: AppConstants.topHalfHUDMapFitMaxZoom,
+      );
+      final targetZoom = cam == null ? null : fit.fit(cam).zoom;
+      _log.info('fitToEvent(apply): panelHeight=$_panelHeightPx '
+          'hudBottom=$_hudBottomPx padding=$padding '
+          'camSize=${cam?.nonRotatedSize} camZoom=${cam?.zoom} '
+          'targetZoom=$targetZoom');
+      if (_panelHeightPx <= 0) {
+        _log.warn('fitToEvent(apply): panel height still 0 — fit zoom may be '
+            'wrong; the camera will not be refit automatically');
+      }
+      if (cam == null) {
+        alleyCatCameraAnim.animateFit(fit,
+            duration: const Duration(milliseconds: 600));
+        return;
+      }
+      // Never fit below a neighbourhood scale: a degenerate/bad bounds would
+      // otherwise leave the map far more zoomed out than the home default.
+      final rawZoom = fit.fit(cam).zoom;
+      final zoom = rawZoom.clamp(_minFitZoom, AppConstants.topHalfHUDMapFitMaxZoom);
+      if (zoom != rawZoom) {
+        _log.warn('fitToEvent: clamped zoom ${rawZoom.toStringAsFixed(3)} -> '
+            '${zoom.toStringAsFixed(3)} (floor $_minFitZoom)');
+      }
+      alleyCatCameraAnim.animateTo(
+        fit.fit(cam).center,
+        zoom,
         duration: const Duration(milliseconds: 600),
       );
     });
   }
 
-  // [ALLC-031] The three modes are mutually exclusive:
-  //  * free  → the camera never reacts to position updates.
-  //  * rider → pan only (zoom untouched) so the rider sits at the centre of the
-  //            VISIBLE map area, then follow on each later fix.
-  //  * goal  → CameraFit rider + selected station, re-run on throttled fixes.
-  // Manual pan/zoom drops to free; the center button picks rider; selecting a
-  // station picks goal.
   void _maybeFollowRider() {
     final mode = _cameraMode;
-    if (mode == _AlleyCatCameraMode.free) return;
+    if (mode == EventCameraMode.free) return;
     final pos = _userPos;
     if (pos == null) return;
 
-    if (mode == _AlleyCatCameraMode.rider) {
+    if (mode == EventCameraMode.rider) {
       final last = _lastFollowPos;
       if (last != null &&
           distFrom(last, pos) < AppConstants.alleycatFollowMinMoveMeters) {
@@ -735,9 +770,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     _fitRiderAndSelected(pos);
   }
 
-  // Goal mode: always frame the rider together with the selected station (zoom
-  // as needed), throttled by distance moved OR elapsed time to avoid 1 Hz zoom
-  // jitter.
   void _fitRiderAndSelected(LatLng pos, {bool force = false}) {
     final goal = _selectedLocation();
     if (goal == null) return;
@@ -757,36 +789,43 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
   }
 
   LatLng? _selectedLocation() {
-    final checkpoints =
-        ref.read(alleycatCheckpointsProvider(widget.event.id)).asData?.value ??
-            const <AlleyCatCheckpoint>[];
-    if (checkpoints.isEmpty) return null;
-    return checkpoints[_selected.clamp(0, checkpoints.length - 1)].location;
+    if (_checkpoints.isEmpty) return null;
+    return _checkpoints[_selected.clamp(0, _checkpoints.length - 1)].location;
   }
 
   double distFrom(LatLng a, LatLng b) => Geolocator.distanceBetween(
       a.latitude, a.longitude, b.latitude, b.longitude);
 
-  // Player Follow — park the rider at the centre of the visible map area while
-  // keeping the current zoom.
   void _centerRider(LatLng pos) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final cam = _tryCamera();
       if (cam == null) return;
+      // [ALLC-SHELL] Offset parking is a requisite ONLY while the carousel is
+      // expanded: the rider is parked at the midpoint of the strip visible
+      // above the panel. Collapsed, the rider is centred exactly.
+      if (!_expanded) {
+        alleyCatCameraAnim.animateTo(
+          pos,
+          cam.zoom,
+          duration: const Duration(milliseconds: 300),
+        );
+        return;
+      }
+      final insets = _clampedInsets(cam.nonRotatedSize);
       final center = AlleyCatCameraMath.centerToPlaceTarget(
         target: pos,
         targetScreen: AlleyCatCameraMath.visibleCenter(
           Size(cam.nonRotatedSize.x, cam.nonRotatedSize.y),
-          _topInsetPx,
-          _bottomInsetPx,
+          insets.top,
+          insets.bottom,
         ),
         zoom: cam.zoom,
         size: cam.nonRotatedSize,
         project: (ll, z) => cam.project(ll, z),
         unproject: (p, z) => cam.unproject(p, z),
       );
-      _cameraAnim.animateTo(
+      alleyCatCameraAnim.animateTo(
         center,
         cam.zoom,
         duration: const Duration(milliseconds: 300),
@@ -796,7 +835,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
 
   MapCamera? _tryCamera() {
     try {
-      return _mapController.camera;
+      return alleyCatMapController.camera;
     } catch (_) {
       return null;
     }
@@ -806,10 +845,11 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     if (points.isEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _panelHeightPx <= 0) return;
-      _cameraAnim.animateFit(
+      final cam = _tryCamera();
+      alleyCatCameraAnim.animateFit(
         CameraFit.bounds(
           bounds: LatLngBounds.fromPoints(points),
-          padding: _framePadding(),
+          padding: _framePaddingFor(cam),
           maxZoom: AppConstants.topHalfHUDMapFitMaxZoom,
         ),
         duration: const Duration(milliseconds: 450),
@@ -817,13 +857,10 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     });
   }
 
-  // [ALLC-027] Station selected (carousel swipe/tap or map marker): switch to
-  // "position + location" and frame the rider + that station immediately.
   void _recenterSelected(AlleyCatCheckpoint cp) {
     final loc = cp.location;
     if (loc == null) return;
-    setState(() => _cameraMode = _AlleyCatCameraMode.goal);
-    // A fresh selection must fit at once, not wait for the throttle window.
+    setState(() => _cameraMode = EventCameraMode.goal);
     _lastGoalFitPos = _userPos;
     _lastGoalFitAt = DateTime.now();
     final points = <LatLng>[
@@ -833,37 +870,78 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     _framePoints(points);
   }
 
-  // Manual pan/zoom switches the camera to Free. Programmatic camera moves
-  // (mapController source — follow glides and CameraFit animations) do not.
-  void _onMapEvent(MapEvent event) {
+  // The host map's onMapEvent delegates here so a manual pan drops AlleyCat to
+  // Free (programmatic moves keep the current mode).
+  void alleyCatOnMapEvent(MapEvent event) {
+    if (!alleyCatActive) return;
     if (event is MapEventMove &&
         event.source != MapEventSource.mapController &&
-        _cameraMode != _AlleyCatCameraMode.free) {
-      setState(() => _cameraMode = _AlleyCatCameraMode.free);
+        _cameraMode != EventCameraMode.free) {
+      setState(() => _cameraMode = EventCameraMode.free);
     }
   }
 
-  // Bottom-right camera button — switches to Player Follow and centers the
-  // rider in the visible map area.
-  void _onCenterButton() {
+  // [ALLC-SHELL] The single shared location control's AlleyCat action:
+  // "Current location" camera view (exact when collapsed; parked above the
+  // carousel when expanded — see [_centerRider]).
+  void alleyCatCenterOnUser() {
     final pos = _userPos;
     if (pos == null) return;
-    setState(() => _cameraMode = _AlleyCatCameraMode.rider);
+    setState(() => _cameraMode = EventCameraMode.rider);
     _lastFollowPos = pos;
     _centerRider(pos);
+  }
+
+  /// Whether the AlleyCat "Current location" view is following the rider. Used
+  /// by the host to show its one location button only when not following.
+  bool get alleyCatFollowing => _cameraMode == EventCameraMode.rider;
+
+  // ── Station selection (carousel swipe/tap or map marker) ─────────────────────
+
+  void alleyCatSelectStation(int index, {bool expand = false}) {
+    if (index < 0 || index >= _checkpoints.length) return;
+    setState(() {
+      _selected = index;
+      if (expand) _expanded = true;
+    });
+    _recenterSelected(_checkpoints[index]);
+  }
+
+  void alleyCatToggleExpanded([bool? value]) {
+    final next = value ?? !_expanded;
+    if (_expanded == next) return;
+    _log.info('carousel $next (panelHeight=$_panelHeightPx)');
+    setState(() => _expanded = next);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_cameraMode == EventCameraMode.free) return;
+      if (next) {
+        if (_checkpoints.isEmpty) return;
+        _recenterSelected(_checkpoints[_selected.clamp(0, _checkpoints.length - 1)]);
+        return;
+      }
+      final pos = _userPos;
+      if (pos == null) return;
+      if (_cameraMode == EventCameraMode.rider) {
+        _centerRider(pos);
+      } else {
+        _fitRiderAndSelected(pos, force: true);
+      }
+    });
   }
 
   // ── Actions ─────────────────────────────────────────────────────────────────
 
   Future<void> _handleJoin() async {
+    final e = _alleyEvent;
+    if (e == null) return;
     final l10n = AppLocalizations.of(context);
     if (_starting) return;
     if (_integrityBlocked) {
       _snack(l10n.alleycatMockBlocked);
       return;
     }
-    // [ALLC-ABANDON] Participation conditions: the ride is public and an
-    // abandon deletes it (visited stations are kept). Accept before registering.
+    _log.info('register tap: event=${e.id} userPos=$_userPos acc=$_userAccuracyM');
     final accepted = await HakuyAlertDialog.show(
       context,
       title: l10n.alleycatJoinConditionsTitle,
@@ -896,14 +974,11 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
         fix = await _oneShotFix();
       }
       if (fix == null || !mounted) {
-        // Edge case only (e.g. an emulator with no location set) — never leave
-        // the button spinning.
         _snack(l10n.alleycatLocationUnavailable);
         return;
       }
 
-      final cps =
-          await ref.read(alleycatCheckpointsProvider(widget.event.id).future);
+      final cps = await ref.read(alleycatCheckpointsProvider(e.id).future);
       if (!mounted) return;
       if (cps.isEmpty) {
         _snack(l10n.alleycatLoadError);
@@ -923,7 +998,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
       final res = await SupabaseConfig.client.rpc(
         SupabaseSchema.alleycatStart,
         params: {
-          'p_event_id': widget.event.id,
+          'p_event_id': e.id,
           'p_lat': fix.latitude,
           'p_lng': fix.longitude,
           'p_accuracy_m': fix.accuracy,
@@ -935,9 +1010,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
         },
       ) as Map<String, dynamic>;
 
-      // [ALLC-SEC-005] Anchor the local clock to the server timeline from the
-      // start response itself, so the timer always runs even if the device
-      // clock is off.
       ref.read(clockSyncProvider.notifier).sampleFromServer(
             serverNowRaw: res['server_now'],
             deviceSentAt: sentAt,
@@ -951,17 +1023,15 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
 
       ref.read(alleycatRunProvider.notifier).init(
             runId: runId,
-            eventId: widget.event.id,
-            eventName: widget.event.name,
+            eventId: e.id,
+            eventName: e.name,
             checkpoints: cps,
             startedAtUtc: startedAt.toUtc(),
-            qrEnabled: widget.event.qrEnabled,
+            qrEnabled: e.qrEnabled,
           );
       _log.info('run started: $runId');
 
-      // [ALLC-QR-002] Register the GPS arrival at the start line immediately so
-      // the start QR is available without waiting for the next live fix.
-      if (widget.event.qrEnabled) {
+      if (e.qrEnabled) {
         unawaited(ref.read(alleycatRunProvider.notifier).arriveAt(
               startCp.id,
               fix.latitude,
@@ -971,30 +1041,25 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
             ));
       }
 
-      // [ALLC-036] Start recording the ride and stay on the map — the map +
-      // carousel ARE the live run HUD (no separate run screen).
       await _startTrackingRide();
       if (!mounted) return;
-      ref.invalidate(alleycatMyRunProvider(widget.event.id));
+      ref.invalidate(alleycatMyRunProvider(e.id));
       _snack(l10n.alleycatRunStarted);
-    } catch (e, st) {
-      _log.error('start run failed', e, st);
-      if (mounted) _snack(l10n.alleycatStartFailed(e.toAppError().message));
+    } catch (err, st) {
+      _log.error('start run failed', err, st);
+      if (mounted) _snack(l10n.alleycatStartFailed(err.toAppError().message));
     } finally {
       if (mounted) setState(() => _starting = false);
     }
   }
 
-  // [ALLC-036] An active run needs no manual "continue": opening this screen
-  // hydrates the run (visited stamps + live timer) and resumes ride recording
-  // automatically. See `_hydrateActiveRun`.
-
   void _refreshAfterReturn() {
-    ref.invalidate(alleycatMyRunProvider(widget.event.id));
+    final e = _alleyEvent;
+    if (e == null) return;
+    ref.invalidate(alleycatMyRunProvider(e.id));
     ref.invalidate(alleycatEventsProvider);
     final runId = _visitedForRunId;
     if (runId != null) {
-      // Re-fetch stamps/times — the run just produced new visits.
       _loadVisits(runId);
     }
   }
@@ -1005,324 +1070,61 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  // ── Build ───────────────────────────────────────────────────────────────────
+  // ── Map layers (inserted into the host FlutterMap) ──────────────────────────
 
-  @override
-  Widget build(BuildContext context) {
+  List<Widget> alleyCatMapLayers() {
+    if (!alleyCatActive) return const [];
     final colors = context.hakuyColors;
-    final l10n = AppLocalizations.of(context);
-    final e = widget.event;
-
-    final cpsAsync = ref.watch(alleycatCheckpointsProvider(e.id));
-    final myRunAsync = ref.watch(alleycatMyRunProvider(e.id));
-    final myRun = myRunAsync.whenOrNull(data: (r) => r);
-    final myRunLoading = myRunAsync.isLoading;
-
-    // [ALLC-QR] The backend-open window (activation minutes before `starts_at`
-    // through `ends_at`) is evaluated on the SERVER-synced clock, so a desynced
-    // device clock cannot make a live event look closed. While the config
-    // loads, an un-ended live event is treated as open rather than blocked.
-    final serverNow = ref.watch(clockSyncProvider).serverNow();
-    final activationMinutes =
-        ref.watch(alleycatActivationMinutesProvider).value;
-    final live = activationMinutes == null
-        ? (e.status == 'live' && !serverNow.isAfter(e.endsAt))
-        : e.isOpenAt(serverNow, activationMinutes: activationMinutes);
-
-    // [ALLC-033] Rebuild live when the run provider stamps a station (active
-    // run on this map, or a scan done by the run screen underneath).
-    ref.watch(alleycatRunProvider);
-
-    // [ALLC-QR-002] A staff finish scan flips the server run to `finished` and
-    // `refreshFromServer` mirrors it here; run the normal save/summary exit.
-    ref.listen<AlleyCatRunState?>(alleycatRunProvider, (prev, next) {
-      if (next == null || next.eventId != e.id || !next.qrEnabled) return;
-      if (!next.finished || _finishHandled || _finishing) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_completeRide());
-      });
-    });
-
-    // [ALLC-SEC-004] Anti-cheat gate (PROD builds only).
-    final integrity = ref.watch(locationIntegrityProvider);
-    final blocked = AlleyCatIntegrityGate.blocks(integrity);
-
-    // [ALLC-029] Mirror the app-wide live position (same single geolocator
-    // stream as the home map — no per-screen stream). The follow camera then
-    // reframes when the rider moves so the dot is never frozen off-frame.
-    _syncLivePosition(ref.watch(livePositionProvider));
-
-    // Live-update the visited set when an active run loads/refreshes.
-    ref.listen<AsyncValue<AlleyCatRun?>>(alleycatMyRunProvider(e.id),
-        (prev, next) {
-      final run = next.whenOrNull(data: (r) => r);
-      if (run != null && run.runId != _visitedForRunId) {
-        _loadVisits(run.runId);
-      }
-    });
-
-    // [ALLC-033] A server-active run with no in-memory state yet (app restarted
-    // mid-run, or this screen re-opened) is hydrated so stations convert live.
-    if (myRun != null &&
-        myRun.isActive &&
-        ref.read(alleycatRunProvider) == null) {
-      unawaited(_hydrateActiveRun(myRun));
-    }
-
-    final checkpoints =
-        cpsAsync.whenOrNull(data: (c) => c) ?? const <AlleyCatCheckpoint>[];
-    if (cpsAsync.isLoading == false && !_fitDone) {
-      _fitToEvent(checkpoints);
-    }
-
+    final checkpoints = _checkpoints;
     final selectedCp = checkpoints.isEmpty
         ? null
         : checkpoints[_selected.clamp(0, checkpoints.length - 1)];
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          // [ALLC-031] Keep the camera framing in sync with the real chrome.
-          WidgetsBinding.instance.addPostFrameCallback((_) => _measureChrome());
-          return Stack(
-            children: [
-              // ── Map ───────────────────────────────────────────
-              Positioned.fill(child: _buildMap(checkpoints, selectedCp)),
-              // ── Top header ────────────────────────────────────
-              SafeArea(
-                child: Padding(
-                  key: _hudKey,
-                  padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.sm, AppSpacing.xs, AppSpacing.sm, 0),
-                  child: Row(
-                    children: [
-                      _RoundHeaderButton(
-                        icon: Icons.arrow_back,
-                        onTap: () => Navigator.of(context).pop(),
-                        semanticLabel:
-                            MaterialLocalizations.of(context).backButtonTooltip,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: PremiumCard(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                              vertical: AppSpacing.sm),
-                          // [ALLC-031] Match the home/map HUD card idiom
-                          // (AppRadius.card) rather than a bespoke radius.
-                          borderRadius: AppRadius.card,
-                          blur: 14,
-                          opacity: 0.12,
-                          child: Row(
-                            children: [
-                              const AlleyCatBolt(size: 18),
-                              const SizedBox(width: AppSpacing.sm),
-                              Expanded(
-                                child: Text(e.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.headlineSmall(
-                                        colors.primary)),
-                              ),
-                              const SizedBox(width: AppSpacing.sm),
-                              _HeaderStatusChip(event: e, live: live),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              // ── Bottom panel ──────────────────────────────────
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: _buildPanel(constraints.maxHeight, checkpoints, myRun,
-                    myRunLoading, live, l10n, colors),
-              ),
-              // [ALLC-SEC-004] Anti-cheat banner (PROD): the rally is disabled
-              // while a mock/rooted/emulator device is detected.
-              if (blocked)
-                Positioned(
-                  left: AppSpacing.md,
-                  right: AppSpacing.md,
-                  bottom: _panelHeightPx + AppSpacing.lg,
-                  child: _IntegrityBlockedBanner(
-                      colors: colors, l10n: l10n, reasons: integrity.reasons),
-                ),
-              // [ALLC-031] Camera control (bottom-right). Tap = Player Follow:
-              // centers the rider on screen. Selecting a station switches to
-              // "Location + player follow"; panning frees the camera.
-              if (_userPos != null)
-                Positioned(
-                  right: AppSpacing.md,
-                  bottom: _panelHeightPx + AppSpacing.lg,
-                  child: Semantics(
-                    button: true,
-                    label: l10n.alleycatCameraRecenter,
-                    child: GestureDetector(
-                      onTap: _onCenterButton,
-                      child: Builder(builder: (context) {
-                        final isRider =
-                            _cameraMode == _AlleyCatCameraMode.rider;
-                        final buttonBg = isRider
-                            ? colors.accent
-                            : colors.surface.withValues(alpha: 0.95);
-                        return Container(
-                          width: 46,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            color: buttonBg,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isRider
-                                  ? colors.surface
-                                  : colors.textMuted.withValues(alpha: 0.2),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.18),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          // [ALLC-031] Readable icon on both backgrounds: black
-                          // on the light surface, contrast on the accent.
-                          child: Icon(
-                            Icons.my_location,
-                            color: isRider
-                                ? alleycatOnColor(colors.accent)
-                                : alleycatOnColor(colors.surface),
-                          ),
-                        );
-                      }),
-                    ),
-                  ),
-                ),
-              if (_starting)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  bottom: 0,
-                  child: IgnorePointer(
-                    child: Container(
-                      color: Colors.black26,
-                      alignment: Alignment.center,
-                      child: CircularProgressIndicator(
-                          color: colors.accentForeground),
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildMap(
-      List<AlleyCatCheckpoint> checkpoints, AlleyCatCheckpoint? selectedCp) {
-    final colors = context.hakuyColors;
-    final themeAsync = ref.watch(themeProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final mapTheme =
-        isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
-    final resolvedTheme =
-        mapTheme.copyWith(id: isDark ? 'dark_v4' : 'light_v4');
-    final tileProvider = RetryVectorTileProvider(
-      delegate: NetworkVectorTileProvider(
-        urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
-        maximumZoom: 15,
-      ),
-    );
-
-    final center = _userPos ??
-        (checkpoints.isNotEmpty && checkpoints.first.location != null
-            ? checkpoints.first.location!
-            : const LatLng(
-                AppConstants.defaultLatitude, AppConstants.defaultLongitude));
-
-    return FlutterMap(
-      mapController: _mapController,
-      options: MapOptions(
-        initialCenter: center,
-        initialZoom: AppConstants.defaultMapZoom,
-        maxZoom: 19,
-        onMapEvent: _onMapEvent,
-      ),
-      children: [
-        VectorTileLayer(
-          key: ValueKey(
-              themeAsync.whenOrNull(data: (t) => t.effectiveTheme.name) ??
-                  'light'),
-          tileProviders: TileProviders({'protomaps': tileProvider}),
-          theme: resolvedTheme,
-          maximumZoom: 19,
+    return [
+      if (selectedCp?.location != null)
+        CircleLayer(
+          circles: [
+            CircleMarker(
+              point: selectedCp!.location!,
+              radius: selectedCp.radiusM,
+              useRadiusInMeter: true,
+              color: colors.accent.withValues(alpha: 0.12),
+              borderColor: colors.accent.withValues(alpha: 0.55),
+              borderStrokeWidth: 1.5,
+            ),
+          ],
         ),
-        // Selected checkpoint radius (in meters).
-        if (selectedCp?.location != null)
-          CircleLayer(
-            circles: [
-              CircleMarker(
-                point: selectedCp!.location!,
-                radius: selectedCp.radiusM,
-                useRadiusInMeter: true,
-                color: colors.accent.withValues(alpha: 0.12),
-                borderColor: colors.accent.withValues(alpha: 0.55),
-                borderStrokeWidth: 1.5,
-              ),
-            ],
-          ),
-        if (checkpoints.isNotEmpty)
-          MarkerLayer(
-            markers: [
-              for (final (i, cp) in checkpoints.indexed)
-                if (cp.location != null)
-                  Marker(
-                    point: cp.location!,
-                    width: 56,
-                    height: 56,
-                    child: _CheckpointMapMarker(
-                      letter: _stationBadge(checkpoints, i),
-                      isStart: cp.isStart,
-                      isVisited: _isVisitedCp(cp.id),
-                      isSelected: i == _selected,
-                      onTap: () {
-                        setState(() {
-                          _selected = i;
-                          _expanded = true;
-                        });
-                        _recenterSelected(cp);
-                        if (_pageController.hasClients) {
-                          _pageController.animateToPage(
-                            i,
-                            duration: AppDurations.normal,
-                            curve: Curves.easeOut,
-                          );
-                        }
-                      },
-                    ),
+      if (checkpoints.isNotEmpty)
+        MarkerLayer(
+          markers: [
+            for (final (i, cp) in checkpoints.indexed)
+              if (cp.location != null)
+                Marker(
+                  point: cp.location!,
+                  width: 56,
+                  height: 56,
+                  child: EventCheckpointMarker(
+                    letter: eventStationBadge(checkpoints, i),
+                    isStart: cp.isStart,
+                    isVisited: _isVisitedCp(cp.id),
+                    isSelected: i == _selected,
+                    onTap: () => alleyCatSelectStation(i, expand: true),
                   ),
-            ],
-          ),
-        // Rider position — bike marker + accuracy halo (capped so a bad mock
-        // accuracy can never scale the marker off the map).
-        if (_userPos != null)
-          MarkerLayer(
-            markers: [
-              Marker(
-                point: _userPos!,
-                width: _riderMarkerSize,
-                height: _riderMarkerSize,
-                child: _RiderMarker(colors: colors),
-              ),
-            ],
-          ),
-      ],
-    );
+                ),
+          ],
+        ),
+      if (_userPos != null)
+        MarkerLayer(
+          markers: [
+            Marker(
+              point: _userPos!,
+              width: _riderMarkerSize,
+              height: _riderMarkerSize,
+              child: _RiderMarker(colors: colors),
+            ),
+          ],
+        ),
+    ];
   }
 
   double get _riderMarkerSize {
@@ -1330,30 +1132,18 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     return (_userAccuracyM * 2).clamp(64.0, 160.0);
   }
 
-  // [ALLC-028] Expanded panel must always leave enough room for the carousel
-  // cards (image + name + distance). 52% of the map height on short devices
-  // squeezes the cards and causes RenderFlex overflows — never go below a
-  // comfortable minimum, and never cover more than the map can spare. The
-  // minimum grows with the user's text size so large type is not clipped.
-  // Expanded panel height: ~half the map, always leaving map on top.
+  // ── Panel (the NavBar replacement) ──────────────────────────────────────────
+
   double _expandedPanelHeight(double h, double textScale) {
     final minH = 260.0 * textScale;
     final upper = max(h * 0.8, minH);
     return (h * 0.5).clamp(minH, upper);
   }
 
-  Widget _buildPanel(
-    double maxHeight,
-    List<AlleyCatCheckpoint> checkpoints,
-    AlleyCatRun? myRun,
-    bool myRunLoading,
-    bool live,
-    AppLocalizations l10n,
-    HakuyColorScheme colors,
-  ) {
-    // [ALLC-028] Both heights scale with the user's text size so dynamic type
-    // cannot clip the bar/panel content. The resulting height is still stored
-    // in [_panelHeightPx] so the camera fit insets track the real chrome.
+  Widget alleyCatPanel(double maxHeight) {
+    if (!alleyCatActive) return const SizedBox.shrink();
+    final colors = context.hakuyColors;
+    final l10n = AppLocalizations.of(context);
     final collapsedH =
         AppSpacing.scale(context, 64.0) + MediaQuery.paddingOf(context).bottom;
     final height = _expanded
@@ -1362,9 +1152,6 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
         : collapsedH;
     _panelHeightPx = height;
 
-    // No height animation: laying the expanded Column out at intermediate
-    // heights (86 → full) overflowed its fixed header/CTA chrome. Content and
-    // height switch in the same frame instead.
     return Container(
       height: height,
       decoration: BoxDecoration(
@@ -1382,52 +1169,42 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
       child: SafeArea(
         top: false,
         child: _expanded
-            ? _buildExpandedPanel(
-                checkpoints, myRun, myRunLoading, live, l10n, colors)
-            : _buildCollapsedBar(
-                checkpoints, myRun, myRunLoading, live, l10n, colors),
+            ? _buildExpandedPanel(l10n, colors)
+            : _buildCollapsedBar(l10n, colors),
       ),
     );
   }
 
-  Widget _buildCollapsedBar(
-    List<AlleyCatCheckpoint> checkpoints,
-    AlleyCatRun? myRun,
-    bool myRunLoading,
-    bool live,
-    AppLocalizations l10n,
-    HakuyColorScheme colors,
-  ) {
-    // [ALLC-QR-002] Selected station's QR state drives the compact affordance.
+  Widget _buildCollapsedBar(AppLocalizations l10n, HakuyColorScheme colors) {
+    final e = _alleyEvent!;
+    final checkpoints = _checkpoints;
+    final myRun = _myRun;
     final selectedCp = checkpoints.isEmpty
         ? null
         : checkpoints[_selected.clamp(0, checkpoints.length - 1)];
     final finishQr = _shouldShowFinishQr();
     final showQr =
         !finishQr && selectedCp != null && _needsQrCheckIn(selectedCp.id);
-    // [ALLC-QR-003] Single source of truth for "already registered": the live
-    // notifier. The cached provider row is only a fallback while it loads.
-    // [ALLC-ABANDON] In-memory state wins; the server row covers a cold open.
     final runState = _runForThisEvent();
     final abandoned =
         (runState?.abandoned ?? false) || (myRun?.isAbandoned ?? false);
     final runActive =
         (runState != null && !runState.finished && !runState.abandoned) ||
             (myRun?.isActive ?? false);
-    return AlleyCatCollapsedBar(
+    return _EventCollapsedBar(
       l10n: l10n,
       colors: colors,
       checkpointCount: checkpoints.length,
       myRun: myRun,
-      loading: myRunLoading,
-      live: live,
-      event: widget.event,
+      loading: _myRunLoading,
+      live: _live,
+      event: e,
       finishQr: finishQr,
       showQr: showQr,
       abandoned: abandoned,
       runActive: runActive,
       onAbandon: _confirmAbandon,
-      onExpand: () => _setExpanded(true),
+      onExpand: () => alleyCatToggleExpanded(true),
       onJoin: _handleJoin,
       onFinishQr: _openFinishQr,
       onCheckpointQr: selectedCp == null
@@ -1436,16 +1213,10 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     );
   }
 
-  Widget _buildExpandedPanel(
-    List<AlleyCatCheckpoint> checkpoints,
-    AlleyCatRun? myRun,
-    bool myRunLoading,
-    bool live,
-    AppLocalizations l10n,
-    HakuyColorScheme colors,
-  ) {
+  Widget _buildExpandedPanel(AppLocalizations l10n, HakuyColorScheme colors) {
+    final checkpoints = _checkpoints;
+    final myRun = _myRun;
     final finishQr = _shouldShowFinishQr();
-    // [ALLC-ABANDON] Mirror the collapsed bar's abandon state.
     final runState = _runForThisEvent();
     final abandoned =
         (runState?.abandoned ?? false) || (myRun?.isAbandoned ?? false);
@@ -1457,14 +1228,11 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
       children: [
         GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () => _setExpanded(false),
+          onTap: () => alleyCatToggleExpanded(false),
           child: Semantics(
             button: true,
             label: l10n.close,
             child: Padding(
-              // [ALLC-036] Title and the collapse chevron share ONE row so the
-              // chevron's top spacing equals its right spacing (both lg) and it
-              // centres on the title.
               padding: const EdgeInsets.fromLTRB(
                   AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
               child: Row(
@@ -1502,31 +1270,16 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
             child: PageView.builder(
               controller: _pageController,
               itemCount: checkpoints.length,
-              onPageChanged: (i) {
-                setState(() => _selected = i);
-                if (checkpoints[i].location != null) {
-                  _recenterSelected(checkpoints[i]);
-                }
-              },
+              onPageChanged: (i) => alleyCatSelectStation(i),
               itemBuilder: (context, i) {
                 final cp = checkpoints[i];
                 final arrivalAt = _arrivalTimeOf(cp.id);
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                    setState(() => _selected = i);
-                    _recenterSelected(cp);
-                    if (_pageController.hasClients) {
-                      _pageController.animateToPage(
-                        i,
-                        duration: AppDurations.normal,
-                        curve: Curves.easeOutCubic,
-                      );
-                    }
-                  },
+                  onTap: () => alleyCatSelectStation(i),
                   child: _StationCard(
                     checkpoint: cp,
-                    letter: _stationBadge(checkpoints, i),
+                    letter: eventStationBadge(checkpoints, i),
                     distanceM: _distanceTo(cp),
                     insideRadius: _insideRadius(cp),
                     isVisited: _isVisitedCp(cp.id),
@@ -1562,9 +1315,9 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
               ],
               _PrimaryCta(
                 myRun: myRun,
-                loading: myRunLoading,
-                live: live,
-                event: widget.event,
+                loading: _myRunLoading,
+                live: _live,
+                event: _alleyEvent!,
                 onJoin: _handleJoin,
                 l10n: l10n,
                 colors: colors,
@@ -1579,34 +1332,7 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     );
   }
 
-  // [ALLC-027] Expand/collapse the station panel. The camera framing always
-  // tracks the measured panel height, so after the height change we reframe:
-  // on expand to frame the selected station (+rider); on collapse to re-fit
-  // rider+station or re-centre the rider. Free mode is left untouched.
-  void _setExpanded(bool value) {
-    if (_expanded == value) return;
-    setState(() => _expanded = value);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (_cameraMode == _AlleyCatCameraMode.free) return;
-      if (value) {
-        final cps = ref
-            .read(alleycatCheckpointsProvider(widget.event.id))
-            .asData
-            ?.value;
-        if (cps == null || cps.isEmpty) return;
-        _recenterSelected(cps[_selected.clamp(0, cps.length - 1)]);
-        return;
-      }
-      final pos = _userPos;
-      if (pos == null) return;
-      if (_cameraMode == _AlleyCatCameraMode.rider) {
-        _centerRider(pos);
-      } else {
-        _fitRiderAndSelected(pos, force: true);
-      }
-    });
-  }
+  final _pageController = PageController(viewportFraction: 0.86);
 
   double? _distanceTo(AlleyCatCheckpoint cp) {
     final pos = _userPos;
@@ -1620,14 +1346,43 @@ class _AlleyCatEventScreenState extends ConsumerState<AlleyCatEventScreen>
     final d = _distanceTo(cp);
     return d != null && d <= cp.radiusM;
   }
+
+  // ── HUD widgets (used by the host map) ──────────────────────────────────────
+
+  // [ALLC-035] Status shown in the control pill (replaces the layers button) in
+  // AlleyCat mode: runner's elapsed time / pulsing live dot / finished state.
+  Widget alleyCatStatusWidget() {
+    final e = _alleyEvent;
+    if (e == null) return const SizedBox.shrink();
+    return _HeaderStatusChip(event: e, live: _live);
+  }
+
+  Widget alleyCatIntegrityBanner() {
+    final colors = context.hakuyColors;
+    final l10n = AppLocalizations.of(context);
+    final integrity = ref.watch(locationIntegrityProvider);
+    if (!AlleyCatIntegrityGate.blocks(integrity)) {
+      return const SizedBox.shrink();
+    }
+    return _IntegrityBlockedBanner(
+        colors: colors, l10n: l10n, reasons: integrity.reasons);
+  }
+
+  bool get alleyCatStarting => _starting;
+
+  // ── Data for the host ───────────────────────────────────────────────────────
+
+  Future<void> openAlleyCatQrForSelected() async {
+    final checkpoints = _checkpoints;
+    if (checkpoints.isEmpty) return;
+    final cp = checkpoints[_selected.clamp(0, checkpoints.length - 1)];
+    await _openCheckpointQr(cp.id, cp.name);
+  }
 }
 
-// ── Collapsed bottom bar ─────────────────────────────────────────────────────
-// [ALLC-036] Extracted from the screen state so the two-line compact join CTA
-// and the single-line title can be pumped in isolation (see
-// test/features/alleycat/alleycat_collapsed_bar_test.dart) at large text
-// scales without booting the whole map/geolocator stack.
-class AlleyCatCollapsedBar extends StatelessWidget {
+// ── Collapsed bottom bar (minimized carousel) ────────────────────────────────
+
+class _EventCollapsedBar extends StatelessWidget {
   final AppLocalizations l10n;
   final HakuyColorScheme colors;
   final int checkpointCount;
@@ -1637,8 +1392,6 @@ class AlleyCatCollapsedBar extends StatelessWidget {
   final AlleyCatEvent event;
   final bool finishQr;
   final bool showQr;
-  // [ALLC-ABANDON] The run was abandoned / is still active, plus the abandon
-  // action (red text, no background) surfaced by the carousel footer.
   final bool abandoned;
   final bool runActive;
   final VoidCallback onAbandon;
@@ -1647,8 +1400,7 @@ class AlleyCatCollapsedBar extends StatelessWidget {
   final VoidCallback onFinishQr;
   final VoidCallback? onCheckpointQr;
 
-  const AlleyCatCollapsedBar({
-    super.key,
+  const _EventCollapsedBar({
     required this.l10n,
     required this.colors,
     required this.checkpointCount,
@@ -1681,9 +1433,6 @@ class AlleyCatCollapsedBar extends StatelessWidget {
           children: [
             _DragHandle(colors: colors),
             const SizedBox(width: AppSpacing.md),
-            // [ALLC-036] The title keeps a single line; the compact CTA renders
-            // "Registrarme" / "(estoy en la salida)" as two explicit lines, so
-            // the title is never squeezed into wrapping.
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1700,11 +1449,6 @@ class AlleyCatCollapsedBar extends StatelessWidget {
                 ],
               ),
             ),
-            // [ALLC-QR-003] The join CTA and a QR action are mutually
-            // exclusive: once a run exists the only trailing action is the QR
-            // (or the finish QR). When no QR action is due the CTA trails;
-            // otherwise the QR is the RIGHTMOST element, and the flexible title
-            // pushes it flush to the bar's trailing edge.
             if (finishQr) ...[
               const SizedBox(width: AppSpacing.sm),
               _FinishQrButton(
@@ -1742,12 +1486,6 @@ class AlleyCatCollapsedBar extends StatelessWidget {
 }
 
 // ── Primary CTA (Registrarme / ABANDONAR / COMPLETADO) ───────────────────────
-//  * no run + live        → "Registrarme" (golden button).
-//  * run active           → red, background-less "ABANDONAR" (guarded popup).
-//  * run abandoned        → red all-caps "ABANDONASTE" label, not tappable.
-//  * run finished         → an accent ALL-CAPS "COMPLETADO"/"FINISHED" label,
-//                           no background, not tappable.
-//  * no run + not live    → muted "Finalizado"/"No abierto" label.
 
 class _PrimaryCta extends StatelessWidget {
   final AlleyCatRun? myRun;
@@ -1757,18 +1495,8 @@ class _PrimaryCta extends StatelessWidget {
   final Future<void> Function() onJoin;
   final AppLocalizations l10n;
   final HakuyColorScheme colors;
-
-  // [ALLC-036] Collapsed-bar variant: the join CTA renders as two explicit
-  // lines ("Registrarme" / "(estoy en la salida)") instead of soft-wrapping.
   final bool compact;
-
-  // [ALLC-QR-003] A live run exists in the notifier for this event. This is the
-  // single source of truth for "already registered", so the CTA and the QR
-  // affordances can never both render (the provider lookup and the notifier
-  // used to disagree during the post-join refresh).
   final bool liveRunActive;
-
-  // [ALLC-ABANDON] The run was abandoned, and the guarded abandon action.
   final bool abandoned;
   final VoidCallback onAbandon;
 
@@ -1790,34 +1518,26 @@ class _PrimaryCta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final run = myRun; // local alias — fields don't promote.
+    final run = myRun;
 
-    // Wait for the run lookup before offering "Registrarme" (avoids a flash
-    // that would fail with "already have a run").
     if (loading) return const SizedBox.shrink();
 
-    // Abandoned: red status word only, no background.
     if (abandoned) {
       return _statusLabel(
           l10n.alleycatAbandoned.toUpperCase(), HakuyColors.error);
     }
 
-    // Active run: the carousel action is the red, background-less ABANDONAR,
-    // which always goes through the safety popup.
     if (liveRunActive || (run != null && run.isActive)) {
       return _textAction(
           l10n.alleycatAbandonButton, HakuyColors.error, onAbandon);
     }
 
-    // Finished: status word only, all caps, no background.
     if (run != null) {
       return _statusLabel(
           l10n.alleycatCompleted.toUpperCase(), colors.accentForeground);
     }
 
     if (live) {
-      // [ALLC-036] Collapsed bar renders the two lines explicitly; the expanded
-      // panel keeps the single soft-wrapping label.
       if (compact) {
         return _ctaButton(
           label: l10n.alleycatJoin,
@@ -1829,7 +1549,6 @@ class _PrimaryCta extends StatelessWidget {
       return _ctaButton(label: l10n.alleycatJoin, onTap: onJoin);
     }
 
-    // Live but window not open yet / event finished.
     final label = event.status == 'finished'
         ? l10n.alleycatFinished
         : l10n.alleycatNotOpen;
@@ -1851,7 +1570,6 @@ class _PrimaryCta extends StatelessWidget {
         ),
       );
 
-  // Red text, no background, with a 44 dp tap target.
   Widget _textAction(String label, Color color, VoidCallback onTap) =>
       GestureDetector(
         onTap: onTap,
@@ -1878,20 +1596,12 @@ class _PrimaryCta extends StatelessWidget {
     String? secondary,
   }) {
     final onAccent = alleycatOnColor(colors.accent);
-    // [ALLC-036] Explicit two-line form: each line is a separate single-line
-    // Text (never soft-wrapped) so the collapsed bar can clip/ellipsise safely
-    // at small widths and large text scales without a RenderFlex overflow.
     final twoLine = primary != null && secondary != null;
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        // [ALLC-031] Keep the visual button compact but guarantee a 44 dp tap
-        // target (the collapsed bar has the vertical room for it).
         constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
         alignment: Alignment.center,
-        // The two-line compact CTA needs every pixel of the collapsed bar's
-        // fixed height (a shorter 3-button nav inset + fallback font metrics
-        // used to overflow the Column by ~2px).
         padding: EdgeInsets.symmetric(
             horizontal: AppSpacing.sm,
             vertical: twoLine ? AppSpacing.xs : AppSpacing.sm),
@@ -1922,8 +1632,6 @@ class _PrimaryCta extends StatelessWidget {
                   ),
                 ],
               )
-            // [ALLC-036] Expanded panel keeps the single label wrapping to at
-            // most two lines.
             : Text(
                 label,
                 maxLines: 2,
@@ -1936,8 +1644,7 @@ class _PrimaryCta extends StatelessWidget {
 }
 
 // ── Anti-cheat banner ────────────────────────────────────────────────────────
-// [ALLC-SEC-004] Shown on the event map (PROD builds) when the device is
-// flagged: mock GPS, mock-location app, emulator, or root.
+
 class _IntegrityBlockedBanner extends StatelessWidget {
   final HakuyColorScheme colors;
   final AppLocalizations l10n;
@@ -1982,11 +1689,6 @@ class _IntegrityBlockedBanner extends StatelessWidget {
 }
 
 // ── Station carousel card ────────────────────────────────────────────────────
-// [ALLC-020] Card layout: top placeholder image area (real photo later) and a
-// footer with the name + live distance on the left and the checkpoint's letter
-// (start/finish: flag only) big and right-aligned. A visited card greys out and
-// stamps its check over the image area; below the check is either the split
-// time since the previously stamped location, or "PARTIDA" on the start.
 
 class _StationCard extends StatelessWidget {
   final AlleyCatCheckpoint checkpoint;
@@ -1994,7 +1696,6 @@ class _StationCard extends StatelessWidget {
   final double? distanceM;
   final bool insideRadius;
   final bool isVisited;
-  // [ALLC-QR-002] Arrived (GPS) but not confirmed → pulsating QR affordance.
   final bool needsQr;
   final String? arrivalLabel;
   final String? stampLabel;
@@ -2032,8 +1733,6 @@ class _StationCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // [ALLC-006] Station photo when seeded, gradient placeholder as
-              // the backdrop/fallback (also while loading or on error).
               Expanded(
                 child: Stack(
                   fit: StackFit.expand,
@@ -2063,11 +1762,8 @@ class _StationCard extends StatelessWidget {
                         placeholder: (_, __) => const SizedBox.shrink(),
                         errorWidget: (_, __, ___) => const SizedBox.shrink(),
                       ),
-                    // Grey scrim over a visited station's photo.
                     if (visited && cp.imageUrl != null)
                       Container(color: muted.withValues(alpha: 0.45)),
-                    // [ALLC-QR-002] Arrived but awaiting a staff scan: the
-                    // pulsating QR is the primary call to action.
                     if (needsQr && !visited)
                       Center(
                         child: _QrCheckInBadge(
@@ -2075,8 +1771,6 @@ class _StationCard extends StatelessWidget {
                           onTap: onQrTap,
                         ),
                       ),
-                    // Visited stamp: success check + split time (or PARTIDA)
-                    // over the image. Sized up so it reads clearly on a photo.
                     if (visited && stampLabel != null)
                       Center(
                         child: Column(
@@ -2087,8 +1781,6 @@ class _StationCard extends StatelessWidget {
                               height: 60,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                // Confirmed station → success, matching the
-                                // QR sheet's terminal confirmation.
                                 color: colors.success,
                                 border: Border.all(
                                     color: alleycatOnColor(colors.success),
@@ -2142,9 +1834,7 @@ class _StationCard extends StatelessWidget {
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           if (needsQr && !visited)
-                            _ArrivalRow(
-                              arrivalLabel: arrivalLabel,
-                            )
+                            _ArrivalRow(arrivalLabel: arrivalLabel)
                           else
                             _DistanceRow(
                               distanceM: distanceM,
@@ -2156,7 +1846,6 @@ class _StationCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    // Big letter (or the start flag) — matches the map marker.
                     if (cp.isStart || letter.isNotEmpty)
                       Text(
                         cp.isStart ? '⚑' : letter,
@@ -2217,8 +1906,6 @@ class _DistanceRow extends StatelessWidget {
   }
 }
 
-// [ALLC-QR-002] Compact arrival stamp shown while a QR station is arrived but
-// not yet staff-confirmed (replaces the distance row).
 class _ArrivalRow extends StatelessWidget {
   final String? arrivalLabel;
 
@@ -2230,7 +1917,6 @@ class _ArrivalRow extends StatelessWidget {
     final label = arrivalLabel == null
         ? l10n.alleycatQrPending
         : l10n.alleycatQrArrivalWithTime(arrivalLabel!);
-    // [ALLC-QR-002] Arrived but not staff-confirmed = pending (warning).
     const pending = HakuyColors.warning;
     return Row(
       children: [
@@ -2249,8 +1935,6 @@ class _ArrivalRow extends StatelessWidget {
   }
 }
 
-// [ALLC-QR-002] Pulsating QR glyph. Tapping it opens the rotating-code sheet
-// for the checkpoint it belongs to. Compact form is used in the collapsed bar.
 class _QrCheckInBadge extends StatefulWidget {
   final HakuyColorScheme colors;
   final VoidCallback onTap;
@@ -2284,9 +1968,6 @@ class _QrCheckInBadgeState extends State<_QrCheckInBadge>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // [ALLC-QR-002] The pulsating affordance uses the theme's monochrome
-    // foreground — black in the light theme, white in the dark theme — never an
-    // accent hue. Confirmed stations use success (see the QR sheet).
     final fill = widget.colors.primary;
     final onFill = alleycatOnColor(fill);
     if (widget.compact) {
@@ -2347,8 +2028,6 @@ class _QrCheckInBadgeState extends State<_QrCheckInBadge>
                 child: Icon(Icons.qr_code_2, size: 38, color: onFill),
               ),
               const SizedBox(height: AppSpacing.sm),
-              // Label on its own surface pill so it stays legible over an
-              // arbitrary station photo.
               Container(
                 padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm, vertical: 2),
@@ -2370,9 +2049,6 @@ class _QrCheckInBadgeState extends State<_QrCheckInBadge>
   }
 }
 
-// [ALLC-QR-002] Prominent finish affordance: at the start line, once every
-// station is confirmed, the participant shows the start QR again; the staff
-// scanner infers it is the finish code.
 class _FinishQrButton extends StatelessWidget {
   final HakuyColorScheme colors;
   final VoidCallback onTap;
@@ -2387,8 +2063,6 @@ class _FinishQrButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // Solid affordance: use the bright foreground accent so it is visible on
-    // the dark map (raw #5C0000 is nearly invisible on black).
     final fill = colors.accentForeground;
     final onFill = alleycatOnColor(fill);
     return Semantics(
@@ -2445,8 +2119,6 @@ class _RiderMarker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Bright foreground accent: the raw dark-theme accent is invisible on the
-    // dark map for a marker the rider must be able to spot.
     final accent = colors.accentForeground;
     final onMarker = alleycatOnColor(accent);
     return Container(
@@ -2478,122 +2150,7 @@ class _RiderMarker extends StatelessWidget {
   }
 }
 
-// ── Map checkpoint marker ─────────────────────────────────────────────────────
-
-class _CheckpointMapMarker extends StatelessWidget {
-  final String letter; // '' means the start/finish (no letter).
-  final bool isStart;
-  final bool isVisited;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _CheckpointMapMarker({
-    required this.letter,
-    required this.isStart,
-    required this.isVisited,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.hakuyColors;
-    // Confirmed stations read success (same semantic as the QR sheet); the
-    // start owns the flag and unvisited stations stay on primary.
-    final bg = isVisited
-        ? colors.success
-        : isStart
-            ? HakuyColors.prismaLegendary
-            : colors.primary;
-    final label = isVisited
-        ? '✓'
-        : isStart
-            ? '⚑'
-            : letter;
-    // Only the letter (or flag) is drawn, centered exactly on the point.
-    // Unvisited stations match the bike-marker badge size; visited stations
-    // shrink to the compact size.
-    final size = isVisited ? 34.0 : 42.0;
-    final fontSize = isVisited ? 16.0 : 19.0;
-    // [ALLC-031] Readable letter in every theme (black on white/gold, white on
-    // the dark blood accent).
-    final fg = alleycatOnColor(bg);
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Center(
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: bg.withValues(alpha: isVisited ? 1 : 0.9),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: fg,
-              width: isSelected ? 3 : 2,
-            ),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: bg.withValues(alpha: 0.6),
-                      blurRadius: 12,
-                      spreadRadius: 2,
-                    ),
-                  ]
-                : null,
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: fg,
-                fontWeight: FontWeight.bold,
-                fontSize: fontSize,
-                height: 1,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 // ── Small chrome ─────────────────────────────────────────────────────────────
-
-class _RoundHeaderButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  final String? semanticLabel;
-  const _RoundHeaderButton({
-    required this.icon,
-    required this.onTap,
-    this.semanticLabel,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.hakuyColors;
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: colors.surface.withValues(alpha: 0.9),
-            shape: BoxShape.circle,
-            border: Border.all(color: colors.textMuted.withValues(alpha: 0.2)),
-          ),
-          child: Icon(icon, color: colors.primary, size: 22),
-        ),
-      ),
-    );
-  }
-}
 
 class _DragHandle extends StatelessWidget {
   final HakuyColorScheme colors;
@@ -2613,14 +2170,9 @@ class _DragHandle extends StatelessWidget {
 }
 
 // ── Header status: never "En vivo" ───────────────────────────────────────────
-// [ALLC-035] Right side of the event title. While the event is live this shows
-// the rider's TOTAL time since the start marker was stamped (server-anchored,
-// ticking every second); with no run yet it shows a pulsing live dot; once the
-// event is no longer live it reads FINALIZADO in red.
 
 class _HeaderStatusChip extends ConsumerStatefulWidget {
   final AlleyCatEvent event;
-  // [ALLC-SEC-005] Server-synced live flag passed down from the screen.
   final bool live;
   const _HeaderStatusChip({required this.event, required this.live});
 
@@ -2635,12 +2187,7 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
   @override
   void initState() {
     super.initState();
-    // [ALLC-SEC-005] Calibrate the device↔server offset so the elapsed timer is
-    // anchored to the server timeline from the first frame (a desynced device
-    // clock must not stall the timer at 00:00).
     Future.microtask(() => ref.read(clockSyncProvider.notifier).syncNow());
-    // 1 s heartbeat: refreshes the ticking timer, and when nobody is running
-    // yet it alternates the live-dot opacity for the pulse effect.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || !widget.live) return;
       setState(() => _pulseOn = !_pulseOn);
@@ -2659,9 +2206,6 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
     final l10n = AppLocalizations.of(context);
     final e = widget.event;
 
-    // Live run state first (stamped stations / active run on this screen),
-    // then the server run row for finished states. The run provider
-    // is app-wide, so its state only counts when it belongs to this event.
     final runState = ref.watch(alleycatRunProvider);
     final sameEventRun =
         runState != null && runState.eventId == e.id ? runState : null;
@@ -2669,10 +2213,6 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
         ref.watch(alleycatMyRunProvider(e.id)).whenOrNull(data: (r) => r);
 
     if (!widget.live) {
-      // A live event that simply has not reached its open window yet (or whose
-      // activation config is still loading) must not read as "Finished" — only
-      // a genuinely closed/over event does. `widget.live` already folds in the
-      // activation lead time and the server-anchored clock.
       final now = ref.watch(clockSyncProvider).serverNow();
       final draft = e.status == 'draft';
       final cancelled = e.status == 'cancelled';
@@ -2685,10 +2225,6 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
       );
     }
 
-    // [ALLC-QR] A QR run's clock is anchored to the START STAFF SCAN: the server
-    // re-anchors `started_at` to that instant. Until the start checkpoint is
-    // confirmed the elapsed readout must not count from registration, so fall
-    // through to the pulsing live dot instead.
     final qrStartConfirmed = !e.qrEnabled ||
         (sameEventRun?.visitedIds.contains(sameEventRun.startCheckpoint.id) ??
             false);
@@ -2703,8 +2239,6 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
     }
 
     if (startedUtc != null) {
-      // [ALLC-SEC-005] Elapsed time is measured on the server timeline, so a
-      // wrong/edited device clock cannot freeze or skew the rally timer.
       final clock = ref.watch(clockSyncProvider);
       var elapsed = clock.serverNow().difference(startedUtc);
       if (elapsed.isNegative) elapsed = Duration.zero;
@@ -2712,8 +2246,6 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
         label: formatElapsed(elapsed),
         color: colors.accentForeground,
         colors: colors,
-        // Tabular figures + a fixed floor keep the title from reflowing when
-        // the readout flips M:SS → H:MM:SS.
         minWidth: 64,
       );
     }
@@ -2732,7 +2264,6 @@ class _HeaderStatusChipState extends ConsumerState<_HeaderStatusChip> {
       );
     }
 
-    // Live but nobody running yet → pulsing live dot (no text).
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -2782,8 +2313,6 @@ class _StatusPill extends StatelessWidget {
         child: Text(
           label,
           textAlign: TextAlign.center,
-          // [ALLC-035] Legible numeric style with equal-width digits so the
-          // live timer stops jittering the header title every second.
           style: AppTypography.labelLarge(color).copyWith(
             fontFeatures: const [FontFeature.tabularFigures()],
             letterSpacing: 0,
@@ -2792,28 +2321,4 @@ class _StatusPill extends StatelessWidget {
       ),
     );
   }
-}
-
-// ── Shared helpers ───────────────────────────────────────────────────────────
-
-// [ALLC-031] Readable foreground for content drawn on a solid [bg] (marker
-// letters, badges, icons). Picks near-black on light/gold/amber backgrounds
-// (gold, warning, the dark theme's white primary) and white on dark ones — so
-// content never vanishes as white-on-gold / white-on-amber. The 0.30 cutoff is
-// tuned so the amber pending badge and the light-theme gold take dark content
-// while the dark-theme accent keeps white.
-Color alleycatOnColor(Color bg) =>
-    bg.computeLuminance() > 0.30 ? Colors.black : Colors.white;
-
-// [ALLC-020] Rally letter for the checkpoint at [index] of the (ordered)
-// manifest [checkpoints]. Timed stations are lettered A, B, C… in route order;
-// the start/finish checkpoint has no letter (it is flagged only).
-String _stationBadge(List<AlleyCatCheckpoint> checkpoints, int index) {
-  if (index < 0 || index >= checkpoints.length) return '';
-  if (checkpoints[index].isStart) return '';
-  var stationsBefore = 0;
-  for (var k = 0; k < index; k++) {
-    if (!checkpoints[k].isStart) stationsBefore++;
-  }
-  return stationsBefore >= 26 ? '' : String.fromCharCode(0x41 + stationsBefore);
 }
