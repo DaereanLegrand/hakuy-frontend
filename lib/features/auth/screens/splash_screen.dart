@@ -83,6 +83,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     }
 
     debugPrint('[SplashDebug] fetching profile for user ${user.id}');
+    bool done;
     try {
       final profile = await SupabaseConfig.client
           .from(SupabaseSchema.profiles)
@@ -91,32 +92,59 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           .single()
           .timeout(const Duration(seconds: 10));
       debugPrint('[SplashDebug] profile fetched: $profile');
-      if (!mounted) return;
-      final done = (profile[SupabaseSchema.colOnboardingComplete] as bool?) ?? false;
+      done = (profile[SupabaseSchema.colOnboardingComplete] as bool?) ?? false;
       debugPrint('[SplashDebug] onboarding_complete=$done');
+    } catch (e, st) {
+      // [AUTH-012] A failed profile query is a stale/unusable session — clear it
+      // and send the user to login. Never fall back to onboarding.
+      debugPrint('[SplashDebug] profile query failed: $e\n$st');
+      await _clearSessionAndGoToLogin();
+      return;
+    }
 
+    if (!mounted) return;
+
+    try {
       if (done) {
         debugPrint('[SplashDebug] checking for active ride...');
         final hasActive = await TrackingNotifier.hasActiveRide();
         debugPrint('[SplashDebug] hasActiveRide=$hasActive');
-        if (hasActive && mounted) {
-          // [TRACK-030] Differentiate paused vs active for recovery UX
-          final wasPaused = await TrackingSecureStore.wasPaused();
-          ref.read(pendingRecoveryRideIdProvider.notifier).state =
-              wasPaused ? 'recovery_paused' : 'recovery';
+        if (hasActive) {
+          // [TRACK-031] Offer recovery only to the account that owns the run.
+          final owner = await TrackingSecureStore.readOwnerId();
+          if (owner == user.id) {
+            // [TRACK-030] Differentiate paused vs active for recovery UX
+            final wasPaused = await TrackingSecureStore.wasPaused();
+            ref.read(pendingRecoveryRideIdProvider.notifier).state =
+                wasPaused ? 'recovery_paused' : 'recovery';
+          } else {
+            debugPrint('[SplashDebug] stale recovery owner=$owner != user=${user.id} — clearing');
+            await TrackingSecureStore.clearAll();
+            await TrackingPointStore.clearPoints();
+          }
         }
       }
-
-      if (!mounted) return;
-      final route = done ? Routes.map : Routes.onboarding;
-      debugPrint('[SplashDebug] navigating to $route');
-      context.go(route);
     } catch (e, st) {
-      debugPrint('[SplashDebug] profile query failed: $e\n$st');
-      if (!mounted) return;
-      debugPrint('[SplashDebug] navigating to /onboarding (fallback)');
-      context.go(Routes.onboarding);
+      debugPrint('[SplashDebug] recovery check failed: $e\n$st');
+      await _clearSessionAndGoToLogin();
+      return;
     }
+
+    if (!mounted) return;
+    final route = done ? Routes.map : Routes.onboarding;
+    debugPrint('[SplashDebug] navigating to $route');
+    context.go(route);
+  }
+
+  Future<void> _clearSessionAndGoToLogin() async {
+    try {
+      await SupabaseConfig.client.auth.signOut();
+    } catch (e, st) {
+      debugPrint('[SplashDebug] signOut threw: $e\n$st');
+    }
+    if (!mounted) return;
+    debugPrint('[SplashDebug] navigating to /login (session cleared)');
+    context.go(Routes.login);
   }
 
   @override

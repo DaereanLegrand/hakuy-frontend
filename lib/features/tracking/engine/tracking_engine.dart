@@ -245,6 +245,10 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     // Mark in-progress in secure storage
     await TrackingSecureStore.markInProgress();
     await TrackingSecureStore.saveStartedAt(_startedAt!.toIso8601String());
+    final ownerId = SupabaseConfig.currentUser?.id;
+    if (ownerId != null) {
+      await TrackingSecureStore.saveOwnerId(ownerId);
+    }
     _log.sync('startTracking() — prefs written, about to update state');
 
     state = AsyncData(const TrackingState(

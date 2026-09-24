@@ -9,6 +9,7 @@ abstract class SharedPrefsKeys {
   static const String trackingInProgress = 'tracking_in_progress';
   static const String trackingWasPaused = 'tracking_was_paused';
   static const String trackingStartedAt = 'tracking_started_at';
+  static const String trackingOwnerId = 'tracking_owner_id';
   static const String otpAttemptsPrefix = 'otp_attempts_';
   static const String otpBlockedPrefix = 'otp_blocked_until_';
   static const String locationFgPrompted = 'loc_fg_prompted';

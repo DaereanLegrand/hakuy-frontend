@@ -255,8 +255,14 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       return (profile[SupabaseSchema.colOnboardingComplete] as bool?) == true
           ? Routes.map
           : Routes.onboarding;
-    } catch (_) {
-      return Routes.onboarding;
+    } catch (e, st) {
+      // [AUTH-012] A failed profile query is a stale/unusable session — clear it
+      // and route to login. Never fall back to onboarding.
+      AppLogger('Auth').error('routeAfterAuth profile query failed', e, st);
+      try {
+        await SupabaseConfig.client.auth.signOut();
+      } catch (_) {}
+      return Routes.login;
     }
   }
 

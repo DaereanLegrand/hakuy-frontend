@@ -73,10 +73,21 @@ final class TrackingSecureStore {
     key: SharedPrefsKeys.trackingStartedAt,
   );
 
+  // [TRACK-031] Owner id — identifies which account owns the in-progress ride
+  // so recovery can be offered only to the same account after a sign-out.
+  static Future<void> saveOwnerId(String id) => _storage.write(
+    key: SharedPrefsKeys.trackingOwnerId, value: id,
+  );
+
+  static Future<String?> readOwnerId() => _storage.read(
+    key: SharedPrefsKeys.trackingOwnerId,
+  );
+
   static Future<void> clearAll() async {
     await _storage.delete(key: SharedPrefsKeys.trackingInProgress);
     await _storage.delete(key: SharedPrefsKeys.trackingWasPaused);
     await _storage.delete(key: SharedPrefsKeys.trackingStartedAt);
+    await _storage.delete(key: SharedPrefsKeys.trackingOwnerId);
   }
 }
 
