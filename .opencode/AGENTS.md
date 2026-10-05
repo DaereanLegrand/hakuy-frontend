@@ -1,4 +1,4 @@
-# Juega — Project Conventions
+# Hakuy — Project Conventions
 
 ## Stack parity
 
