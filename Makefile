@@ -1,7 +1,7 @@
 # Hakuy frontend — Flutter app.
-.PHONY: help init start build dev install build-install uninstall clear-storage clean prepare-ios \
-        ios-signing-restore define-env flutter-analyze lint check secrets-check install-hooks guard-local \
-        test test-unit test-integration test-all \
+.PHONY: help init start build dev install build-install uninstall clear clean prepare \
+        signing-restore env analyze check secrets hooks guard-local \
+        test integration all \
         ios-beta ios-release android-alpha android-release bundle-install
 
 export PATH := /opt/homebrew/opt/openjdk@21/bin:/opt/homebrew/opt/ruby/bin:/Users/daerean/.local/share/gem/ruby/4.0.0/bin:$(PATH)
@@ -87,10 +87,10 @@ endef
 
 help:
 	@echo "Hakuy frontend — make targets (TARGET=all|android|waydroid|ios|ios-adhoc|simulator)"
-	@echo "  BUILD/RUN: build dev install build-install uninstall clear-storage clean prepare-ios ios-signing-restore"
+	@echo "  BUILD/RUN: build dev install build-install uninstall clear clean prepare signing-restore"
 	@echo "  MODES:     TESTING=true (.env.testing) | URL=<url> | PROD=true (signed AAB)"
-	@echo "  GATES:     flutter-analyze lint check secrets-check install-hooks define-env"
-	@echo "  TESTS:     test-unit test-integration test-all"
+	@echo "  GATES:     analyze check secrets hooks env"
+	@echo "  TESTS:     test   test integration   test all"
 	@echo "  RELEASE:   ios-beta ios-release android-alpha android-release bundle-install"
 
 build:
@@ -159,7 +159,7 @@ build:
 		echo "APK: $(APK)"; \
 	fi
 
-prepare-ios:
+prepare:
 	@DEVICE=$$(idevice_id -l | head -1); \
 	if [ -z "$$DEVICE" ]; then echo "No iOS device connected."; exit 1; fi; \
 	MODEL=$$(ideviceinfo -k ProductType); \
@@ -195,9 +195,9 @@ dev:
 	elif [ "$(TARGET)" = "ios" ] || [ "$(TARGET)" = "ios-adhoc" ]; then \
 		DEVICE=$$(idevice_id -l 2>/dev/null | head -1); \
 		if [ -z "$$DEVICE" ]; then echo "No iOS device connected."; exit 1; fi; \
-		make prepare-ios; \
-		make ios-signing-restore; \
-		trap 'make ios-signing-restore 2>/dev/null' EXIT INT TERM HUP; \
+		make prepare; \
+		make signing-restore; \
+		trap 'make signing-restore 2>/dev/null' EXIT INT TERM HUP; \
 		if [ "$(TARGET)" = "ios-adhoc" ]; then \
 			BID="$(IOS_ADHOC_BUNDLE_ID)"; TEAM="$(IOS_ADHOC_TEAM)"; \
 		else \
@@ -278,7 +278,7 @@ install:
 		adb install -r $(APK); \
 	fi
 
-clear-storage:
+clear:
 	@UNAME=$$(uname); \
 	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
 		$(call tunnel-android, adb -s localhost:$(TUNNEL_ANDROID_PORT) shell pm clear com.qallariy.hakuy); \
@@ -351,7 +351,7 @@ uninstall:
 		exit 1; \
 	fi
 
-ios-signing-restore:
+signing-restore:
 	@git checkout HEAD -- ios/Runner.xcodeproj/project.pbxproj && \
 		rm -f /tmp/hakuy-pbxproj.bak 2>/dev/null; \
 		echo "ios signing restored from HEAD"
@@ -359,7 +359,7 @@ ios-signing-restore:
 clean:
 	flutter clean
 
-define-env:
+env:
 	@echo "Effective backend for build/dev:"
 	@if [ "$(TESTING)" = "true" ]; then \
 		echo "  TESTING=true -> LOCAL testing stack (no pass)"; \
@@ -376,7 +376,7 @@ define-env:
 	fi
 	@echo "  PROD=$(PROD)"
 
-flutter-analyze:
+analyze:
 	@out="$$(flutter analyze 2>&1)"; err="$$(printf '%s\n' "$$out" | grep -E '^\s*error' | grep -E '• (lib|test)/' | wc -l | tr -d ' ')"; \
 	if [ "$$err" -gt 0 ]; then \
 		printf '%s\n' "$$out" | grep -E '^\s*error' | grep -E '• (lib|test)/'; \
@@ -390,42 +390,42 @@ init:
 
 start: dev
 
-lint: flutter-analyze
-
-secrets-check:
+secrets:
 	@tools/check_secrets.sh
 
-check: flutter-analyze secrets-check
+check: analyze secrets
 
-install-hooks:
+hooks:
 	@git config core.hooksPath tools/hooks
 	@[ -x tools/hooks/pre-commit ] || { echo "tools/hooks/pre-commit missing or not executable"; exit 1; }
 	@echo "core.hooksPath -> tools/hooks"
 
+define _hakuy_integration
+UNAME=$$(uname); \
+if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
+	$(call tunnel-android, flutter test integration_test/ -d localhost:$(TUNNEL_ANDROID_PORT)); \
+elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
+	$(call tunnel-waydroid, flutter test integration_test/ -d localhost:$(TUNNEL_WAYDROID_PORT)); \
+elif [ "$(TARGET)" = "waydroid" ]; then \
+	IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
+	adb connect "$$IP:5555"; \
+	flutter test integration_test/ -d "$$IP:5555"; \
+elif [ "$(TARGET)" = "android" ]; then \
+	DEV=$$(adb devices | grep -o 'emulator-[0-9]*' | head -1); \
+	if [ -n "$$DEV" ]; then flutter test integration_test/ -d "$$DEV"; else flutter test integration_test/; fi; \
+else \
+	flutter test integration_test/; \
+fi
+endef
+
 test:
-	bash test/opt-008-makefile-static.sh
+	@case "$(filter integration all,$(MAKECMDGOALS))" in \
+	  integration) $(call _hakuy_integration) ;; \
+	  all) bash test/opt-008-makefile-static.sh && $(call _hakuy_integration) ;; \
+	  *) bash test/opt-008-makefile-static.sh ;; \
+	esac
 
-test-unit:
-	@echo "No Dart/Flutter unit tests: the Dart suite under test/ was removed."
-
-test-integration:
-	@UNAME=$$(uname); \
-	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
-		$(call tunnel-android, flutter test integration_test/ -d localhost:$(TUNNEL_ANDROID_PORT)); \
-	elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
-		$(call tunnel-waydroid, flutter test integration_test/ -d localhost:$(TUNNEL_WAYDROID_PORT)); \
-	elif [ "$(TARGET)" = "waydroid" ]; then \
-		IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
-		adb connect "$$IP:5555"; \
-		flutter test integration_test/ -d "$$IP:5555"; \
-	elif [ "$(TARGET)" = "android" ]; then \
-		DEV=$$(adb devices | grep -o 'emulator-[0-9]*' | head -1); \
-		if [ -n "$$DEV" ]; then flutter test integration_test/ -d "$$DEV"; else flutter test integration_test/; fi; \
-	else \
-		flutter test integration_test/; \
-	fi
-
-test-all: test-unit test-integration
+integration all: ;
 
 ios-beta: guard-local
 	@set -a; . ./fastlane/.env; set +a; \
