@@ -1,5 +1,5 @@
 # Hakuy frontend — Flutter app.
-.PHONY: help build dev install build-install uninstall clear-storage clean prepare-ios \
+.PHONY: help init start build dev install build-install uninstall clear-storage clean prepare-ios \
         ios-signing-restore define-env flutter-analyze lint check secrets-check install-hooks guard-local \
         test test-unit test-integration test-all \
         ios-beta ios-release android-alpha android-release bundle-install
@@ -384,6 +384,11 @@ flutter-analyze:
 		exit 1; \
 	fi; \
 	echo "flutter analyze clean (lib/ + test/ error-free; baseline tolerated)"
+
+init:
+	@bash tools/init.sh
+
+start: dev
 
 lint: flutter-analyze
 

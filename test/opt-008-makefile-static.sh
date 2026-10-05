@@ -10,7 +10,7 @@ fail() { echo "  FAIL: $*"; FAILURES=$((FAILURES + 1)); }
 
 echo "frontend makefile-static"
 
-TARGETS="help build dev install build-install clean clear-storage uninstall \
+TARGETS="help init start build dev install build-install clean clear-storage uninstall \
 prepare-ios ios-signing-restore \
 lint check test test-unit test-integration test-all \
 flutter-analyze define-env secrets-check install-hooks \
