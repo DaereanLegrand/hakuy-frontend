@@ -1,0 +1,59 @@
+flowchart LR
+    subgraph Dev["Developer Mac"]
+        SRC["Hakuy/frontend<br/>Flutter"]
+        MK["Makefile<br/>init / dev / build"]
+        FL["fastlane"]
+        TUN["adb tunnels<br/>pick_tunnel_host.sh"]
+    end
+    subgraph Targets["App targets"]
+        IOS["iOS 16+<br/>com.qallariy.hakuy"]
+        AND["Android<br/>com.qallariy.hakuy"]
+    end
+    subgraph LocalBE["Local backends"]
+        DOCKER["Local Supabase<br/>Kong :53386<br/>Postgres :53382"]
+        TESTAPI["hakuy-api-testing.qallariy.lat"]
+    end
+    subgraph ProdBE["Production"]
+        PRODAPI["hakuy-api.qallariy.lat"]
+        VM205["HakuyBackend VM<br/>192.168.64.205"]
+    end
+    subgraph Ext["External services"]
+        TILES["tiles.qallariy.lat"]
+        PRIV["hakuy.qallariy.lat<br/>privacy / EULA"]
+        ASC["App Store Connect"]
+        PLAY["Google Play"]
+    end
+    subgraph CIC["CI"]
+        GHA["GitHub Actions<br/>build-ios / adhoc"]
+        GITEA["Gitea Actions<br/>analyze + static gates"]
+    end
+    SRC --> MK
+    MK --> IOS
+    MK --> AND
+    TUN --> AND
+    SRC --> FL
+    FL --> ASC
+    FL --> PLAY
+    IOS -.-> DOCKER
+    AND -.-> DOCKER
+    DOCKER --> TESTAPI
+    IOS -->|prod| PRODAPI
+    AND -->|prod| PRODAPI
+    PRODAPI --> VM205
+    IOS --> TILES
+    IOS --> PRIV
+    SRC --> GHA
+    SRC --> GITEA
+
+  classDef app fill:#F4EFE6,stroke:#0A1A33,color:#0A1A33,stroke-width:1px;
+  classDef gw fill:#FBF3D9,stroke:#C9A84C,color:#5A4300,stroke-width:1px;
+  classDef svc fill:#E8EFF8,stroke:#24406B,color:#12233D,stroke-width:1px;
+  classDef data fill:#E6F4EA,stroke:#1E7A46,color:#0B3D22,stroke-width:1px;
+  classDef ext fill:#F3E8FD,stroke:#6A4C93,color:#2E1A47,stroke-width:1px;
+  classDef infra fill:#FCE8E6,stroke:#B23A2E,color:#4A120D,stroke-width:1px;
+  linkStyle default stroke:#8A8578,stroke-width:1px;
+  class SRC,MK,FL,TUN,IOS,AND,GHA,GITEA app;
+  class DOCKER,TESTAPI data;
+  class PRODAPI svc;
+  class VM205 infra;
+  class TILES,PRIV,ASC,PLAY ext;
