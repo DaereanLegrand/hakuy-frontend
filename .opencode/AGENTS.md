@@ -1,24 +1,11 @@
 # Hakuy — Project Conventions
 
-## Stack parity
+## Supabase stack
 
-"Parity" in this repository refers to exactly one relationship: the parity
-between the two local Supabase stacks.
+One stack: `supabase/` (no testing mirror). Migrations are a single tree.
 
-- `supabase/` — the production/dev stack.
-- `supabase-testing/` — the generated testing stack.
-
-`supabase-testing/` is always a deterministic mirror of `supabase/`. Never edit
-`supabase-testing/` by hand. After changing migrations, seed files, compose
-files, or `.env` in `supabase/`, regenerate the mirror and verify parity:
-
-```bash
-bash tools/sync_supabase_testing.sh
-tools/check_migrations.sh
-```
-
-Do not use the word "parity" for any other relationship (repositories, other
-apps, prior projects, etc.).
+- Never hand-edit generated files; author migrations and seeds directly.
+- Run `make start` locally and `tools/check_migrations.sh` before committing.
 
 ## Commands
 
