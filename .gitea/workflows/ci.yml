@@ -1,0 +1,41 @@
+# Hakuy frontend CI — push + pull_request gates (no secrets).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Resolve packages
+        run: flutter pub get
+
+      - name: flutter analyze
+        run: make flutter-analyze
+
+      - name: Static gate
+        run: bash test/opt-008-makefile-static.sh
+
+      - name: Shell syntax gate (bash -n)
+        run: |
+          set -euo pipefail
+          shopt -s nullglob globstar
+          files=(test/*.sh tools/*.sh tools/**/*.sh)
+          if [ "${#files[@]}" -eq 0 ]; then echo "no shell files matched" >&2; exit 1; fi
+          fail=0
+          for f in "${files[@]}"; do
+            if bash -n "$f"; then echo "ok   $f"; else echo "FAIL $f" >&2; fail=1; fi
+          done
+          exit "$fail"

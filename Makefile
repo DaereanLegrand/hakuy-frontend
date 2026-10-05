@@ -1,6 +1,6 @@
 # Hakuy frontend — Flutter app.
 .PHONY: help build dev install build-install uninstall clear-storage clean prepare-ios \
-        ios-signing-restore define-env flutter-analyze lint check secrets-check install-hooks \
+        ios-signing-restore define-env flutter-analyze lint check secrets-check install-hooks guard-local \
         test test-unit test-integration test-all \
         ios-beta ios-release android-alpha android-release bundle-install
 
@@ -422,21 +422,31 @@ test-integration:
 
 test-all: test-unit test-integration
 
-ios-beta:
+ios-beta: guard-local
 	@set -a; . ./fastlane/.env; set +a; \
-	./bin/fastlane ios adhoc_testflight
+	./bin/fastlane ios beta_testflight
 
-ios-release:
+ios-release: guard-local
 	@set -a; . ./fastlane/.env; set +a; \
 	./bin/fastlane ios release_appstore
 
-android-alpha:
-	@echo "Android fastlane not wired — Android release = make build PROD=true"
-	@exit 1
+# Prod / open-testing releases are LOCAL-ONLY and vault-gated: run on the Mac
+# with the vault profile materialized; never in CI.
+guard-local:
+	@if [ -n "$$CI" ] || [ -n "$$GITHUB_ACTIONS" ] || [ -n "$$GITEA_ACTIONS" ] || [ -n "$$ACT" ]; then \
+		echo "release/open-testing targets are LOCAL-ONLY (vault-gated); refusing in CI."; exit 1; \
+	fi
 
-android-release:
-	@echo "Android fastlane not wired — Android release = make build PROD=true"
-	@exit 1
+# Android open testing (Google Play `open` track) / Firebase distribution.
+# Credentials (keystore + Play service account + FCM) come from the vault
+# `hakuy/android` profile (TODO: vault entry not created yet).
+android-alpha: guard-local
+	@set -a; [ -f .env.local ] && . ./.env.local; set +a; \
+	./bin/fastlane android alpha_firebase
+
+android-release: guard-local
+	@set -a; [ -f .env.local ] && . ./.env.local; set +a; \
+	./bin/fastlane android release_play
 
 bundle-install:
 	@[ -f Gemfile ] || { echo "No Gemfile."; exit 1; }

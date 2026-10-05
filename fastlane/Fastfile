@@ -52,6 +52,11 @@ platform :ios do
     upload_to_app_store(api_key: api_key)
   end
 
+  desc "Upload to TestFlight (open testing)"
+  lane :beta_testflight do
+    adhoc_testflight
+  end
+
   def flutter_build(method, provisioning_uuid = nil, prod: false, bundle_id: "com.qallariy.hakuy", manual: false)
     plist_path = File.expand_path("../ios/ExportOptions.plist", Dir.pwd)
     File.write(plist_path, export_plist(method, provisioning_uuid, bundle_id, manual))
@@ -97,5 +102,40 @@ platform :ios do
 
   def rename_ipa(name)
     sh("mv ../build/ios/ipa/hakuy.ipa ../build/ios/ipa/#{name}.ipa")
+  end
+end
+
+# Android release has no iOS signing; keystore + Play upload credentials come
+# from the vault `hakuy/android` profile (TODO: vault). Android open testing =
+# the Google Play `open` track.
+platform :android do
+  desc "Build a release APK and distribute it to Firebase App Distribution testers"
+  lane :alpha_firebase do
+    sh("flutter build apk --release " \
+       "--dart-define=LOCAL=false --dart-define=PROD=true " \
+       "--dart-define=SUPABASE_URL=#{ENV['SUPABASE_URL']} " \
+       "--dart-define=SUPABASE_ANON_KEY=#{ENV['SUPABASE_ANON_KEY']}")
+    firebase_app_distribution(
+      apk_path: "build/app/outputs/flutter-apk/app-release.apk",
+      firebase_cli_token: ENV["FIREBASE_API_TOKEN"],
+      groups: "alpha-testers"
+    )
+  end
+
+  desc "Build the release AAB and upload it to Google Play open testing"
+  lane :release_play do
+    sh("flutter build appbundle --release " \
+       "--dart-define=LOCAL=false --dart-define=PROD=true " \
+       "--dart-define=SUPABASE_URL=#{ENV['SUPABASE_URL']} " \
+       "--dart-define=SUPABASE_ANON_KEY=#{ENV['SUPABASE_ANON_KEY']}")
+    supply(
+      track: "beta",
+      aab: "build/app/outputs/bundle/release/app-release.aab",
+      json_key: ENV["PLAY_SERVICE_ACCOUNT_JSON"],
+      skip_upload_metadata: true,
+      skip_upload_screenshots: true,
+      skip_upload_images: true,
+      skip_upload_apk: true
+    )
   end
 end
