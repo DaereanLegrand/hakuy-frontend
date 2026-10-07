@@ -79,10 +79,18 @@ DART_DEFINES = --dart-define=LOCAL=$(if $(filter http://127.0.0.1% http://localh
                --dart-define=SUPABASE_URL="$(URL)" \
                --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$(shell sed -n 's/^SUPABASE_ANON_KEY=//p' .env 2>/dev/null | head -1))" \
                --dart-define=TILES_TOKEN="$(TILES_TOKEN)"
-else
+else ifeq ($(PROD),true)
 DART_DEFINES = --dart-define=LOCAL=false \
-               --dart-define=PROD=$(PROD_DEFINE) \
+               --dart-define=PROD=true \
                --dart-define=SUPABASE_URL="$(BACKEND_URL)" \
+               --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$$SUPABASE_ANON_KEY)" \
+               --dart-define=TILES_TOKEN="$(TILES_TOKEN)"
+else
+# No PROD and no staging/URL override -> default to the TESTING backend
+# (API_TESTING_URL from .env), for every target (android, ios-adhoc, ...).
+DART_DEFINES = --dart-define=LOCAL=false \
+               --dart-define=PROD=false \
+               --dart-define=SUPABASE_URL="$(API_TESTING_URL)" \
                --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$$SUPABASE_ANON_KEY)" \
                --dart-define=TILES_TOKEN="$(TILES_TOKEN)"
 endif
@@ -110,7 +118,7 @@ endef
 help:
 	@echo "Hakuy frontend — make targets (TARGET=all|android|waydroid|ios|ios-adhoc|simulator)"
 	@echo "  BUILD/RUN: build dev install build-install uninstall clear clean prepare signing-restore"
-	@echo "  MODES:     TESTING=true (.env) | URL=<url> | PROD=true (signed AAB)"
+	@echo "  MODES:     default=TESTING (.env API_TESTING_URL) | PROD=true (signed) | URL=<url>"
 	@echo "  GATES:     analyze check secrets hooks env"
 	@echo "  TESTS:     test   test integration   test all"
 	@echo "  RELEASE:   ios-beta ios-release android-alpha android-release bundle-install"
@@ -133,12 +141,14 @@ build:
 	elif [ "$(TARGET)" = "ios-adhoc" ]; then \
 		echo "iOS ad-hoc builds under the LEGACY identity (org-migration lock)."; \
 		set -a; . ./.env; set +a; \
+		export SUPABASE_URL="$(API_TESTING_URL)"; \
 		trap '$(BREW_BUNDLE) exec ruby tools/ios_adhoc_signing.rb restore 2>/dev/null' EXIT INT TERM HUP; \
 		UUID=$$($(BREW_BUNDLE) exec ruby tools/ios_adhoc_signing.rb apply) || exit 1; \
 		IOS_ADHOC_PROFILE_UUID="$${UUID}" ./bin/fastlane ios adhoc_local && \
 		echo "IPA: $(IPA_ADHOC)"; \
 	elif [ "$(TARGET)" = "ios-adhoc-tf" ]; then \
 		set -a; . ./.env; set +a; \
+		export SUPABASE_URL="$(API_TESTING_URL)"; \
 		./bin/fastlane ios adhoc_testflight && \
 		echo "IPA: $(IPA_ADHOC)"; \
 	elif [ "$(TARGET)" = "ios-release" ]; then \
@@ -397,9 +407,9 @@ env:
 		echo "  URL override -> ad-hoc backend"; \
 		echo "  SUPABASE_URL=$(URL)"; \
 	else \
-		echo "  standard (production) backend — UNSIGNED build (no keystore/pass)"; \
+		echo "  default backend = TESTING (no PROD, no URL/staging override)"; \
 		set -a; [ -f .env ] && . ./.env; set +a; \
-		echo "  SUPABASE_URL=$${SUPABASE_URL:-<unset — create .env>}"; \
+		echo "  SUPABASE_URL=$(API_TESTING_URL)"; \
 		echo "  SUPABASE_ANON_KEY=$${SUPABASE_ANON_KEY:-<unset — create .env>}"; \
 	fi
 	@echo "  PROD=$(PROD)"
