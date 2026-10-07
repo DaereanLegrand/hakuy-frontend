@@ -11,7 +11,7 @@ fail() { echo "  FAIL: $*"; FAILURES=$((FAILURES + 1)); }
 echo "frontend makefile-static"
 
 TARGETS="help init start build dev install build-install clean clear uninstall \
-prepare signing-restore \
+prepare signing-restore track-guard \
 check test analyze env secrets hooks \
 ios-beta ios-release android-alpha android-release bundle-install"
 for t in $TARGETS; do
@@ -20,6 +20,28 @@ done
 for pair in "test integration" "test all"; do
   if make -n $pair >/dev/null 2>&1; then pass "make -n $pair"; else fail "make -n $pair does not resolve"; fi
 done
+
+# TRACK vocabulary contract (`build PROD=true` + `deploy`).
+check_track() { # label TARGET TRACK expect-zero?
+  local st; make -s track-guard TARGET="$2" TRACK="$3" >/dev/null 2>&1; st=$?
+  if { [ "$4" = 0 ] && [ "$st" = 0 ]; } || { [ "$4" != 0 ] && [ "$st" != 0 ]; }; then
+    pass "TRACK: $1"
+  else
+    fail "TRACK: $1 (expected exit-nonzero=$4, got $st)"
+  fi
+}
+check_track "ios accepts prod"              ios     prod           0
+check_track "ios rejects alpha"             ios     alpha          1
+check_track "android accepts production"    android production     0
+check_track "android rejects external"      android external       1
+check_track "TARGET=all accepts the union"  all     internal,prod  0
+check_track "TARGET=all rejects TRACK=all"  all     all            1
+make -s deploy TARGET=ios >/dev/null 2>&1 && fail "deploy without TRACK must fail" || pass "deploy without TRACK fails"
+if grep -qE '^deploy:' "$MAKEFILE" && grep -qE '^publish:' "$MAKEFILE"; then
+  pass "deploy + publish targets present"
+else
+  fail "deploy/publish targets missing"
+fi
 
 # Separation: no backend-only targets may be defined here.
 for t in start stop status reset seed tunnel in-db db api \

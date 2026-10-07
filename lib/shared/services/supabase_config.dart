@@ -54,7 +54,7 @@ class SupabaseConfig {
     if (supabaseUrl != 'http://127.0.0.1:53886') return supabaseUrl;
     throw StateError(
       'SUPABASE_URL is not configured for production. '
-      'Set SUPABASE_URL via --dart-define or .env.local, or set LOCAL=true for development.',
+      'Set SUPABASE_URL via --dart-define or .env, or set LOCAL=true for development.',
     );
   }
 

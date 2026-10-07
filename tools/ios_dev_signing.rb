@@ -9,7 +9,7 @@
 # same way). `flutter run` on a physical iPhone needs REAL signing, so the
 # Makefile's `dev TARGET=ios` branch does:
 #
-#   backup pbxproj → apply (Automatic signing + the .env.local team)
+#   backup pbxproj → apply (Automatic signing + the .env team)
 #   → flutter run → restore the backup on exit (trap)
 #
 # Usage:

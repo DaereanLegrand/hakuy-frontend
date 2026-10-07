@@ -1,6 +1,6 @@
 # Hakuy frontend — Flutter app.
 .PHONY: help init start build dev install build-install uninstall clear clean prepare \
-        signing-restore env analyze check secrets hooks guard-local \
+        signing-restore env analyze check secrets hooks guard-local track-guard deploy publish \
         test integration all \
         ios-beta ios-release android-alpha android-release bundle-install
 
@@ -27,14 +27,29 @@ URL ?=
 KEY ?=
 
 # Qallariy tiles token (anti-hotlink guard; see .env.example). Read from
-# .env.local or override with TILES_TOKEN=... ; passed as a dart-define.
-TILES_TOKEN ?= $(shell sed -n 's/^TILES_TOKEN=//p' .env.local 2>/dev/null | head -1)
+# .env or override with TILES_TOKEN=... ; passed as a dart-define.
+TILES_TOKEN ?= $(shell sed -n 's/^TILES_TOKEN=//p' .env 2>/dev/null | head -1)
 
-# Backend selection: .env.local = standard backend; .env.testing = local stack.
+# Store-native release tracks (for `build PROD=true` + `deploy`). TRACK is a
+# comma-separated list; there is NO TRACK=all. Vocabularies are per-TARGET and
+# are NOT interchangeable:
+#   ios:     internal external prod
+#   android: internal alpha beta production
+TRACK ?=
+IOS_TRACKS     := internal external prod
+ANDROID_TRACKS := internal alpha beta production
+TRACK_REQUIRED ?= false
+
+# Backend selection: .env = standard backend; TESTING=true = local testing stack.
 TESTING_HOST      ?= 127.0.0.1
 TESTING_KONG_PORT ?= 53386
-TESTING_ANON_KEY    := $(shell sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' .env.testing 2>/dev/null | head -1)
+TESTING_ANON_KEY    := $(shell sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' .env 2>/dev/null | head -1)
 TESTING_SUPABASE_URL := http://$(TESTING_HOST):$(TESTING_KONG_PORT)
+
+# `dev` always targets the testing API; production (PROD=true) uses SUPABASE_URL.
+API_TESTING_URL := $(shell sed -n 's/^API_TESTING_URL=//p' .env 2>/dev/null | head -1)
+API_TESTING_URL := $(if $(API_TESTING_URL),$(API_TESTING_URL),https://hakuy-api-testing.qallariy.lat)
+BACKEND_URL = $(shell sed -n 's/^SUPABASE_URL=//p' .env 2>/dev/null | head -1)
 
 ifeq ($(PROD),true)
 ifeq ($(TESTING),true)
@@ -62,12 +77,12 @@ else ifneq ($(URL),)
 DART_DEFINES = --dart-define=LOCAL=$(if $(filter http://127.0.0.1% http://localhost%,$(URL)),true,false) \
                --dart-define=PROD=$(PROD_DEFINE) \
                --dart-define=SUPABASE_URL="$(URL)" \
-               --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$(shell sed -n 's/^SUPABASE_ANON_KEY=//p' .env.local 2>/dev/null | head -1))" \
+               --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$(shell sed -n 's/^SUPABASE_ANON_KEY=//p' .env 2>/dev/null | head -1))" \
                --dart-define=TILES_TOKEN="$(TILES_TOKEN)"
 else
 DART_DEFINES = --dart-define=LOCAL=false \
                --dart-define=PROD=$(PROD_DEFINE) \
-               --dart-define=SUPABASE_URL="$$SUPABASE_URL" \
+               --dart-define=SUPABASE_URL="$(BACKEND_URL)" \
                --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$$SUPABASE_ANON_KEY)" \
                --dart-define=TILES_TOKEN="$(TILES_TOKEN)"
 endif
@@ -95,21 +110,21 @@ endef
 help:
 	@echo "Hakuy frontend — make targets (TARGET=all|android|waydroid|ios|ios-adhoc|simulator)"
 	@echo "  BUILD/RUN: build dev install build-install uninstall clear clean prepare signing-restore"
-	@echo "  MODES:     TESTING=true (.env.testing) | URL=<url> | PROD=true (signed AAB)"
+	@echo "  MODES:     TESTING=true (.env) | URL=<url> | PROD=true (signed AAB)"
 	@echo "  GATES:     analyze check secrets hooks env"
 	@echo "  TESTS:     test   test integration   test all"
 	@echo "  RELEASE:   ios-beta ios-release android-alpha android-release bundle-install"
 
 build:
 	@if [ "$(TESTING)" = "true" ] && [ -z "$(TESTING_ANON_KEY)" ]; then \
-		echo "No testing anon key in .env.testing (SUPABASE_PUBLISHABLE_KEY)."; \
+		echo "No testing anon key in .env (SUPABASE_PUBLISHABLE_KEY)."; \
 		exit 1; \
 	fi
-	@if [ "$(TESTING)" != "true" ] && [ -z "$(URL)" ] && [ ! -f .env.local ]; then \
-		echo ".env.local not found (required for the standard backend)."; \
+	@if [ "$(TESTING)" != "true" ] && [ -z "$(URL)" ] && [ ! -f .env ]; then \
+		echo ".env not found (required for the standard backend)."; \
 		exit 1; \
 	fi
-	@set -a; [ -f ./.env.local ] && . ./.env.local; set +a; \
+	@set -a; [ -f ./.env ] && . ./.env; set +a; \
 	if [ "$(TARGET)" = "all" ]; then \
 		for t in ios-adhoc android; do \
 			echo "build for $$t"; \
@@ -117,21 +132,21 @@ build:
 		done; \
 	elif [ "$(TARGET)" = "ios-adhoc" ]; then \
 		echo "iOS ad-hoc builds under the LEGACY identity (org-migration lock)."; \
-		set -a; . ./fastlane/.env; set +a; \
+		set -a; . ./.env; set +a; \
 		trap '$(BREW_BUNDLE) exec ruby tools/ios_adhoc_signing.rb restore 2>/dev/null' EXIT INT TERM HUP; \
 		UUID=$$($(BREW_BUNDLE) exec ruby tools/ios_adhoc_signing.rb apply) || exit 1; \
 		IOS_ADHOC_PROFILE_UUID="$${UUID}" ./bin/fastlane ios adhoc_local && \
 		echo "IPA: $(IPA_ADHOC)"; \
 	elif [ "$(TARGET)" = "ios-adhoc-tf" ]; then \
-		set -a; . ./fastlane/.env; set +a; \
+		set -a; . ./.env; set +a; \
 		./bin/fastlane ios adhoc_testflight && \
 		echo "IPA: $(IPA_ADHOC)"; \
 	elif [ "$(TARGET)" = "ios-release" ]; then \
-		set -a; . ./fastlane/.env; set +a; \
+		set -a; . ./.env; set +a; \
 		./bin/fastlane ios release_local && \
 		echo "IPA: $(IPA_RELEASE)"; \
 	elif [ "$(TARGET)" = "ios-release-asc" ]; then \
-		set -a; . ./fastlane/.env; set +a; \
+		set -a; . ./.env; set +a; \
 		./bin/fastlane ios release_appstore && \
 		echo "IPA: $(IPA_RELEASE)"; \
 	elif [ "$(PROD)" = "true" ]; then \
@@ -167,6 +182,9 @@ build:
 		echo "APK: $(APK)"; \
 	fi
 
+# `build` validates TRACK when supplied; only `deploy` requires it.
+build: track-guard
+
 prepare:
 	@DEVICE=$$(idevice_id -l | head -1); \
 	if [ -z "$$DEVICE" ]; then echo "No iOS device connected."; exit 1; fi; \
@@ -176,14 +194,16 @@ prepare:
 	xcodebuild -prepareDeviceSupport -platform iOS -osVersion "$$VERSION" -modelCode "$$MODEL" -quiet 2>&1; \
 	echo "Device support ready"
 
+# `dev` targets the testing API (API_TESTING_URL in .env), not the standard one.
+dev: BACKEND_URL = $(API_TESTING_URL)
 dev:
 	@if [ "$(TESTING)" = "true" ] && [ -z "$(TESTING_ANON_KEY)" ]; then \
-		echo "No testing anon key in .env.testing."; exit 1; \
+		echo "No testing anon key in .env."; exit 1; \
 	fi
-	@if [ "$(TESTING)" != "true" ] && [ -z "$(URL)" ] && [ ! -f .env.local ]; then \
-		echo ".env.local not found (required for the standard backend)."; exit 1; \
+	@if [ "$(TESTING)" != "true" ] && [ -z "$(URL)" ] && [ ! -f .env ]; then \
+		echo ".env not found (required for the standard backend)."; exit 1; \
 	fi
-	@set -a; [ -f ./.env.local ] && . ./.env.local; set +a; \
+	@set -a; [ -f ./.env ] && . ./.env; set +a; \
 	UNAME=$$(uname); \
 	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
 		$(call tunnel-android, flutter run $(PUB_FLAG) -d localhost:$(TUNNEL_ANDROID_PORT) $(DART_DEFINES)); \
@@ -378,9 +398,9 @@ env:
 		echo "  SUPABASE_URL=$(URL)"; \
 	else \
 		echo "  standard (production) backend — UNSIGNED build (no keystore/pass)"; \
-		set -a; [ -f .env.local ] && . ./.env.local; set +a; \
-		echo "  SUPABASE_URL=$${SUPABASE_URL:-<unset — create .env.local>}"; \
-		echo "  SUPABASE_ANON_KEY=$${SUPABASE_ANON_KEY:-<unset — create .env.local>}"; \
+		set -a; [ -f .env ] && . ./.env; set +a; \
+		echo "  SUPABASE_URL=$${SUPABASE_URL:-<unset — create .env>}"; \
+		echo "  SUPABASE_ANON_KEY=$${SUPABASE_ANON_KEY:-<unset — create .env>}"; \
 	fi
 	@echo "  PROD=$(PROD)"
 
@@ -436,11 +456,11 @@ test:
 integration all: ;
 
 ios-beta: guard-local
-	@set -a; . ./fastlane/.env; set +a; \
+	@set -a; . ./.env; set +a; \
 	./bin/fastlane ios beta_testflight
 
 ios-release: guard-local
-	@set -a; . ./fastlane/.env; set +a; \
+	@set -a; . ./.env; set +a; \
 	./bin/fastlane ios release_appstore
 
 # Prod / open-testing releases are LOCAL-ONLY and vault-gated: run on the Mac
@@ -450,16 +470,67 @@ guard-local:
 		echo "release/open-testing targets are LOCAL-ONLY (vault-gated); refusing in CI."; exit 1; \
 	fi
 
+# Validate TRACK against the per-TARGET store-native vocabulary. Silent no-op
+# when TRACK is empty and TRACK_REQUIRED is false; `deploy` sets the latter.
+# No TRACK=all.
+track-guard:
+	@tracks="$(TRACK)"; \
+	case ",$$tracks," in *,all,*) echo "TRACK=all is not allowed — list tracks explicitly (ios: $(IOS_TRACKS) · android: $(ANDROID_TRACKS))."; exit 1;; esac; \
+	if [ -z "$$tracks" ]; then \
+		if [ "$(TRACK_REQUIRED)" = "true" ]; then echo "TRACK is required (TARGET=$(TARGET) — ios: $(IOS_TRACKS) · android: $(ANDROID_TRACKS))."; exit 1; fi; \
+		exit 0; \
+	fi; \
+	case "$(TARGET)" in \
+		ios) allowed="$(IOS_TRACKS)";; \
+		android) allowed="$(ANDROID_TRACKS)";; \
+		all) allowed="$(IOS_TRACKS) $(ANDROID_TRACKS)";; \
+		*) echo "TRACK requires TARGET=ios|android|all (got '$(TARGET)')."; exit 1;; \
+	esac; \
+	for t in $$(echo "$$tracks" | tr ',' ' '); do \
+		case " $$allowed " in *" $$t "*) : ;; *) echo "unknown TRACK '$$t' for TARGET=$(TARGET) (allowed: $$allowed)."; exit 1;; esac; \
+	done
+
 # Android open testing (Google Play `open` track) / Firebase distribution.
 # Credentials (keystore + Play service account + FCM) come from the vault
 # `hakuy/android` profile (TODO: vault entry not created yet).
 android-alpha: guard-local
-	@set -a; [ -f .env.local ] && . ./.env.local; set +a; \
+	@set -a; [ -f .env ] && . ./.env; set +a; \
 	./bin/fastlane android alpha_firebase
 
 android-release: guard-local
-	@set -a; [ -f .env.local ] && . ./.env.local; set +a; \
+	@set -a; [ -f .env ] && . ./.env; set +a; \
 	./bin/fastlane android release_play
+
+# ── Track-aware deploy ───────────────────────────────────────────────────────
+# build PROD=true TARGET=ios|android TRACK=<list>  → validated build only
+# deploy TARGET=ios|android|all TRACK=<list>       → publish to each requested
+#   store track via fastlane. TRACK is required, store-native, comma-separated;
+#   there is NO TRACK=all.
+#   ios: internal external prod · android: internal alpha beta production
+deploy: TRACK_REQUIRED=true
+deploy: track-guard
+	@$(MAKE) --no-print-directory publish TARGET="$(TARGET)" TRACK="$(TRACK)"
+
+publish: TRACK_REQUIRED=true
+publish: track-guard
+	@set -e; \
+	targets="$(TARGET)"; \
+	case "$$targets" in ios|android) : ;; all) targets="ios android";; *) echo "publish: TARGET must be ios|android|all"; exit 1;; esac; \
+	set -a; [ -f .env ] && . ./.env; set +a; \
+	for t in $$targets; do \
+		for track in $$(echo "$(TRACK)" | tr ',' ' '); do \
+			[ -n "$$track" ] || continue; \
+			case "$$t" in \
+				ios) \
+					case " $(IOS_TRACKS) " in *" $$track "*) ;; *) echo "publish: skip ios/$$track (not an iOS track)"; continue;; esac; \
+					case "$$track" in internal) lane=track_internal;; external) lane=track_external;; prod) lane=release_appstore;; esac; \
+					TRACK="$$track" ./bin/fastlane ios "$$lane";; \
+				android) \
+					case " $(ANDROID_TRACKS) " in *" $$track "*) ;; *) echo "publish: skip android/$$track (not an Android track)"; continue;; esac; \
+					TRACK="$$track" ./bin/fastlane android track_play;; \
+			esac; \
+		done; \
+	done
 
 bundle-install:
 	@[ -f Gemfile ] || { echo "No Gemfile."; exit 1; }

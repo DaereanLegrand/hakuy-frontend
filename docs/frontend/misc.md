@@ -14,7 +14,7 @@ assets:
   - assets/legal/
 ```
 
-Audio, Lottie animation, and font asset directories exist on disk but most files have not been committed yet. The `assets/fonts/` directory is reserved for bundled font files. The `assets/legal/` directory contains `eula.txt` (End User License Agreement, Spanish) and `privacy_policy.txt` (Privacy Policy, Spanish), both loaded by their respective screens via `LegalTextScreen`. The privacy policy is also hosted at `https://hakuy-privacy.qallariy.lat/` for App Store and Play Store dashboards.
+Audio, Lottie animation, and font asset directories exist on disk but most files have not been committed yet. The `assets/fonts/` directory is reserved for bundled font files. The `assets/legal/` directory contains `eula.txt` (End User License Agreement, Spanish) and `privacy_policy.txt` (Privacy Policy, Spanish), both loaded by their respective screens via `LegalTextScreen`. The privacy policy and terms are also published at `https://hakuy.qallariy.lat/privacy` and `https://hakuy.qallariy.lat/terms` for App Store and Play Store dashboards.
 
 ## Build & Development Workflow
 
@@ -45,15 +45,15 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 | `make test-all` | Runs all three test suites |
 
 **Dart Defines:**
-By default build/dev target the **standard (production) backend** and produce an **unsigned** (debug-signed) APK — no keystore, no `pass`. Credentials come from `supabase/.env.local`:
+By default build/dev target the **standard (production) backend** and produce an **unsigned** (debug-signed) APK — no keystore, no `pass`. Credentials come from `.env` (the single local env file):
 - `LOCAL=false`, `PROD=false`
 - `SUPABASE_URL=https://hakuy-api.qallariy.lat`
-- `SUPABASE_ANON_KEY=<SUPABASE_ANON_KEY from supabase/.env.local>`
+- `SUPABASE_ANON_KEY=<SUPABASE_ANON_KEY from .env>`
 
-With `TESTING=true`, build/dev target the **local testing stack** and read `supabase-testing/.env` (never `pass`):
+With `TESTING=true`, build/dev target the **local testing stack** and read `.env` (never `pass`):
 - `LOCAL=true`, `PROD=false`
 - `SUPABASE_URL=http://<TESTING_HOST>:53386` (`TESTING_HOST` defaults to `127.0.0.1`)
-- `SUPABASE_ANON_KEY=<SUPABASE_PUBLISHABLE_KEY from supabase-testing/.env>`
+- `SUPABASE_ANON_KEY=<SUPABASE_PUBLISHABLE_KEY from .env>`
 
 `URL=<url>` overrides the target for ad-hoc command-line testing (`KEY=<publishable>` optionally overrides the key). `PROD=true` builds the signed release AAB (keystore + `pass`) on the standard backend.
 

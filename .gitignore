@@ -48,10 +48,8 @@ app.*.map.json
 # Local Supabase credentials (never commit)
 supabase/.env.local
 supabase/*.p8
-.env.local
 
-# Fastlane secrets & local auth keys (never commit)
-fastlane/.env
+# Fastlane local auth keys (never commit)
 fastlane/*.p8
 fastlane/*.json
 fastlane/report.xml
@@ -87,4 +85,3 @@ screenshots/
 
 # Local env (never commit)
 .env
-.env.testing

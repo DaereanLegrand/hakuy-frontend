@@ -57,6 +57,38 @@ platform :ios do
     adhoc_testflight
   end
 
+  # ── `make deploy` iOS track lanes (build app-store IPA + upload per track) ──
+  desc "Build the app-store IPA and upload to TestFlight internal testers (TRACK=internal)"
+  lane :track_internal do
+    flutter_build("app-store", nil, prod: true)
+    rename_ipa("hakuy-release")
+    api_key = app_store_connect_api_key(
+      key_id: ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"],
+      issuer_id: ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"],
+      key_filepath: ENV["APP_STORE_CONNECT_API_KEY_KEY_FILEPATH"]
+    )
+    upload_to_testflight(api_key: api_key, ipa: File.expand_path("../build/ios/ipa/hakuy-release.ipa", Dir.pwd))
+  end
+
+  desc "Build the app-store IPA and upload to TestFlight external testers (TRACK=external; set TESTFLIGHT_EXTERNAL_GROUPS)"
+  lane :track_external do
+    groups = ENV.fetch("TESTFLIGHT_EXTERNAL_GROUPS", "").split(",").map(&:strip).reject(&:empty?)
+    UI.user_error!("TRACK=external needs TESTFLIGHT_EXTERNAL_GROUPS (comma-separated TestFlight group names).") if groups.empty?
+    flutter_build("app-store", nil, prod: true)
+    rename_ipa("hakuy-release")
+    api_key = app_store_connect_api_key(
+      key_id: ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"],
+      issuer_id: ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"],
+      key_filepath: ENV["APP_STORE_CONNECT_API_KEY_KEY_FILEPATH"]
+    )
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: File.expand_path("../build/ios/ipa/hakuy-release.ipa", Dir.pwd),
+      distribute_external: true,
+      groups: groups
+    )
+  end
+
   def flutter_build(method, provisioning_uuid = nil, prod: false, bundle_id: "com.qallariy.hakuy", manual: false)
     plist_path = File.expand_path("../ios/ExportOptions.plist", Dir.pwd)
     File.write(plist_path, export_plist(method, provisioning_uuid, bundle_id, manual))
@@ -131,6 +163,26 @@ platform :android do
     supply(
       track: "beta",
       aab: "build/app/outputs/bundle/release/app-release.aab",
+      json_key: ENV["PLAY_SERVICE_ACCOUNT_JSON"],
+      skip_upload_metadata: true,
+      skip_upload_screenshots: true,
+      skip_upload_images: true,
+      skip_upload_apk: true
+    )
+  end
+
+  # ── `make deploy` Android track lane ───────────────────────────────────────
+  desc "Build the release AAB and upload to a Google Play track ($TRACK: internal|alpha|beta|production)"
+  lane :track_play do
+    track = ENV["TRACK"].to_s
+    UI.user_error!("TRACK must be internal, alpha, beta or production (got '#{track}').") unless %w[internal alpha beta production].include?(track)
+    sh("flutter build appbundle --release " \
+       "--dart-define=LOCAL=false --dart-define=PROD=true " \
+       "--dart-define=SUPABASE_URL=#{ENV['SUPABASE_URL']} " \
+       "--dart-define=SUPABASE_ANON_KEY=#{ENV['SUPABASE_ANON_KEY']}")
+    supply(
+      track: track,
+      aab: File.expand_path("../build/app/outputs/bundle/release/app-release.aab", Dir.pwd),
       json_key: ENV["PLAY_SERVICE_ACCOUNT_JSON"],
       skip_upload_metadata: true,
       skip_upload_screenshots: true,

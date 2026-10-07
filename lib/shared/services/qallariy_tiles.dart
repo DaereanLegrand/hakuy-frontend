@@ -12,7 +12,7 @@ const String kQallariyTileUrl =
 ///
 /// It is an anti-hotlink guard, not a secret: Cloudflare's cache key ignores
 /// request headers, so edge-cached tiles are public anyway. Never hardcode it;
-/// supply it via `.env.local` (local) or the release/CI dart-defines.
+/// supply it via `.env` (local) or the release/CI dart-defines.
 const String kQallariyTileToken =
     String.fromEnvironment('TILES_TOKEN', defaultValue: '');
 
