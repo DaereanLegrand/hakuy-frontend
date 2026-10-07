@@ -201,13 +201,25 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     final email = '$handle@${BuildConfig.easyRegisterDomain}';
     const password = 'tester123';
     try {
-      final res = await SupabaseConfig.client.auth.signUp(
-        email: email,
-        password: password,
-        data: {'username': handle, 'display_name': handle},
-      );
-      if (res.session == null) {
-        // Already registered (signUp is obfuscated to a no-session user).
+      try {
+        final res = await SupabaseConfig.client.auth.signUp(
+          email: email,
+          password: password,
+          data: {'username': handle, 'display_name': handle},
+        );
+        if (res.session == null) {
+          // signUp is obfuscated to a no-session user when it already exists.
+          await SupabaseConfig.client.auth.signInWithPassword(
+            email: email,
+            password: password,
+          );
+        }
+      } on AuthException catch (e) {
+        // A pre-seeded account (e.g. the `admin` username) rejects signUp with
+        // `user_already_exists`; fall back to a normal password sign-in.
+        final alreadyRegistered = e.code == 'user_already_exists' ||
+            e.message.toLowerCase().contains('already');
+        if (!alreadyRegistered) rethrow;
         await SupabaseConfig.client.auth.signInWithPassword(
           email: email,
           password: password,
