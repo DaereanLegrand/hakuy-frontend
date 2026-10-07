@@ -33,6 +33,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String get emailInvalid => 'อีเมลไม่ถูกต้อง';
 
   @override
+  String get usernameLabel => 'Usuario';
+
+  @override
+  String get usernameInvalid =>
+      'Usuario inválido (mín. 3, solo letras, números, . _ -)';
+
+  @override
+  String get easyRegisterEnter => 'Entrar';
+
+  @override
   String get passwordLabel => 'รหัสผ่าน';
 
   @override
@@ -1283,6 +1293,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get alleycatInicioMeta => 'Inicio / Meta';
 
   @override
+  String get alleycatInicio => 'Inicio';
+
+  @override
+  String get alleycatMeta => 'Meta';
+
+  @override
   String get alleycatPartida => 'PARTIDA';
 
   @override
@@ -1493,6 +1509,23 @@ class AppLocalizationsTh extends AppLocalizations {
       'El QR se define al crear el evento o mientras está en borrador.';
 
   @override
+  String get alleycatAdminRouteType => 'Tipo de ruta';
+
+  @override
+  String get alleycatAdminRouteLoop => 'Circuito';
+
+  @override
+  String get alleycatAdminRoutePointToPoint => 'Punto a punto';
+
+  @override
+  String get alleycatAdminRouteHint =>
+      'Circuito: la meta es la salida. Punto a punto: la meta es una estación distinta.';
+
+  @override
+  String get alleycatAdminRouteLockedHint =>
+      'Bloqueado: el evento ya no es un borrador.';
+
+  @override
   String get alleycatAdminSaveChanges => 'Guardar cambios';
 
   @override
@@ -1585,6 +1618,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get alleycatAdminIsStart => 'Es la salida / meta';
+
+  @override
+  String get alleycatAdminIsFinish => 'Es la meta';
 
   @override
   String get alleycatAdminQrOnStation => 'QR en esta estación';

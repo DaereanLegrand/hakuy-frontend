@@ -117,6 +117,7 @@ class AlleycatEventAdminService {
     required DateTime startsAt,
     required DateTime endsAt,
     required bool qrEnabled,
+    String routeType = 'loop',
   }) async {
     try {
       final map = await _rpc(SupabaseSchema.alleycatCreateEvent, {
@@ -125,6 +126,7 @@ class AlleycatEventAdminService {
         'p_starts_at': startsAt.toUtc().toIso8601String(),
         'p_ends_at': endsAt.toUtc().toIso8601String(),
         'p_qr_enabled': qrEnabled,
+        'p_route_type': routeType,
       });
       final status = adminStatusFromMap(map);
       final eventId = (map?['eventId'] ?? map?['event_id']) as String?;
@@ -140,6 +142,7 @@ class AlleycatEventAdminService {
     String? description,
     required DateTime startsAt,
     required DateTime endsAt,
+    String routeType = 'loop',
   }) async {
     try {
       final map = await _rpc(SupabaseSchema.alleycatUpdateEvent, {
@@ -148,6 +151,7 @@ class AlleycatEventAdminService {
         'p_description': description,
         'p_starts_at': startsAt.toUtc().toIso8601String(),
         'p_ends_at': endsAt.toUtc().toIso8601String(),
+        'p_route_type': routeType,
       });
       return _voidResult(map);
     } catch (e, st) {
@@ -176,6 +180,7 @@ class AlleycatEventAdminService {
     required double radiusM,
     required int sortOrder,
     required bool isStart,
+    bool isFinish = false,
   }) async {
     try {
       final map = await _rpc(SupabaseSchema.alleycatUpsertCheckpoint, {
@@ -188,6 +193,7 @@ class AlleycatEventAdminService {
         'p_radius_m': radiusM,
         'p_sort_order': sortOrder,
         'p_is_start': isStart,
+        'p_is_finish': isFinish,
       });
       return _voidResult(map);
     } catch (e, st) {

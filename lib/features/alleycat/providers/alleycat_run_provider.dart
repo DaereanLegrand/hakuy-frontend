@@ -96,22 +96,36 @@ class AlleyCatRunState {
   AlleyCatCheckpoint get startCheckpoint =>
       checkpoints.firstWhere((c) => c.isStart);
 
+  // [ALLC-ROUTE] The finish line: the is_finish checkpoint, or the start when
+  // the payload predates the route-type columns (loop).
+  AlleyCatCheckpoint get finishCheckpoint {
+    for (final c in checkpoints) {
+      if (c.isFinish) return c;
+    }
+    return startCheckpoint;
+  }
+
   int get totalCount => checkpoints.length;
 
   int get visitedCount =>
       checkpoints.where((c) => visitedIds.contains(c.id)).length;
 
-  bool get allVisited => visitedCount >= totalCount;
+  // [ALLC-ROUTE] Every station except the finish must be visited. For a loop the
+  // finish is the start (always GPS-registered), so this matches the old
+  // "visitedCount >= totalCount" behaviour.
+  bool get allVisited =>
+      checkpoints.where((c) => !c.isFinish).every((c) => visitedIds.contains(c.id));
 
   int get arrivedCount =>
       checkpoints.where((c) => arrivedIds.contains(c.id)).length;
 
-  // [ALLC-QR-002] QR finish gate: every non-start checkpoint staff-confirmed.
-  // The start is always GPS-registered, so it must not satisfy this on its own.
+  // [ALLC-QR-002] QR finish gate: every station except the finish is
+  // staff-confirmed. The finish is the terminal scan, so it must not be part of
+  // its own precondition; for a loop the finish is the start.
   bool get allStationsConfirmed =>
       checkpoints.length > 1 &&
       checkpoints
-          .where((c) => !c.isStart)
+          .where((c) => !c.isFinish)
           .every((c) => visitedIds.contains(c.id));
 
   bool isArrivedAt(String checkpointId) => arrivedIds.contains(checkpointId);
@@ -502,7 +516,10 @@ class AlleyCatRunNotifier extends Notifier<AlleyCatRunState?> {
   bool shouldTryFinish(double lat, double lng) {
     final run = state;
     if (run == null || run.finished || run.abandoned) return false;
-    if (!run.allVisited || !isAtStart(run, lat, lng)) return false;
+    if (!run.allVisited ||
+        !isAtCheckpoint(run.finishCheckpoint, lat, lng)) {
+      return false;
+    }
     final last = _lastAttemptAt['__finish__'];
     if (last != null && DateTime.now().difference(last).inSeconds < 5) {
       return false;

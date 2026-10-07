@@ -20,4 +20,13 @@ class BuildConfig {
 
   /// Anti-cheat strictness: mocks are rejected only when explicitly in PROD.
   static const bool enforceNoMockLocation = isProd;
+
+  /// [EASY-REGISTER] Debug-only auth: username-only, no OTP and no password.
+  /// Enabled by default on the `easy-register` branch; override with
+  /// `--dart-define=EASY_REGISTER=false`.
+  static const bool easyRegister =
+      bool.fromEnvironment('EASY_REGISTER', defaultValue: true);
+
+  /// Domain used to synthesize the email for a username-only account.
+  static const String easyRegisterDomain = 'hakuy.test';
 }

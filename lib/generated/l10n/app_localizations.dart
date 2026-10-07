@@ -178,6 +178,24 @@ abstract class AppLocalizations {
   /// **'Correo inválido'**
   String get emailInvalid;
 
+  /// Username field label (easy-register debug build)
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario'**
+  String get usernameLabel;
+
+  /// Username validation error
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario inválido (mín. 3, solo letras, números, . _ -)'**
+  String get usernameInvalid;
+
+  /// Primary button on the easy-register debug login (username only)
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar'**
+  String get easyRegisterEnter;
+
   /// Password field label
   ///
   /// In es, this message translates to:
@@ -2470,6 +2488,18 @@ abstract class AppLocalizations {
   /// **'Inicio / Meta'**
   String get alleycatInicioMeta;
 
+  /// Label for the start checkpoint of a point-to-point route
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio'**
+  String get alleycatInicio;
+
+  /// Label for the finish checkpoint of a point-to-point route
+  ///
+  /// In es, this message translates to:
+  /// **'Meta'**
+  String get alleycatMeta;
+
   /// Stamp text shown on the visited START station card (it has no previous location to split against)
   ///
   /// In es, this message translates to:
@@ -2842,6 +2872,36 @@ abstract class AppLocalizations {
   /// **'El QR se define al crear el evento o mientras está en borrador.'**
   String get alleycatAdminQrLockedNote;
 
+  /// Label for the event route-type selector
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de ruta'**
+  String get alleycatAdminRouteType;
+
+  /// Route type option: loop (start is the finish)
+  ///
+  /// In es, this message translates to:
+  /// **'Circuito'**
+  String get alleycatAdminRouteLoop;
+
+  /// Route type option: point-to-point (start and finish differ)
+  ///
+  /// In es, this message translates to:
+  /// **'Punto a punto'**
+  String get alleycatAdminRoutePointToPoint;
+
+  /// Route type subtitle while editable
+  ///
+  /// In es, this message translates to:
+  /// **'Circuito: la meta es la salida. Punto a punto: la meta es una estación distinta.'**
+  String get alleycatAdminRouteHint;
+
+  /// Route type subtitle when locked
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueado: el evento ya no es un borrador.'**
+  String get alleycatAdminRouteLockedHint;
+
   /// Save button in event edit mode
   ///
   /// In es, this message translates to:
@@ -3003,6 +3063,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Es la salida / meta'**
   String get alleycatAdminIsStart;
+
+  /// Switch marking a checkpoint as the finish (point-to-point)
+  ///
+  /// In es, this message translates to:
+  /// **'Es la meta'**
+  String get alleycatAdminIsFinish;
 
   /// Section label for the checkpoint QR override
   ///

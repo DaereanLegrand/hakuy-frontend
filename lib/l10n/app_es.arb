@@ -42,6 +42,21 @@
     "description": "Email validation error"
   },
 
+  "usernameLabel": "Usuario",
+  "@usernameLabel": {
+    "description": "Username field label (easy-register debug build)"
+  },
+
+  "usernameInvalid": "Usuario inválido (mín. 3, solo letras, números, . _ -)",
+  "@usernameInvalid": {
+    "description": "Username validation error"
+  },
+
+  "easyRegisterEnter": "Entrar",
+  "@easyRegisterEnter": {
+    "description": "Primary button on the easy-register debug login (username only)"
+  },
+
   "passwordLabel": "Contraseña",
   "@passwordLabel": {
     "description": "Password field label"
@@ -1981,6 +1996,14 @@
   "@alleycatInicioMeta": {
     "description": "Label shown next to the start/finish checkpoint"
   },
+  "alleycatInicio": "Inicio",
+  "@alleycatInicio": {
+    "description": "Label for the start checkpoint of a point-to-point route"
+  },
+  "alleycatMeta": "Meta",
+  "@alleycatMeta": {
+    "description": "Label for the finish checkpoint of a point-to-point route"
+  },
   "alleycatPartida": "PARTIDA",
   "@alleycatPartida": {
     "description": "Stamp text shown on the visited START station card (it has no previous location to split against)"
@@ -2241,6 +2264,26 @@
   "@alleycatAdminQrLockedNote": {
     "description": "Note explaining when the QR switch can be changed"
   },
+  "alleycatAdminRouteType": "Tipo de ruta",
+  "@alleycatAdminRouteType": {
+    "description": "Label for the event route-type selector"
+  },
+  "alleycatAdminRouteLoop": "Circuito",
+  "@alleycatAdminRouteLoop": {
+    "description": "Route type option: loop (start is the finish)"
+  },
+  "alleycatAdminRoutePointToPoint": "Punto a punto",
+  "@alleycatAdminRoutePointToPoint": {
+    "description": "Route type option: point-to-point (start and finish differ)"
+  },
+  "alleycatAdminRouteHint": "Circuito: la meta es la salida. Punto a punto: la meta es una estación distinta.",
+  "@alleycatAdminRouteHint": {
+    "description": "Route type subtitle while editable"
+  },
+  "alleycatAdminRouteLockedHint": "Bloqueado: el evento ya no es un borrador.",
+  "@alleycatAdminRouteLockedHint": {
+    "description": "Route type subtitle when locked"
+  },
   "alleycatAdminSaveChanges": "Guardar cambios",
   "@alleycatAdminSaveChanges": {
     "description": "Save button in event edit mode"
@@ -2365,6 +2408,10 @@
   "alleycatAdminIsStart": "Es la salida / meta",
   "@alleycatAdminIsStart": {
     "description": "Switch marking a checkpoint as start/finish"
+  },
+  "alleycatAdminIsFinish": "Es la meta",
+  "@alleycatAdminIsFinish": {
+    "description": "Switch marking a checkpoint as the finish (point-to-point)"
   },
   "alleycatAdminQrOnStation": "QR en esta estación",
   "@alleycatAdminQrOnStation": {

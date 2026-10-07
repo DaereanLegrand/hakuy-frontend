@@ -19,6 +19,9 @@ sealed class AlleyCatEvent with _$AlleyCatEvent implements Event {
     required bool isActive,
     // [ALLC-QR] Event-level QR master switch (per-checkpoint override exists).
     @Default(false) bool qrEnabled,
+    // [ALLC-ROUTE] Route shape: 'loop' (start == finish) or 'point_to_point'
+    // (start and finish are different checkpoints).
+    @Default('loop') String routeType,
   }) = _AlleyCatEvent;
 
   factory AlleyCatEvent.fromJson(Map<String, dynamic> json) {
@@ -33,6 +36,7 @@ sealed class AlleyCatEvent with _$AlleyCatEvent implements Event {
       status: json['status'] as String? ?? 'live',
       isActive: json['is_active'] as bool? ?? true,
       qrEnabled: json['qr_enabled'] as bool? ?? false,
+      routeType: json['route_type'] as String? ?? 'loop',
     );
   }
 }
@@ -56,4 +60,8 @@ extension AlleyCatEventStatusX on AlleyCatEvent {
   }
 
   bool get isLive => isLiveAt(DateTime.now().toUtc());
+
+  // [ALLC-ROUTE] The finish line is the start checkpoint for a loop.
+  bool get isLoop => routeType != 'point_to_point';
+  bool get isPointToPoint => routeType == 'point_to_point';
 }

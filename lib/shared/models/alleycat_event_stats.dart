@@ -45,6 +45,7 @@ class AlleyCatStatsEvent {
     this.endsAt,
     required this.status,
     this.qrEnabled = false,
+    this.routeType = 'loop',
   });
 
   final String id;
@@ -54,6 +55,7 @@ class AlleyCatStatsEvent {
   final DateTime? endsAt;
   final String status;
   final bool qrEnabled;
+  final String routeType;
 
   factory AlleyCatStatsEvent.fromJson(Map<String, dynamic> json) {
     return AlleyCatStatsEvent(
@@ -64,6 +66,9 @@ class AlleyCatStatsEvent {
       endsAt: _dt(json['endsAt'] ?? json['ends_at']),
       status: json['status'] as String? ?? 'draft',
       qrEnabled: _bool(json['qrEnabled'] ?? json['qr_enabled']) ?? false,
+      routeType: json['routeType'] as String? ??
+          json['route_type'] as String? ??
+          'loop',
     );
   }
 }
@@ -79,6 +84,7 @@ class AlleyCatStatsCheckpoint {
     this.radiusM = 0,
     this.sortOrder = 0,
     this.isStart = false,
+    this.isFinish = false,
     this.isActive = true,
   });
 
@@ -91,6 +97,7 @@ class AlleyCatStatsCheckpoint {
   final double radiusM;
   final int sortOrder;
   final bool isStart;
+  final bool isFinish;
   final bool isActive;
 
   factory AlleyCatStatsCheckpoint.fromJson(Map<String, dynamic> json) {
@@ -104,6 +111,7 @@ class AlleyCatStatsCheckpoint {
       radiusM: _double(json['radiusM'] ?? json['radius_m']) ?? 0,
       sortOrder: _int(json['sortOrder'] ?? json['sort_order']) ?? 0,
       isStart: _bool(json['isStart'] ?? json['is_start']) ?? false,
+      isFinish: _bool(json['isFinish'] ?? json['is_finish']) ?? false,
       isActive: _bool(json['isActive'] ?? json['is_active']) ?? true,
     );
   }

@@ -25,6 +25,9 @@ sealed class AlleyCatCheckpoint with _$AlleyCatCheckpoint {
     double radiusM,
     @JsonKey(name: 'sort_order') required int sortOrder,
     @JsonKey(name: 'is_start') required bool isStart,
+    // [ALLC-ROUTE] The finish line: the start row for a loop, a distinct
+    // station for a point-to-point event.
+    @JsonKey(name: 'is_finish') @Default(false) bool isFinish,
     @JsonKey(name: 'is_active') @Default(true) bool isActive,
   }) = _AlleyCatCheckpoint;
 
@@ -40,6 +43,7 @@ sealed class AlleyCatCheckpoint with _$AlleyCatCheckpoint {
           AppConstants.alleycatCheckpointRadiusMeters,
       sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
       isStart: json['is_start'] as bool? ?? false,
+      isFinish: json['is_finish'] as bool? ?? false,
       isActive: json['is_active'] as bool? ?? true,
     );
   }

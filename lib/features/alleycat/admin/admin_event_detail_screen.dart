@@ -304,7 +304,8 @@ class AdminAlleyCatEventDetailScreen extends ConsumerWidget {
               checkpoint: cp,
               qrEnabled: stats.event?.qrEnabled ?? false,
               editable: editable,
-              onEdit: () => _editCheckpoint(context, ref, cp),
+              onEdit: () => _editCheckpoint(context, ref, cp,
+                  routeType: stats.event?.routeType ?? 'loop'),
               onDelete: () => _deleteCheckpoint(context, ref, cp),
             ),
       ],
@@ -325,6 +326,7 @@ class AdminAlleyCatEventDetailScreen extends ConsumerWidget {
       radiusM: cp.radiusM,
       sortOrder: cp.sortOrder,
       isStart: cp.isStart,
+      isFinish: cp.isFinish,
       isActive: cp.isActive,
     );
   }
@@ -344,6 +346,7 @@ class AdminAlleyCatEventDetailScreen extends ConsumerWidget {
       context,
       eventId: eventId,
       defaultSortOrder: nextOrder,
+      routeType: stats.event?.routeType ?? 'loop',
     );
     if (saved == true) ref.invalidate(alleycatEventStatsProvider(eventId));
   }
@@ -351,13 +354,15 @@ class AdminAlleyCatEventDetailScreen extends ConsumerWidget {
   Future<void> _editCheckpoint(
     BuildContext context,
     WidgetRef ref,
-    AlleyCatStatsCheckpoint cp,
-  ) async {
+    AlleyCatStatsCheckpoint cp, {
+    String routeType = 'loop',
+  }) async {
     final saved = await showCheckpointEditorSheet(
       context,
       eventId: eventId,
       defaultSortOrder: cp.sortOrder,
       checkpoint: _asCheckpoint(cp),
+      routeType: routeType,
     );
     if (saved == true) ref.invalidate(alleycatEventStatsProvider(eventId));
   }
@@ -707,6 +712,13 @@ class _CheckpointTile extends StatelessWidget {
                             padding:
                                 const EdgeInsets.only(right: AppSpacing.xs),
                             child: Icon(Icons.flag,
+                                size: 14, color: colors.accentForeground),
+                          )
+                        else if (checkpoint.isFinish)
+                          Padding(
+                            padding:
+                                const EdgeInsets.only(right: AppSpacing.xs),
+                            child: Icon(Icons.sports_score,
                                 size: 14, color: colors.accentForeground),
                           ),
                         Expanded(

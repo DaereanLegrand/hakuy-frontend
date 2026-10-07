@@ -10,6 +10,7 @@ import 'alleycat_colors.dart';
 class EventCheckpointMarker extends StatelessWidget {
   final String letter; // '' means the start/finish (no letter).
   final bool isStart;
+  final bool isFinish;
   final bool isVisited;
   final bool isSelected;
   final VoidCallback onTap;
@@ -18,6 +19,7 @@ class EventCheckpointMarker extends StatelessWidget {
     super.key,
     required this.letter,
     required this.isStart,
+    this.isFinish = false,
     required this.isVisited,
     required this.isSelected,
     required this.onTap,
@@ -27,15 +29,16 @@ class EventCheckpointMarker extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.hakuyColors;
     // Confirmed stations read success (same semantic as the QR sheet); the
-    // start owns the flag and unvisited stations stay on primary.
+    // start/finish own the flag and unvisited stations stay on primary.
+    final isLine = isStart || isFinish;
     final bg = isVisited
         ? colors.success
-        : isStart
+        : isLine
             ? HakuyColors.prismaLegendary
             : colors.primary;
     final label = isVisited
         ? '✓'
-        : isStart
+        : isLine
             ? '⚑'
             : letter;
     final size = isVisited ? 34.0 : 42.0;
@@ -83,13 +86,13 @@ class EventCheckpointMarker extends StatelessWidget {
   }
 }
 
-// Station letter badge (A–Z), skipping the start/flag station.
+// Station letter badge (A–Z), skipping the start and finish stations.
 String eventStationBadge(List<AlleyCatCheckpoint> checkpoints, int index) {
   if (index < 0 || index >= checkpoints.length) return '';
-  if (checkpoints[index].isStart) return '';
+  if (checkpoints[index].isStart || checkpoints[index].isFinish) return '';
   var stationsBefore = 0;
   for (var k = 0; k < index; k++) {
-    if (!checkpoints[k].isStart) stationsBefore++;
+    if (!checkpoints[k].isStart && !checkpoints[k].isFinish) stationsBefore++;
   }
   return stationsBefore >= 26 ? '' : String.fromCharCode(0x41 + stationsBefore);
 }

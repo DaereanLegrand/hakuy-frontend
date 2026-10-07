@@ -22,6 +22,7 @@ mixin _$AlleyCatEvent {
   String get status;
   bool get isActive;
   bool get qrEnabled;
+  String get routeType;
 
   /// Create a copy of AlleyCatEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -47,16 +48,18 @@ mixin _$AlleyCatEvent {
             (identical(other.isActive, isActive) ||
                 other.isActive == isActive) &&
             (identical(other.qrEnabled, qrEnabled) ||
-                other.qrEnabled == qrEnabled));
+                other.qrEnabled == qrEnabled) &&
+            (identical(other.routeType, routeType) ||
+                other.routeType == routeType));
   }
 
   @override
   int get hashCode => Object.hash(runtimeType, id, name, description, startsAt,
-      endsAt, status, isActive, qrEnabled);
+      endsAt, status, isActive, qrEnabled, routeType);
 
   @override
   String toString() {
-    return 'AlleyCatEvent(id: $id, name: $name, description: $description, startsAt: $startsAt, endsAt: $endsAt, status: $status, isActive: $isActive, qrEnabled: $qrEnabled)';
+    return 'AlleyCatEvent(id: $id, name: $name, description: $description, startsAt: $startsAt, endsAt: $endsAt, status: $status, isActive: $isActive, qrEnabled: $qrEnabled, routeType: $routeType)';
   }
 }
 
@@ -74,7 +77,8 @@ abstract mixin class $AlleyCatEventCopyWith<$Res> {
       DateTime endsAt,
       String status,
       bool isActive,
-      bool qrEnabled});
+      bool qrEnabled,
+      String routeType});
 }
 
 /// @nodoc
@@ -98,6 +102,7 @@ class _$AlleyCatEventCopyWithImpl<$Res>
     Object? status = null,
     Object? isActive = null,
     Object? qrEnabled = null,
+    Object? routeType = null,
   }) {
     return _then(_self.copyWith(
       id: null == id
@@ -132,6 +137,10 @@ class _$AlleyCatEventCopyWithImpl<$Res>
           ? _self.qrEnabled
           : qrEnabled // ignore: cast_nullable_to_non_nullable
               as bool,
+      routeType: null == routeType
+          ? _self.routeType
+          : routeType // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }
@@ -235,7 +244,8 @@ extension AlleyCatEventPatterns on AlleyCatEvent {
             DateTime endsAt,
             String status,
             bool isActive,
-            bool qrEnabled)?
+            bool qrEnabled,
+            String routeType)?
         $default, {
     required TResult orElse(),
   }) {
@@ -243,7 +253,8 @@ extension AlleyCatEventPatterns on AlleyCatEvent {
     switch (_that) {
       case _AlleyCatEvent() when $default != null:
         return $default(_that.id, _that.name, _that.description, _that.startsAt,
-            _that.endsAt, _that.status, _that.isActive, _that.qrEnabled);
+            _that.endsAt, _that.status, _that.isActive, _that.qrEnabled,
+            _that.routeType);
       case _:
         return orElse();
     }
@@ -272,14 +283,16 @@ extension AlleyCatEventPatterns on AlleyCatEvent {
             DateTime endsAt,
             String status,
             bool isActive,
-            bool qrEnabled)
+            bool qrEnabled,
+            String routeType)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _AlleyCatEvent():
         return $default(_that.id, _that.name, _that.description, _that.startsAt,
-            _that.endsAt, _that.status, _that.isActive, _that.qrEnabled);
+            _that.endsAt, _that.status, _that.isActive, _that.qrEnabled,
+            _that.routeType);
     }
   }
 
@@ -305,14 +318,16 @@ extension AlleyCatEventPatterns on AlleyCatEvent {
             DateTime endsAt,
             String status,
             bool isActive,
-            bool qrEnabled)?
+            bool qrEnabled,
+            String routeType)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _AlleyCatEvent() when $default != null:
         return $default(_that.id, _that.name, _that.description, _that.startsAt,
-            _that.endsAt, _that.status, _that.isActive, _that.qrEnabled);
+            _that.endsAt, _that.status, _that.isActive, _that.qrEnabled,
+            _that.routeType);
       case _:
         return null;
     }
@@ -330,7 +345,8 @@ class _AlleyCatEvent implements AlleyCatEvent {
       required this.endsAt,
       required this.status,
       required this.isActive,
-      this.qrEnabled = false});
+      this.qrEnabled = false,
+      this.routeType = 'loop'});
 
   @override
   final String id;
@@ -349,6 +365,9 @@ class _AlleyCatEvent implements AlleyCatEvent {
   @override
   @JsonKey()
   final bool qrEnabled;
+  @override
+  @JsonKey()
+  final String routeType;
 
   /// Create a copy of AlleyCatEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -374,16 +393,18 @@ class _AlleyCatEvent implements AlleyCatEvent {
             (identical(other.isActive, isActive) ||
                 other.isActive == isActive) &&
             (identical(other.qrEnabled, qrEnabled) ||
-                other.qrEnabled == qrEnabled));
+                other.qrEnabled == qrEnabled) &&
+            (identical(other.routeType, routeType) ||
+                other.routeType == routeType));
   }
 
   @override
   int get hashCode => Object.hash(runtimeType, id, name, description, startsAt,
-      endsAt, status, isActive, qrEnabled);
+      endsAt, status, isActive, qrEnabled, routeType);
 
   @override
   String toString() {
-    return 'AlleyCatEvent(id: $id, name: $name, description: $description, startsAt: $startsAt, endsAt: $endsAt, status: $status, isActive: $isActive, qrEnabled: $qrEnabled)';
+    return 'AlleyCatEvent(id: $id, name: $name, description: $description, startsAt: $startsAt, endsAt: $endsAt, status: $status, isActive: $isActive, qrEnabled: $qrEnabled, routeType: $routeType)';
   }
 }
 
@@ -403,7 +424,8 @@ abstract mixin class _$AlleyCatEventCopyWith<$Res>
       DateTime endsAt,
       String status,
       bool isActive,
-      bool qrEnabled});
+      bool qrEnabled,
+      String routeType});
 }
 
 /// @nodoc
@@ -427,6 +449,7 @@ class __$AlleyCatEventCopyWithImpl<$Res>
     Object? status = null,
     Object? isActive = null,
     Object? qrEnabled = null,
+    Object? routeType = null,
   }) {
     return _then(_AlleyCatEvent(
       id: null == id
@@ -461,6 +484,10 @@ class __$AlleyCatEventCopyWithImpl<$Res>
           ? _self.qrEnabled
           : qrEnabled // ignore: cast_nullable_to_non_nullable
               as bool,
+      routeType: null == routeType
+          ? _self.routeType
+          : routeType // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }

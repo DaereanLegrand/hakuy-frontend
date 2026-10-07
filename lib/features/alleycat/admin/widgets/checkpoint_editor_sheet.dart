@@ -18,6 +18,7 @@ Future<bool?> showCheckpointEditorSheet(
   required String eventId,
   required int defaultSortOrder,
   AlleyCatCheckpoint? checkpoint,
+  String routeType = 'loop',
 }) {
   return showModalBottomSheet<bool>(
     context: context,
@@ -27,6 +28,7 @@ Future<bool?> showCheckpointEditorSheet(
       eventId: eventId,
       defaultSortOrder: defaultSortOrder,
       checkpoint: checkpoint,
+      routeType: routeType,
     ),
   );
 }
@@ -37,11 +39,14 @@ class CheckpointEditorSheet extends ConsumerStatefulWidget {
     required this.eventId,
     required this.defaultSortOrder,
     this.checkpoint,
+    this.routeType = 'loop',
   });
 
   final String eventId;
   final int defaultSortOrder;
   final AlleyCatCheckpoint? checkpoint;
+  // [ALLC-ROUTE] 'point_to_point' events expose an explicit finish switch.
+  final String routeType;
 
   @override
   ConsumerState<CheckpointEditorSheet> createState() =>
@@ -55,11 +60,13 @@ class _CheckpointEditorSheetState extends ConsumerState<CheckpointEditorSheet> {
 
   double _radius = 50;
   bool _isStart = false;
+  bool _isFinish = false;
   LatLng? _location;
   bool _saving = false;
   String? _error;
 
   bool get _isEditing => widget.checkpoint != null;
+  bool get _isPointToPoint => widget.routeType == 'point_to_point';
 
   @override
   void initState() {
@@ -72,6 +79,7 @@ class _CheckpointEditorSheetState extends ConsumerState<CheckpointEditorSheet> {
     );
     _radius = cp?.radiusM ?? 50;
     _isStart = cp?.isStart ?? false;
+    _isFinish = cp?.isFinish ?? false;
     _location = cp?.location;
   }
 
@@ -125,6 +133,7 @@ class _CheckpointEditorSheetState extends ConsumerState<CheckpointEditorSheet> {
           radiusM: _radius,
           sortOrder: sortOrder,
           isStart: _isStart,
+          isFinish: _isPointToPoint && _isFinish,
         );
 
     if (!mounted) return;
@@ -221,8 +230,21 @@ class _CheckpointEditorSheetState extends ConsumerState<CheckpointEditorSheet> {
                           style: AppTypography.bodyMedium(colors.primary)),
                       value: _isStart,
                       activeThumbColor: colors.accentForeground,
-                      onChanged: (value) => setState(() => _isStart = value),
+                      onChanged: (value) => setState(() {
+                        _isStart = value;
+                        if (value) _isFinish = false;
+                      }),
                     ),
+                    if (_isPointToPoint && !_isStart)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.alleycatAdminIsFinish,
+                            style: AppTypography.bodyMedium(colors.primary)),
+                        value: _isFinish,
+                        activeThumbColor: colors.accentForeground,
+                        onChanged: (value) =>
+                            setState(() => _isFinish = value),
+                      ),
                     const SizedBox(height: AppSpacing.md),
                     PremiumLocationRow(
                       location: _location,

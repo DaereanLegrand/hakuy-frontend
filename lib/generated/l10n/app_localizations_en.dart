@@ -33,6 +33,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailInvalid => 'Invalid email';
 
   @override
+  String get usernameLabel => 'Username';
+
+  @override
+  String get usernameInvalid =>
+      'Invalid username (min 3; letters, numbers, . _ - only)';
+
+  @override
+  String get easyRegisterEnter => 'Entrar';
+
+  @override
   String get passwordLabel => 'Password';
 
   @override
@@ -1277,7 +1287,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alleycatNoFinishers => 'Aún no hay finalistas en este rally.';
 
   @override
-  String get alleycatInicioMeta => 'Inicio / Meta';
+  String get alleycatInicioMeta => 'Start / Finish';
+
+  @override
+  String get alleycatInicio => 'Start';
+
+  @override
+  String get alleycatMeta => 'Finish';
 
   @override
   String get alleycatPartida => 'PARTIDA';
@@ -1488,6 +1504,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'QR is set when the event is created or while it is a draft.';
 
   @override
+  String get alleycatAdminRouteType => 'Route type';
+
+  @override
+  String get alleycatAdminRouteLoop => 'Loop';
+
+  @override
+  String get alleycatAdminRoutePointToPoint => 'Point-to-point';
+
+  @override
+  String get alleycatAdminRouteHint =>
+      'Loop: finish is the start. Point-to-point: finish is a distinct checkpoint.';
+
+  @override
+  String get alleycatAdminRouteLockedHint =>
+      'Locked: the event is no longer a draft.';
+
+  @override
   String get alleycatAdminSaveChanges => 'Save changes';
 
   @override
@@ -1580,6 +1613,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alleycatAdminIsStart => 'Is the start / finish';
+
+  @override
+  String get alleycatAdminIsFinish => 'Is the finish';
 
   @override
   String get alleycatAdminQrOnStation => 'QR at this checkpoint';

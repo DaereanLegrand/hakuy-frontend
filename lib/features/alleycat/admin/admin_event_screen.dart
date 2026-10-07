@@ -47,6 +47,10 @@ final _adminEventByIdProvider =
 bool isQrEditable({required bool isCreate, required String status}) =>
     isCreate || status == 'draft';
 
+/// [ALLC-ROUTE] Route type follows the same create/draft editability rule as QR.
+bool isRouteEditable({required bool isCreate, required String status}) =>
+    isCreate || status == 'draft';
+
 /// [ALLC-009] A create flow has unsaved input when the user typed a name or
 /// description, enabled QR, or moved either date away from the defaults the
 /// form opened with. Pure + top-level so it stays unit-testable.
@@ -58,10 +62,12 @@ bool hasUnsavedCreateInput({
   required DateTime? defaultStartsAt,
   required DateTime? defaultEndsAt,
   required bool qrEnabled,
+  String routeType = 'loop',
 }) {
   if (name.trim().isNotEmpty) return true;
   if (description.trim().isNotEmpty) return true;
   if (qrEnabled) return true;
+  if (routeType != 'loop') return true;
   if (startsAt != null &&
       defaultStartsAt != null &&
       !startsAt.isAtSameMomentAs(defaultStartsAt)) {
@@ -102,6 +108,8 @@ class _AdminAlleyCatEventScreenState
   DateTime? _createDefaultStarts;
   DateTime? _createDefaultEnds;
   bool _qrEnabled = false;
+  // [ALLC-ROUTE] 'loop' (finish = start) or 'point_to_point'.
+  String _routeType = 'loop';
   bool _initialized = false;
   bool _saving = false;
   bool _publishing = false;
@@ -119,6 +127,7 @@ class _AdminAlleyCatEventScreenState
     _startsAt = event.startsAt.toLocal();
     _endsAt = event.endsAt.toLocal();
     _qrEnabled = event.qrEnabled;
+    _routeType = event.routeType;
     _initialized = true;
   }
 
@@ -184,6 +193,7 @@ class _AdminAlleyCatEventScreenState
         startsAt: _startsAt!.toUtc(),
         endsAt: _endsAt!.toUtc(),
         qrEnabled: _qrEnabled,
+        routeType: _routeType,
       );
       if (!mounted) return false;
       setState(() => _saving = false);
@@ -201,6 +211,7 @@ class _AdminAlleyCatEventScreenState
         description: description,
         startsAt: _startsAt!.toUtc(),
         endsAt: _endsAt!.toUtc(),
+        routeType: _routeType,
       );
       if (!mounted) return false;
       setState(() => _saving = false);
@@ -226,6 +237,7 @@ class _AdminAlleyCatEventScreenState
         defaultStartsAt: _createDefaultStarts,
         defaultEndsAt: _createDefaultEnds,
         qrEnabled: _qrEnabled,
+        routeType: _routeType,
       );
 
   Future<void> _handleCreatePop() async {
@@ -312,6 +324,7 @@ class _AdminAlleyCatEventScreenState
       context,
       eventId: widget.eventId,
       defaultSortOrder: nextOrder,
+      routeType: _routeType,
     );
     if (saved == true) {
       ref.invalidate(alleycatCheckpointsProvider(widget.eventId));
@@ -325,6 +338,7 @@ class _AdminAlleyCatEventScreenState
       eventId: widget.eventId,
       defaultSortOrder: checkpoint.sortOrder,
       checkpoint: checkpoint,
+      routeType: _routeType,
     );
     if (saved == true) {
       ref.invalidate(alleycatCheckpointsProvider(widget.eventId));
@@ -552,6 +566,34 @@ class _AdminAlleyCatEventScreenState
                 ),
               ],
             ),
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.alleycatAdminRouteType,
+              style: AppTypography.bodyLarge(colors.primary)),
+          const SizedBox(height: AppSpacing.xs),
+          SegmentedButton<String>(
+            segments: [
+              ButtonSegment(
+                value: 'loop',
+                label: Text(l10n.alleycatAdminRouteLoop),
+              ),
+              ButtonSegment(
+                value: 'point_to_point',
+                label: Text(l10n.alleycatAdminRoutePointToPoint),
+              ),
+            ],
+            selected: {_routeType},
+            onSelectionChanged:
+                isRouteEditable(isCreate: isCreate, status: status)
+                    ? (selected) => setState(() => _routeType = selected.first)
+                    : null,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            isRouteEditable(isCreate: isCreate, status: status)
+                ? l10n.alleycatAdminRouteHint
+                : l10n.alleycatAdminRouteLockedHint,
+            style: AppTypography.bodySmall(colors.textMuted),
+          ),
           const SizedBox(height: AppSpacing.lg),
           Row(
             children: [
@@ -805,6 +847,13 @@ class _CheckpointRow extends StatelessWidget {
                             padding:
                                 const EdgeInsets.only(right: AppSpacing.xs),
                             child: Icon(Icons.flag,
+                                size: 14, color: colors.accentForeground),
+                          )
+                        else if (checkpoint.isFinish)
+                          Padding(
+                            padding:
+                                const EdgeInsets.only(right: AppSpacing.xs),
+                            child: Icon(Icons.sports_score,
                                 size: 14, color: colors.accentForeground),
                           ),
                         Expanded(

@@ -42,6 +42,21 @@
     "description": "Email validation error"
   },
 
+  "usernameLabel": "Username",
+  "@usernameLabel": {
+    "description": "Username field label (easy-register debug build)"
+  },
+
+  "usernameInvalid": "Invalid username (min 3; letters, numbers, . _ - only)",
+  "@usernameInvalid": {
+    "description": "Username validation error"
+  },
+
+  "easyRegisterEnter": "Entrar",
+  "@easyRegisterEnter": {
+    "description": "Primary button on the easy-register debug login (username only)"
+  },
+
   "passwordLabel": "Password",
   "@passwordLabel": {
     "description": "Password field label"
@@ -1977,6 +1992,26 @@
   "@alleycatAdminQrLockedNote": {
     "description": "Note explaining when the QR switch can be changed"
   },
+  "alleycatAdminRouteType": "Route type",
+  "@alleycatAdminRouteType": {
+    "description": "Label for the event route-type selector"
+  },
+  "alleycatAdminRouteLoop": "Loop",
+  "@alleycatAdminRouteLoop": {
+    "description": "Route type option: loop (start is the finish)"
+  },
+  "alleycatAdminRoutePointToPoint": "Point-to-point",
+  "@alleycatAdminRoutePointToPoint": {
+    "description": "Route type option: point-to-point (start and finish differ)"
+  },
+  "alleycatAdminRouteHint": "Loop: finish is the start. Point-to-point: finish is a distinct checkpoint.",
+  "@alleycatAdminRouteHint": {
+    "description": "Route type subtitle while editable"
+  },
+  "alleycatAdminRouteLockedHint": "Locked: the event is no longer a draft.",
+  "@alleycatAdminRouteLockedHint": {
+    "description": "Route type subtitle when locked"
+  },
   "alleycatAdminSaveChanges": "Save changes",
   "@alleycatAdminSaveChanges": {
     "description": "Save button in event edit mode"
@@ -2101,6 +2136,22 @@
   "alleycatAdminIsStart": "Is the start / finish",
   "@alleycatAdminIsStart": {
     "description": "Switch marking a checkpoint as start/finish"
+  },
+  "alleycatAdminIsFinish": "Is the finish",
+  "@alleycatAdminIsFinish": {
+    "description": "Switch marking a checkpoint as the finish (point-to-point)"
+  },
+  "alleycatInicioMeta": "Start / Finish",
+  "@alleycatInicioMeta": {
+    "description": "Label shown next to the start/finish checkpoint"
+  },
+  "alleycatInicio": "Start",
+  "@alleycatInicio": {
+    "description": "Label for the start checkpoint of a point-to-point route"
+  },
+  "alleycatMeta": "Finish",
+  "@alleycatMeta": {
+    "description": "Label for the finish checkpoint of a point-to-point route"
   },
   "alleycatAdminQrOnStation": "QR at this checkpoint",
   "@alleycatAdminQrOnStation": {

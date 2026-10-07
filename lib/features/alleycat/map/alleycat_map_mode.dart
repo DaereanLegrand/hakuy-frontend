@@ -285,7 +285,9 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     final run = _runForThisEvent();
     if (run == null || run.abandoned || !run.allVisited) return;
     if (run.qrEnabled) return;
-    if (!isAtStart(run, pos.latitude, pos.longitude)) return;
+    if (!isAtCheckpoint(run.finishCheckpoint, pos.latitude, pos.longitude)) {
+      return;
+    }
     final notifier = ref.read(alleycatRunProvider.notifier);
     if (!notifier.shouldTryFinish(pos.latitude, pos.longitude)) return;
     notifier.markFinishAttempted();
@@ -667,7 +669,8 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     if (!run.allStationsConfirmed) return false;
     final pos = _userPos;
     if (pos == null) return false;
-    return isAtStart(run, pos.latitude, pos.longitude);
+    return isAtCheckpoint(
+        run.finishCheckpoint, pos.latitude, pos.longitude);
   }
 
   Future<void> _openCheckpointQr(
@@ -688,7 +691,8 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   Future<void> _openFinishQr() async {
     final run = _runForThisEvent();
     if (run == null) return;
-    await _openCheckpointQr(run.startCheckpoint.id, run.startCheckpoint.name);
+    await _openCheckpointQr(
+        run.finishCheckpoint.id, run.finishCheckpoint.name);
   }
 
   String _arrivalLabel(DateTime utc) {
@@ -1231,6 +1235,7 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
                   child: EventCheckpointMarker(
                     letter: eventStationBadge(checkpoints, i),
                     isStart: cp.isStart,
+                    isFinish: cp.isFinish,
                     isVisited: _isVisitedCp(cp.id),
                     isSelected: i == _selected,
                     onTap: () => alleyCatSelectStation(i, expand: true),
@@ -2020,8 +2025,14 @@ class _StationCard extends StatelessWidget {
                                     style: AppTypography.bodyMedium(
                                         visited ? muted : primary)),
                               ),
-                              if (cp.isStart)
+                              if (cp.isStart && cp.isFinish)
                                 Text(l10n.alleycatInicioMeta,
+                                    style: AppTypography.labelSmall(muted))
+                              else if (cp.isStart)
+                                Text(l10n.alleycatInicio,
+                                    style: AppTypography.labelSmall(muted))
+                              else if (cp.isFinish)
+                                Text(l10n.alleycatMeta,
                                     style: AppTypography.labelSmall(muted)),
                             ],
                           ),
@@ -2039,9 +2050,9 @@ class _StationCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    if (cp.isStart || letter.isNotEmpty)
+                    if (cp.isStart || cp.isFinish || letter.isNotEmpty)
                       Text(
-                        cp.isStart ? '⚑' : letter,
+                        (cp.isStart || cp.isFinish) ? '⚑' : letter,
                         style: TextStyle(
                           fontSize: 36,
                           height: 1.0,
