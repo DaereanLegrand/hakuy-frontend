@@ -42,6 +42,7 @@ import '../providers/seed_provider.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/services/live_position_provider.dart';
 import '../../../shared/services/location_integrity_service.dart';
+import '../../../shared/services/qallariy_tiles.dart';
 import '../../../shared/services/retry_vector_tile_provider.dart';
 import '../../../shared/utils/map_camera_animator.dart';
 import '../../../shared/widgets/premium_card.dart';
@@ -641,12 +642,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final resolvedTheme = mapTheme.copyWith(id: isDark ? 'dark_v4' : 'light_v4');
     // [MAPS-DEBUG] One provider per map instance — recreating it every build
     // made flutter_map throw away every loaded tile and re-fetch the world.
-    final tileProvider = _tileProvider ??= RetryVectorTileProvider(
-      delegate: NetworkVectorTileProvider(
-        urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
-        maximumZoom: 15,
-      ),
-    );
+    final tileProvider = _tileProvider ??= qallariyTileProvider();
     final themeName = themeAsync.whenOrNull(data: (t) => t.effectiveTheme.name) ?? 'light';
     if (_lastLoggedTheme != themeName) {
       _log.info('MapScreen[$_mapInstanceId] theme -> $themeName (layer key reset)');

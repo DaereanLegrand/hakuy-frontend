@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../shared/services/geolocator_settings.dart';
 import '../../../shared/services/location_permission_service.dart';
-import '../../../shared/services/retry_vector_tile_provider.dart';
+import '../../../shared/services/qallariy_tiles.dart';
 import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
@@ -468,12 +468,7 @@ class _PlannedRouteEditorScreenState
 
     final mapTheme = isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
     final resolvedTheme = mapTheme.copyWith(id: isDark ? 'dark_v4' : 'light_v4');
-    final tileProvider = RetryVectorTileProvider(
-      delegate: NetworkVectorTileProvider(
-        urlTemplate: 'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt',
-        maximumZoom: 15,
-      ),
-    );
+    final tileProvider = qallariyTileProvider();
 
     final center = _points.isNotEmpty
         ? LatLng(_points.first.latitude, _points.first.longitude)

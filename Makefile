@@ -26,6 +26,10 @@ SKIP_STRIP ?= false
 URL ?=
 KEY ?=
 
+# Qallariy tiles token (anti-hotlink guard; see .env.example). Read from
+# .env.local or override with TILES_TOKEN=... ; passed as a dart-define.
+TILES_TOKEN ?= $(shell sed -n 's/^TILES_TOKEN=//p' .env.local 2>/dev/null | head -1)
+
 # Backend selection: .env.local = standard backend; .env.testing = local stack.
 TESTING_HOST      ?= 127.0.0.1
 TESTING_KONG_PORT ?= 53386
@@ -52,17 +56,20 @@ ifeq ($(TESTING),true)
 DART_DEFINES = --dart-define=LOCAL=true \
                --dart-define=PROD=false \
                --dart-define=SUPABASE_URL="$(TESTING_SUPABASE_URL)" \
-               --dart-define=SUPABASE_ANON_KEY="$(TESTING_ANON_KEY)"
+               --dart-define=SUPABASE_ANON_KEY="$(TESTING_ANON_KEY)" \
+               --dart-define=TILES_TOKEN="$(TILES_TOKEN)"
 else ifneq ($(URL),)
 DART_DEFINES = --dart-define=LOCAL=$(if $(filter http://127.0.0.1% http://localhost%,$(URL)),true,false) \
                --dart-define=PROD=$(PROD_DEFINE) \
                --dart-define=SUPABASE_URL="$(URL)" \
-               --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$(shell sed -n 's/^SUPABASE_ANON_KEY=//p' .env.local 2>/dev/null | head -1))"
+               --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$(shell sed -n 's/^SUPABASE_ANON_KEY=//p' .env.local 2>/dev/null | head -1))" \
+               --dart-define=TILES_TOKEN="$(TILES_TOKEN)"
 else
 DART_DEFINES = --dart-define=LOCAL=false \
                --dart-define=PROD=$(PROD_DEFINE) \
                --dart-define=SUPABASE_URL="$$SUPABASE_URL" \
-               --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$$SUPABASE_ANON_KEY)"
+               --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$$SUPABASE_ANON_KEY)" \
+               --dart-define=TILES_TOKEN="$(TILES_TOKEN)"
 endif
 
 TUNNEL_ANDROID_PORT  ?= 5555
@@ -145,7 +152,8 @@ build:
 		flutter build appbundle $(PUB_FLAG) \
 			--dart-define=PROD=true \
 			--dart-define=SUPABASE_URL="$$SUPABASE_URL" \
-			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY"; \
+			--dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" \
+			--dart-define=TILES_TOKEN="$$TILES_TOKEN"; \
 		rc=$$?; \
 		if [ "$(SKIP_STRIP)" = "true" ] && [ $$rc -ne 0 ] && [ -f "$(AAB)" ]; then \
 			echo "Strip validation skipped (known Flutter 3.44 bug). AAB is valid: $(AAB)"; \

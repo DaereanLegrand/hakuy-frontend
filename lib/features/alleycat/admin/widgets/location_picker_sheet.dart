@@ -15,7 +15,7 @@ import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../shared/services/geolocator_settings.dart';
 import '../../../../shared/services/location_permission_service.dart';
 import '../../../../shared/services/maps_link_service.dart';
-import '../../../../shared/services/retry_vector_tile_provider.dart';
+import '../../../../shared/services/qallariy_tiles.dart';
 
 /// [ALLC-ROLE] Opens the 3-mode checkpoint location picker and returns the
 /// chosen point, or null when the sheet is dismissed without a selection.
@@ -43,9 +43,6 @@ class LocationPickerSheet extends StatefulWidget {
 }
 
 class _LocationPickerSheetState extends State<LocationPickerSheet> {
-  static const String _tileUrl =
-      'https://tiles.qallariy.lat/20260603/{z}/{x}/{y}.mvt';
-
   final _mapController = MapController();
   final _inputController = TextEditingController();
   final _maps = MapsLinkService();
@@ -267,12 +264,7 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
         isDark ? ProtomapsThemes.darkV4() : ProtomapsThemes.lightV4();
     final resolvedTheme =
         mapTheme.copyWith(id: isDark ? 'dark_v4' : 'light_v4');
-    final tileProvider = RetryVectorTileProvider(
-      delegate: NetworkVectorTileProvider(
-        urlTemplate: _tileUrl,
-        maximumZoom: 15,
-      ),
-    );
+    final tileProvider = qallariyTileProvider();
     final center = widget.initial ??
         const LatLng(
             AppConstants.defaultLatitude, AppConstants.defaultLongitude);

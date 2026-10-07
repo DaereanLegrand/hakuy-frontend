@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:vector_tile/vector_tile.dart';
 
+import 'qallariy_tiles.dart';
+
 class ReverseGeocodeService {
   static const _baseUrl = 'https://tiles.qallariy.lat/20260603';
   static const _cityZoom = 12;
@@ -80,7 +82,7 @@ class ReverseGeocodeService {
     try {
       final response = await http.get(
         Uri.parse(url),
-        headers: {'User-Agent': 'Hakuy/1.0'},
+        headers: {'User-Agent': 'Hakuy/1.0', ...qallariyTileHeaders()},
       );
       if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
         return response.bodyBytes;
