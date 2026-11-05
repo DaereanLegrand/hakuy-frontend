@@ -15,11 +15,11 @@
   `onboarding_complete`) and goes straight to the map. A pre-seeded username
   (e.g. `admin`) is handled by falling back to a password sign-in when Supabase
   answers `user_already_exists`.
-- **Build default backend = testing.** With no `PROD=true` and no `URL=`,
+- **Build default backend = testing.** With `ENV=testing`,
   `DART_DEFINES` uses `API_TESTING_URL` from `.env`
   (`https://hakuy-api-testing.qallariy.lat`) for **every** target, including
-  `android` and `ios-adhoc` (which exports the same URL to fastlane). `PROD=true`
-  still uses the standard backend; `URL=<url>` overrides.
+  `android` and `ios-adhoc` (which exports the same URL to fastlane). `ENV=prod`
+  uses the standard backend.
 
 ## AlleyCat point-to-point UI
 

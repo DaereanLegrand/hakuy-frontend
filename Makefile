@@ -1,6 +1,6 @@
 # Hakuy frontend — Flutter app.
 .PHONY: help init start build dev install build-install uninstall clear clean prepare \
-        signing-restore env analyze check secrets hooks guard-local track-guard deploy publish \
+        signing-restore env analyze check secrets hooks guard-local guard-env guard-release track-guard deploy publish \
         test integration all \
         ios-beta ios-release android-alpha android-release bundle-install
 
@@ -20,17 +20,28 @@ IOS_ADHOC_TEAM      ?= G4Z4T2RXP8
 
 NO_PUB     ?= true
 TARGET     ?=
-PROD       ?= false
-TESTING    ?= false
 SKIP_STRIP ?= false
-URL ?=
-KEY ?=
+
+# Single environment selector; ENV is explicit and has no default.
+#   testing-local — local Docker stack (127.0.0.1:53386)
+#   testing       — hosted testing API (API_TESTING_URL)
+#   prod          — signed prod build (SUPABASE_URL from .env)
+# staging is not available for Hakuy yet (no backend profile/vault).
+ifneq ($(filter command line environment,$(origin PROD)),)
+$(error PROD is not an input; use ENV=testing-local|testing|prod)
+endif
+ifneq ($(filter command line environment,$(origin TESTING)),)
+$(error TESTING is not an input; use ENV=testing-local)
+endif
+RELEASE := $(filter staging prod,$(ENV))
+PROD    := $(if $(RELEASE),true,false)
+TESTING := $(if $(filter testing-local,$(ENV)),true,false)
 
 # Qallariy tiles token (anti-hotlink guard; see .env.example). Read from
 # .env or override with TILES_TOKEN=... ; passed as a dart-define.
 TILES_TOKEN ?= $(shell sed -n 's/^TILES_TOKEN=//p' .env 2>/dev/null | head -1)
 
-# Store-native release tracks (for `build PROD=true` + `deploy`). TRACK is a
+# Store-native release tracks (for `build ENV=prod` + `deploy`). TRACK is a
 # comma-separated list; there is NO TRACK=all. Vocabularies are per-TARGET and
 # are NOT interchangeable:
 #   ios:     internal external prod
@@ -40,25 +51,15 @@ IOS_TRACKS     := internal external prod
 ANDROID_TRACKS := internal alpha beta production
 TRACK_REQUIRED ?= false
 
-# Backend selection: .env = standard backend; TESTING=true = local testing stack.
+# Backend selection: ENV drives everything; these are internal aliases.
 TESTING_HOST      ?= 127.0.0.1
 TESTING_KONG_PORT ?= 53386
 TESTING_ANON_KEY    := $(shell sed -n 's/^SUPABASE_PUBLISHABLE_KEY=//p' .env 2>/dev/null | head -1)
 TESTING_SUPABASE_URL := http://$(TESTING_HOST):$(TESTING_KONG_PORT)
 
-# `dev` always targets the testing API; production (PROD=true) uses SUPABASE_URL.
 API_TESTING_URL := $(shell sed -n 's/^API_TESTING_URL=//p' .env 2>/dev/null | head -1)
 API_TESTING_URL := $(if $(API_TESTING_URL),$(API_TESTING_URL),https://hakuy-api-testing.qallariy.lat)
 BACKEND_URL = $(shell sed -n 's/^SUPABASE_URL=//p' .env 2>/dev/null | head -1)
-
-ifeq ($(PROD),true)
-ifeq ($(TESTING),true)
-$(error PROD=true and TESTING=true are mutually exclusive)
-endif
-ifneq ($(URL),)
-$(error PROD=true cannot be combined with URL=)
-endif
-endif
 
 ifeq ($(NO_PUB),false)
 PUB_FLAG :=
@@ -73,25 +74,18 @@ DART_DEFINES = --dart-define=LOCAL=true \
                --dart-define=SUPABASE_URL="$(TESTING_SUPABASE_URL)" \
                --dart-define=SUPABASE_ANON_KEY="$(TESTING_ANON_KEY)" \
                --dart-define=TILES_TOKEN="$(TILES_TOKEN)"
-else ifneq ($(URL),)
-DART_DEFINES = --dart-define=LOCAL=$(if $(filter http://127.0.0.1% http://localhost%,$(URL)),true,false) \
-               --dart-define=PROD=$(PROD_DEFINE) \
-               --dart-define=SUPABASE_URL="$(URL)" \
-               --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$(shell sed -n 's/^SUPABASE_ANON_KEY=//p' .env 2>/dev/null | head -1))" \
-               --dart-define=TILES_TOKEN="$(TILES_TOKEN)"
 else ifeq ($(PROD),true)
 DART_DEFINES = --dart-define=LOCAL=false \
                --dart-define=PROD=true \
                --dart-define=SUPABASE_URL="$(BACKEND_URL)" \
-               --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$$SUPABASE_ANON_KEY)" \
+               --dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" \
                --dart-define=TILES_TOKEN="$(TILES_TOKEN)"
 else
-# No PROD and no staging/URL override -> default to the TESTING backend
-# (API_TESTING_URL from .env), for every target (android, ios-adhoc, ...).
+# ENV=testing -> hosted testing API (API_TESTING_URL from .env).
 DART_DEFINES = --dart-define=LOCAL=false \
                --dart-define=PROD=false \
                --dart-define=SUPABASE_URL="$(API_TESTING_URL)" \
-               --dart-define=SUPABASE_ANON_KEY="$(if $(KEY),$(KEY),$$SUPABASE_ANON_KEY)" \
+               --dart-define=SUPABASE_ANON_KEY="$$SUPABASE_ANON_KEY" \
                --dart-define=TILES_TOKEN="$(TILES_TOKEN)"
 endif
 
@@ -115,10 +109,23 @@ define tunnel-waydroid
    $(1))
 endef
 
+ENV_TARGETS := build dev start install build-install env deploy publish
+$(ENV_TARGETS): guard-env
+guard-env:
+	@case "$(ENV)" in \
+	  testing-local|testing|prod) ;; \
+	  staging) echo "Hakuy has no staging target yet (no backend profile/vault)"; exit 2 ;; \
+	  *) echo "ENV is required: testing-local|testing|prod"; exit 2 ;; \
+	esac
+
+guard-release:
+	@case "$(ENV)" in staging|prod) ;; *) echo "ENV=staging|prod required"; exit 2;; esac
+deploy publish: guard-release
+
 help:
-	@echo "Hakuy frontend — make targets (TARGET=all|android|waydroid|ios|ios-adhoc|simulator)"
+	@echo "Hakuy frontend — ENV=<testing-local|testing|prod> required"
 	@echo "  BUILD/RUN: build dev install build-install uninstall clear clean prepare signing-restore"
-	@echo "  MODES:     default=TESTING (.env API_TESTING_URL) | PROD=true (signed) | URL=<url>"
+	@echo "  ENV:       testing-local (Docker :53386) | testing (API_TESTING_URL) | prod (signed, .env)"
 	@echo "  GATES:     analyze check secrets hooks env"
 	@echo "  TESTS:     test   test integration   test all"
 	@echo "  RELEASE:   ios-beta ios-release android-alpha android-release bundle-install"
@@ -128,7 +135,7 @@ build:
 		echo "No testing anon key in .env (SUPABASE_PUBLISHABLE_KEY)."; \
 		exit 1; \
 	fi
-	@if [ "$(TESTING)" != "true" ] && [ -z "$(URL)" ] && [ ! -f .env ]; then \
+	@if [ "$(TESTING)" != "true" ] && [ ! -f .env ]; then \
 		echo ".env not found (required for the standard backend)."; \
 		exit 1; \
 	fi
@@ -204,13 +211,12 @@ prepare:
 	xcodebuild -prepareDeviceSupport -platform iOS -osVersion "$$VERSION" -modelCode "$$MODEL" -quiet 2>&1; \
 	echo "Device support ready"
 
-# `dev` targets the testing API (API_TESTING_URL in .env), not the standard one.
-dev: BACKEND_URL = $(API_TESTING_URL)
+# `dev` uses the selected ENV (testing -> API_TESTING_URL; prod -> SUPABASE_URL).
 dev:
 	@if [ "$(TESTING)" = "true" ] && [ -z "$(TESTING_ANON_KEY)" ]; then \
 		echo "No testing anon key in .env."; exit 1; \
 	fi
-	@if [ "$(TESTING)" != "true" ] && [ -z "$(URL)" ] && [ ! -f .env ]; then \
+	@if [ "$(TESTING)" != "true" ] && [ ! -f .env ]; then \
 		echo ".env not found (required for the standard backend)."; exit 1; \
 	fi
 	@set -a; [ -f ./.env ] && . ./.env; set +a; \
@@ -398,21 +404,22 @@ clean:
 	flutter clean
 
 env:
-	@echo "Effective backend for build/dev:"
-	@if [ "$(TESTING)" = "true" ]; then \
-		echo "  TESTING=true -> LOCAL testing stack (no pass)"; \
+	@echo "ENV=$(ENV)"
+	@set -a; [ -f .env ] && . ./.env; set +a; \
+	if [ "$(TESTING)" = "true" ]; then \
+		echo "  testing-local -> Docker stack (:53386)"; \
 		echo "  SUPABASE_URL=$(TESTING_SUPABASE_URL)"; \
 		echo "  SUPABASE_ANON_KEY=$(TESTING_ANON_KEY)"; \
-	elif [ -n "$(URL)" ]; then \
-		echo "  URL override -> ad-hoc backend"; \
-		echo "  SUPABASE_URL=$(URL)"; \
+	elif [ "$(PROD)" = "true" ]; then \
+		echo "  prod -> signed build"; \
+		echo "  SUPABASE_URL=$(BACKEND_URL)"; \
+		echo "  SUPABASE_ANON_KEY=$${SUPABASE_ANON_KEY:-<unset — create .env>}"; \
 	else \
-		echo "  default backend = TESTING (no PROD, no URL/staging override)"; \
-		set -a; [ -f .env ] && . ./.env; set +a; \
+		echo "  testing -> hosted testing API"; \
 		echo "  SUPABASE_URL=$(API_TESTING_URL)"; \
 		echo "  SUPABASE_ANON_KEY=$${SUPABASE_ANON_KEY:-<unset — create .env>}"; \
 	fi
-	@echo "  PROD=$(PROD)"
+	@echo "  DART_DEFINES=$(DART_DEFINES)"
 
 analyze:
 	@out="$$(flutter analyze 2>&1)"; err="$$(printf '%s\n' "$$out" | grep -E '^\s*error' | grep -E '• (lib|test)/' | wc -l | tr -d ' ')"; \
@@ -512,7 +519,7 @@ android-release: guard-local
 	./bin/fastlane android release_play
 
 # ── Track-aware deploy ───────────────────────────────────────────────────────
-# build PROD=true TARGET=ios|android TRACK=<list>  → validated build only
+# build ENV=prod TARGET=ios|android TRACK=<list>  → validated build only
 # deploy TARGET=ios|android|all TRACK=<list>       → publish to each requested
 #   store track via fastlane. TRACK is required, store-native, comma-separated;
 #   there is NO TRACK=all.

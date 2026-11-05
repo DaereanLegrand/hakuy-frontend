@@ -5,7 +5,7 @@ Detailed conventions: `.opencode/AGENTS.md`.
 
 ## Commands
 - Setup: `make init` (gum; writes `.env`).
-- Run: `make start` (= `make dev`). Build: `make build TARGET=...`.
+- Run: `make start ENV=testing-local|testing|prod` (= `make dev`). Build: `make build ENV=… TARGET=...`.
 - Gates: `make check`, `make test`.
 - Release (local-only, vault-gated): `make ios-beta|ios-release|android-alpha|android-release`.
 
