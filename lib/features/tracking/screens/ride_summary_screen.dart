@@ -150,7 +150,9 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
       if (mounted) {
         setState(() {
           _autoSaving = false;
-          _autoSaveError = e.toString();
+          // [S-CQ-004] Same user-facing mapping as the provider-error path
+          // above — never surface a raw exception string in the banner.
+          _autoSaveError = e.toAppError().message;
         });
       }
     }
