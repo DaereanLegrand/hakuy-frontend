@@ -33,16 +33,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get emailInvalid => '올바른 이메일이 아니에요';
 
   @override
-  String get usernameLabel => 'Usuario';
-
-  @override
-  String get usernameInvalid =>
-      'Usuario inválido (mín. 3, solo letras, números, . _ -)';
-
-  @override
-  String get easyRegisterEnter => 'Entrar';
-
-  @override
   String get passwordLabel => '비밀번호';
 
   @override

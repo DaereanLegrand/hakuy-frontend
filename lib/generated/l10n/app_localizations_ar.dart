@@ -33,16 +33,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emailInvalid => 'بريد إلكتروني غير صالح';
 
   @override
-  String get usernameLabel => 'Usuario';
-
-  @override
-  String get usernameInvalid =>
-      'Usuario inválido (mín. 3, solo letras, números, . _ -)';
-
-  @override
-  String get easyRegisterEnter => 'Entrar';
-
-  @override
   String get passwordLabel => 'كلمة المرور';
 
   @override

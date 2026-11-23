@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/extensions/error_mapper.dart';
-import '../../../core/constants/build_config.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -28,7 +27,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl  = TextEditingController();
   final _passConfirmationCtrl = TextEditingController();
-  final _handleCtrl = TextEditingController();
   bool _isLogin    = true;
   bool _loading    = false;
   String? _error;
@@ -38,24 +36,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _emailCtrl.dispose();
     _passCtrl.dispose();
     _passConfirmationCtrl.dispose();
-    _handleCtrl.dispose();
     super.dispose();
-  }
-
-  // [EASY-REGISTER] Username-only sign-in/sign-up (no password, no OTP).
-  Future<void> _submitEasy() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() { _loading = true; _error = null; });
-    try {
-      final auth = ref.read(authProvider.notifier);
-      await auth.easyRegister(_handleCtrl.text.trim());
-      if (mounted) context.go(Routes.map);
-    } catch (e, st) {
-      _log.error('Easy register failed', e, st);
-      if (mounted) setState(() => _error = e.toAppError().message);
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
   }
 
   Future<void> _submitEmail() async {
@@ -119,55 +100,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
               const SizedBox(height: 48),
 
-              if (BuildConfig.easyRegister)
-                Form(
-                  key: _formKey,
-                  child: Column(
-                    children: [
-                      TextFormField(
-                        controller: _handleCtrl,
-                        keyboardType: TextInputType.text,
-                        autocorrect: false,
-                        enableSuggestions: false,
-                        style: AppTypography.bodyMedium(colors.primary),
-                        decoration:
-                            InputDecoration(labelText: l10n.usernameLabel),
-                        validator: (v) {
-                          final t = (v ?? '').trim();
-                          if (t.length < 3) return l10n.usernameInvalid;
-                          if (!RegExp(r'^[a-zA-Z0-9_.-]+$').hasMatch(t)) {
-                            return l10n.usernameInvalid;
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      if (_error != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.sm),
-                          child: Text(_error!,
-                              style:
-                                  AppTypography.bodySmall(HakuyColors.error)),
-                        ),
-                      const SizedBox(height: AppSpacing.lg),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: _loading ? null : _submitEasy,
-                          child: _loading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2))
-                              : Text(l10n.easyRegisterEnter),
-                        ),
-                      ),
-                    ],
-                  ),
-                ).animate(delay: 200.ms).fadeIn(duration: 400.ms).slideY(begin: 0.1)
-              else
-                Form(
+              Form(
                 key: _formKey,
                 child: Column(
                   children: [
@@ -231,19 +164,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ).animate(delay: 200.ms).fadeIn(duration: 400.ms).slideY(begin: 0.1),
 
-              if (!BuildConfig.easyRegister) ...[
-                const SizedBox(height: AppSpacing.md + 4),
-                Center(
-                  child: TextButton(
-                    onPressed: () => setState(() => _isLogin = !_isLogin),
-                    child: Text(
-                      _isLogin ? l10n.toggleSignUp : l10n.toggleSignIn,
-                      style: AppTypography.labelMedium(colors.accent),
-                    ),
+              const SizedBox(height: AppSpacing.md + 4),
+              Center(
+                child: TextButton(
+                  onPressed: () => setState(() => _isLogin = !_isLogin),
+                  child: Text(
+                    _isLogin ? l10n.toggleSignUp : l10n.toggleSignIn,
+                    style: AppTypography.labelMedium(colors.accent),
                   ),
                 ),
-              ],
-
+              ),
             ],
           ),
         ),
@@ -251,4 +181,3 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 }
-

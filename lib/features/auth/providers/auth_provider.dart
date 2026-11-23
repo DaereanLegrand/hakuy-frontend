@@ -7,7 +7,6 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import '../../../core/router/app_router.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
-import '../../../core/constants/build_config.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../../core/constants/supabase_schema.dart';
 
@@ -187,74 +186,6 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       email: email,
       shouldCreateUser: false,
     );
-  }
-
-  // [EASY-REGISTER] Username-only, no OTP, no onboarding. The email is
-  // synthesized from the username and the password is always `tester123`, so a
-  // returning username signs straight back in. Every required profile value is
-  // prefilled (public + 1h) and onboarding is marked complete, so the app goes
-  // straight to the map. Safe only because the debug stack autoconfirms email.
-  Future<void> easyRegister(String username) async {
-    final txId = ++_authTxId;
-    state = const AsyncLoading<AuthState>();
-    final handle = username.trim().toLowerCase();
-    final email = '$handle@${BuildConfig.easyRegisterDomain}';
-    const password = 'tester123';
-    try {
-      try {
-        final res = await SupabaseConfig.client.auth.signUp(
-          email: email,
-          password: password,
-          data: {'username': handle, 'display_name': handle},
-        );
-        if (res.session == null) {
-          // signUp is obfuscated to a no-session user when it already exists.
-          await SupabaseConfig.client.auth.signInWithPassword(
-            email: email,
-            password: password,
-          );
-        }
-      } on AuthException catch (e) {
-        // A pre-seeded account (e.g. the `admin` username) rejects signUp with
-        // `user_already_exists`; fall back to a normal password sign-in.
-        final alreadyRegistered = e.code == 'user_already_exists' ||
-            e.message.toLowerCase().contains('already');
-        if (!alreadyRegistered) rethrow;
-        await SupabaseConfig.client.auth.signInWithPassword(
-          email: email,
-          password: password,
-        );
-      }
-      if (!shouldApplyState(txId, _authTxId)) return;
-      await _prefillProfile(handle);
-      if (!shouldApplyState(txId, _authTxId)) return;
-      state = AsyncData(AuthState(user: SupabaseConfig.currentUser));
-    } on AuthException catch (e, st) {
-      if (!shouldApplyState(txId, _authTxId)) return;
-      _log.error('easyRegister failed: code=${e.code} msg=${e.message}', e, st);
-      state = AsyncError(e.toAppError(), st);
-      rethrow;
-    } finally {
-      if (shouldApplyState(txId, _authTxId)) _settledTxId = txId;
-    }
-  }
-
-  // [EASY-REGISTER] All required profile values, prefilled so no onboarding runs.
-  Future<void> _prefillProfile(String handle) async {
-    final uid = SupabaseConfig.currentUser?.id;
-    if (uid == null) return;
-    try {
-      await SupabaseConfig.client.from(SupabaseSchema.profiles).update({
-        SupabaseSchema.colDisplayName: handle,
-        SupabaseSchema.colActivityType: 'bike',
-        SupabaseSchema.colThemePreference: 'auto',
-        SupabaseSchema.colTimeObfuscationMinutes: 60,
-        SupabaseSchema.colIsPublicByDefault: 'public',
-        SupabaseSchema.colOnboardingComplete: true,
-      }).eq(SupabaseSchema.colId, uid);
-    } catch (e, st) {
-      _log.warn('easyRegister profile prefill failed', e, st);
-    }
   }
 
   // ── Password Reset ──────────────────────────────────────────

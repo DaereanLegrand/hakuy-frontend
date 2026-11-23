@@ -33,16 +33,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailInvalid => 'Invalid email';
 
   @override
-  String get usernameLabel => 'Username';
-
-  @override
-  String get usernameInvalid =>
-      'Invalid username (min 3; letters, numbers, . _ - only)';
-
-  @override
-  String get easyRegisterEnter => 'Entrar';
-
-  @override
   String get passwordLabel => 'Password';
 
   @override

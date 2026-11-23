@@ -178,24 +178,6 @@ abstract class AppLocalizations {
   /// **'Correo inválido'**
   String get emailInvalid;
 
-  /// Username field label (easy-register debug build)
-  ///
-  /// In es, this message translates to:
-  /// **'Usuario'**
-  String get usernameLabel;
-
-  /// Username validation error
-  ///
-  /// In es, this message translates to:
-  /// **'Usuario inválido (mín. 3, solo letras, números, . _ -)'**
-  String get usernameInvalid;
-
-  /// Primary button on the easy-register debug login (username only)
-  ///
-  /// In es, this message translates to:
-  /// **'Entrar'**
-  String get easyRegisterEnter;
-
   /// Password field label
   ///
   /// In es, this message translates to:

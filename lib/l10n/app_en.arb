@@ -42,21 +42,6 @@
     "description": "Email validation error"
   },
 
-  "usernameLabel": "Username",
-  "@usernameLabel": {
-    "description": "Username field label (easy-register debug build)"
-  },
-
-  "usernameInvalid": "Invalid username (min 3; letters, numbers, . _ - only)",
-  "@usernameInvalid": {
-    "description": "Username validation error"
-  },
-
-  "easyRegisterEnter": "Entrar",
-  "@easyRegisterEnter": {
-    "description": "Primary button on the easy-register debug login (username only)"
-  },
-
   "passwordLabel": "Password",
   "@passwordLabel": {
     "description": "Password field label"
