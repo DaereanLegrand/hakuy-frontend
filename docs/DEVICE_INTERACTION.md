@@ -9,11 +9,9 @@ working on this project (iPhone 17 Pro / iPhone 11, iOS 27).
 
 ## 1. Prerequisites
 
-- Docker Desktop running, testing stack up and seeded:
-  - `make supabase-testing-status`
-  - `make supabase-testing-reset-seed` ← **this** seeds the testing stack.
-    `make supabase-seed-test` seeds the *production* stack (`supabase/`), which
-    the tunnel does NOT point at — do not use it for simulator work.
+- Docker Desktop running, testing stack up and seeded (from the backend repo):
+  - `make start APP=hakuy ENV=testing`
+  - `make seed APP=hakuy ENV=testing` ← **this** seeds the testing stack.
 - A booted simulator: `xcrun simctl list devices booted`.
 - The app built/installed on that simulator (see §5).
 
@@ -77,17 +75,17 @@ mid-animation, send `w 2` then capture again.
 
 ```bash
 # One specific booted simulator (UDID from `xcrun simctl list devices booted`):
-make dev TARGET=<UDID>            # foreground; run it in the background and poll a log
+make dev ENV=testing TARGET=<UDID>            # foreground; run it in the background and poll a log
 ```
 
-`make dev` defaults to the standard backend `https://hakuy-api.qallariy.lat`,
-which is tunnelled to the local `supabase-testing` stack. No dart-defines are
-needed for simulator work.
+`make dev` requires `ENV`; for simulator work use `ENV=testing`, which targets
+the local Docker stack through the free Cloudflare tunnel. No dart-defines are
+needed.
 
 Run it detached so you can keep interacting:
 
 ```bash
-nohup make dev TARGET=<UDID> > /tmp/dev.log 2>&1 &
+nohup make dev ENV=testing TARGET=<UDID> > /tmp/dev.log 2>&1 &
 # wait ~60-90s, then poll for the app to reach its first screen:
 tail -20 /tmp/dev.log
 ```

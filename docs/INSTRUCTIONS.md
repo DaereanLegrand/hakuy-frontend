@@ -448,45 +448,40 @@ no PR should contain raw schema strings.
 ## 7. Development Commands
 
 ```bash
-make supabase-start     # Start local Supabase (also runs SELECT public.update_daily_prisma_seed();)
-make supabase-stop      # Stop local stack (keeps data)
-make supabase-status    # Show running Supabase containers (docker compose ps)
-make supabase-reset     # Reset DB + re-run migrations + seeds
-make dev                # Run Flutter with local Supabase
-make dev TARGET=waydroid # Resolve Waydroid IP and run on Waydroid
-make dev TARGET=android # Run on first emulator device
-make dev TARGET=<id>    # Run on specific device
-make dev TARGET=ios     # Run on connected iOS physical device (auto-runs make prepare-ios)
-make dev TARGET=simulator # Run on booted iOS simulator
-make prepare-ios        # Prepare Xcode device support for a connected iPhone (used by dev TARGET=ios)
-make build              # Build unsigned APK against the standard (prod) backend
-make build ENV=testing-local # Build unsigned APK against the local testing stack
-make build URL=https://host  # Build unsigned APK against an ad-hoc URL
-make build ENV=prod     # Build signed release AAB (keystore + pass)
-make build TARGET=ios-adhoc    # Build ad-hoc IPA via fastlane (no upload)
-make build TARGET=ios-adhoc-tf # Build ad-hoc IPA + upload to TestFlight
-make build TARGET=ios-release  # Build app-store IPA locally (no upload)
-make build TARGET=ios-release-asc # Build app-store IPA + upload to App Store
-make install            # adb install -r release APK
-make install TARGET=ios-adhoc / ios-release # Install IPA via ideviceinstaller
-make clear-storage      # Clear app data via ADB
-make clean              # Remove build outputs
-make test-unit          # Run unit tests
-make test-backend       # Run backend optimization tests
-make test-integration   # Run integration tests
-make test-all           # Run all test suites
-flutter analyze         # Static analysis
+make init                # Write .env (backend pointer + keys)
+make start ENV=testing-local # Run Flutter against the local Docker stack (:53386)
+make dev ENV=testing TARGET=waydroid # Run against the hosted testing API on Waydroid
+make dev ENV=testing-local TARGET=android # Run on first emulator device
+make dev ENV=testing-local TARGET=<id>    # Run on specific device
+make dev ENV=prod TARGET=ios     # Run on connected iOS physical device (runs make prepare)
+make dev ENV=prod TARGET=simulator # Run on booted iOS simulator
+make prepare             # Prepare Xcode device support for a connected iPhone
+make build ENV=testing-local TARGET=android # Build unsigned APK against the local stack
+make build ENV=testing TARGET=android       # Build unsigned APK against the testing API
+make build ENV=prod TARGET=android          # Build signed release AAB (keystore + pass)
+make build ENV=testing TARGET=ios-adhoc     # Build ad-hoc IPA via fastlane (no upload)
+make build ENV=testing TARGET=ios-adhoc-tf  # Build ad-hoc IPA + upload to TestFlight
+make build ENV=prod TARGET=ios-release      # Build app-store IPA locally (no upload)
+make build ENV=prod TARGET=ios-release-asc  # Build app-store IPA + upload to App Store
+make install ENV=testing-local TARGET=android # adb install -r APK
+make install ENV=prod TARGET=ios-adhoc        # Install IPA via ideviceinstaller
+make clear TARGET=android # Clear app data via ADB
+make clean               # Remove build outputs
+make test                # Static Makefile test (opt-008)
+make test integration    # Run integration tests
+make test all            # Run static + integration tests
+flutter analyze          # Static analysis
 ```
 
-> **Prereqs:** `build` and `dev` require `ENV`: `testing-local` targets the local Docker stack (`.env`, `SUPABASE_PUBLISHABLE_KEY`), `testing` targets the hosted testing API, and `prod` builds the signed release AAB (also requires `android/key.properties` and `pass show hakuy/android/keystore-password`). Credentials come from `.env`; no keystore/`pass` is needed for non-prod builds. Makefile vars: `NO_PUB` (default `true`), `TARGET`, `SKIP_STRIP`, `TESTING_HOST` (default `127.0.0.1`). `PROD`, `TESTING`, `URL`, and `KEY` are no longer inputs.
+> **Prereqs:** `build` and `dev` require `ENV`: `testing-local` targets the local Docker stack (reads `../backend/supabase/.env`), `testing` targets the hosted testing API (`.env`), and `staging`/`prod` build the vault-gated release artifacts (keystore + signing material come from `tools/release-secrets.sh` into a RAM disk). Makefile vars: `NO_PUB` (default `true`), `TARGET`, `SKIP_STRIP`. `PROD`, `TESTING`, `URL`, and `KEY` are no longer inputs.
 
 DB access:
 ```bash
-# Through Supavisor (session mode, port 5432 — password from supabase/.env POSTGRES_PASSWORD)
-psql "postgresql://postgres.hakuy:<password>@127.0.0.1:53882/postgres"
+# Direct host connection (no pooler; password from backend supabase/.env)
+psql "postgresql://postgres:postgres@127.0.0.1:53382/postgres"
 
-# Direct (inside container)
-cd supabase && docker compose exec db psql -U postgres
+# Or inside the container (from backend/)
+cd backend/supabase && docker compose exec db psql -U postgres
 ```
 
 ---

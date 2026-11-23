@@ -10,18 +10,36 @@ fail() { echo "  FAIL: $*"; FAILURES=$((FAILURES + 1)); }
 
 echo "frontend makefile-static"
 
+# ---- target resolution (ENV is required on every run/build/install verb) ----
+ENV=testing-local
 TARGETS="help init start build dev install build-install clean clear uninstall \
 prepare signing-restore track-guard \
 check test analyze env secrets hooks \
 ios-beta ios-release android-alpha android-release bundle-install"
 for t in $TARGETS; do
-  if make -n "$t" >/dev/null 2>&1; then pass "make -n $t"; else fail "make -n $t does not resolve"; fi
+  if make -n "$t" ENV=$ENV >/dev/null 2>&1; then pass "make -n $t"; else fail "make -n $t does not resolve"; fi
 done
 for pair in "test integration" "test all"; do
-  if make -n $pair >/dev/null 2>&1; then pass "make -n $pair"; else fail "make -n $pair does not resolve"; fi
+  if make -n $pair ENV=$ENV >/dev/null 2>&1; then pass "make -n $pair"; else fail "make -n $pair does not resolve"; fi
 done
 
-# TRACK vocabulary contract (`build PROD=true` + `deploy`).
+# ---- ENV contract: testing-local|testing|staging|prod; no PROD/TESTING input -
+for e in testing-local testing staging prod; do
+  if make -s env ENV=$e >/dev/null 2>&1; then pass "ENV=$e accepted"; else fail "ENV=$e rejected"; fi
+done
+if make -s env ENV=bogus >/dev/null 2>&1; then fail "bogus ENV accepted"; else pass "bogus ENV rejected"; fi
+if make -s env ENV=testing-local PROD=true >/dev/null 2>&1; then fail "PROD is still an input"; else pass "PROD is not an input"; fi
+if make -s env ENV=testing-local TESTING=true >/dev/null 2>&1; then fail "TESTING is still an input"; else pass "TESTING is not an input"; fi
+
+# ---- legacy identity is gone -------------------------------------------------
+if grep -rq "com.qallariy.juega" "$MAKEFILE" "$REPO/fastlane/Fastfile" "$REPO/tools" 2>/dev/null; then
+  fail "legacy juega identity still referenced"
+else
+  pass "no legacy juega identity"
+fi
+[ -e "$REPO/tools/ios_adhoc_signing.rb" ] && fail "legacy ios_adhoc_signing.rb still present" || pass "legacy ios_adhoc_signing.rb removed"
+
+# ---- TRACK vocabulary contract (`build ENV=…` + `deploy`) --------------------
 check_track() { # label TARGET TRACK expect-zero?
   local st; make -s track-guard TARGET="$2" TRACK="$3" >/dev/null 2>&1; st=$?
   if { [ "$4" = 0 ] && [ "$st" = 0 ]; } || { [ "$4" != 0 ] && [ "$st" != 0 ]; }; then
@@ -43,40 +61,52 @@ else
   fail "deploy/publish targets missing"
 fi
 
-# Separation: no backend-only targets may be defined here.
-for t in start stop status reset seed tunnel in-db db api \
+# ---- separation: no backend-only targets ------------------------------------
+for t in stop status reset seed tunnel in-db db api \
          secrets migrate hooks test-static \
          supabase-start supabase-stop supabase-status supabase-reset supabase-init; do
-  if grep -qE "^$t:" "$MAKEFILE" && [ "$t" != "start" ] && [ "$t" != "secrets" ] && [ "$t" != "hooks" ]; then
+  if grep -qE "^$t:" "$MAKEFILE" && [ "$t" != "secrets" ] && [ "$t" != "hooks" ]; then
     fail "backend target '$t' leaked into frontend Makefile"
   fi
 done
 pass "no backend-only targets defined"
 
-# Standardization: legacy long names must be gone.
+# ---- standardization: legacy long names must be gone ------------------------
 for t in clear-storage define-env flutter-analyze ios-signing-restore secrets-check \
          install-hooks prepare-ios test-unit test-integration test-all lint; do
   if grep -qE "^$t:" "$MAKEFILE"; then fail "legacy target '$t' still defined"; fi
 done
 pass "no legacy/renamed targets defined"
 
+# ---- fastlane contract -------------------------------------------------------
 FL="$REPO/fastlane/Fastfile"
 for TGT in ios-beta ios-release android-alpha android-release; do
   grep -qE "^$TGT:" "$MAKEFILE" && pass "target '$TGT:' exists" || fail "target '$TGT:' missing"
 done
 if [ -f "$FL" ]; then
-  grep -q "ios beta_testflight" "$MAKEFILE" && pass "ios-beta -> fastlane ios beta_testflight" || fail "ios-beta not wired"
-  grep -q "ios release_appstore" "$MAKEFILE" && pass "ios-release -> fastlane ios release_appstore" || fail "ios-release not wired"
-  grep -q 'lane :beta_testflight' "$FL" && pass "Fastfile defines :beta_testflight" || fail "Fastfile missing :beta_testflight"
-  grep -q 'lane :release_appstore' "$FL" && pass "Fastfile defines :release_appstore" || fail "Fastfile missing :release_appstore"
+  for lane in adhoc_local track_internal track_external track_prod track_play beta_testflight release_appstore alpha_firebase release_play; do
+    grep -q "lane :$lane" "$FL" && pass "Fastfile defines :$lane" || fail "Fastfile missing :$lane"
+  done
+  grep -q 'app_identifier("com.qallariy.hakuy")' "$REPO/fastlane/Appfile" && pass "Appfile bundle id" || fail "Appfile bundle id wrong"
 else
   fail "fastlane/Fastfile missing"
 fi
 
-for f in "$REPO/tools/check_secrets.sh" "$REPO/tools/pre-commit.sh" "$REPO/tools/pick_tunnel_host.sh"; do
+# ---- release tooling ---------------------------------------------------------
+for f in "$REPO/tools/release-secrets.sh" "$REPO/tools/ios_store_signing.rb" "$REPO/tools/ios_dev_signing.rb" "$REPO/tools/init.sh"; do
+  [ -e "$f" ] && pass "exists: ${f#$REPO/}" || fail "missing: ${f#$REPO/}"
+done
+
+# ---- shell/Ruby parse gates --------------------------------------------------
+for f in "$REPO/tools/check_secrets.sh" "$REPO/tools/pre-commit.sh" "$REPO/tools/pick_tunnel_host.sh" "$REPO/tools/release-secrets.sh" "$REPO/tools/init.sh"; do
   if bash -n "$f" 2>/dev/null; then pass "bash -n $(basename "$f")"; else fail "bash -n $(basename "$f")"; fi
 done
-if bash -n "$0" 2>/dev/null; then pass "bash -n $0"; else fail "bash -n $0"; fi
+if command -v ruby >/dev/null 2>&1; then
+  for f in "$REPO/fastlane/Fastfile" "$REPO/tools/ios_store_signing.rb" "$REPO/tools/ios_dev_signing.rb"; do
+    if ruby -c "$f" >/dev/null 2>&1; then pass "ruby -c $(basename "$f")"; else fail "ruby -c $(basename "$f")"; fi
+  done
+fi
+if bash -n "$0" 2>/dev/null; then pass "bash -n $(basename "$0")"; else fail "bash -n $(basename "$0")"; fi
 
 echo ""
 if [ "$FAILURES" -gt 0 ]; then echo "  $FAILURES frontend static check(s) failed."; exit 1; fi

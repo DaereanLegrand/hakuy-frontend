@@ -30,16 +30,6 @@ ENV_FILES=(.env)
 EXCLUDES=()
 for f in "${ENV_FILES[@]}"; do EXCLUDES+=(":(exclude)$f"); done
 
-# Known LOCAL test-stack keys, declared deliberately. These match the anon +
-# service-role keys the self-hosted dev/testing stack mints; they are NOT the
-# production project's keys (prod keys are injected via CI secrets / .env at
-# build time). They appear by design as ${VAR:-<key>} defaults in the backend
-# opt-test suite (test/opt-*.sh) and in docs. Not prod → allowed.
-ALLOW_VALUES=(
-  'sb_publishable_q7NDNoV4TCGqCgheg4tcvC_odjEiEdN'   # test/opt-*.sh ANON_KEY default
-  'sb_secret_ecIXdsS9IJwFtzgPOHNOtj_eVgxyq37'        # test/opt-*.sh SERVICE_KEY default
-)
-
 printf '── secrets-check: tracked-file scan against local env values ──\n'
 
 # ── collect candidate values (secret-ish variable names only) ────────────────
@@ -63,9 +53,6 @@ done | sort -u > "$candidates"
 COUNT=$(wc -l < "$candidates" | tr -d ' ')
 while IFS= read -r v; do
   [ -n "$v" ] || continue
-  case " ${ALLOW_VALUES[*]} " in
-    *" $v "*) continue ;;
-  esac
   hits="$(git grep -n -I -F -- "$v" -- . "${EXCLUDES[@]}" 2>/dev/null || true)"
   if [ -n "$hits" ]; then
     printf '  ✗ a live local secret value appears in tracked files:\n'
@@ -75,14 +62,9 @@ while IFS= read -r v; do
 done < "$candidates"
 printf '  ✓ %d local secret value(s) checked against tracked files\n' "$COUNT"
 
-shape_violation() { # shape_violation <label> <ERE> [allowlist literal...]
-  local label="$1" pattern="$2" hits allow=""
-  shift 2
-  for a in "$@"; do allow="$allow${allow:+|}$a"; done
+shape_violation() { # shape_violation <label> <ERE>
+  local label="$1" pattern="$2" hits
   hits="$(git grep -n -I -E -- "$pattern" -- . "${EXCLUDES[@]}" 2>/dev/null || true)"
-  if [ -n "$allow" ]; then
-    hits="$(printf '%s\n' "$hits" | grep -Ev "$allow" || true)"
-  fi
   if [ -n "$hits" ]; then
     printf '  ✗ %s:\n' "$label"
     printf '%s\n' "$hits" | sed 's/^/      /'
@@ -92,14 +74,19 @@ shape_violation() { # shape_violation <label> <ERE> [allowlist literal...]
   fi
 }
 
-# The sb_secret_* shape scan: the two service-role keys below are the SAME
-# declared test-stack keys allowed above (a rot13/whitelist can't express the
-# value, so the shape scan carries the same allowlist as the value scan).
-shape_violation 'S1 no service-role key shape (sb_secret_*)' \
-  'sb_secret_[A-Za-z0-9_-]{16,}' \
-  'sb_secret_ecIXdsS9IJwFtzgPOHNOtj_eVgxyq37' \
-  'sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz'
+shape_violation 'S1 no service-role key shape (sb_secret_*)' 'sb_secret_[A-Za-z0-9_-]{16,}'
 shape_violation 'S2 no private-key blocks' 'BEGIN [A-Z ]*PRIVATE KEY'
+
+# S3: no signing material or vault files are ever tracked (path match only).
+bad_tracked="$(git ls-files -z | tr '\0' '\n' | grep -E \
+  '\.(jks|keystore|p12|mobileprovision|provisionprofile|kdbx|enc|p8)$|(^|/)keystore\.properties$|(^|/)service-account\.json$' || true)"
+if [ -n "$bad_tracked" ]; then
+  printf '  ✗ S3 tracked signing material / vault files:\n'
+  printf '%s\n' "$bad_tracked" | sed 's/^/      /'
+  VIOLATIONS=$((VIOLATIONS + 1))
+else
+  printf '  ✓ S3 no tracked signing material\n'
+fi
 
 if [ "$VIOLATIONS" -ne 0 ]; then
   printf 'secrets-check: FAIL — %d violation(s). Remove the literal; secrets live only in the env files.\n' "$VIOLATIONS" >&2

@@ -2,10 +2,12 @@
 
 ## Supabase stack
 
-One stack: `supabase/` (no testing mirror). Migrations are a single tree.
+The backend lives in the sibling `backend/` repo: one stack `supabase/` (no
+testing mirror), migrations single-tree, applied by the ledger-aware
+`backend/tools/apply_migrations.sh`.
 
 - Never hand-edit generated files; author migrations and seeds directly.
-- Run `make start` locally and `tools/check_migrations.sh` before committing.
+- Run the backend `make check` / `make migrate` before committing backend changes.
 
 ## Commands
 
@@ -23,5 +25,5 @@ comments, tests, or documentation. Describe behavior on its own terms.
 
 There is no Dart/Flutter test suite under `test/` (the Dart tests and the UI
 golden harness were deliberately removed). Verification is the backend
-integration suite `test/opt-*.sh` — run `bash test/run_all_backend.sh` or
-`make test-backend` — plus the static Makefile gate `test/opt-008-...`.
+integration suite `test/opt-*.sh` — run `bash test/run_all_backend.sh` from the
+backend repo — plus the static Makefile gate `make test` (`test/opt-008-...`).

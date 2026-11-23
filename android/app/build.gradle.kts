@@ -7,25 +7,22 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-fun getSigningProperties(): Properties? {
-    val keyPropertiesFile = rootProject.file("key.properties")
-    if (!keyPropertiesFile.exists()) return null
-    val props = Properties()
-    keyPropertiesFile.inputStream().use { props.load(it) }
-    return props
+// Release signing — §3.3 keystore env contract. The keystore is NEVER in the
+// repo; `tools/release-secrets.sh` materializes a RAM-disk keystore.properties
+// and exports the env vars (KEYSTORE_PROPERTIES points at that file).
+val keystoreProps = Properties().apply {
+    val f = System.getenv("KEYSTORE_PROPERTIES")?.let { File(it) }
+    if (f != null && f.isFile) f.inputStream().use { load(it) }
 }
-
-fun getSigningPassword(): String? {
-    return try {
-        val process = ProcessBuilder("pass", "show", "hakuy/android/keystore-password")
-            .redirectErrorStream(true)
-            .start()
-        val output = process.inputStream.bufferedReader().readText().trim()
-        if (process.waitFor() == 0) output else null
-    } catch (_: Exception) {
-        null
-    }
-}
+fun keyProp(prop: String, env: String): String? =
+    keystoreProps.getProperty(prop) ?: System.getenv(env)
+val keystoreEnv = mapOf(
+    "ANDROID_KEYSTORE_PATH" to keyProp("storeFile", "ANDROID_KEYSTORE_PATH"),
+    "ANDROID_KEYSTORE_PASSWORD" to keyProp("storePassword", "ANDROID_KEYSTORE_PASSWORD"),
+    "ANDROID_KEYSTORE_ALIAS" to keyProp("keyAlias", "ANDROID_KEYSTORE_ALIAS"),
+    "ANDROID_KEY_ALIAS_PASSWORD" to keyProp("keyPassword", "ANDROID_KEY_ALIAS_PASSWORD"),
+)
+val releaseSigningConfigured = keystoreEnv.values.all { !it.isNullOrBlank() }
 
 android {
     namespace = "com.qallariy.hakuy"
@@ -49,27 +46,66 @@ android {
         versionName = flutter.versionName
     }
 
-    val signProps = getSigningProperties()
-    val signPassword = getSigningPassword()
-    val hasSigning = signProps != null && signPassword != null
+    // Per-environment flavors. Every flavor keeps applicationId
+    // "com.qallariy.hakuy" (an applicationIdSuffix would break the store
+    // identity). AGP reserves product-flavor names starting with "test", so the
+    // testing environment's flavor is "dev". Only one flavor is installable at
+    // a time.
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev") { dimension = "env" }
+        create("staging") { dimension = "env" }
+        create("prod") { dimension = "env" }
+    }
 
     signingConfigs {
-        if (hasSigning) {
+        if (releaseSigningConfigured) {
             create("release") {
-                storeFile = file(signProps!!["storeFile"] as String)
-                storePassword = signPassword
-                keyAlias = signProps["keyAlias"] as String
-                keyPassword = signPassword
+                storeFile = file(keystoreEnv.getValue("ANDROID_KEYSTORE_PATH")!!)
+                storePassword = keystoreEnv.getValue("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = keystoreEnv.getValue("ANDROID_KEYSTORE_ALIAS")
+                keyPassword = keystoreEnv.getValue("ANDROID_KEY_ALIAS_PASSWORD")
             }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = if (hasSigning)
+            // Debug builds keep the default debug signing; release NEVER falls
+            // back to the debug key (see the guard below).
+            signingConfig = if (releaseSigningConfigured)
                 signingConfigs.getByName("release")
             else
-                signingConfigs.getByName("debug")
+                null
+        }
+    }
+}
+
+// Fail-fast guard: with any §3.3 keystore env unset, or the keystore file
+// missing, every release-packaging task dies before producing an unsigned
+// artifact.
+val releaseKeystoreFile: File? =
+    keystoreEnv["ANDROID_KEYSTORE_PATH"]?.let { if (it.isBlank()) null else File(it) }
+tasks.matching {
+    it.name == "assembleRelease" || it.name == "bundleRelease" ||
+        it.name.startsWith("packageRelease")
+}.configureEach {
+    doFirst {
+        val missing = keystoreEnv.filterValues { it.isNullOrBlank() }.keys
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "Android release signing is not configured: set ANDROID_KEYSTORE_PATH, " +
+                    "ANDROID_KEYSTORE_ALIAS, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS_PASSWORD " +
+                    "(or KEYSTORE_PROPERTIES from tools/release-secrets.sh). " +
+                    "Release builds NEVER fall back to the debug key."
+            )
+        }
+        if (releaseKeystoreFile == null || !releaseKeystoreFile.isFile) {
+            throw GradleException(
+                "Android release signing keystore not found at " +
+                    "'${keystoreEnv["ANDROID_KEYSTORE_PATH"]}' (ANDROID_KEYSTORE_PATH). " +
+                    "Keep the .jks in the vault — never in the repo."
+            )
         }
     }
 }

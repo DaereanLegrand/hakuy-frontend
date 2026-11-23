@@ -20,42 +20,36 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 
 | Target | Description |
 |--------|-------------|
-| `make supabase-start` | Starts local Supabase Docker stack |
-| `make supabase-stop` | Stops local stack |
-| `make supabase-status` | Show Supabase Docker container status |
-| `make supabase-reset` | Resets DB and re-applies migrations + seeds |
-| `make dev` | Runs Flutter against the selected ENV: `testing` (hosted API), `testing-local` (local stack, Kong `53386`), or `prod` |
-| `make dev TARGET=waydroid` | Resolves Waydroid IP and runs on Waydroid Android emulator |
-| `make dev TARGET=android` | Runs on first emulator device |
-| `make dev TARGET=<device-id>` | Runs on a specific Android device |
-| `make dev TARGET=ios` | Runs on connected iOS physical device via `idevice_id` |
-| `make dev TARGET=simulator` | Runs on booted iOS simulator via `xcrun simctl` |
-| `make build` | Build for the selected ENV (`testing-local`, `testing`, or `prod`; `prod` is a signed AAB) |
-| `make build TARGET=ios-adhoc` | Build ad-hoc IPA locally via fastlane (no upload) |
-| `make build TARGET=ios-adhoc-tf` | Build ad-hoc IPA and upload to TestFlight via fastlane |
-| `make build TARGET=ios-release` | Build app-store IPA locally via fastlane (no upload) |
-| `make build TARGET=ios-release-asc` | Build app-store IPA and upload to App Store Connect via fastlane |
-| `make install` | `adb install -r` release APK |
-| `make install TARGET=ios-adhoc/TARGET=ios-release` | Install IPA via `ideviceinstaller` |
-| `make clear-storage` | Clear app data via ADB (accepts `TARGET=waydroid` or `TARGET=android`) |
+| `make start APP=hakuy ENV=testing-local` | Starts local Supabase Docker stack (backend repo) |
+| `make stop APP=hakuy ENV=testing-local` | Stops local stack |
+| `make status APP=hakuy ENV=testing-local` | Show Supabase Docker container status |
+| `make reset APP=hakuy ENV=testing-local` | Resets DB and re-applies migrations + seeds |
+| `make dev ENV=<testing-local\|testing\|prod>` | Runs Flutter against the selected ENV: `testing` (tunneled API), `testing-local` (local stack, Kong `53386`), or `prod` |
+| `make dev ENV=<env> TARGET=waydroid` | Resolves Waydroid IP and runs on Waydroid Android emulator |
+| `make dev ENV=<env> TARGET=android` | Runs on first emulator device |
+| `make dev ENV=<env> TARGET=<device-id>` | Runs on a specific Android device |
+| `make dev ENV=<env> TARGET=ios` | Runs on connected iOS physical device via `idevice_id` |
+| `make dev ENV=<env> TARGET=simulator` | Runs on booted iOS simulator via `xcrun simctl` |
+| `make build ENV=<testing-local\|testing\|prod>` | Build for the selected ENV (`prod` is a signed AAB) |
+| `make build ENV=<env> TARGET=ios-adhoc` | Build ad-hoc IPA locally via fastlane (no upload) |
+| `make build ENV=<env> TARGET=ios-adhoc-tf` | Build ad-hoc IPA and upload to TestFlight via fastlane |
+| `make build ENV=<env> TARGET=ios-release` | Build app-store IPA locally via fastlane (no upload) |
+| `make build ENV=<env> TARGET=ios-release-asc` | Build app-store IPA and upload to App Store Connect via fastlane |
+| `make install ENV=<env>` | `adb install -r` release APK |
+| `make install ENV=<env> TARGET=ios-adhoc/TARGET=ios-release` | Install IPA via `ideviceinstaller` |
+| `make clear TARGET=waydroid\|android` | Clear app data via ADB |
 | `make clean` | Runs `flutter clean` (removes `build/` and `.dart_tool/` directories) |
-| `make test-unit` | Unit tests: `flutter test test/` |
-| `make test-backend` | Backend optimization tests: runs `test/opt-*.sh` scripts |
-| `make test-integration` | Integration tests: `flutter test integration_test/` |
-| `make test-all` | Runs all three test suites |
+| `make test` | Static Makefile test: `test/opt-008-makefile-static.sh` |
+| `make test integration` | Integration tests: `flutter test integration_test/` |
+| `make test all` | Static + integration tests |
 
 **Dart Defines:**
-By default build/dev target the **standard (production) backend** and produce an **unsigned** (debug-signed) APK — no keystore, no `pass`. Credentials come from `.env` (the single local env file):
-- `LOCAL=false`, `PROD=false`
-- `SUPABASE_URL=https://hakuy-api.qallariy.lat`
-- `SUPABASE_ANON_KEY=<SUPABASE_ANON_KEY from .env>`
-
-With `ENV=testing-local`, build/dev target the **local testing stack** and read `.env` (never `pass`):
+`ENV` is required on every build/dev verb; there is no default. With `ENV=testing-local`, build/dev target the **local Docker stack** and read `../backend/supabase/.env`:
 - `LOCAL=true`, `PROD=false`
-- `SUPABASE_URL=http://<TESTING_HOST>:53386` (`TESTING_HOST` defaults to `127.0.0.1`)
-- `SUPABASE_ANON_KEY=<SUPABASE_PUBLISHABLE_KEY from .env>`
+- `SUPABASE_URL=http://<TESTING_HOST>:53386`
+- `SUPABASE_ANON_KEY=<stack SUPABASE_ANON_KEY>`
 
-`ENV=prod` builds the signed release AAB (keystore + `pass`) on the standard backend. `ENV` is required; there is no `URL`/`KEY` override.
+`ENV=testing` targets the hosted testing API (`.env` → `API_TESTING_URL`); `ENV=staging|prod` build vault-gated release artifacts (`tools/release-secrets.sh` → RAM disk). `PROD`, `TESTING`, `URL`, and `KEY` are no longer inputs.
 
 ## Notable Implementation Details
 
@@ -103,7 +97,7 @@ The tracking engine directly calls `themeProvider.notifier.setBeastMode()` throu
 `HakuyApp` wraps the child in `MediaQuery` with `textScaler` (`0.85`–`1.15`) to prevent layout breakage on extreme accessibility font sizes.
 
 ### Android Production Configuration
-- **Release signing:** `android/app/build.gradle.kts` reads keystore path/alias from `android/key.properties` (gitignored) and password from `pass show hakuy/android/keystore-password`. Falls back to debug signing if either is unavailable.
+- **Release signing:** `android/app/build.gradle.kts` reads the §3.3 keystore env contract (`ANDROID_KEYSTORE_PATH/PASSWORD/ALIAS/KEY_ALIAS_PASSWORD`), or a `KEYSTORE_PROPERTIES` file — both materialized from the vault by `tools/release-secrets.sh` into a RAM disk. Release packaging fails fast (never falls back to the debug key) when unset.
 - **Network security:** `android/app/src/main/res/xml/network_security_config.xml` blocks cleartext traffic globally, allowing it only for `localhost`, `127.0.0.1`, and `10.0.2.2` (emulator). Referenced in `AndroidManifest.xml` via `android:networkSecurityConfig`.
 - **CI:** No Android CI workflow — APK/AAB builds are performed locally via `flutter build apk --release` / `flutter build appbundle --release` with `--dart-define` for Supabase credentials.
 

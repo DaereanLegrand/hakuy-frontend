@@ -36,7 +36,7 @@ Companion to the backend route-type migration:
 
 ```sh
 make check                 # analyze + secrets
-make dev TARGET=<sim-udid> # run against the testing API
+make dev ENV=testing TARGET=<sim-udid> # run against the testing API
 ```
 Log in with `admin` (RBAC AlleyCat admin / scanner) or any other username as a
 rider.
@@ -47,6 +47,6 @@ The auth change ships in the app binary: rebuild any installed target to use the
 seeded `admin` username (a brand-new username still worked before this change).
 
 ```sh
-make build-install TARGET=android
-make build TARGET=ios-adhoc
+make build-install ENV=testing TARGET=android
+make build ENV=testing TARGET=ios-adhoc
 ```
