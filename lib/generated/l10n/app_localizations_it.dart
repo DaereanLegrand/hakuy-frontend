@@ -697,9 +697,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get timeAgoNow => 'Proprio ora';
 
   @override
-  String get viewPrisma => 'Vedi Prisma';
-
-  @override
   String get search => 'Cerca';
 
   @override

@@ -202,6 +202,28 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
       SupabaseSchema.colIsPublic: isPublic,
     });
   }
+
+  // [FEED-010] Inserts a prisma_earned entry into the social feed. Called after
+  // a successful `collect_prisma` RPC; the payload carries only the rarity (no
+  // coordinates — the feed must never reveal where a prisma was picked up).
+  Future<void> insertPrismaFeedEvent({required String rarity}) async {
+    final user = SupabaseConfig.currentUser;
+    if (user == null) return;
+
+    const feedType = 'prisma_earned';
+    final payload = <String, dynamic>{'rarity': rarity};
+
+    // [S-SOC-003] Layer 2: Dart pre-insert validation
+    SocialFeedValidator.validatePayload(feedType, payload);
+
+    _log.info('insertPrismaFeedEvent: rarity=$rarity');
+    await SupabaseConfig.client.from(SupabaseSchema.socialFeed).insert({
+      SupabaseSchema.colUserId: user.id,
+      SupabaseSchema.colFeedType: feedType,
+      SupabaseSchema.colPayload: payload,
+      SupabaseSchema.colIsPublic: true,
+    });
+  }
 }
 
 // [FEED-007] — removed (retired, do not reuse)

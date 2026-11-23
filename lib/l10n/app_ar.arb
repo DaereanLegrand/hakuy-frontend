@@ -1106,11 +1106,6 @@
     "description": "Time ago format — just now"
   },
 
-  "viewPrisma": "عرض Prisma",
-  "@viewPrisma": {
-    "description": "Button on prisma earned feed item"
-  },
-
   "search": "بحث",
   "@search": {
     "description": "Action tile — search users"

@@ -2,7 +2,10 @@
 
 **Generated**: 2026-07-23
 **Branch**: `fixes`
-**Last Updated**: 2026-08-02 — Wave 1 complete: all tracked findings fixed, independently verified, and committed (12 commits). Remaining: S-CQ-010, S-CQ-012, S-CQ-016 (Wave 2).
+**Last Updated**: 2026-11-22 — Waves 1 and 2 complete (all S-* findings fixed). Two
+post-audit follow-ups landed: `create_group_atomic` grant hygiene + the feed
+keyset index (S-DB-011 / S-SOC-011, migration `20261122000001`). Remaining open
+work is ALLC-SEC-001's attestation/telemetry half (below).
 
 ## Legend
 

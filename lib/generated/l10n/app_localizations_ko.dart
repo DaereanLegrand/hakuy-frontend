@@ -687,9 +687,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get timeAgoNow => '방금';
 
   @override
-  String get viewPrisma => '프리즈마 보기';
-
-  @override
   String get search => '검색';
 
   @override

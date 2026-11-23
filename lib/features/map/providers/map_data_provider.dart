@@ -11,6 +11,7 @@ import '../../../shared/models/prisma_item.dart';
 import '../../../shared/models/prisma_cooldown.dart';
 import '../../../shared/models/public_trail_segment.dart';
 import '../../../shared/services/supabase_config.dart';
+import '../../social/providers/social_feed_provider.dart';
 import '../utils/prisma_generator.dart';
 
 final _log = AppLogger('MapData');
@@ -311,6 +312,15 @@ class MapDataNotifier extends AsyncNotifier<MapDataState> {
       );
 
       _log.info('collected prisma $prismaId (+$shardValue shards, new total: $newTotal)');
+
+      // [FEED-010] Non-critical: the shards are already committed by the RPC,
+      // so a feed failure must never undo (or surface as) a failed collection.
+      try {
+        await ref.read(socialFeedProvider.notifier).insertPrismaFeedEvent(rarity: rarity);
+      } catch (e) {
+        _log.warn('collectPrisma: social feed insert failed (collection kept)', e);
+      }
+
       return (newTotal as num?)?.toInt();
     } catch (e) {
       _log.error('collectPrisma DB error: $e');

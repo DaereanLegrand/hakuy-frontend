@@ -1106,11 +1106,6 @@
     "description": "Time ago format — just now"
   },
 
-  "viewPrisma": "Prisma''yı Görüntüle",
-  "@viewPrisma": {
-    "description": "Button on prisma earned feed item"
-  },
-
   "search": "Ara",
   "@search": {
     "description": "Action tile — search users"

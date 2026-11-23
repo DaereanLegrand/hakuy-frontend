@@ -695,9 +695,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeAgoNow => 'Just nu';
 
   @override
-  String get viewPrisma => 'Visa Prisma';
-
-  @override
   String get search => 'Sök';
 
   @override

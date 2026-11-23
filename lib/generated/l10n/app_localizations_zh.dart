@@ -685,9 +685,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timeAgoNow => '刚刚';
 
   @override
-  String get viewPrisma => '查看棱镜';
-
-  @override
   String get search => '搜索';
 
   @override

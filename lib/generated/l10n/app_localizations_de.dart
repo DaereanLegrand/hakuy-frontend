@@ -701,9 +701,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeAgoNow => 'Gerade eben';
 
   @override
-  String get viewPrisma => 'Prisma ansehen';
-
-  @override
   String get search => 'Suchen';
 
   @override

@@ -700,9 +700,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get timeAgoNow => 'À l\'instant';
 
   @override
-  String get viewPrisma => 'Voir le Prisme';
-
-  @override
   String get search => 'Rechercher';
 
   @override

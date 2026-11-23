@@ -10,8 +10,13 @@
   `PrivacyInfo.xcprivacy` wired into the Runner target.
 
 ## TODO
-- [ ] Fix `docs/INSTRUCTIONS.md` stale path (`/apps/Hakuy`).
-- [ ] Add `fastlane/metadata/` store copy + screenshots.
+- [ ] Add `fastlane/metadata/` store copy + screenshots (absent; the release
+      lanes fall back to "Open beta build.").
 - [ ] Comment prune (lib/, docs/).
-- [ ] TODO(vault): `qallariy/hakuy/{signing/android,signing/apple,server,public}` + `{testing,staging}/**`.
+- [ ] TODO(vault): `qallariy/hakuy/{signing/android,signing/apple,server,public}` + `{testing,staging}/**` (now also `qallariy/hakuy/**` flat prod).
 - [ ] Add a Google/Apple sign-in path (the GOTRUE providers are wired but the app has no client code yet).
+- [ ] Push notifications: no client token lifecycle, no `device_tokens` table,
+      no sender worker. Adoption steps: `Admin/infra/PUSH-NOTIFICATIONS.md` §"Adopting for a new app".
+- [ ] Realtime: no feature subscribes to a channel (client is configured only).
+- [ ] Attestation half of ALLC-SEC-001 (Play Integrity / App Attest, anomaly
+      telemetry, TLS pinning) — see `docs/to-fix/TODO.md`.

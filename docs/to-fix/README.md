@@ -38,7 +38,7 @@
 | **Code Quality** | 3 | 4 | 5 | 6 |
 | **TOTAL** | **19** | **21** | **23** | **18** |
 
-**Status (2026-08-02):** **69** of 77 findings fixed ✅ — **0** pending ⏳ — **8** informational ℹ️ (no action required). **All findings resolved; the audit is complete.** See `TODO.md` for the live tracker.
+**Status (2026-11-22):** all `S-*` findings fixed ✅ — **0** pending ⏳ — informational items require no action. Two follow-ups flagged at audit time have since landed (migration `20261122000001`): `create_group_atomic`'s PUBLIC EXECUTE / SECURITY INVOKER gap (see S-DB-011) and the `social_feed (created_at DESC, id DESC)` keyset index (see S-SOC-011). The one item still open is **ALLC-SEC-001**'s attestation/telemetry half, tracked in `TODO.md`.
 
 ---
 
@@ -217,7 +217,7 @@ $$ LANGUAGE plpgsql;
 - **File**: `supabase/migrations/20260603000000_friends_groups.sql` (8 functions)
 - **Fix status**: ✅ Verified correct — **Applied:** migrations `20260725000001` (kick_member, leave_group, promote_next_admin, handle_admin_deletion) + `20260805000001` (get_group_members, invite_member, transfer_admin; commit `7363030`, test `opt-024`). `handle_admin_deletion` is a trigger function — not granted to any role.
 
-**Not among the 8**: `create_group_atomic` is **SECURITY INVOKER** (plain `CREATE FUNCTION`, no `SECURITY DEFINER`) with the **default PUBLIC EXECUTE grant** — recreated in `20260809000002:204-234` with no REVOKE/GRANT for it in any migration. Its exposure (writes gated by owner-only RLS on `groups`/`group_members`) is documented in `docs/backend/schema.md:581`; a REVOKE-to-authenticated hardening remains an optional follow-up.
+**Not among the 8**: `create_group_atomic` was left SECURITY INVOKER with the default PUBLIC EXECUTE grant after its `20260809000002:204-234` re-create. **Resolved 2026-11-22:** migration `20261122000001` re-creates it as SECURITY DEFINER (explicit `auth.uid()` guard, `search_path = ''`, fully-qualified objects) and restores `REVOKE ... FROM PUBLIC, anon` / `GRANT EXECUTE TO authenticated`. Test: `test/opt-035-create-group-atomic.sh`. The body also had to change: under INVOKER the `role = 'group_admin'` insert could never satisfy the `role = 'member'` INSERT policies, so group creation was broken as well.
 
 **Functions affected**: `get_group_members`, `invite_member`, `kick_member`, `transfer_admin`, `set_member_role`, `leave_group`, `promote_next_admin`, `handle_admin_deletion`.
 

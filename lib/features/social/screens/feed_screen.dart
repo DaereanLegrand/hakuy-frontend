@@ -14,7 +14,6 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../shared/widgets/premium_card.dart';
-import '../../../shared/widgets/action_button.dart';
 import '../../../shared/widgets/main_shell.dart';
 import '../../../shared/utils/time_obfuscation.dart';
 import '../../profile/widgets/ride_detail_sheet.dart';
@@ -335,19 +334,21 @@ class _FeedCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              Container(
-                height: 160,
-                width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4),
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.card),
-                  color: colors.surface.withValues(alpha: 0.3),
+              if (item.type == 'ride_complete' &&
+                  (item.payload['ride_id'] as String? ?? '').isNotEmpty)
+                Container(
+                  height: 160,
+                  width: double.infinity,
+                  margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4),
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    color: colors.surface.withValues(alpha: 0.3),
+                  ),
+                  child: RideRoutePreview(
+                    rideId: item.payload['ride_id'] as String,
+                  ),
                 ),
-                child: RideRoutePreview(
-                  rideId: item.payload['ride_id'] as String? ?? '',
-                ),
-              ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Row(
@@ -355,13 +356,6 @@ class _FeedCard extends ConsumerWidget {
                     _IconButton(icon: Icons.favorite_border, label: '0', muted: muted),
                     const SizedBox(width: AppSpacing.md),
                     _IconButton(icon: Icons.chat_bubble_outline, label: '0', muted: muted),
-                    const Spacer(),
-                    if (item.type == 'prisma_earned')
-                      HakuyActionButton(
-                        label: l10n.viewPrisma,
-                        onTap: () {},
-                        color: cardAccent,
-                      ),
                   ],
                 ),
               ),

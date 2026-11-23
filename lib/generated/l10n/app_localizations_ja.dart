@@ -686,9 +686,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get timeAgoNow => 'たった今';
 
   @override
-  String get viewPrisma => 'プリズマを見る';
-
-  @override
   String get search => '検索';
 
   @override

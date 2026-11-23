@@ -695,9 +695,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get timeAgoNow => 'เมื่อสักครู่';
 
   @override
-  String get viewPrisma => 'ดู Prisma';
-
-  @override
   String get search => 'ค้นหา';
 
   @override

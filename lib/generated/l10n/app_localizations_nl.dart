@@ -696,9 +696,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeAgoNow => 'Zojuist';
 
   @override
-  String get viewPrisma => 'Prisma bekijken';
-
-  @override
   String get search => 'Zoeken';
 
   @override

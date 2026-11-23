@@ -187,6 +187,7 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
    - `loadMore()` [FEED-005] — compound cursor pagination (server `created_at` UTC + id)
    - `refresh()` — **server-anchored pull-to-refresh only** (S-SOC-005): cursor from the newest server item via `feedRefreshCursor(state)`; `mergeFeedItems` id-dedups; refresh is unbounded (never truncated). No 15s throttle, no `DateTime.now()` in the query path.
    - `insertRideFeedEvent()` [FEED-006] — writes `ride_complete` type with `ride_id`, `distance_m`, `duration_s`; pre-validated by `SocialFeedValidator.validatePayload()` (S-SOC-003)
+   - `insertPrismaFeedEvent()` [FEED-010] — writes `prisma_earned` with `{rarity}` only; called from `MapDataNotifier.collectPrisma` after the RPC commits, wrapped so a feed failure never fails the collection. Also pre-validated (S-SOC-003)
 - (FEED-007 retired, do not reuse)
 - **socialFeedProvider** [FEED-008] — `AsyncNotifierProvider<SocialFeedNotifier, SocialFeedState>`
 - **FeedScreen (ConsumerStatefulWidget)** — Contains a `TabController` with 3 tabs:
@@ -195,8 +196,8 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
   - **Equipos tab** (`GroupsTab`): groups list, creation flow, invites
   - `_formatTimeAgo(timestamp)` [FEED-009] — renders relative time ("hace X min", "hace X h")
   - `ride_complete` cards are tappable → opens `RideDetailSheet` for the ride
-  - **Non-functional feed actions:** the like/comment buttons are static "0" placeholders and the "Ver prisma" button has an empty `onTap: () {}` — feed interactions are not wired yet (feed_screen.dart:345-355)
-  - The embedded `RideRoutePreview` mini-map renders for EVERY card type (from `payload['ride_id']`), including `prisma_earned` cards where the ride_id is typically empty (feed_screen.dart:337-340)
+  - **Non-functional feed actions:** the like/comment buttons are static "0" placeholders — feed interactions are not wired yet (feed_screen.dart)
+  - The embedded `RideRoutePreview` mini-map renders only for `ride_complete` cards with a non-empty `ride_id`; `prisma_earned` cards (which carry no ride) skip it ([FEED-010])
   - On init (`initState` post-frame callback) `FeedScreen` invalidates `friendsGroupsProvider` so the tab badges refresh (feed_screen.dart:45-47)
   - **Badges:** The Amigos tab shows a red badge counting pending received friend requests + group invites. The `MainShell` nav bar also shows a badge on the Feed icon when the user is on a different tab and has pending requests/invites.
   - The `accentColor` getter maps `ride_complete` → `HakuyColors.lightAccent`, `prisma_earned` → rarity-based colors (`feedAccentCommon`, `feedAccentRare`, `feedAccentEpic`, `prismaLegendary`).

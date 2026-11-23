@@ -302,11 +302,11 @@ FeedScreen (ConsumerStatefulWidget)
     → SocialFeedNotifier.build() → Supabase query on the social_feed_safe view
       (blocklist anti-join — S-SOC-006)
     → Real data with pagination (20 per page), pull-to-refresh, loadMore cursor
-     → Card types: ride_complete (inserted on ride publish — no longer "future"),
-                   prisma_earned (rendering exists, not yet inserted)
+     → Card types: ride_complete (inserted on ride publish),
+                   prisma_earned (inserted on a successful collect_prisma RPC)
 ```
 
-**Current:** Feed queries the **`social_feed_safe` view** (security_barrier + security_invoker, 2-direction blocklist anti-join) ordered by `created_at DESC`, paginated with compound cursor (server timestamp + id). `ride_complete` feed entries ARE inserted on publish (`insertRideFeedEvent` [FEED-006], payload pre-validated — S-SOC-003). Refresh is strictly **pull-to-refresh, server-anchored** (cursor = newest server item, id-dedup merge, no client clock, no throttle — S-SOC-005).
+**Current:** Feed queries the **`social_feed_safe` view** (security_barrier + security_invoker, 2-direction blocklist anti-join) ordered by `created_at DESC`, paginated with compound cursor (server timestamp + id; covered by `idx_social_feed_created_at_id`). Both feed types are written: `ride_complete` on publish (`insertRideFeedEvent` [FEED-006]) and `prisma_earned` after `collect_prisma` succeeds (`insertPrismaFeedEvent` [FEED-010], non-critical — a feed failure never undoes the collection; payload is `{rarity}` only, never coordinates). Both go through `SocialFeedValidator.validatePayload` (S-SOC-003). Refresh is strictly **pull-to-refresh, server-anchored** (cursor = newest server item, id-dedup merge, no client clock, no throttle — S-SOC-005).
 
 **Future:** Realtime subscription to INSERT events.
 

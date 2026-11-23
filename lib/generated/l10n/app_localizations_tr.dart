@@ -696,9 +696,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get timeAgoNow => 'Az önce';
 
   @override
-  String get viewPrisma => 'Prisma\'yı Görüntüle';
-
-  @override
   String get search => 'Ara';
 
   @override

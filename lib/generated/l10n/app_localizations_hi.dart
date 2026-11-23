@@ -695,9 +695,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get timeAgoNow => 'अभी';
 
   @override
-  String get viewPrisma => 'प्रिज़्मा देखें';
-
-  @override
   String get search => 'खोजें';
 
   @override

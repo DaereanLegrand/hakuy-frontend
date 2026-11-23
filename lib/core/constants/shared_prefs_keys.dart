@@ -14,5 +14,4 @@ abstract class SharedPrefsKeys {
   static const String otpBlockedPrefix = 'otp_blocked_until_';
   static const String locationFgPrompted = 'loc_fg_prompted';
   static const String locationBgPrompted = 'loc_bg_prompted';
-  static const String onboardingComplete = 'onboarding_complete';
 }

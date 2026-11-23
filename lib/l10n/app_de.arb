@@ -1106,11 +1106,6 @@
     "description": "Time ago format \u2014 just now"
   },
 
-  "viewPrisma": "Prisma ansehen",
-  "@viewPrisma": {
-    "description": "Button on prisma earned feed item"
-  },
-
   "search": "Suchen",
   "@search": {
     "description": "Action tile \u2014 search users"

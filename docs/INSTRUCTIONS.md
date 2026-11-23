@@ -19,7 +19,7 @@ Hakuy is a gamified fitness tracking app for cyclists and runners worldwide. Use
 ## 2. Repository Layout
 
 ```
-$(pwd) = /Users/daerean/Codes/apps/Hakuy
+<repo root> = Hakuy/frontend        (the Flutter app; backend is ../backend)
 
 lib/                               # Flutter application source
 ├── main.dart                       # Entry point

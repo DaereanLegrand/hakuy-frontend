@@ -688,9 +688,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get timeAgoNow => 'الآن';
 
   @override
-  String get viewPrisma => 'عرض Prisma';
-
-  @override
   String get search => 'بحث';
 
   @override

@@ -1408,12 +1408,6 @@ abstract class AppLocalizations {
   /// **'Ahora'**
   String get timeAgoNow;
 
-  /// Button on prisma earned feed item
-  ///
-  /// In es, this message translates to:
-  /// **'Ver Prisma'**
-  String get viewPrisma;
-
   /// Action tile — search users
   ///
   /// In es, this message translates to:

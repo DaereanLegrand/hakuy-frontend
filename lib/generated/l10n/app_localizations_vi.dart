@@ -697,9 +697,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timeAgoNow => 'Vừa xong';
 
   @override
-  String get viewPrisma => 'Xem Prisma';
-
-  @override
   String get search => 'Tìm kiếm';
 
   @override

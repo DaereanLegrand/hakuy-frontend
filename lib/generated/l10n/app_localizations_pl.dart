@@ -699,9 +699,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get timeAgoNow => 'Właśnie teraz';
 
   @override
-  String get viewPrisma => 'Zobacz Prismę';
-
-  @override
   String get search => 'Szukaj';
 
   @override

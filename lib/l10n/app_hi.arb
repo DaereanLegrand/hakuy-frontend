@@ -1106,11 +1106,6 @@
     "description": "Time ago format — just now"
   },
 
-  "viewPrisma": "प्रिज़्मा देखें",
-  "@viewPrisma": {
-    "description": "Button on prisma earned feed item"
-  },
-
   "search": "खोजें",
   "@search": {
     "description": "Action tile — search users"

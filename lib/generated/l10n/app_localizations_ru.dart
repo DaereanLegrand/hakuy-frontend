@@ -697,9 +697,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get timeAgoNow => 'Только что';
 
   @override
-  String get viewPrisma => 'Посмотреть Призму';
-
-  @override
   String get search => 'Поиск';
 
   @override
