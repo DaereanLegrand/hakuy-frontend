@@ -86,9 +86,11 @@ android {
 // artifact.
 val releaseKeystoreFile: File? =
     keystoreEnv["ANDROID_KEYSTORE_PATH"]?.let { if (it.isBlank()) null else File(it) }
+// Product flavors make every packaging task carry the flavor in its name
+// (`bundleDevRelease`, `packageProdRelease`, ...), so match the release suffix
+// rather than the unflavored names.
 tasks.matching {
-    it.name == "assembleRelease" || it.name == "bundleRelease" ||
-        it.name.startsWith("packageRelease")
+    it.name.matches(Regex("^(assemble|bundle|package)\\w*Release\$"))
 }.configureEach {
     doFirst {
         val missing = keystoreEnv.filterValues { it.isNullOrBlank() }.keys
