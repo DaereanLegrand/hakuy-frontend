@@ -93,12 +93,12 @@ else
 fi
 
 # ---- release tooling ---------------------------------------------------------
-for f in "$REPO/tools/release-secrets.sh" "$REPO/tools/ios_store_signing.rb" "$REPO/tools/ios_dev_signing.rb" "$REPO/tools/init.sh"; do
+for f in "$REPO/tools/release-secrets.sh" "$REPO/tools/ios_store_signing.rb" "$REPO/tools/ios_dev_signing.rb" "$REPO/tools/ios_google_oauth.sh" "$REPO/tools/init.sh"; do
   [ -e "$f" ] && pass "exists: ${f#$REPO/}" || fail "missing: ${f#$REPO/}"
 done
 
 # ---- shell/Ruby parse gates --------------------------------------------------
-for f in "$REPO/tools/check_secrets.sh" "$REPO/tools/pre-commit.sh" "$REPO/tools/pick_tunnel_host.sh" "$REPO/tools/release-secrets.sh" "$REPO/tools/init.sh"; do
+for f in "$REPO/tools/check_secrets.sh" "$REPO/tools/pre-commit.sh" "$REPO/tools/pick_tunnel_host.sh" "$REPO/tools/release-secrets.sh" "$REPO/tools/ios_google_oauth.sh" "$REPO/tools/init.sh"; do
   if bash -n "$f" 2>/dev/null; then pass "bash -n $(basename "$f")"; else fail "bash -n $(basename "$f")"; fi
 done
 if command -v ruby >/dev/null 2>&1; then

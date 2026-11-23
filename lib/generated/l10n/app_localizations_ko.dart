@@ -30,6 +30,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get emailLabel => '이메일';
 
   @override
+  String get authContinueWithApple => 'Continue with Apple';
+
+  @override
+  String get authContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get authOrDivider => 'or';
+
+  @override
   String get emailInvalid => '올바른 이메일이 아니에요';
 
   @override

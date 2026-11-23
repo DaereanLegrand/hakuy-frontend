@@ -37,6 +37,21 @@
     "description": "Email field label"
   },
 
+  "authContinueWithApple": "Continuar con Apple",
+  "@authContinueWithApple": {
+    "description": "Sign in with Apple button label"
+  },
+
+  "authContinueWithGoogle": "Continuar con Google",
+  "@authContinueWithGoogle": {
+    "description": "Google sign-in button label"
+  },
+
+  "authOrDivider": "o",
+  "@authOrDivider": {
+    "description": "Divider label between social sign-in and the email form"
+  },
+
   "emailInvalid": "Correo inválido",
   "@emailInvalid": {
     "description": "Email validation error"

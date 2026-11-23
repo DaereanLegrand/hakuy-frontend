@@ -12,6 +12,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
+import '../services/social_auth_service.dart';
 import 'verify_email_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -77,6 +78,33 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  // [AUTH-016] Social sign-in. A dismissed provider sheet is a no-op.
+  Future<void> _submitGoogle() => _runSocial(
+        () => ref.read(authProvider.notifier).signInWithGoogle(),
+        'Google sign-in failed',
+      );
+
+  Future<void> _submitApple() => _runSocial(
+        () => ref.read(authProvider.notifier).signInWithApple(),
+        'Apple sign-in failed',
+      );
+
+  Future<void> _runSocial(Future<void> Function() action, String label) async {
+    setState(() { _loading = true; _error = null; });
+    try {
+      await action();
+      if (!mounted) return;
+      final route = await AuthNotifier.routeAfterAuth();
+      if (route != null && mounted) context.go(route);
+    } catch (e, st) {
+      if (SocialAuthService.isCancellation(e)) return;
+      _log.error(label, e, st);
+      if (mounted) setState(() => _error = e.toAppError().message);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.hakuyColors;
@@ -99,6 +127,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ).animate(delay: 100.ms).fadeIn(),
 
               const SizedBox(height: 48),
+
+              if (SocialAuthService.isAppleConfigured) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _loading ? null : _submitApple,
+                    child: _loading
+                        ? const SizedBox(height: 20, width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : Text(l10n.authContinueWithApple),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              if (SocialAuthService.isGoogleConfigured) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: _loading ? null : _submitGoogle,
+                    child: Text(l10n.authContinueWithGoogle),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
 
               Form(
                 key: _formKey,

@@ -30,6 +30,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get emailLabel => 'Correo electrónico';
 
   @override
+  String get authContinueWithApple => 'Continuar con Apple';
+
+  @override
+  String get authContinueWithGoogle => 'Continuar con Google';
+
+  @override
+  String get authOrDivider => 'o';
+
+  @override
   String get emailInvalid => 'Correo inválido';
 
   @override

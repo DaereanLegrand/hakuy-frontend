@@ -9,6 +9,7 @@ import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../../core/constants/supabase_schema.dart';
+import '../services/social_auth_service.dart';
 
 // ── Auth State ────────────────────────────────────────────────────────────────
 // [AUTH-001]
@@ -186,6 +187,52 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       email: email,
       shouldCreateUser: false,
     );
+  }
+
+  // ── Social sign-in ──────────────────────────────────────────
+  // [AUTH-016] Native id-token sign-in (Google / Apple). Same tx discipline as
+  // the email flows: last-writer-wins, gate settled in `finally`. A dismissed
+  // provider sheet restores the previous state instead of surfacing an error.
+  Future<void> signInWithGoogle() async {
+    final txId = ++_authTxId;
+    state = const AsyncLoading<AuthState>();
+    try {
+      await SocialAuthService.signInWithGoogle();
+      if (!shouldApplyState(txId, _authTxId)) return;
+      state = AsyncData(AuthState(user: SupabaseConfig.currentUser));
+    } catch (e, st) {
+      if (!shouldApplyState(txId, _authTxId)) return;
+      if (SocialAuthService.isCancellation(e)) {
+        state = const AsyncData(AuthState());
+        return;
+      }
+      _log.error('signInWithGoogle failed', e, st);
+      state = AsyncError(e.toAppError(), st);
+      rethrow;
+    } finally {
+      if (shouldApplyState(txId, _authTxId)) _settledTxId = txId;
+    }
+  }
+
+  Future<void> signInWithApple() async {
+    final txId = ++_authTxId;
+    state = const AsyncLoading<AuthState>();
+    try {
+      await SocialAuthService.signInWithApple();
+      if (!shouldApplyState(txId, _authTxId)) return;
+      state = AsyncData(AuthState(user: SupabaseConfig.currentUser));
+    } catch (e, st) {
+      if (!shouldApplyState(txId, _authTxId)) return;
+      if (SocialAuthService.isCancellation(e)) {
+        state = const AsyncData(AuthState());
+        return;
+      }
+      _log.error('signInWithApple failed', e, st);
+      state = AsyncError(e.toAppError(), st);
+      rethrow;
+    } finally {
+      if (shouldApplyState(txId, _authTxId)) _settledTxId = txId;
+    }
   }
 
   // ── Password Reset ──────────────────────────────────────────

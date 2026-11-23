@@ -30,6 +30,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get emailLabel => 'Email';
 
   @override
+  String get authContinueWithApple => 'Continue with Apple';
+
+  @override
+  String get authContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get authOrDivider => 'or';
+
+  @override
   String get emailInvalid => 'Неверный email';
 
   @override

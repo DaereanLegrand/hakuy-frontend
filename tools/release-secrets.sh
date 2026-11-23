@@ -118,6 +118,14 @@ case "${1:-}" in
     else
       echo "release-secrets: WARN vault profile '$profile' has no tiles-token (maps may 401)" >&2
     fi
+    # Google OAuth client ids -> the native sign-in defines. The Web client is
+    # the Android `serverClientId`; the iOS client is added to the app-build
+    # profile on iOS. Both are public; absent means the button is hidden.
+    if [ -s "$RAM_DIR/google-oauth-client-id" ]; then
+      printf 'GOOGLE_OAUTH_CLIENT_ID=%s\n' "$(cat "$RAM_DIR/google-oauth-client-id")" >> "$RAM_DIR/dart_defines.env"
+    else
+      echo "release-secrets: WARN vault profile '$profile' has no google-oauth-client-id (Google sign-in hidden)" >&2
+    fi
     chmod 600 "$RAM_DIR/dart_defines.env"
     if [ "$profile" = "apple" ]; then
       # Import the distribution identity into the throwaway keychain, install the

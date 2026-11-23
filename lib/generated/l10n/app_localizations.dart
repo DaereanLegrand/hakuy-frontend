@@ -172,6 +172,24 @@ abstract class AppLocalizations {
   /// **'Correo electrónico'**
   String get emailLabel;
 
+  /// Sign in with Apple button label
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Apple'**
+  String get authContinueWithApple;
+
+  /// Google sign-in button label
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Google'**
+  String get authContinueWithGoogle;
+
+  /// Divider label between social sign-in and the email form
+  ///
+  /// In es, this message translates to:
+  /// **'o'**
+  String get authOrDivider;
+
   /// Email validation error
   ///
   /// In es, this message translates to:

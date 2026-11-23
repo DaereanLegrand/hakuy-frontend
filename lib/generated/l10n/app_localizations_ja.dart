@@ -30,6 +30,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get emailLabel => 'メールアドレス';
 
   @override
+  String get authContinueWithApple => 'Continue with Apple';
+
+  @override
+  String get authContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get authOrDivider => 'or';
+
+  @override
   String get emailInvalid => 'メールアドレスが無効です';
 
   @override

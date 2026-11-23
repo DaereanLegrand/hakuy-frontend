@@ -37,6 +37,10 @@
     "description": "Email field label"
   },
 
+  "authContinueWithApple": "Continue with Apple",
+  "authContinueWithGoogle": "Continue with Google",
+  "authOrDivider": "or",
+
   "emailInvalid": "Неверный email",
   "@emailInvalid": {
     "description": "Email validation error"

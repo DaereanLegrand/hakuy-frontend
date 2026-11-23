@@ -13,6 +13,10 @@ dependencies:
   # ── Backend ──────────────────────────────────────────────
   supabase_flutter: ^2.8.4
 
+  # ── Social sign-in (native id-token flow) ─────────────────
+  google_sign_in: ^7.2.0
+  sign_in_with_apple: ^8.2.0
+
   # ── State Management ─────────────────────────────────────
   flutter_riverpod: ^3.3.2
   riverpod_annotation: ^4.0.3
