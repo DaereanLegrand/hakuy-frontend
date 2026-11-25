@@ -6,8 +6,6 @@
 #   make build ENV=… TARGET=ios-adhoc       → fastlane ios adhoc_local
 #   make deploy ENV=… TARGET=ios TRACK=…    → fastlane ios track_internal|track_external|track_prod
 #   make deploy ENV=… TARGET=android TRACK=… → fastlane android track_play
-#   make ios-beta / ios-release             → beta_testflight / release_appstore
-#   make android-alpha / android-release    → alpha_firebase / release_play
 #
 # iOS signing has ONE source: the vault. `tools/release-secrets.sh` imports the
 # distribution cert (.p12) into a throwaway keychain, installs the provisioning
@@ -87,10 +85,15 @@ def prebuilt_ios_ipa
 end
 
 def prebuilt_android_aab
-  flavor = ENV.fetch("ENV", "prod")
+  # Flavor follows the release ENV set by the Makefile; the AAB name embeds the
+  # flavor. `testing` builds the `dev` flavor (AGP reserves product-flavor names
+  # starting with "test"), so map it here too or the upload looks for
+  # testingRelease/ and never finds the AAB.
+  env = ENV.fetch("ENV", "prod")
+  flavor = env == "testing" ? "dev" : env
   rel = "#{flavor}Release/app-#{flavor}-release.aab"
   aab = File.expand_path("../build/app/outputs/bundle/#{rel}", Dir.pwd)
-  UI.user_error!("No AAB at build/app/outputs/bundle/#{rel} — build it first: make build ENV=#{flavor} TARGET=android TRACK=…") unless File.exist?(aab)
+  UI.user_error!("No AAB at build/app/outputs/bundle/#{rel} — build it first: make build ENV=#{env} TARGET=android TRACK=…") unless File.exist?(aab)
   aab
 end
 
@@ -194,7 +197,16 @@ platform :ios do
   desc "Upload the vault-built IPA to TestFlight internal testers (TRACK=internal)"
   lane :track_internal do
     assert_credentials_configured!(REQUIRED_ASC_UPLOAD_ENV)
-    upload_to_testflight(api_key: app_store_connect_key, ipa: prebuilt_ios_ipa, changelog: beta_changelog)
+    # [E2EE-E] The binary ships AES-256-GCM / X25519 / Ed25519, so the export-
+    # compliance declaration must be non-exempt encryption = true. pilot defaults
+    # this to false; without the explicit flag TestFlight would record a false
+    # declaration.
+    upload_to_testflight(
+      api_key: app_store_connect_key,
+      ipa: prebuilt_ios_ipa,
+      changelog: beta_changelog,
+      uses_non_exempt_encryption: true
+    )
   end
 
   desc "Upload the vault-built IPA to TestFlight external testers (TRACK=external; set TESTFLIGHT_EXTERNAL_GROUPS)"
@@ -206,6 +218,7 @@ platform :ios do
       api_key: app_store_connect_key,
       ipa: prebuilt_ios_ipa,
       changelog: beta_changelog,
+      uses_non_exempt_encryption: true,
       distribute_external: true,
       groups: groups
     )
@@ -219,19 +232,10 @@ platform :ios do
       ipa: prebuilt_ios_ipa,
       skip_metadata: true,
       skip_screenshots: true,
-      force: true
+      force: true,
+      # [E2EE-E] deliver refuses to submit without an export-compliance answer.
+      submission_information: { export_compliance_uses_encryption: true }
     )
-  end
-
-  # Legacy convenience lanes (make ios-beta / ios-release).
-  desc "Upload to TestFlight internal testers"
-  lane :beta_testflight do
-    track_internal
-  end
-
-  desc "Submit to App Store Connect"
-  lane :release_appstore do
-    track_prod
   end
 end
 
@@ -250,20 +254,5 @@ platform :android do
       skip_upload_images: true,
       skip_upload_apk: true
     )
-  end
-
-  # Legacy convenience lane (make android-alpha): Google Play open testing.
-  desc "Upload the vault-built AAB to Google Play open testing (beta)"
-  lane :release_play do
-    ENV["TRACK"] = "beta"
-    track_play
-  end
-
-  # Legacy lane name kept for the Makefile; Firebase distribution is not wired
-  # for this app, so it uploads to Play internal instead.
-  desc "Upload the vault-built AAB to Google Play internal testing"
-  lane :alpha_firebase do
-    ENV["TRACK"] = "internal"
-    track_play
   end
 end

@@ -21,31 +21,44 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 [bundle exec] fastlane ios adhoc_local
 ```
 
-Build ad-hoc IPA locally (no upload)
+Build a signed ad-hoc IPA for on-device installs (make build TARGET=ios-adhoc). No store upload.
 
-### ios adhoc_testflight
-
-```sh
-[bundle exec] fastlane ios adhoc_testflight
-```
-
-Build IPA (app-store export method) and upload to TestFlight
-
-### ios release_local
+### ios track_internal
 
 ```sh
-[bundle exec] fastlane ios release_local
+[bundle exec] fastlane ios track_internal
 ```
 
-Build app-store IPA locally (no upload)
+Upload the vault-built IPA to TestFlight internal testers (TRACK=internal)
 
-### ios release_appstore
+### ios track_external
 
 ```sh
-[bundle exec] fastlane ios release_appstore
+[bundle exec] fastlane ios track_external
 ```
 
-Build app-store IPA and upload to App Store Connect
+Upload the vault-built IPA to TestFlight external testers (TRACK=external; set TESTFLIGHT_EXTERNAL_GROUPS)
+
+### ios track_prod
+
+```sh
+[bundle exec] fastlane ios track_prod
+```
+
+Submit the vault-built IPA to the App Store (TRACK=prod)
+
+----
+
+
+## Android
+
+### android track_play
+
+```sh
+[bundle exec] fastlane android track_play
+```
+
+Upload the vault-built AAB to a Google Play track ($TRACK: internal|alpha|beta|production)
 
 ----
 
