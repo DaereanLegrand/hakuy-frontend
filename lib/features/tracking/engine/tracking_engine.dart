@@ -18,6 +18,7 @@ import 'package:hakuy/shared/utils/image_processor.dart';
 import 'package:hakuy/shared/utils/input_sanitizer.dart';
 import 'package:hakuy/shared/utils/line_simplifier.dart';
 import 'package:hakuy/shared/utils/upload_validator.dart';
+import 'package:hakuy/crypto/e2ee_service.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/extensions/error_mapper.dart';
@@ -458,7 +459,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     try {
       final positions = await IosLocationService.getPositions()
           .timeout(const Duration(seconds: 5));
-      if (state.asData?.value?.status != TrackingStatus.active) return;
+      if (state.asData?.value.status != TrackingStatus.active) return;
 
       final chunkSize = AppConstants.iosNativeChunkSize;
       for (int i = 0; i < positions.length; i += chunkSize) {
@@ -755,31 +756,47 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     try {
       FlutterBackgroundService().invoke('stop');
     } catch (_) {}
-    _log.info('Stopped, lastRide=${state.asData?.value?.lastRide != null ? "present" : "null"}');
+    _log.info('Stopped, lastRide=${state.asData?.value.lastRide != null ? "present" : "null"}');
   }
 
   // [TRACK-012] _insertAllSegments — single bulk insert of simplified trail_segments with WKT point encoding and expires_at.
   // [S-TRK-012] Applies Douglas-Peucker line simplification (3m tolerance) before
   // insertion to reduce storage and bandwidth. Single bulk insert replaces the old
   // 20-row batch loop — PostgREST handles arrays of any size efficiently.
-  Future<void> _insertAllSegments(String rideId, List<TrackPoint> points) async {
+  Future<void> _insertAllSegments(String rideId, List<TrackPoint> points,
+      {Uint8List? contentKey}) async {
     if (points.isEmpty) return;
 
     final simplified = LineSimplifier.simplify(points, AppConstants.trailSimplifyEpsilonMeters);
     final expiresAt = DateTime.now().add(Duration(days: AppConstants.trailExpiryDays));
-    final rows = simplified.asMap().entries.map((e) {
-      final p = e.value;
-      return {
-        'ride_id': rideId,
-        'segment_index': e.key,
-        'point': 'POINT(${p.longitude} ${p.latitude})',
+
+    // [E2EE-C] Non-public rides store each point encrypted (point_ct); public
+    // rides store plaintext PostGIS points. The CHECK constraint forbids both.
+    final e2ee = ref.read(e2eeServiceProvider);
+    final rows = <Map<String, dynamic>>[];
+    for (final entry in simplified.asMap().entries) {
+      final p = entry.value;
+      final row = <String, dynamic>{
+        SupabaseSchema.colRideId: rideId,
+        SupabaseSchema.colSegmentIndex: entry.key,
         'speed_kmh': p.speedKmh,
         'slope_pct': p.slopePct,
         'intensity': p.intensity,
-        'recorded_at': p.timestamp.toIso8601String(),
-        'expires_at': expiresAt.toIso8601String(),
+        SupabaseSchema.colRecordedAt: p.timestamp.toIso8601String(),
+        SupabaseSchema.colExpiresAt: expiresAt.toIso8601String(),
       };
-    }).toList();
+      if (contentKey != null) {
+        final ct = await e2ee.encryptTrailPoint(
+          contentId: rideId,
+          contentKey: contentKey,
+          point: [p.latitude, p.longitude],
+        );
+        row[SupabaseSchema.colPointCt] = _toBytea(ct);
+      } else {
+        row[SupabaseSchema.colPoint] = 'POINT(${p.longitude} ${p.latitude})';
+      }
+      rows.add(row);
+    }
 
     try {
       await SupabaseConfig.client.from(SupabaseSchema.trailSegments).insert(rows);
@@ -788,6 +805,15 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       _log.error('Segment insert error: $e');
       rethrow;
     }
+  }
+
+  /// PostgREST bytea literal (`\x` + hex).
+  static String _toBytea(Uint8List bytes) {
+    final sb = StringBuffer('\\x');
+    for (final b in bytes) {
+      sb.write(b.toRadixString(16).padLeft(2, '0'));
+    }
+    return sb.toString();
   }
 
   // [TRACK-013] makeRidePublic — inserts ride (is_public=true), uploads photos, inserts trail_segments, inserts social_feed ride_complete event, with rollback on failure.
@@ -809,7 +835,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   }) async {
     final safeName = InputSanitizer.sanitize(name, maxLength: 100);
     final safeDescription = InputSanitizer.sanitize(description, maxLength: 250);
-    final ride = state.asData?.value?.lastRide;
+    final ride = state.asData?.value.lastRide;
     final user = SupabaseConfig.currentUser;
     if (ride == null || user == null) return;
 
@@ -818,13 +844,13 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       try {
         final profileRes = await SupabaseConfig.client
             .from(SupabaseSchema.profiles)
-            .select(SupabaseSchema.colIsPublicByDefault)
+            .select(SupabaseSchema.colDefaultVisibility)
             .eq(SupabaseSchema.colId, user.id)
             .single();
-        final privacyDefault = profileRes[SupabaseSchema.colIsPublicByDefault] as String? ?? 'ask_every_time';
+        final privacyDefault = profileRes[SupabaseSchema.colDefaultVisibility] as String? ?? SupabaseSchema.visibilityOnlyMe;
 
-        if (privacyDefault == 'always_private') {
-          _log.info('makeRidePublic: privacy default is always_private — downgrading to private save');
+        if (privacyDefault == SupabaseSchema.visibilityOnlyMe) {
+          _log.info('makeRidePublic: privacy default is only_me — downgrading to private save');
           await saveRidePrivate(
             name: safeName,
             description: safeDescription,
@@ -834,8 +860,8 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
           );
           return;
         }
-        if (privacyDefault == 'ask_every_time') {
-          _log.warn('makeRidePublic called without force but default is ask_every_time — this should not happen via auto-save');
+        if (privacyDefault == SupabaseSchema.visibilityOnlyMe) {
+          _log.warn('makeRidePublic called without force but default is only_me — this should not happen via auto-save');
           // Fall through — the caller may still intend to publish
         }
       } catch (e) {
@@ -861,7 +887,7 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         'ended_at': ride.endedAt.toIso8601String(),
         'distance_m': ride.distanceMeters,
         'duration_s': ride.durationSeconds,
-        'is_public': true,
+        SupabaseSchema.colVisibility: SupabaseSchema.visibilityPublic,
         'avg_speed_kmh': ride.avgSpeedKmh,
         'max_speed_kmh': ride.maxSpeedKmh,
         'elevation_gain_m': ride.elevationGainM,
@@ -881,7 +907,8 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
 
       await ref.read(socialFeedProvider.notifier).insertRideFeedEvent(
         rideId: rideId, distanceM: ride.distanceMeters,
-        durationS: ride.durationSeconds, isPublic: true,
+        durationS: ride.durationSeconds,
+        visibility: SupabaseSchema.visibilityPublic,
       );
 
       if (onRideSaved != null) {
@@ -903,18 +930,24 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     }
   }
 
-  // [TRACK-014] saveRidePrivate — same as makeRidePublic but with is_public=false. No social_feed insert.
+  // [TRACK-014] saveRidePrivate — E2EE save. visibility is only_me by default;
+  // pass 'friends' to share the content key with every accepted friend (C6).
+  // No social_feed insert for either private scope.
   Future<void> saveRidePrivate({
     String name = '',
     String description = '',
     List<({String name, Uint8List bytes})> photos = const [],
     // [ALLC-017] See makeRidePublic.
     bool isCompetition = false,
+    // [E2EE-C6] only_me (default) | friends.
+    String visibility = SupabaseSchema.visibilityOnlyMe,
     Future<void> Function(String rideId)? onRideSaved,
   }) async {
+    assert(visibility == SupabaseSchema.visibilityOnlyMe ||
+        visibility == SupabaseSchema.visibilityFriends);
     final safeName = InputSanitizer.sanitize(name, maxLength: 100);
     final safeDescription = InputSanitizer.sanitize(description, maxLength: 250);
-    final ride = state.asData?.value?.lastRide;
+    final ride = state.asData?.value.lastRide;
     final user = SupabaseConfig.currentUser;
     if (ride == null || user == null) {
       final current = state.asData?.value;
@@ -924,25 +957,33 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       return;
     }
 
-    _log.info('saveRidePrivate: name="$name" desc="$description" photos=${photos.length}');
+    _log.info('saveRidePrivate: name="$name" desc="$description" photos=${photos.length} visibility=$visibility');
 
     String? rideId;
     final photoPaths = <String>[];
     try {
       rideId = const Uuid().v4();
-      final coordsStr = ride.points.map((p) => '${p.longitude} ${p.latitude}').join(',');
-      final routeWkt = 'LINESTRING($coordsStr)';
       final expiresAt = ride.endedAt.add(Duration(days: AppConstants.trailExpiryDays));
+      final e2ee = ref.read(e2eeServiceProvider);
+
+      // [E2EE-C] only_me/friends rides are E2EE: encrypt the route + each point,
+      // store ciphertext (route_ct / point_ct), and wrap the content key for the
+      // owner (and, for `friends`, each accepted friend).
+      final encrypted = await e2ee.encryptRide(
+        rideId: rideId,
+        coordinates: ride.points
+            .map((p) => [p.latitude, p.longitude]).toList(),
+      );
 
       await SupabaseConfig.client.from(SupabaseSchema.rides).insert({
         'id': rideId,
         'user_id': user.id,
-        'route': routeWkt,
+        SupabaseSchema.colRouteCt: _toBytea(encrypted.ciphertext),
         'started_at': ride.startedAt.toIso8601String(),
         'ended_at': ride.endedAt.toIso8601String(),
         'distance_m': ride.distanceMeters,
         'duration_s': ride.durationSeconds,
-        'is_public': false,
+        SupabaseSchema.colVisibility: visibility,
         'avg_speed_kmh': ride.avgSpeedKmh,
         'max_speed_kmh': ride.maxSpeedKmh,
         'elevation_gain_m': ride.elevationGainM,
@@ -954,8 +995,18 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         'description': safeDescription,
       }).select(SupabaseSchema.colId).single();
 
+      final friendIds = visibility == SupabaseSchema.visibilityFriends
+          ? await _acceptedFriendIds()
+          : const <String>[];
+      await e2ee.wrapContentKey(
+        contentType: SupabaseSchema.contentTypeRide,
+        contentId: rideId,
+        contentKey: encrypted.contentKey,
+        friendIds: friendIds,
+      );
+
       await _uploadRidePhotos(rideId, photos, photoPaths);
-      await _insertAllSegments(rideId, ride.points);
+      await _insertAllSegments(rideId, ride.points, contentKey: encrypted.contentKey);
 
       if (onRideSaved != null) {
         try {
@@ -973,6 +1024,31 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         await _cleanupRide(rideId, photoPaths);
       }
       state = AsyncError(e.toAppError(), st);
+    }
+  }
+
+  /// [E2EE-C6] Returns the user ids of the caller's accepted friends (both
+  /// directions), for wrapping a friends-scoped content key.
+  Future<List<String>> _acceptedFriendIds() async {
+    final uid = SupabaseConfig.currentUser?.id;
+    if (uid == null) return const [];
+    try {
+      final rows = await SupabaseConfig.client
+          .from(SupabaseSchema.friendships)
+          .select('${SupabaseSchema.colRequesterId},${SupabaseSchema.colAddresseeId}')
+          .eq(SupabaseSchema.colFriendshipStatus, 'accepted')
+          .or('${SupabaseSchema.colRequesterId}.eq.$uid,'
+              '${SupabaseSchema.colAddresseeId}.eq.$uid');
+      return [
+        for (final r in rows)
+          (r[SupabaseSchema.colRequesterId] == uid
+                  ? r[SupabaseSchema.colAddresseeId]
+                  : r[SupabaseSchema.colRequesterId])
+              as String,
+      ];
+    } catch (e) {
+      _log.warn('_acceptedFriendIds failed (friend sharing skipped): $e');
+      return const [];
     }
   }
 
@@ -1042,7 +1118,6 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
       final fileOptions = contentType != null
           ? FileOptions(upsert: true, contentType: contentType)
           : const FileOptions(upsert: true);
-      final publicUrl = SupabaseConfig.client.storage.from(SupabaseSchema.bucketRidePhotos).getPublicUrl(path);
 
       // [S-TRK-009] Exponential backoff: only retry network-related exceptions.
       // StorageException with 4xx status codes (auth/permission errors) are not
@@ -1051,8 +1126,10 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
         () async {
           await SupabaseConfig.client.storage.from(SupabaseSchema.bucketRidePhotos)
               .uploadBinary(path, bytes, fileOptions: fileOptions);
+          // [E2EE-WS2] The bucket is private; store the object PATH and mint a
+          // signed URL at read time. RLS gates who may mint one.
           await SupabaseConfig.client.from(SupabaseSchema.ridePhotos).insert({
-            'ride_id': rideId, 'photo_url': publicUrl,
+            'ride_id': rideId, 'photo_url': path,
           });
         },
         retryIf: (e) {
@@ -1063,7 +1140,8 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
             final code = int.tryParse(e.statusCode ?? '');
             return code == null || code >= 500;
           }
-          return e is Exception;
+          // retryIf's `e` is typed Exception, so anything left is retried.
+          return true;
         },
         onRetry: (e) {
           _log.warn('_uploadRidePhotos: retry for ${photo.name} after: $e');

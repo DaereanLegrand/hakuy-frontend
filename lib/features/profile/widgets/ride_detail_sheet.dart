@@ -74,9 +74,23 @@ class _RideDetailContentState extends ConsumerState<_RideDetailContent> {
           .eq(SupabaseSchema.colRideId, widget.rideId)
           .order(SupabaseSchema.colCreatedAt);
       if (mounted) {
-        final urls = (photos as List<dynamic>?)
-            ?.map((p) => (p as Map<String, dynamic>)[SupabaseSchema.colPhotoUrl] as String)
-            .toList() ?? [];
+        // [E2EE-WS2] Photos live in a private bucket. Resolve each stored path
+        // to a short-lived signed URL; a photo the caller may not read (RLS)
+        // resolves to null and is dropped.
+        final paths = (photos as List<dynamic>?)
+                ?.map((p) => (p as Map<String, dynamic>)[SupabaseSchema.colPhotoUrl] as String?)
+                .whereType<String>()
+                .toList() ??
+            const <String>[];
+        final urls = <String>[];
+        for (final path in paths) {
+          try {
+            final signed = await SupabaseConfig.signedRidePhotoUrl(path);
+            if (signed != null) urls.add(signed);
+          } catch (_) {
+            // No read access (or object gone): skip silently.
+          }
+        }
         setState(() { _photoUrls = urls; });
       }
     } catch (e) {
@@ -190,6 +204,12 @@ class _RideContent extends StatelessWidget {
     required this.colors, required this.onRefresh,
   });
 
+  static IconData _visibilityIcon(String visibility) => switch (visibility) {
+        'public' => Icons.public,
+        'friends' => Icons.group_outlined,
+        _ => Icons.lock_outline,
+      };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -236,7 +256,7 @@ class _RideContent extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Expanded(child: Text(ride.name ?? l10n.unnamedRide,
                 style: AppTypography.headlineSmall(colors.accent))),
-            Icon(ride.isPublic ? Icons.public : Icons.lock_outline, size: AppIconSizes.xs + 6, color: colors.textMuted),
+            Icon(_visibilityIcon(ride.visibility), size: AppIconSizes.xs + 6, color: colors.textMuted),
           ]),
           const SizedBox(height: AppSpacing.xs),
           if (ride.description?.isNotEmpty == true)

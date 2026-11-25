@@ -10,6 +10,7 @@ import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../../core/constants/supabase_schema.dart';
 import '../services/social_auth_service.dart';
+import '../../../crypto/e2ee_service.dart';
 
 // ── Auth State ────────────────────────────────────────────────────────────────
 // [AUTH-001]
@@ -74,6 +75,13 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
           return;
         }
         state = AsyncData(AuthState(user: data.session?.user));
+        // [E2EE-C] Publish this device's public identity keys as soon as a
+        // session exists, so a private save never lacks a wrapped key.
+        if (data.session?.user != null) {
+          unawaited(ref
+              .read(e2eeServiceProvider)
+              .ensureIdentityPublishedQuietly());
+        }
       });
       // [S-CQ-003] Cancel the subscription when the provider is disposed.
       ref.onDispose(() => _authSub?.cancel());
@@ -347,5 +355,5 @@ final authProvider = AsyncNotifierProvider<AuthNotifier, AuthState>(
 
 // [AUTH-009]
 final currentUserProvider = Provider<User?>(
-  (ref) => ref.watch(authProvider).asData?.value?.user,
+  (ref) => ref.watch(authProvider).asData?.value.user,
 );

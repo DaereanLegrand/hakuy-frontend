@@ -15,6 +15,7 @@ import '../../../core/design_tokens/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../core/constants/supabase_schema.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/hakuy_alert_dialog.dart';
 import '../../../shared/widgets/hakuy_error_banner.dart';
@@ -50,7 +51,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   bool _savingPublish = false;
   bool _savingPrivate = false;
   String? _error;
-  List<({String name, Uint8List bytes})> _photos = [];
+  final List<({String name, Uint8List bytes})> _photos = [];
   bool _uploadingPhotos = false;
 
   bool _autoSaving = false;
@@ -90,22 +91,21 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
     // [ALLC-ABANDON] AlleyCat participation conditions: the rally ride is
     // fully public by default, regardless of the profile privacy preference.
-    final privacyDefault =
-        widget.isCompetition ? 'public' : profileData.profile.isPublicByDefault;
+    final privacyDefault = widget.isCompetition
+        ? SupabaseSchema.visibilityPublic
+        : profileData.profile.defaultVisibility;
     final ride = ref.read(trackingProvider).asData?.value.lastRide;
     if (ride == null) return;
 
     final title = await _buildTitle(ride);
 
-    if (privacyDefault == 'ask_every_time') {
-      _nameController.text = title;
-      return;
-    }
+    // The visibility enum has no "ask every time" state: public auto-saves as
+    // public, only_me/friends auto-save privately (the visibility is the gate).
 
     setState(() => _autoSaving = true);
 
     try {
-      if (privacyDefault == 'public') {
+      if (privacyDefault == SupabaseSchema.visibilityPublic) {
         await ref.read(trackingProvider.notifier).makeRidePublic(
           name: title,
           isCompetition: widget.isCompetition,
@@ -115,6 +115,9 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
         await ref.read(trackingProvider.notifier).saveRidePrivate(
           name: title,
           isCompetition: widget.isCompetition,
+          visibility: privacyDefault == SupabaseSchema.visibilityFriends
+              ? SupabaseSchema.visibilityFriends
+              : SupabaseSchema.visibilityOnlyMe,
           onRideSaved: widget.onRideSaved,
         );
       }
@@ -133,13 +136,13 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
       _log.info('Auto-save completed: privacyDefault=$privacyDefault');
       ref.read(profileProvider.notifier).fetchRideStats();
-      if (privacyDefault == 'public') {
+      if (privacyDefault == SupabaseSchema.visibilityPublic) {
         ref.invalidate(socialFeedProvider);
       }
 
       if (mounted) {
         final l10n = AppLocalizations.of(context);
-        final msg = privacyDefault == 'public'
+        final msg = privacyDefault == SupabaseSchema.visibilityPublic
             ? l10n.ridePublished
             : l10n.rideSavedPrivate;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
@@ -202,20 +205,16 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   }
 
   Future<void> _pickPhotos() async {
-    final result = await FilePicker.pickFiles(
-      type: FileType.image,
-      allowMultiple: true,
-      withData: true,
-    );
+    final result = await FilePicker.pickFiles(type: FileType.image);
     if (result == null || result.files.isEmpty) return;
 
-    setState(() {
-      for (final file in result.files) {
-        if (file.bytes != null) {
-          _photos.add((name: file.name, bytes: file.bytes!));
-        }
-      }
-    });
+    final picked = <({String name, Uint8List bytes})>[];
+    for (final file in result.files) {
+      final bytes = await file.readAsBytes();
+      if (bytes.isNotEmpty) picked.add((name: file.name, bytes: bytes));
+    }
+    if (!mounted || picked.isEmpty) return;
+    setState(() => _photos.addAll(picked));
   }
 
   void _removePhoto(int index) {

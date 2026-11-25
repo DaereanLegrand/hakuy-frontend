@@ -148,31 +148,31 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: Routes.splash,
-        builder: (_, __) => const SplashScreen(),
+        builder: (_, _) => const SplashScreen(),
       ),
       GoRoute(
         path: Routes.login,
-        builder: (_, __) => const LoginScreen(),
+        builder: (_, _) => const LoginScreen(),
       ),
       GoRoute(
         path: Routes.forgotPassword,
-        builder: (_, __) => const ForgotPasswordScreen(),
+        builder: (_, _) => const ForgotPasswordScreen(),
       ),
       GoRoute(
         path: Routes.resetPassword,
-        builder: (_, __) => const ResetPasswordScreen(),
+        builder: (_, _) => const ResetPasswordScreen(),
       ),
       GoRoute(
         path: Routes.onboarding,
-        builder: (_, __) => const OnboardingScreen(),
+        builder: (_, _) => const OnboardingScreen(),
       ),
       GoRoute(
         path: Routes.tracking,
-        builder: (_, __) => const TrackingScreen(),
+        builder: (_, _) => const TrackingScreen(),
       ),
       GoRoute(
         path: Routes.rideSummary,
-        builder: (_, __) => const RideSummaryScreen(),
+        builder: (_, _) => const RideSummaryScreen(),
       ),
       GoRoute(
         path: Routes.plannedRouteEditor,
@@ -182,12 +182,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.alleycat,
-        builder: (_, __) => const AlleyCatHomeScreen(),
+        builder: (_, _) => const AlleyCatHomeScreen(),
       ),
       // [ALLC-ROLE] Admin console + participant-facing staff scanner.
       GoRoute(
         path: Routes.adminAlleycat,
-        builder: (_, __) => const AdminAlleyCatScreen(),
+        builder: (_, _) => const AdminAlleyCatScreen(),
       ),
       GoRoute(
         path: Routes.adminAlleycatEvent,
@@ -220,23 +220,23 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: Routes.map,
-            pageBuilder: (_, __) => const NoTransitionPage(child: MapScreen()),
+            pageBuilder: (_, _) => const NoTransitionPage(child: MapScreen()),
           ),
           GoRoute(
             path: Routes.feed,
-            pageBuilder: (_, __) => const NoTransitionPage(child: FeedScreen()),
+            pageBuilder: (_, _) => const NoTransitionPage(child: FeedScreen()),
           ),
           GoRoute(
             path: Routes.leaderboard,
-            pageBuilder: (_, __) => const NoTransitionPage(child: LeaderboardScreen()),
+            pageBuilder: (_, _) => const NoTransitionPage(child: LeaderboardScreen()),
           ),
           GoRoute(
             path: Routes.profile,
-            pageBuilder: (_, __) => const NoTransitionPage(child: ProfileScreen()),
+            pageBuilder: (_, _) => const NoTransitionPage(child: ProfileScreen()),
           ),
           GoRoute(
             path: Routes.settings,
-            pageBuilder: (_, __) => const NoTransitionPage(child: SettingsScreen()),
+            pageBuilder: (_, _) => const NoTransitionPage(child: SettingsScreen()),
           ),
         ],
       ),

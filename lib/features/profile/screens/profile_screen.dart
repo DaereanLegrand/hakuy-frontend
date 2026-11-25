@@ -56,17 +56,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _pickAvatar() async {
     final l10n = AppLocalizations.of(context);
     try {
-      final result = await FilePicker.pickFiles(
-        type: FileType.image, allowMultiple: false, withData: true,
-      );
-      if (result == null || result.files.isEmpty) {
+      final file = await FilePicker.pickFile(type: FileType.image);
+      if (file == null) {
         _log.info('_pickAvatar: user cancelled file picker');
         return;
       }
-
-      final file = result.files.first;
-      final bytes = file.bytes;
-      if (bytes == null || bytes.isEmpty) {
+      final bytes = await file.readAsBytes();
+      if (bytes.isEmpty) {
         _log.warn('_pickAvatar: file has no bytes');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

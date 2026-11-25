@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +17,7 @@ import '../../../core/utils/app_logger.dart';
 import '../../../shared/services/qallariy_tiles.dart';
 import '../../../shared/services/supabase_config.dart';
 import '../../../shared/utils/geography_parser.dart';
+import '../../../crypto/e2ee_service.dart';
 
 class RideRoutePreview extends ConsumerStatefulWidget {
   final String rideId;
@@ -43,14 +46,34 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
     try {
       final res = await SupabaseConfig.client
           .from(SupabaseSchema.rides)
-          .select(SupabaseSchema.colRoute)
+          .select('${SupabaseSchema.colRoute},${SupabaseSchema.colRouteCt}')
           .eq(SupabaseSchema.colId, rideId)
           .single();
 
+      // [E2EE-C] Public rides carry a plaintext PostGIS `route`; non-public
+      // rides carry `route_ct`, decryptable only by the owner or an accepted
+      // friend (whose wrapped key RLS returns). A viewer with no wrapped key
+      // simply sees no preview.
+      var points = <LatLng>[];
       final raw = res[SupabaseSchema.colRoute];
-      _log.info('_fetchRoute: raw type=${raw.runtimeType} rideId=$rideId');
-
-      final points = parseLineStringGeography(raw);
+      final routeCt = res[SupabaseSchema.colRouteCt];
+      if (raw != null) {
+        points = parseLineStringGeography(raw);
+      } else if (routeCt != null) {
+        final blob = _decodeBytea(routeCt);
+        if (blob != null) {
+          final coords = await ref.read(e2eeServiceProvider).decryptRide(
+                rideId: rideId,
+                routeCt: blob,
+              );
+          if (coords != null) {
+            points = coords
+                .where((c) => c.length >= 2)
+                .map((c) => LatLng(c[0], c[1]))
+                .toList();
+          }
+        }
+      }
 
       _log.info('_fetchRoute: parsed ${points.length} points rideId=$rideId');
 
@@ -69,6 +92,21 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
         });
       }
     }
+  }
+
+  /// Decodes a PostgREST bytea value (`\\x<hex>` string or raw bytes).
+  Uint8List? _decodeBytea(dynamic raw) {
+    if (raw is List<int>) return Uint8List.fromList(raw);
+    if (raw is! String) return null;
+    final hex = raw.startsWith('\\x') ? raw.substring(2) : raw;
+    if (hex.isEmpty || hex.length.isOdd) return null;
+    final out = Uint8List(hex.length ~/ 2);
+    for (var i = 0; i < out.length; i++) {
+      final b = int.tryParse(hex.substring(i * 2, i * 2 + 2), radix: 16);
+      if (b == null) return null;
+      out[i] = b;
+    }
+    return out;
   }
 
   @override
@@ -111,7 +149,7 @@ class _RideRoutePreviewState extends ConsumerState<RideRoutePreview> {
       ),
       children: [
         VectorTileLayer(
-          key: ValueKey(themeAsync.asData?.value?.effectiveTheme.name ?? 'light'),
+          key: ValueKey(themeAsync.asData?.value.effectiveTheme.name ?? 'light'),
           tileProviders: TileProviders({'protomaps': tileProvider}),
           theme: resolvedTheme,
           maximumZoom: 19,

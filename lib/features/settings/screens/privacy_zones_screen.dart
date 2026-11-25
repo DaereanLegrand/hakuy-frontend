@@ -212,7 +212,7 @@ class _PrivacyZonesScreenState extends ConsumerState<PrivacyZonesScreen> {
                   : ListView.separated(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
                       itemCount: zones.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm + 4),
+                      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm + 4),
                       itemBuilder: (context, index) {
                         final zone = zones[index];
                         return _PrivacyZoneCard(

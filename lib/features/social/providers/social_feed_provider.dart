@@ -179,7 +179,7 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
     required String rideId,
     required double distanceM,
     required int durationS,
-    required bool isPublic,
+    required String visibility,
   }) async {
     final user = SupabaseConfig.currentUser;
     if (user == null) return;
@@ -194,12 +194,12 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
     // [S-SOC-003] Layer 2: Dart pre-insert validation
     SocialFeedValidator.validatePayload(feedType, payload);
 
-    _log.info('insertRideFeedEvent: rideId=$rideId isPublic=$isPublic');
+    _log.info('insertRideFeedEvent: rideId=$rideId visibility=$visibility');
     await SupabaseConfig.client.from(SupabaseSchema.socialFeed).insert({
       SupabaseSchema.colUserId: user.id,
       SupabaseSchema.colFeedType: feedType,
       SupabaseSchema.colPayload: payload,
-      SupabaseSchema.colIsPublic: isPublic,
+      SupabaseSchema.colVisibility: visibility,
     });
   }
 
@@ -221,7 +221,7 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
       SupabaseSchema.colUserId: user.id,
       SupabaseSchema.colFeedType: feedType,
       SupabaseSchema.colPayload: payload,
-      SupabaseSchema.colIsPublic: true,
+      SupabaseSchema.colVisibility: SupabaseSchema.visibilityPublic,
     });
   }
 }

@@ -58,7 +58,7 @@ class ThemeNotifier extends AsyncNotifier<ThemeState> {
     await prefs.setString(_kThemePreferenceKey, mode.name);
     state = AsyncData(ThemeState(
       userPreference: mode,
-      beastModeActive: state.asData?.value?.beastModeActive ?? false,
+      beastModeActive: state.asData?.value.beastModeActive ?? false,
     ));
   }
 

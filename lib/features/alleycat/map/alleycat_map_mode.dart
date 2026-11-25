@@ -967,7 +967,7 @@ mixin EventMapMode<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     _lastGoalFitPos = _userPos;
     _lastGoalFitAt = DateTime.now();
     final points = <LatLng>[
-      if (_userPos != null) _userPos!,
+      ?_userPos,
       loc,
     ];
     _framePoints(points);
@@ -1940,8 +1940,8 @@ class _StationCard extends StatelessWidget {
                         imageUrl: cp.imageUrl!,
                         fit: BoxFit.cover,
                         fadeInDuration: const Duration(milliseconds: 200),
-                        placeholder: (_, __) => const SizedBox.shrink(),
-                        errorWidget: (_, __, ___) => const SizedBox.shrink(),
+                        placeholder: (_, _) => const SizedBox.shrink(),
+                        errorWidget: (_, _, _) => const SizedBox.shrink(),
                       ),
                     if (visited && cp.imageUrl != null)
                       Container(color: muted.withValues(alpha: 0.45)),

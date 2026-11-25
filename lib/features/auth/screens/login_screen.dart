@@ -65,6 +65,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
     } catch (e, st) {
       _log.error('Auth action failed', e, st);
+      if (!mounted) return;
       final l10n = AppLocalizations.of(context);
       if (AuthNotifier.isRateLimitError(e)) {
         setState(() => _error = l10n.rateLimitError);

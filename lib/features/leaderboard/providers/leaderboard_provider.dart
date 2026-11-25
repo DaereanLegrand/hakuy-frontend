@@ -67,7 +67,7 @@ class LeaderboardNotifier extends AsyncNotifier<LeaderboardState> {
           return LeaderboardEntry.fromJson(clean);
         })
         .toList();
-    _sortAndRank(entries, state.asData?.value?.selectedCategory ?? LeaderboardCategory.speed);
+    _sortAndRank(entries, state.asData?.value.selectedCategory ?? LeaderboardCategory.speed);
     return entries;
   }
 

@@ -689,10 +689,10 @@ class _CheckpointTile extends StatelessWidget {
                           imageUrl: imageUrl,
                           fit: BoxFit.cover,
                           fadeInDuration: const Duration(milliseconds: 200),
-                          placeholder: (_, __) => Container(
+                          placeholder: (_, _) => Container(
                             color: colors.surface.withValues(alpha: 0.4),
                           ),
-                          errorWidget: (_, __, ___) => Container(
+                          errorWidget: (_, _, _) => Container(
                             color: colors.surface.withValues(alpha: 0.4),
                             child: Icon(Icons.broken_image_outlined,
                                 color: colors.textMuted, size: 22),

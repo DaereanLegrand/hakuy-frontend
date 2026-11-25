@@ -171,7 +171,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                           );
                           if (confirm == true) {
                             ref.read(friendsGroupsProvider.notifier).leaveTeam(widget.groupId);
-                            if (mounted) Navigator.pop(context);
+                            if (context.mounted) Navigator.pop(context);
                           }
                         },
                         icon: Icon(Icons.exit_to_app, color: colors.error),

@@ -21,8 +21,8 @@ Future<void> showAlleyCatFinishCelebration(BuildContext context) {
     barrierLabel: 'AlleyCatFinish',
     barrierColor: Colors.black.withValues(alpha: 0.55),
     transitionDuration: const Duration(milliseconds: 220),
-    pageBuilder: (_, __, ___) => const _AlleyCatFinishCelebration(),
-    transitionBuilder: (_, anim, __, child) =>
+    pageBuilder: (_, _, _) => const _AlleyCatFinishCelebration(),
+    transitionBuilder: (_, anim, _, child) =>
         FadeTransition(opacity: anim, child: child),
   );
 }
@@ -74,7 +74,7 @@ class _AlleyCatFinishCelebrationState extends State<_AlleyCatFinishCelebration>
           IgnorePointer(
             child: AnimatedBuilder(
               animation: _controller,
-              builder: (_, __) => CustomPaint(
+              builder: (_, _) => CustomPaint(
                 painter: _ConfettiPainter(
                   progress: _controller.value,
                   particles: _particles,

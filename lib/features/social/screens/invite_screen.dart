@@ -219,11 +219,11 @@ class _InviteScreenState extends State<InviteScreen> {
                                 ? CachedNetworkImageProvider(user.avatarUrl!)
                                 : null,
                             child: user.avatarUrl == null || user.avatarUrl!.isEmpty
-                                ? Text(user.username[0].toUpperCase(), style: AppTypography.labelLarge(accent))
+                                ? Text(user.displayLabel.isNotEmpty ? user.displayLabel[0].toUpperCase() : '?', style: AppTypography.labelLarge(accent))
                                 : null,
                           ),
                           const SizedBox(width: AppSpacing.sm + 4),
-                          Expanded(child: Text(user.username, style: AppTypography.bodyMedium(text))),
+                          Expanded(child: Text(user.displayLabel, style: AppTypography.bodyMedium(text))),
                           Container(
                             width: AppSpacing.lg,
                             height: AppSpacing.lg,

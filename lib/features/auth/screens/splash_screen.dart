@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show debugPrint;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -123,8 +122,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             if (!autoHandled) {
               // [TRACK-030] Differentiate paused vs active for recovery UX
               final wasPaused = await TrackingSecureStore.wasPaused();
-              ref.read(pendingRecoveryRideIdProvider.notifier).state =
-                  wasPaused ? 'recovery_paused' : 'recovery';
+              ref
+                  .read(pendingRecoveryRideIdProvider.notifier)
+                  .set(wasPaused ? 'recovery_paused' : 'recovery');
             }
           } else {
             debugPrint('[SplashDebug] stale recovery owner=$owner != user=${user.id} — clearing');
@@ -163,7 +163,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     if (activeRun.isOpen) {
       debugPrint(
           '[SplashDebug] open event run ${activeRun.runId} — auto-continue');
-      ref.read(pendingRecoveryRideIdProvider.notifier).state = 'recovery_event';
+      ref.read(pendingRecoveryRideIdProvider.notifier).set('recovery_event');
       return true;
     }
 

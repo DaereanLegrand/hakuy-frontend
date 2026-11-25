@@ -179,13 +179,13 @@ class _SearchResultTile extends StatelessWidget {
                   ? CachedNetworkImageProvider(user.avatarUrl!)
                   : null,
               child: user.avatarUrl == null || user.avatarUrl!.isEmpty
-                  ? Text(user.username.isNotEmpty ? user.username[0].toUpperCase() : '?',
+                  ? Text(user.displayLabel.isNotEmpty ? user.displayLabel[0].toUpperCase() : '?',
                         style: AppTypography.labelLarge(accent))
                   : null,
             ),
             const SizedBox(width: AppSpacing.sm + 4),
             Expanded(
-              child: Text(user.username, style: AppTypography.bodyMedium(text)),
+              child: Text(user.displayLabel, style: AppTypography.bodyMedium(text)),
             ),
             _buildActionButton(context),
           ],
@@ -210,7 +210,7 @@ class _SearchResultTile extends StatelessWidget {
               context: context,
               builder: (ctx) => AlertDialog(
                 title: Text(l10n.friendRequestMutualTitle),
-                content: Text(l10n.friendRequestMutualMsg(user.username)),
+                content: Text(l10n.friendRequestMutualMsg(user.displayLabel)),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx),

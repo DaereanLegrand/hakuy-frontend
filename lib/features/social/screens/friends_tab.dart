@@ -146,7 +146,7 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
                             );
                           },
                           onRemove: () async {
-                            await ref.read(friendsGroupsProvider.notifier).removeFriend(friendshipId);
+                            await ref.read(friendsGroupsProvider.notifier).removeFriend(userId);
                           },
                         );
                       },

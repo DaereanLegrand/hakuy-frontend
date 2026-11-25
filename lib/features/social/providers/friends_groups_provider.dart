@@ -163,9 +163,9 @@ class FriendsGroupsNotifier extends AsyncNotifier<FriendsGroupsState> {
     ref.invalidateSelf();
   }
 
-  Future<void> removeFriend(String friendshipId) async {
-    _log.info('removeFriend: $friendshipId');
-    await _service.removeFriend(friendshipId);
+  Future<void> removeFriend(String userId) async {
+    _log.info('removeFriend: $userId');
+    await _service.removeFriend(userId);
     ref.invalidateSelf();
   }
 

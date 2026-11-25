@@ -92,7 +92,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
           context.pop();
         }
       },
-      error: (_, __) => null,
+      error: (_, _) => null,
       loading: () => null,
     );
   }

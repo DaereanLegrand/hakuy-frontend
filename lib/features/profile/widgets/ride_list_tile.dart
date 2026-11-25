@@ -27,13 +27,19 @@ class RideListTile extends StatelessWidget {
     required this.onTap,
   });
 
+  static IconData _visibilityIcon(String visibility) => switch (visibility) {
+        'public' => Icons.public,
+        'friends' => Icons.group_outlined,
+        _ => Icons.lock_outline,
+      };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final distM = ride.distanceM;
     final durS = ride.durationS;
     final started = ride.startedAt;
-    final isPub = ride.isPublic;
+    final visibility = ride.visibility;
     final name = ride.name;
     final beast = ride.beastModeTriggered;
 
@@ -80,7 +86,7 @@ class RideListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(isPub ? Icons.public : Icons.lock_outline, size: AppIconSizes.md, color: muted),
+              Icon(_visibilityIcon(visibility), size: AppIconSizes.md, color: muted),
               const SizedBox(width: AppSpacing.sm),
               Icon(Icons.chevron_right, size: AppIconSizes.md, color: muted),
             ],

@@ -238,8 +238,12 @@ class SocialService {
     }
   }
 
-  Future<void> removeFriend(String friendshipId) async {
-    await SupabaseConfig.client.from(SupabaseSchema.friendships).delete().eq(SupabaseSchema.colId, friendshipId);
+  // [E2EE-C6] Atomic unfriend: deletes the accepted friendship AND revokes
+  // every wrapped content key shared with the target in one RPC. A direct
+  // friendships DELETE would leave the ex-friend able to decrypt shared rides.
+  Future<void> removeFriend(String targetUserId) async {
+    await SupabaseConfig.client
+        .rpc(SupabaseSchema.unfriend, params: {'p_target_id': targetUserId});
   }
 
   Future<FriendRequestsResult> getFriendRequests() async {
@@ -332,7 +336,7 @@ class SocialService {
           _log.warn('getBlockedUsers: skipping malformed row');
           continue;
         }
-        blocked.add(UserSearchResult(id: id, username: ''));
+        blocked.add(UserSearchResult(id: id));
       }
       return blocked;
     } catch (e, st) {

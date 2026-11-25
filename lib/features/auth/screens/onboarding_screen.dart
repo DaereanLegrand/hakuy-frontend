@@ -38,7 +38,7 @@ List<_OnboardingStep> _buildSteps(AppLocalizations l10n) => [
     emoji: '🔒',
     title: l10n.onboardingStep3Title,
     description: l10n.onboardingStep3Desc,
-    options: [l10n.privacyAlwaysPrivate, l10n.privacyAskEveryTime, l10n.privacyPublicByDefault],
+    options: [l10n.privacyOnlyMe, l10n.privacyFriends, l10n.privacyPublicByDefault],
     field: 'privacy_default',
   ),
   _OnboardingStep(
@@ -110,13 +110,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _finish() async {
     const activityMap = ['bike', 'run', 'both'];
     const themeMap = ['auto', 'light', 'dark'];
-    const privacyMap = ['always_private', 'ask_every_time', 'public'];
+    const privacyMap = [
+      SupabaseSchema.visibilityOnlyMe,
+      SupabaseSchema.visibilityFriends,
+      SupabaseSchema.visibilityPublic,
+    ];
     const obfuscationMap = [15, 30, 60];
 
     final updates = <String, dynamic>{
       SupabaseSchema.colActivityType: activityMap[_answers['activity_type'] ?? 0],
       SupabaseSchema.colThemePreference: themeMap[_answers['theme_preference'] ?? 0],
-      SupabaseSchema.colIsPublicByDefault: privacyMap[_answers['privacy_default'] ?? 0],
+      SupabaseSchema.colDefaultVisibility: privacyMap[_answers['privacy_default'] ?? 0],
       SupabaseSchema.colTimeObfuscationMinutes: obfuscationMap[_answers['time_obfuscation'] ?? 1],
       SupabaseSchema.colOnboardingComplete: true,
     };

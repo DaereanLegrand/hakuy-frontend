@@ -22,7 +22,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
   final _service = SocialService();
   List<Profile> _profiles = [];
   bool _isLoading = true;
-  Set<String> _unblockingIds = {};
+  final Set<String> _unblockingIds = {};
 
   @override
   void initState() {
@@ -38,10 +38,12 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
       final p = await _service.getUserProfile(b.id);
       if (p != null) profiles.add(p);
     }
-    if (mounted) setState(() {
+    if (mounted) {
+      setState(() {
       _profiles = profiles;
       _isLoading = false;
     });
+    }
   }
 
   @override

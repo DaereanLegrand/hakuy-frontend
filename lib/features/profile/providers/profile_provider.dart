@@ -10,6 +10,7 @@ import '../../../core/constants/supabase_schema.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../core/extensions/error_mapper.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../crypto/e2ee_service.dart';
 import '../../../shared/models/profile.dart';
 import '../../../shared/models/ride_item.dart';
 import '../../../shared/models/ride_stats.dart';
@@ -87,6 +88,95 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
     );
   }
 
+
+  /// PostgREST bytea literal (`\x` + hex).
+  static String _toBytea(Uint8List bytes) {
+    final sb = StringBuffer('\\x');
+    for (final b in bytes) {
+      sb.write(b.toRadixString(16).padLeft(2, '0'));
+    }
+    return sb.toString();
+  }
+
+  /// [WS3] When the caller updates their display name and their profile is not
+  /// public, store the ciphertext in `display_name_ct` (and wrap the key to self
+  /// and, for `friends`, each accepted friend) instead of plaintext. Public
+  /// profiles keep the plaintext name so search/feed joins work.
+  Future<Map<String, dynamic>> _applyProfileNameE2ee(
+    Map<String, dynamic> updates,
+    String userId,
+    String? currentVisibility,
+  ) async {
+    final name = updates[SupabaseSchema.colDisplayName];
+    if (name is! String) return updates;
+    final visibility = (updates[SupabaseSchema.colProfileVisibility] as String?) ??
+        currentVisibility ??
+        SupabaseSchema.visibilityOnlyMe;
+    if (visibility == SupabaseSchema.visibilityPublic) {
+      // Public: plaintext name, no ciphertext.
+      updates[SupabaseSchema.colDisplayNameCt] = null;
+      return updates;
+    }
+    final e2ee = ref.read(e2eeServiceProvider);
+    final enc = await e2ee.encryptProfileName(userId: userId, displayName: name);
+    updates[SupabaseSchema.colDisplayName] = null;
+    updates[SupabaseSchema.colDisplayNameCt] = _toBytea(enc.blob);
+
+    final friendIds = visibility == SupabaseSchema.visibilityFriends
+        ? await _acceptedFriendIds(userId)
+        : const <String>[];
+    await e2ee.wrapContentKey(
+      contentType: SupabaseSchema.contentTypeProfile,
+      contentId: userId,
+      contentKey: enc.contentKey,
+      friendIds: friendIds,
+    );
+    return updates;
+  }
+
+  Future<List<String>> _acceptedFriendIds(String uid) async {
+    try {
+      final rows = await SupabaseConfig.client
+          .from(SupabaseSchema.friendships)
+          .select('${SupabaseSchema.colRequesterId},${SupabaseSchema.colAddresseeId}')
+          .eq(SupabaseSchema.colFriendshipStatus, 'accepted')
+          .or('${SupabaseSchema.colRequesterId}.eq.$uid,'
+              '${SupabaseSchema.colAddresseeId}.eq.$uid');
+      return [
+        for (final r in rows)
+          (r[SupabaseSchema.colRequesterId] == uid
+                  ? r[SupabaseSchema.colAddresseeId]
+                  : r[SupabaseSchema.colRequesterId]) as String,
+      ];
+    } catch (e) {
+      _log.warn('_acceptedFriendIds failed: $e');
+      return const [];
+    }
+  }
+
+  /// [WS3] Decrypts the caller's own display name from `display_name_ct` when
+  /// the plaintext column is NULL (non-public profile).
+  Future<String?> _decryptOwnName(String userId, dynamic displayNameCt) async {
+    if (displayNameCt == null) return null;
+    final blob = _decodeBytea(displayNameCt);
+    if (blob == null) return null;
+    return ref.read(e2eeServiceProvider).decryptProfileName(userId: userId, blob: blob);
+  }
+
+  static Uint8List? _decodeBytea(dynamic raw) {
+    if (raw is List<int>) return Uint8List.fromList(raw);
+    if (raw is! String) return null;
+    final hex = raw.startsWith('\\x') ? raw.substring(2) : raw;
+    if (hex.isEmpty || hex.length.isOdd) return null;
+    final out = Uint8List(hex.length ~/ 2);
+    for (var i = 0; i < out.length; i++) {
+      final b = int.tryParse(hex.substring(i * 2, i * 2 + 2), radix: 16);
+      if (b == null) return null;
+      out[i] = b;
+    }
+    return out;
+  }
+
   // [PROF-004]
   Future<Profile> _fetchProfile(String userId) async {
     final res = await SupabaseConfig.client
@@ -94,7 +184,16 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
         .select()
         .eq(SupabaseSchema.colId, userId)
         .single();
-    final profile = Profile.fromJson(res);
+    var profile = Profile.fromJson(res);
+    // [WS3] Non-public profiles store the name as ciphertext; decrypt own name.
+    if (profile.displayName == null && res[SupabaseSchema.colDisplayNameCt] != null) {
+      try {
+        final name = await _decryptOwnName(userId, res[SupabaseSchema.colDisplayNameCt]);
+        if (name != null) profile = profile.copyWith(displayName: name);
+      } catch (e) {
+        _log.warn('profile name decrypt failed: $e');
+      }
+    }
     if (profile.avatarUrl != null) {
       return profile.copyWith(
         avatarUrl: SupabaseConfig.normalizeStorageUrl(profile.avatarUrl!),
@@ -174,6 +273,15 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
       );
     }
 
+    // [WS3] Encrypt the display name for a non-public profile before writing.
+    try {
+      updates = await _applyProfileNameE2ee(
+        updates, user.id, current?.profile.profileVisibility);
+    } catch (e, st) {
+      _log.error('profile name E2EE failed', e, st);
+      return false;
+    }
+
     try {
       // If the provider hasn't finished loading yet, perform the DB update
       // without touching local state. The next read will fetch the updated row.
@@ -192,11 +300,13 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
             .update(updates)
             .eq(SupabaseSchema.colId, user.id);
         final updatedProfile = current.profile.copyWith(
-          displayName: updates[SupabaseSchema.colDisplayName] as String?,
+          displayName: (updates[SupabaseSchema.colDisplayName] as String?) ?? current.profile.displayName,
+          handle: updates[SupabaseSchema.colHandle] as String? ?? current.profile.handle,
+          profileVisibility: updates[SupabaseSchema.colProfileVisibility] as String? ?? current.profile.profileVisibility,
           avatarUrl: updates[SupabaseSchema.colAvatarUrl] as String?,
           activityType: updates[SupabaseSchema.colActivityType] as String? ?? current.profile.activityType,
           themePreference: updates[SupabaseSchema.colThemePreference] as String? ?? current.profile.themePreference,
-          isPublicByDefault: updates[SupabaseSchema.colIsPublicByDefault] as String? ?? current.profile.isPublicByDefault,
+          defaultVisibility: updates[SupabaseSchema.colDefaultVisibility] as String? ?? current.profile.defaultVisibility,
           timeObfuscationMinutes: updates[SupabaseSchema.colTimeObfuscationMinutes] as int? ?? current.profile.timeObfuscationMinutes,
           onboardingComplete: updates[SupabaseSchema.colOnboardingComplete] as bool? ?? current.profile.onboardingComplete,
         );
@@ -326,7 +436,8 @@ class ProfileNotifier extends AsyncNotifier<ProfileScreenData> {
             final code = int.tryParse(e.statusCode ?? '');
             return code == null || code >= 500;
           }
-          return e is Exception;
+          // retryIf's `e` is typed Exception, so anything left is retried.
+          return true;
         },
         onRetry: (e) {
           _log.warn('uploadAvatar: retry after: $e');

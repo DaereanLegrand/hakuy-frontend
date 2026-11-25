@@ -128,7 +128,7 @@ class _StaffPickerSheetState extends ConsumerState<StaffPickerSheet> {
               borderRadius: BorderRadius.circular(AppRadius.xl),
             ),
             title: Text(
-              l10n.alleycatAdminScopeDialogTitle(user.username),
+              l10n.alleycatAdminScopeDialogTitle(user.displayLabel),
               style: AppTypography.headlineSmall(context.hakuyColors.primary),
             ),
             content: Column(
@@ -329,9 +329,9 @@ class _StaffPickerSheetState extends ConsumerState<StaffPickerSheet> {
                       : null,
                   child: user.avatarUrl == null || user.avatarUrl!.isEmpty
                       ? Text(
-                          user.username.isEmpty
+                          user.displayLabel.isEmpty
                               ? '?'
-                              : user.username[0].toUpperCase(),
+                              : user.displayLabel[0].toUpperCase(),
                           style:
                               AppTypography.labelLarge(colors.accentForeground),
                         )
@@ -339,7 +339,7 @@ class _StaffPickerSheetState extends ConsumerState<StaffPickerSheet> {
                 ),
                 const SizedBox(width: AppSpacing.sm + 4),
                 Expanded(
-                  child: Text(user.username,
+                  child: Text(user.displayLabel,
                       style: AppTypography.bodyMedium(colors.primary)),
                 ),
                 assigning

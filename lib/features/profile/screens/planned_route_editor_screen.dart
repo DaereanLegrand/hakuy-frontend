@@ -339,7 +339,7 @@ class _PlannedRouteEditorScreenState
                       ),
                       const Spacer(),
                       Text(
-                        '${localSpeed} ${l10n.unitKmh}',
+                        '$localSpeed ${l10n.unitKmh}',
                         style: AppTypography.labelLarge(colors.accent),
                       ),
                     ],

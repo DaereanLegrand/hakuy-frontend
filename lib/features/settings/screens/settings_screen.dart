@@ -59,15 +59,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     final profileAsync = ref.watch(profileProvider);
     final privacyDefault = profileAsync.whenOrNull(
-      data: (p) => p.profile.isPublicByDefault,
-    ) ?? 'ask_every_time';
+      data: (p) => p.profile.defaultVisibility,
+    ) ?? 'only_me';
 
     final privacyLabel = switch (privacyDefault) {
-      'always_private' => l10n.privacyAlwaysPrivate,
-      'ask_every_time' => l10n.privacyAskEveryTime,
-      'public'         => l10n.privacyPublicByDefault,
-      _                => l10n.privacyAskEveryTime,
+      'only_me' => l10n.privacyOnlyMe,
+      'friends' => l10n.privacyFriends,
+      'public'  => l10n.privacyPublicByDefault,
+      _         => l10n.privacyOnlyMe,
     };
+
+    // [WS3] Profile visibility controls whether the display name + avatar are
+    // readable by others at all (public) or stored E2EE (only_me/friends).
+    final profileVisibility = profileAsync.whenOrNull(
+      data: (p) => p.profile.profileVisibility,
+    ) ?? 'only_me';
+    final profileVisibilityLabel = switch (profileVisibility) {
+      'public'  => l10n.privacyPublicByDefault,
+      'friends' => l10n.privacyFriends,
+      _         => l10n.privacyOnlyMe,
+    };
+    final handle = profileAsync.whenOrNull(data: (p) => p.profile.handle) ?? '';
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -98,15 +110,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               _SectionHeader(label: l10n.sectionPrivacy, colors: colors),
               const SizedBox(height: AppSpacing.sm),
               _SettingsCard(colors: colors, children: [
+                if (handle.isNotEmpty) ...[
+                  _SettingsRow(label: l10n.handleLabel, value: '@$handle',
+                      icon: Icons.alternate_email, colors: colors, onTap: () {}),
+                  Divider(color: colors.border, height: 1),
+                ],
+                _SettingsRow(label: l10n.profileVisibility, value: profileVisibilityLabel,
+                    icon: Icons.visibility_outlined, colors: colors, onTap: () {
+                  final next = switch (profileVisibility) {
+                    'only_me' => 'friends',
+                    'friends' => 'public',
+                    _         => 'only_me',
+                  };
+                  ref.read(profileProvider.notifier)
+                      .updateProfile({SupabaseSchema.colProfileVisibility: next});
+                }),
+                Divider(color: colors.border, height: 1),
                 _SettingsRow(label: l10n.publicRoutesDefault, value: privacyLabel,
                     icon: Icons.lock_outline, colors: colors, onTap: () {
                   final next = switch (privacyDefault) {
-                    'always_private' => 'ask_every_time',
-                    'ask_every_time' => 'public',
-                    _               => 'always_private',
+                    'only_me' => 'friends',
+                    'friends' => 'public',
+                    _         => 'only_me',
                   };
                   ref.read(profileProvider.notifier)
-                      .updateProfile({'is_public_by_default': next});
+                      .updateProfile({SupabaseSchema.colDefaultVisibility: next});
                 }),
                 Divider(color: colors.border, height: 1),
                 _SettingsRow(label: l10n.timeObfuscation,

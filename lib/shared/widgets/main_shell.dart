@@ -11,11 +11,10 @@ import '../../features/alleycat/providers/alleycat_mode_provider.dart';
 import '../../features/social/providers/friends_groups_provider.dart';
 import 'premium_card.dart';
 
-// [ALLC-SHELL] Mode-transition choreography. Both motions run [_eventMotion]
-// and are strictly sequential: the carousel (map chrome) animates first, then
-// the NavBar follows with no overlap, so the two never cross the same edge at
-// the same time. The NavBar is held back [_navStagger] inside a [_navSlot].
-const _eventMotion = Duration(milliseconds: 300);
+// [ALLC-SHELL] Mode-transition choreography. The carousel (map chrome) animates
+// first, then the NavBar follows with no overlap, so the two never cross the
+// same edge at the same time. The NavBar is held back [_navStagger] inside a
+// [_navSlot].
 const _navStagger = Duration(milliseconds: 300);
 const _navSlot = Duration(milliseconds: 600);
 
@@ -54,8 +53,8 @@ class MainShell extends ConsumerWidget {
         : child.animate(key: ValueKey(location))
             .fadeIn(duration: 150.ms, curve: Curves.easeOut);
 
-    // [ALLC-SHELL] The carousel animates over [_eventMotion] first; the NavBar
-    // then waits [_navStagger] before easing in/out over its own [_eventMotion]
+    // [ALLC-SHELL] The carousel animates first; the NavBar then waits
+    // [_navStagger] before easing in/out over its own half of [_navSlot]
     // — sequential, no intersection. Reduced motion snaps.
     final navMotion = prefersReducedMotion ? Duration.zero : _navSlot;
     final staggerFraction =
@@ -87,7 +86,7 @@ class MainShell extends ConsumerWidget {
           alignment: Alignment.bottomCenter,
           children: [
             ...previousChildren,
-            if (currentChild != null) currentChild,
+            ?currentChild,
           ],
         ),
         child: alleyCatActive
@@ -122,7 +121,7 @@ class _FloatingNavBar extends ConsumerWidget {
     final friendsState = ref.watch(friendsGroupsProvider).when(
       data: (s) => s,
       loading: () => const FriendsGroupsState(),
-      error: (_, __) => const FriendsGroupsState(),
+      error: (_, _) => const FriendsGroupsState(),
     );
     final pendingCount = friendsState.friendRequests.where((r) => r.isReceived).length + friendsState.groupInvites.length;
 

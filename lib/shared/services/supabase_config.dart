@@ -35,7 +35,7 @@ class SupabaseConfig {
 
     await Supabase.initialize(
       url: url,
-      anonKey: supabaseAnonKey,
+      publishableKey: supabaseAnonKey,
       authOptions: const FlutterAuthClientOptions(
         authFlowType: AuthFlowType.pkce,
         autoRefreshToken: true,
@@ -77,5 +77,48 @@ class SupabaseConfig {
     if (storageIndex == -1) return rawUrl;
     final path = rawUrl.substring(storageIndex + '/storage/v1/'.length);
     return '$effectiveUrl/storage/v1/$path';
+  }
+
+  /// [E2EE-WS2] Extracts the bucket-relative object path from either a stored
+  /// path (`<rideId>/<file>`) or a legacy full public/signed URL. Returns the
+  /// raw value unchanged when it is already a bare path.
+  static String storagePathFrom(String? raw) {
+    if (raw == null || raw.isEmpty) return '';
+    final publicIndex = raw.indexOf('/object/public/');
+    if (publicIndex != -1) {
+      final rest = raw.substring(publicIndex + '/object/public/'.length);
+      final slash = rest.indexOf('/');
+      return slash == -1 ? rest : rest.substring(slash + 1);
+    }
+    final signIndex = raw.indexOf('/object/sign/');
+    if (signIndex != -1) {
+      var rest = raw.substring(signIndex + '/object/sign/'.length);
+      final q = rest.indexOf('?');
+      if (q != -1) rest = rest.substring(0, q);
+      final slash = rest.indexOf('/');
+      return slash == -1 ? rest : rest.substring(slash + 1);
+    }
+    final authIndex = raw.indexOf('/object/authenticated/');
+    if (authIndex != -1) {
+      final rest = raw.substring(authIndex + '/object/authenticated/'.length);
+      final slash = rest.indexOf('/');
+      return slash == -1 ? rest : rest.substring(slash + 1);
+    }
+    if (raw.startsWith('http')) return raw; // unknown URL shape — caller handles
+    return raw;
+  }
+
+  /// [E2EE-WS2] Resolves a ride photo path to a short-lived signed URL. The
+  /// `ride_photos` bucket is private; a caller without SELECT (see the RLS
+  /// policy) cannot mint a URL, so this throws for an unreadable photo.
+  static Future<String?> signedRidePhotoUrl(
+    String? pathOrUrl, {
+    int expiresInSeconds = 3600,
+  }) async {
+    final path = storagePathFrom(pathOrUrl);
+    if (path.isEmpty) return null;
+    return client.storage
+        .from('ride_photos')
+        .createSignedUrl(path, expiresInSeconds);
   }
 }

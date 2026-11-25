@@ -9,6 +9,7 @@ import '../../../core/extensions/error_mapper.dart';
 import '../../../core/design_tokens/app_spacing.dart';
 import '../../../core/design_tokens/app_radius.dart';
 import '../../../core/design_tokens/app_icons.dart';
+import '../../../core/constants/supabase_schema.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
@@ -300,8 +301,8 @@ class _FeedCard extends ConsumerWidget {
                           width: AppSpacing.avatar,
                           height: AppSpacing.avatar,
                           fit: BoxFit.cover,
-                          placeholder: (_, __) => CircleAvatar(backgroundColor: cardAccent.withValues(alpha: 0.1), radius: 20),
-                          errorWidget: (_, __, ___) => CircleAvatar(backgroundColor: cardAccent.withValues(alpha: 0.1), radius: 20, child: Text(item.emoji)),
+                          placeholder: (_, _) => CircleAvatar(backgroundColor: cardAccent.withValues(alpha: 0.1), radius: 20),
+                          errorWidget: (_, _, _) => CircleAvatar(backgroundColor: cardAccent.withValues(alpha: 0.1), radius: 20, child: Text(item.emoji)),
                         ),
                       )
                     else
@@ -320,7 +321,7 @@ class _FeedCard extends ConsumerWidget {
                               style: AppTypography.bodyMedium(text),
                               children: [
                                 TextSpan(
-                                  text: '${item.displayName ?? l10n.anonymous} ',
+                                  text: '${item.displayName ?? (item.handle != null && item.handle!.isNotEmpty ? '@${item.handle}' : l10n.anonymous)} ',
                                   style: AppTypography.labelLarge(accent),
                                 ),
                                 TextSpan(text: item.buildActionText(l10n)),
@@ -336,19 +337,49 @@ class _FeedCard extends ConsumerWidget {
               ),
               if (item.type == 'ride_complete' &&
                   (item.payload['ride_id'] as String? ?? '').isNotEmpty)
-                Container(
-                  height: 160,
-                  width: double.infinity,
-                  margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4),
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    color: colors.surface.withValues(alpha: 0.3),
+                // [E2EE-D5] Only public routes are renderable for others. A
+                // friends/only_me ride is E2EE and only the owner/friend can
+                // decrypt it, so non-public feed items show a non-geographic
+                // card instead of a map preview.
+                if (item.visibility == SupabaseSchema.visibilityPublic)
+                  Container(
+                    height: 160,
+                    width: double.infinity,
+                    margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppRadius.card),
+                      color: colors.surface.withValues(alpha: 0.3),
+                    ),
+                    child: RideRoutePreview(
+                      rideId: item.payload['ride_id'] as String,
+                    ),
+                  )
+                else
+                  Container(
+                    height: 72,
+                    width: double.infinity,
+                    margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppRadius.card),
+                      color: colors.surface.withValues(alpha: 0.3),
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.lock_outline, size: AppIconSizes.md, color: muted),
+                        const SizedBox(width: AppSpacing.sm),
+                        Flexible(
+                          child: Text(
+                            l10n.feedPrivateRoute,
+                            style: AppTypography.bodySmall(muted),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: RideRoutePreview(
-                    rideId: item.payload['ride_id'] as String,
-                  ),
-                ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Row(

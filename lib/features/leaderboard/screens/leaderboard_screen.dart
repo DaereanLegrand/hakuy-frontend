@@ -211,8 +211,8 @@ class _PodiumColumn extends StatelessWidget {
             child: CachedNetworkImage(
               imageUrl: entry.avatarUrl!,
               width: 40, height: 40, fit: BoxFit.cover,
-              placeholder: (_, __) => CircleAvatar(backgroundColor: color.withValues(alpha: 0.2), radius: 20),
-              errorWidget: (_, __, ___) => CircleAvatar(backgroundColor: color.withValues(alpha: 0.2), radius: 20, child: Text('🏆')),
+              placeholder: (_, _) => CircleAvatar(backgroundColor: color.withValues(alpha: 0.2), radius: 20),
+              errorWidget: (_, _, _) => CircleAvatar(backgroundColor: color.withValues(alpha: 0.2), radius: 20, child: Text('🏆')),
             ),
           )
         else
@@ -296,8 +296,8 @@ class _LeaderboardRow extends StatelessWidget {
             ClipOval(
               child: CachedNetworkImage(
                 imageUrl: entry.avatarUrl!, width: 32, height: 32, fit: BoxFit.cover,
-                placeholder: (_, __) => CircleAvatar(backgroundColor: colors.accent.withValues(alpha: 0.1), radius: 16),
-                errorWidget: (_, __, ___) => CircleAvatar(backgroundColor: colors.accent.withValues(alpha: 0.1), radius: 16),
+                placeholder: (_, _) => CircleAvatar(backgroundColor: colors.accent.withValues(alpha: 0.1), radius: 16),
+                errorWidget: (_, _, _) => CircleAvatar(backgroundColor: colors.accent.withValues(alpha: 0.1), radius: 16),
               ),
             )
           else

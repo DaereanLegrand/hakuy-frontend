@@ -1,7 +1,6 @@
 import 'dart:io' show Platform, exit;
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart' show debugPrint;
 
 import 'package:flutter/foundation.dart' as foundation;
 import 'package:flutter/material.dart';
@@ -18,6 +17,8 @@ import 'core/theme/theme_provider.dart';
 import 'core/utils/app_logger.dart';
 import 'generated/l10n/app_localizations.dart';
 import 'shared/services/supabase_config.dart';
+import 'crypto/e2ee_key_store.dart';
+import 'crypto/e2ee_service.dart';
 
 String _notificationStringForLocale(String localeName) {
   const notifications = {
@@ -255,6 +256,14 @@ Future<void> main() async {
   }
 
   debugPrint('[SplashDebug] Main currentUser after recovery: ${SupabaseConfig.currentUser?.id}');
+
+  // [E2EE-C] Publish this device's public identity keys for the restored
+  // session before any private ride can be saved. Best-effort: a failure is
+  // logged and retried on the next auth event (see AuthNotifier listener).
+  if (SupabaseConfig.currentUser != null) {
+    await E2eeService(keyStore: SecureE2eeKeyStore())
+        .ensureIdentityPublishedQuietly();
+  }
 
   await FlutterBackgroundService().configure(
     androidConfiguration: AndroidConfiguration(

@@ -76,9 +76,9 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen>
   String get _hashedEmail => sha256.convert(utf8.encode(widget.email)).toString();
 
   String get _prefAttemptsKey =>
-      '${_prefAttemptsPrefix}$_hashedEmail';
+      '$_prefAttemptsPrefix$_hashedEmail';
   String get _prefBlockedKey =>
-      '${_prefBlockedPrefix}$_hashedEmail';
+      '$_prefBlockedPrefix$_hashedEmail';
 
   bool get _isBlocked =>
       _blockedUntilEpochMs != null &&
