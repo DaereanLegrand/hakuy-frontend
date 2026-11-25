@@ -548,3 +548,27 @@ work is ALLC-SEC-001's attestation/telemetry half (below).
 
 
 
+
+---
+
+## Post-internal-testing follow-ups (WS rollout, 2026-11-24)
+
+### ALLC-SEC-001 — AlleyCat positions are not E2EE (accepted, disclosed)
+- **Decision (owner):** AlleyCat check-in coordinates stay plaintext so the
+  server-side anti-cheat can derive speed/step from consecutive stamps. The
+  join-conditions dialog now discloses this (`alleycatJoinConditionsMessage` in
+  all 18 ARBs) and states participation is not end-to-end encrypted.
+
+### FEED-NAME-001 — friends-only profile names in feeds show `@handle`
+- **Status:** OPEN (post-F).
+- The `social_feed_safe`/`get_monthly_leaderboard` views gate `display_name`
+  through `profile_visible_to`, which cannot decrypt. For a `friends`-only
+  profile the viewer sees `@handle`. A client decrypt pass (fetch the wrapped
+  profile key, decrypt `display_name_ct`) would surface the real name to friends.
+  Not a leak (nothing wrong is exposed); a UX refinement.
+
+### PHOTOS-001 — avatars in a private bucket
+- **Status:** OPEN (post-F). Ride photos moved to a private bucket + signed URLs
+  (WS2). Avatars still use the public bucket; private-profile avatar *access*
+  is gated only by the profile view returning a NULL URL, not by the bucket.
+  Move private-profile avatars to a private bucket when convenient.

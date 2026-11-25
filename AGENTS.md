@@ -7,7 +7,7 @@ Detailed conventions: `.opencode/AGENTS.md`.
 - Setup: `make init` (gum; writes `.env`).
 - Run: `make start ENV=testing-local|testing|staging|prod` (= `make dev`). Build: `make build ENV=… TARGET=...`.
 - Gates: `make check`, `make test`.
-- Release (local-only, vault-gated): `make ios-beta|ios-release|android-alpha|android-release`, or `make deploy ENV=staging|prod TARGET=ios|android|all TRACK=…`.
+- Release (local-only, vault-gated): `make deploy ENV=staging|prod TARGET=ios|android|all TRACK=…`.
 
 ## Rules
 - Testing is backend-only; do not recreate Dart tests.

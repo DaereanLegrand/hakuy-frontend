@@ -453,23 +453,20 @@ make start ENV=testing-local # Run Flutter against the local Docker stack (:5338
 make dev ENV=testing TARGET=waydroid # Run against the hosted testing API on Waydroid
 make dev ENV=testing-local TARGET=android # Run on first emulator device
 make dev ENV=testing-local TARGET=<id>    # Run on specific device
-make dev ENV=prod TARGET=ios     # Run on connected iOS physical device (runs make prepare)
+make dev ENV=prod TARGET=ios     # Run on connected iOS physical device
 make dev ENV=prod TARGET=simulator # Run on booted iOS simulator
-make prepare             # Prepare Xcode device support for a connected iPhone
 make build ENV=testing-local TARGET=android # Build unsigned APK against the local stack
 make build ENV=testing TARGET=android       # Build unsigned APK against the testing API
 make build ENV=prod TARGET=android          # Build signed release AAB (keystore + pass)
 make build ENV=testing TARGET=ios-adhoc     # Build ad-hoc IPA via fastlane (no upload)
-make build ENV=testing TARGET=ios-adhoc-tf  # Build ad-hoc IPA + upload to TestFlight
-make build ENV=prod TARGET=ios-release      # Build app-store IPA locally (no upload)
-make build ENV=prod TARGET=ios-release-asc  # Build app-store IPA + upload to App Store
+make deploy ENV=staging TARGET=ios TRACK=internal   # Build + upload to TestFlight internal
+make deploy ENV=staging TARGET=android TRACK=internal # Build + upload to Play internal
+make release ENV=staging    # Build ios + android artifacts (no upload)
 make install ENV=testing-local TARGET=android # adb install -r APK
 make install ENV=prod TARGET=ios-adhoc        # Install IPA via ideviceinstaller
 make clear TARGET=android # Clear app data via ADB
 make clean               # Remove build outputs
 make test                # Static Makefile test (opt-008)
-make test integration    # Run integration tests
-make test all            # Run static + integration tests
 flutter analyze          # Static analysis
 ```
 

@@ -5,7 +5,7 @@
 - Makefile is Flutter-only with a local-only release guard; ENV is explicit
   (`testing-local|testing|staging|prod`).
 - Fastlane lanes: `adhoc_local`, `track_internal|track_external|track_prod`,
-  `track_play`, plus convenience `beta_testflight|release_appstore|alpha_firebase|release_play`.
+  `track_play` (the only lanes; `deploy`/`publish`/`release` drive them).
 - CI removed (local-only gates: `make check`, `make test`). iOS
   `PrivacyInfo.xcprivacy` wired into the Runner target.
 

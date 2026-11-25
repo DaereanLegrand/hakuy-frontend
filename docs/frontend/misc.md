@@ -32,16 +32,14 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 | `make dev ENV=<env> TARGET=simulator` | Runs on booted iOS simulator via `xcrun simctl` |
 | `make build ENV=<testing-local\|testing\|prod>` | Build for the selected ENV (`prod` is a signed AAB) |
 | `make build ENV=<env> TARGET=ios-adhoc` | Build ad-hoc IPA locally via fastlane (no upload) |
-| `make build ENV=<env> TARGET=ios-adhoc-tf` | Build ad-hoc IPA and upload to TestFlight via fastlane |
-| `make build ENV=<env> TARGET=ios-release` | Build app-store IPA locally via fastlane (no upload) |
-| `make build ENV=<env> TARGET=ios-release-asc` | Build app-store IPA and upload to App Store Connect via fastlane |
+| `make deploy ENV=<env> TARGET=ios TRACK=<internal\|external\|prod>` | Build + upload IPA to the named TestFlight/App Store track |
+| `make deploy ENV=<env> TARGET=android TRACK=<internal\|alpha\|beta\|production>` | Build + upload AAB to the named Play track |
+| `make release ENV=<env>` | Build ios + android artifacts (no upload) |
 | `make install ENV=<env>` | `adb install -r` release APK |
-| `make install ENV=<env> TARGET=ios-adhoc/TARGET=ios-release` | Install IPA via `ideviceinstaller` |
+| `make install ENV=<env> TARGET=ios-adhoc` | Install IPA via `devicectl` |
 | `make clear TARGET=waydroid\|android` | Clear app data via ADB |
 | `make clean` | Runs `flutter clean` (removes `build/` and `.dart_tool/` directories) |
 | `make test` | Static Makefile test: `test/opt-008-makefile-static.sh` |
-| `make test integration` | Integration tests: `flutter test integration_test/` |
-| `make test all` | Static + integration tests |
 
 **Dart Defines:**
 `ENV` is required on every build/dev verb; there is no default. With `ENV=testing-local`, build/dev target the **local Docker stack** and read `../backend/supabase/.env`:

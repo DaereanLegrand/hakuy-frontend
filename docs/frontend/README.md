@@ -1,7 +1,7 @@
 # Hakuy — Frontend Overview
 
 > **Version:** 1.1.1+4
-> **Dart SDK:** ^3.5.0
+> **Dart SDK:** ^3.8.0
 > **Last Updated:** 2026-08-09 (full codebase audit)
 
 ## Overview
@@ -87,7 +87,7 @@ The codebase follows a **feature-first** structure with a shared core layer. Sta
 | `json_serializable` | ^6.9.2 | JSON serde codegen |
 | `flutter_launcher_icons` | ^0.14.3 | App launcher icon generation |
 
-> **Note:** `integration_test` is **not declared** in `pubspec.yaml` dev_dependencies (nor in `pubspec.lock`) — it resolves transitively from the Flutter SDK when running `flutter test integration_test/` (`make test integration`).
+> **Note:** `integration_test` is **not declared** in `pubspec.yaml` dev_dependencies (nor in `pubspec.lock`) and the `integration_test/` harness was removed — verification is the backend suite (`test/opt-*.sh` in the backend repo) plus the static Makefile gate (`make test`).
 
 ## Directory Structure
 
