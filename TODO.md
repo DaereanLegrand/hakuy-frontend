@@ -14,7 +14,11 @@
       lanes fall back to "Open beta build.").
 - [ ] Comment prune (lib/, docs/).
 - [ ] TODO(vault): `qallariy/hakuy/{signing/android,signing/apple,server,public}` + `{testing,staging}/**` (now also `qallariy/hakuy/**` flat prod).
-- [ ] Add a Google/Apple sign-in path (the GOTRUE providers are wired but the app has no client code yet).
+- [x] Google/Apple sign-in client (`SocialAuthService`, native id-token flow).
+- [x] Billing: one cosmetic microtransaction (tail pack) — `core/services/billing_service.dart`,
+      settings picker, `purchases_flutter`. Store products/entitlement are console work.
+- [x] Cosmetic tails: fire / saber / pulse (`features/map/tail/`), replacing the retired
+      Thanos painter; unit tests in `test/tail/`.
 - [ ] Push notifications: no client token lifecycle, no `device_tokens` table,
       no sender worker. Adoption steps: `Admin/infra/PUSH-NOTIFICATIONS.md` §"Adopting for a new app".
 - [ ] Realtime: no feature subscribes to a channel (client is configured only).

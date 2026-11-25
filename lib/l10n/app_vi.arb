@@ -1811,5 +1811,37 @@
   "handleLabel": "Tên người dùng",
   "@handleLabel": {
     "description": "Settings label — user handle"
+  },
+  "trailStyleSetting": "Vệt",
+  "@trailStyleSetting": {
+    "description": "Settings label — cosmetic tail style"
+  },
+  "trailStyleFire": "Tàn lửa",
+  "@trailStyleFire": {
+    "description": "Tail style name — fire/ember"
+  },
+  "trailStyleSaber": "Kiếm",
+  "@trailStyleSaber": {
+    "description": "Tail style name — tron/light-saber"
+  },
+  "trailStylePulse": "Nhịp",
+  "@trailStylePulse": {
+    "description": "Tail style name — pulsating solid colour"
+  },
+  "tailPackLocked": "Mua gói trang trí để mở khóa vệt này",
+  "@tailPackLocked": {
+    "description": "Settings hint — premium tail style locked"
+  },
+  "tailPackUnlock": "Mở khóa gói vệt",
+  "@tailPackUnlock": {
+    "description": "Button — purchase the cosmetic tail pack"
+  },
+  "tailPackOwned": "Đã sở hữu gói vệt",
+  "@tailPackOwned": {
+    "description": "Settings value — the cosmetic pack is owned"
+  },
+  "restorePurchases": "Khôi phục giao dịch",
+  "@restorePurchases": {
+    "description": "Button — restore previous purchases"
   }
 }

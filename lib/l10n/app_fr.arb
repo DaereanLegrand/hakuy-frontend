@@ -1569,5 +1569,37 @@
   "handleLabel": "Identifiant",
   "@handleLabel": {
     "description": "Settings label — user handle"
+  },
+  "trailStyleSetting": "Trace",
+  "@trailStyleSetting": {
+    "description": "Settings label — cosmetic tail style"
+  },
+  "trailStyleFire": "Braise",
+  "@trailStyleFire": {
+    "description": "Tail style name — fire/ember"
+  },
+  "trailStyleSaber": "Sabre",
+  "@trailStyleSaber": {
+    "description": "Tail style name — tron/light-saber"
+  },
+  "trailStylePulse": "Pulsation",
+  "@trailStylePulse": {
+    "description": "Tail style name — pulsating solid colour"
+  },
+  "tailPackLocked": "Achète le pack cosmétique pour débloquer cette trace",
+  "@tailPackLocked": {
+    "description": "Settings hint — premium tail style locked"
+  },
+  "tailPackUnlock": "Débloquer le pack de traces",
+  "@tailPackUnlock": {
+    "description": "Button — purchase the cosmetic tail pack"
+  },
+  "tailPackOwned": "Pack de traces acheté",
+  "@tailPackOwned": {
+    "description": "Settings value — the cosmetic pack is owned"
+  },
+  "restorePurchases": "Restaurer les achats",
+  "@restorePurchases": {
+    "description": "Button — restore previous purchases"
   }
 }

@@ -1906,4 +1906,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get handleLabel => 'المعرّف';
+
+  @override
+  String get trailStyleSetting => 'أثر';
+
+  @override
+  String get trailStyleFire => 'جمرة';
+
+  @override
+  String get trailStyleSaber => 'سيف';
+
+  @override
+  String get trailStylePulse => 'نبض';
+
+  @override
+  String get tailPackLocked => 'اشترِ حزمة التجميل لفتح هذا الأثر';
+
+  @override
+  String get tailPackUnlock => 'فتح حزمة الآثار';
+
+  @override
+  String get tailPackOwned => 'تم شراء حزمة الآثار';
+
+  @override
+  String get restorePurchases => 'استعادة المشتريات';
 }

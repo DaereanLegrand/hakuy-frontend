@@ -68,3 +68,12 @@ class NotFoundError extends AppError {
   @override
   String? get code => 'not_found';
 }
+
+/// Billing is unavailable in this build (no RevenueCat key configured).
+class NotConfiguredError extends AppError {
+  const NotConfiguredError();
+  @override
+  String get message => 'Las compras no están disponibles en esta compilación.';
+  @override
+  String? get code => 'not_configured';
+}

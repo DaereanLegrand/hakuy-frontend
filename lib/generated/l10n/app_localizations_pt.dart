@@ -1922,4 +1922,29 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get handleLabel => 'Nome de usuário';
+
+  @override
+  String get trailStyleSetting => 'Rastro';
+
+  @override
+  String get trailStyleFire => 'Brasa';
+
+  @override
+  String get trailStyleSaber => 'Sabre';
+
+  @override
+  String get trailStylePulse => 'Pulso';
+
+  @override
+  String get tailPackLocked =>
+      'Compre o pacote cosmético para desbloquear este rastro';
+
+  @override
+  String get tailPackUnlock => 'Desbloquear pacote de rastros';
+
+  @override
+  String get tailPackOwned => 'Pacote de rastros adquirido';
+
+  @override
+  String get restorePurchases => 'Restaurar compras';
 }

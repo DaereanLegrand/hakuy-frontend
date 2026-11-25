@@ -1924,4 +1924,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get handleLabel => 'Identifiant';
+
+  @override
+  String get trailStyleSetting => 'Trace';
+
+  @override
+  String get trailStyleFire => 'Braise';
+
+  @override
+  String get trailStyleSaber => 'Sabre';
+
+  @override
+  String get trailStylePulse => 'Pulsation';
+
+  @override
+  String get tailPackLocked =>
+      'Achète le pack cosmétique pour débloquer cette trace';
+
+  @override
+  String get tailPackUnlock => 'Débloquer le pack de traces';
+
+  @override
+  String get tailPackOwned => 'Pack de traces acheté';
+
+  @override
+  String get restorePurchases => 'Restaurer les achats';
 }

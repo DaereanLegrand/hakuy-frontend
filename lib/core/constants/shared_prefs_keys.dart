@@ -14,4 +14,6 @@ abstract class SharedPrefsKeys {
   static const String otpBlockedPrefix = 'otp_blocked_until_';
   static const String locationFgPrompted = 'loc_fg_prompted';
   static const String locationBgPrompted = 'loc_bg_prompted';
+  /// Cosmetic tail style chosen by the rider (TailStyle.storageKey).
+  static const String trailStyle = 'trail_style';
 }

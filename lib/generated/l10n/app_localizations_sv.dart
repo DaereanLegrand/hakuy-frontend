@@ -1916,4 +1916,29 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get handleLabel => 'Användarnamn';
+
+  @override
+  String get trailStyleSetting => 'Spår';
+
+  @override
+  String get trailStyleFire => 'Glöd';
+
+  @override
+  String get trailStyleSaber => 'Sabel';
+
+  @override
+  String get trailStylePulse => 'Puls';
+
+  @override
+  String get tailPackLocked =>
+      'Köp kosmetikapaketet för att låsa upp detta spår';
+
+  @override
+  String get tailPackUnlock => 'Lås upp spårpaketet';
+
+  @override
+  String get tailPackOwned => 'Spårpaket köpt';
+
+  @override
+  String get restorePurchases => 'Återställ köp';
 }

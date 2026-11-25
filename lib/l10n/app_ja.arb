@@ -1811,5 +1811,37 @@
   "handleLabel": "ハンドル",
   "@handleLabel": {
     "description": "Settings label — user handle"
+  },
+  "trailStyleSetting": "軌跡",
+  "@trailStyleSetting": {
+    "description": "Settings label — cosmetic tail style"
+  },
+  "trailStyleFire": "残り火",
+  "@trailStyleFire": {
+    "description": "Tail style name — fire/ember"
+  },
+  "trailStyleSaber": "セイバー",
+  "@trailStyleSaber": {
+    "description": "Tail style name — tron/light-saber"
+  },
+  "trailStylePulse": "パルス",
+  "@trailStylePulse": {
+    "description": "Tail style name — pulsating solid colour"
+  },
+  "tailPackLocked": "この軌跡を解除するにはコスメパックを購入してください",
+  "@tailPackLocked": {
+    "description": "Settings hint — premium tail style locked"
+  },
+  "tailPackUnlock": "軌跡パックを解除",
+  "@tailPackUnlock": {
+    "description": "Button — purchase the cosmetic tail pack"
+  },
+  "tailPackOwned": "軌跡パック購入済み",
+  "@tailPackOwned": {
+    "description": "Settings value — the cosmetic pack is owned"
+  },
+  "restorePurchases": "購入を復元",
+  "@restorePurchases": {
+    "description": "Button — restore previous purchases"
   }
 }

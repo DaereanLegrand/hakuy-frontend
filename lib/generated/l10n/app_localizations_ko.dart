@@ -1900,4 +1900,28 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get handleLabel => '핸들';
+
+  @override
+  String get trailStyleSetting => '궤적';
+
+  @override
+  String get trailStyleFire => '불씨';
+
+  @override
+  String get trailStyleSaber => '세이버';
+
+  @override
+  String get trailStylePulse => '펄스';
+
+  @override
+  String get tailPackLocked => '이 궤적을 잠금 해제하려면 코스메틱 팩을 구매하세요';
+
+  @override
+  String get tailPackUnlock => '궤적 팩 잠금 해제';
+
+  @override
+  String get tailPackOwned => '궤적 팩 구매됨';
+
+  @override
+  String get restorePurchases => '구매 복원';
 }

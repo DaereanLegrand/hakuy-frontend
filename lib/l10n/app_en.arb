@@ -2591,5 +2591,37 @@
   "handleLabel": "Handle",
   "@handleLabel": {
     "description": "Settings label — user handle"
+  },
+  "trailStyleSetting": "Trail",
+  "@trailStyleSetting": {
+    "description": "Settings label — cosmetic tail style"
+  },
+  "trailStyleFire": "Ember",
+  "@trailStyleFire": {
+    "description": "Tail style name — fire/ember"
+  },
+  "trailStyleSaber": "Saber",
+  "@trailStyleSaber": {
+    "description": "Tail style name — tron/light-saber"
+  },
+  "trailStylePulse": "Pulse",
+  "@trailStylePulse": {
+    "description": "Tail style name — pulsating solid colour"
+  },
+  "tailPackLocked": "Buy the cosmetic pack to unlock this trail",
+  "@tailPackLocked": {
+    "description": "Settings hint — premium tail style locked"
+  },
+  "tailPackUnlock": "Unlock trail pack",
+  "@tailPackUnlock": {
+    "description": "Button — purchase the cosmetic tail pack"
+  },
+  "tailPackOwned": "Trail pack owned",
+  "@tailPackOwned": {
+    "description": "Settings value — the cosmetic pack is owned"
+  },
+  "restorePurchases": "Restore purchases",
+  "@restorePurchases": {
+    "description": "Button — restore previous purchases"
   }
 }

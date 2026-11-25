@@ -1920,4 +1920,29 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get handleLabel => 'Nome utente';
+
+  @override
+  String get trailStyleSetting => 'Scia';
+
+  @override
+  String get trailStyleFire => 'Brace';
+
+  @override
+  String get trailStyleSaber => 'Sciabola';
+
+  @override
+  String get trailStylePulse => 'Impulso';
+
+  @override
+  String get tailPackLocked =>
+      'Acquista il pacchetto cosmetico per sbloccare questa scia';
+
+  @override
+  String get tailPackUnlock => 'Sblocca pacchetto scie';
+
+  @override
+  String get tailPackOwned => 'Pacchetto scie acquistato';
+
+  @override
+  String get restorePurchases => 'Ripristina acquisti';
 }

@@ -1811,5 +1811,37 @@
   "handleLabel": "Nome utente",
   "@handleLabel": {
     "description": "Settings label — user handle"
+  },
+  "trailStyleSetting": "Scia",
+  "@trailStyleSetting": {
+    "description": "Settings label — cosmetic tail style"
+  },
+  "trailStyleFire": "Brace",
+  "@trailStyleFire": {
+    "description": "Tail style name — fire/ember"
+  },
+  "trailStyleSaber": "Sciabola",
+  "@trailStyleSaber": {
+    "description": "Tail style name — tron/light-saber"
+  },
+  "trailStylePulse": "Impulso",
+  "@trailStylePulse": {
+    "description": "Tail style name — pulsating solid colour"
+  },
+  "tailPackLocked": "Acquista il pacchetto cosmetico per sbloccare questa scia",
+  "@tailPackLocked": {
+    "description": "Settings hint — premium tail style locked"
+  },
+  "tailPackUnlock": "Sblocca pacchetto scie",
+  "@tailPackUnlock": {
+    "description": "Button — purchase the cosmetic tail pack"
+  },
+  "tailPackOwned": "Pacchetto scie acquistato",
+  "@tailPackOwned": {
+    "description": "Settings value — the cosmetic pack is owned"
+  },
+  "restorePurchases": "Ripristina acquisti",
+  "@restorePurchases": {
+    "description": "Button — restore previous purchases"
   }
 }

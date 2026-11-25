@@ -1920,4 +1920,29 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get handleLabel => 'Gebruikersnaam';
+
+  @override
+  String get trailStyleSetting => 'Spoor';
+
+  @override
+  String get trailStyleFire => 'Sintel';
+
+  @override
+  String get trailStyleSaber => 'Sabel';
+
+  @override
+  String get trailStylePulse => 'Puls';
+
+  @override
+  String get tailPackLocked =>
+      'Koop het cosmetische pakket om dit spoor te ontgrendelen';
+
+  @override
+  String get tailPackUnlock => 'Sporenpakket ontgrendelen';
+
+  @override
+  String get tailPackOwned => 'Sporenpakket gekocht';
+
+  @override
+  String get restorePurchases => 'Aankopen herstellen';
 }

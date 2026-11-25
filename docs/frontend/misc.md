@@ -39,15 +39,22 @@ Audio, Lottie animation, and font asset directories exist on disk but most files
 | `make install ENV=<env> TARGET=ios-adhoc` | Install IPA via `devicectl` |
 | `make clear TARGET=waydroid\|android` | Clear app data via ADB |
 | `make clean` | Runs `flutter clean` (removes `build/` and `.dart_tool/` directories) |
-| `make test` | Static Makefile test: `test/opt-008-makefile-static.sh` |
+| `make test` | Static Makefile test (`test/opt-008-makefile-static.sh`) + `flutter test test/tail` |
 
 **Dart Defines:**
-`ENV` is required on every build/dev verb; there is no default. With `ENV=testing-local`, build/dev target the **local Docker stack** and read `../backend/supabase/.env`:
+`ENV` is required on every build/dev verb; there is no default. There is no
+frontend `.env`. With `ENV=testing-local`, build/dev target the **local Docker
+stack** and read `../backend/.env/testing-local.env`:
 - `LOCAL=true`, `PROD=false`
-- `SUPABASE_URL=http://<TESTING_HOST>:53386`
+- `SUPABASE_URL=http://<TESTING_HOST>:53396`
 - `SUPABASE_ANON_KEY=<stack SUPABASE_ANON_KEY>`
+- `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_IOS_CLIENT_ID` (web/iOS split)
 
-`ENV=testing` targets the hosted testing API (`.env` → `API_TESTING_URL`); `ENV=staging|prod` build vault-gated release artifacts (`tools/release-secrets.sh` → RAM disk). `PROD`, `TESTING`, `URL`, and `KEY` are no longer inputs.
+`ENV=testing|staging|prod` are **release** envs: they fetch the vault profile
+(`tools/release-secrets.sh` → RAM disk) and produce signed artifacts. `testing`
+maps to the `dev` Android flavor and `APP_ENV=dev`; it differs from staging/prod
+only by the vault profile and the app-env tag. `PROD`, `TESTING`, `URL`, and
+`KEY` are not inputs.
 
 ## Notable Implementation Details
 

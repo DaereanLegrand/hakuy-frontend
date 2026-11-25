@@ -187,7 +187,7 @@ lib/                               # Flutter application source
         └── hakuy_loading_overlay.dart     # Loading overlay [OPT-011]
 
 supabase/                            # Backend (Docker Compose)
-├── .env                              # Secrets, URLs, SMTP, ports
+├── (no .env here)                    # Env files live in backend/.env/ (see below)
 ├── docker-compose.yml                # Base Supabase services
 ├── docker-compose.pg17.yml           # Postgres 17 override
 ├── docker-compose.s3.yml             # MinIO S3 storage override
@@ -448,7 +448,7 @@ no PR should contain raw schema strings.
 ## 7. Development Commands
 
 ```bash
-make init                # Write .env (backend pointer + keys)
+make init                # Verify backend/.env/testing-local.env (no frontend .env)
 make start ENV=testing-local # Run Flutter against the local Docker stack (:53386)
 make dev ENV=testing TARGET=waydroid # Run against the hosted testing API on Waydroid
 make dev ENV=testing-local TARGET=android # Run on first emulator device
@@ -470,11 +470,11 @@ make test                # Static Makefile test (opt-008)
 flutter analyze          # Static analysis
 ```
 
-> **Prereqs:** `build` and `dev` require `ENV`: `testing-local` targets the local Docker stack (reads `../backend/supabase/.env`), `testing` targets the hosted testing API (`.env`), and `staging`/`prod` build the vault-gated release artifacts (keystore + signing material come from `tools/release-secrets.sh` into a RAM disk). Makefile vars: `NO_PUB` (default `true`), `TARGET`, `SKIP_STRIP`. `PROD`, `TESTING`, `URL`, and `KEY` are no longer inputs.
+> **Prereqs:** `build` and `dev` require `ENV`: `testing-local` reads `../backend/.env/testing-local.env` (files-only), and `testing`/`staging`/`prod` are vault-gated release envs (`tools/release-secrets.sh` fetches the vault profile into a RAM disk). There is no frontend `.env`. Makefile vars: `NO_PUB` (default `true`), `TARGET`, `SKIP_STRIP`, `RC`, `DRY_RUN`. `PROD`, `TESTING`, `URL`, and `KEY` are not inputs.
 
 DB access:
 ```bash
-# Direct host connection (no pooler; password from backend supabase/.env)
+# Direct host connection (no pooler; password from backend .env/testing-local.env)
 psql "postgresql://postgres:postgres@127.0.0.1:53382/postgres"
 
 # Or inside the container (from backend/)

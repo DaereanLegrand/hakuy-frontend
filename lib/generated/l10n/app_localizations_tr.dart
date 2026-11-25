@@ -1916,4 +1916,28 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get handleLabel => 'Kullanıcı adı';
+
+  @override
+  String get trailStyleSetting => 'İz';
+
+  @override
+  String get trailStyleFire => 'Kor';
+
+  @override
+  String get trailStyleSaber => 'Kılıç';
+
+  @override
+  String get trailStylePulse => 'Nabız';
+
+  @override
+  String get tailPackLocked => 'Bu izi açmak için kozmetik paketini satın al';
+
+  @override
+  String get tailPackUnlock => 'İz paketini aç';
+
+  @override
+  String get tailPackOwned => 'İz paketi satın alındı';
+
+  @override
+  String get restorePurchases => 'Satın alımları geri yükle';
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
@@ -16,6 +17,7 @@ import '../../../shared/models/pit_stop.dart';
 import '../../../shared/models/prisma_item.dart';
 import '../../../shared/models/prisma_cooldown.dart';
 import '../../../shared/models/public_trail_segment.dart';
+import '../../../shared/models/track_point.dart';
 import '../../../shared/services/tracking_secure_store.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_router.dart';
@@ -36,7 +38,9 @@ import '../../alleycat/map/alleycat_map_mode.dart';
 import '../../alleycat/providers/alleycat_mode_provider.dart';
 import '../../alleycat/providers/alleycat_run_provider.dart';
 import '../../alleycat/widgets/alleycat_entry.dart';
-import '../painters/trail_painter.dart';
+import '../tail/tail_painter.dart';
+import '../tail/trail_style.dart';
+import '../../settings/providers/tail_style_provider.dart';
 import '../providers/map_data_provider.dart';
 import '../../../shared/models/privacy_zone.dart';
 import '../utils/privacy_zone_evaluator.dart';
@@ -69,7 +73,7 @@ class MapScreen extends ConsumerStatefulWidget {
 
 // [MAPS-002] _MapScreenState — manages GPS position, proximity checks, prisma collection, and map follow mode.
 class _MapScreenState extends ConsumerState<MapScreen>
-    with SingleTickerProviderStateMixin, EventMapMode<MapScreen> {
+    with TickerProviderStateMixin, EventMapMode<MapScreen> {
   final _mapController = MapController();
   MapCameraAnimator? _cameraAnimInstance;
 
@@ -104,12 +108,19 @@ class _MapScreenState extends ConsumerState<MapScreen>
   Timer? _modeEnterTimer;
   ProviderSubscription<EventModeState>? _eventModeSub;
 
+  // [TAIL-001] Animation clock for the self-animating tail styles (pulse). The
+  // elapsed time is fed to TailPainter; the free fire and saber styles are
+  // static and need no ticker, so it is only started when pulse is selected.
+  Ticker? _tailTicker;
+  double _tailSeconds = 0;
+
   @override
   void initState() {
     super.initState();
     _mapInstanceId = identityHashCode(this).toRadixString(16);
     _log.info('MapScreen[$_mapInstanceId] initState — a new map instance exists');
     alleyCatInit();
+    _syncTailTicker();
     // [ALLC-SHELL] Sequencing: on entry the NavBar leaves over the first
     // motion, so the rally chrome holds one motion before rising; on exit the
     // chrome leaves immediately and the NavBar follows after.
@@ -456,10 +467,30 @@ class _MapScreenState extends ConsumerState<MapScreen>
     _log.info('MapScreen[$_mapInstanceId] dispose');
     _modeEnterTimer?.cancel();
     _eventModeSub?.close();
+    _tailTicker?.dispose();
     alleyCatDispose();
     _cameraAnimInstance?.dispose();
     _mapController.dispose();
     super.dispose();
+  }
+
+  // [TAIL-001] Start the tail clock only for a self-animating style; stop it
+  // otherwise so a static style costs no frames. Idempotent per style.
+  void _syncTailTicker() {
+    final animates = TailMath.isAnimated(ref.read(effectiveTailStyleProvider));
+    if (animates && _tailTicker == null) {
+      _tailTicker = createTicker((elapsed) {
+        if (!mounted) return;
+        setState(() {
+          _tailSeconds = elapsed.inMilliseconds / 1000.0;
+        });
+      })
+        ..start();
+    } else if (!animates && _tailTicker != null) {
+      _tailTicker!.dispose();
+      _tailTicker = null;
+      _tailSeconds = 0;
+    }
   }
 
   // [MAPS-011] _onMapEvent — disables follow-user mode on manual pan.
@@ -582,8 +613,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final ext           = themeData.extension<HakuyThemeExtension>()!;
     final isDark        = themeData.brightness == Brightness.dark;
     final isBeast       = ext.isBeastMode;
+    final tailStyle     = ref.watch(effectiveTailStyleProvider);
     final colors        = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
+
+    // Keep the tail clock in step with the selected style (pulse animates).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncTailTicker();
+    });
 
     // [LIVE-001] Mirror the app-wide live position (single shared GPS stream —
     // this screen no longer opens its own). Side effects run after the frame.
@@ -787,9 +824,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 _TrailLayer(
                   points: trackingState.whenOrNull(data: (s) => s.points) ?? [],
                   userLatLng: realUserLatLng!,
-                  trailColorLow: ext.trailColorLow,
-                  trailColorHigh: ext.trailColorHigh,
-                  isBeastMode: isBeast,
+                  style: tailStyle,
+                  timeSeconds: _tailSeconds,
                 ),
               // Pit stops
               if (pitStopMarkers.isNotEmpty)
@@ -1579,20 +1615,19 @@ class _PrismaMarkerState extends State<_PrismaMarker> with SingleTickerProviderS
   }
 }
 
-// [MAPS-021] _TrailLayer — wraps the Thanos pixel-dissolve trail painter for user's live trail.
+// [TAIL-001] _TrailLayer — wraps the cosmetic tail painter for the live trail.
+// The style (fire/saber/pulse) is chosen in settings; the painter only draws.
 class _TrailLayer extends StatelessWidget {
-  final List<dynamic> points;
+  final List<TrackPoint> points;
   final LatLng userLatLng;
-  final Color trailColorLow;
-  final Color trailColorHigh;
-  final bool isBeastMode;
+  final TrailStyle style;
+  final double timeSeconds;
 
   const _TrailLayer({
     required this.points,
     required this.userLatLng,
-    required this.trailColorLow,
-    required this.trailColorHigh,
-    required this.isBeastMode,
+    required this.style,
+    required this.timeSeconds,
   });
 
   @override
@@ -1600,12 +1635,12 @@ class _TrailLayer extends StatelessWidget {
     final camera = MapCamera.of(context);
     return MobileLayerTransformer(
       child: CustomPaint(
-        painter: ThanosaTrailPainter(
-          points: List.from(points),
+        painter: TailPainter(
+          points: points,
           userPosition: userLatLng,
-          trailColorLow: trailColorLow,
-          trailColorHigh: trailColorHigh,
-          isBeastMode: isBeastMode,
+          style: style,
+          timeSeconds: timeSeconds,
+          seed: points.length,
           pixelToLatLng: (offset) {
             final pxPoint = camera.pixelOrigin + math.Point<double>(offset.dx, offset.dy);
             return camera.unproject(pxPoint);

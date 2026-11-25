@@ -1899,4 +1899,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get handleLabel => 'ハンドル';
+
+  @override
+  String get trailStyleSetting => '軌跡';
+
+  @override
+  String get trailStyleFire => '残り火';
+
+  @override
+  String get trailStyleSaber => 'セイバー';
+
+  @override
+  String get trailStylePulse => 'パルス';
+
+  @override
+  String get tailPackLocked => 'この軌跡を解除するにはコスメパックを購入してください';
+
+  @override
+  String get tailPackUnlock => '軌跡パックを解除';
+
+  @override
+  String get tailPackOwned => '軌跡パック購入済み';
+
+  @override
+  String get restorePurchases => '購入を復元';
 }

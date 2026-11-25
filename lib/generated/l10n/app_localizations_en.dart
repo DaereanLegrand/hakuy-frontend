@@ -1909,4 +1909,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get handleLabel => 'Handle';
+
+  @override
+  String get trailStyleSetting => 'Trail';
+
+  @override
+  String get trailStyleFire => 'Ember';
+
+  @override
+  String get trailStyleSaber => 'Saber';
+
+  @override
+  String get trailStylePulse => 'Pulse';
+
+  @override
+  String get tailPackLocked => 'Buy the cosmetic pack to unlock this trail';
+
+  @override
+  String get tailPackUnlock => 'Unlock trail pack';
+
+  @override
+  String get tailPackOwned => 'Trail pack owned';
+
+  @override
+  String get restorePurchases => 'Restore purchases';
 }

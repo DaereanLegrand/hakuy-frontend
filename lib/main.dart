@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:purchases_flutter/purchases_flutter.dart' as rc;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/router/app_router.dart';
@@ -16,6 +17,7 @@ import 'core/theme/app_colors.dart';
 import 'core/theme/theme_provider.dart';
 import 'core/utils/app_logger.dart';
 import 'generated/l10n/app_localizations.dart';
+import 'core/services/billing_service.dart' show revenueCatPublicSdkKey;
 import 'shared/services/supabase_config.dart';
 import 'crypto/e2ee_key_store.dart';
 import 'crypto/e2ee_service.dart';
@@ -263,6 +265,21 @@ Future<void> main() async {
   if (SupabaseConfig.currentUser != null) {
     await E2eeService(keyStore: SecureE2eeKeyStore())
         .ensureIdentityPublishedQuietly();
+  }
+
+  // [BILLING] Configure RevenueCat once, before any screen reads billing state.
+  // Only a build carrying a public SDK key touches the plugin; a keyless build
+  // stays in stub mode (purchase UI disabled) without ever calling the SDK.
+  final rcKey = revenueCatPublicSdkKey();
+  if (rcKey.isNotEmpty) {
+    try {
+      await rc.Purchases.configure(rc.PurchasesConfiguration(rcKey));
+      final uid = SupabaseConfig.currentUser?.id;
+      if (uid != null) await rc.Purchases.logIn(uid);
+      debugPrint('[SplashDebug] RevenueCat configured');
+    } catch (e, st) {
+      crashLog.warn('RevenueCat configure failed: $e', e, st);
+    }
   }
 
   await FlutterBackgroundService().configure(

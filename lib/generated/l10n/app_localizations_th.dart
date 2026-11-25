@@ -1915,4 +1915,28 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get handleLabel => 'ชื่อผู้ใช้';
+
+  @override
+  String get trailStyleSetting => 'เส้นทาง';
+
+  @override
+  String get trailStyleFire => 'ถ่าน';
+
+  @override
+  String get trailStyleSaber => 'ดาบ';
+
+  @override
+  String get trailStylePulse => 'ชีพจร';
+
+  @override
+  String get tailPackLocked => 'ซื้อแพ็กเครื่องประดับเพื่อปลดล็อกเส้นทางนี้';
+
+  @override
+  String get tailPackUnlock => 'ปลดล็อกแพ็กเส้นทาง';
+
+  @override
+  String get tailPackOwned => 'เป็นเจ้าของแพ็กเส้นทางแล้ว';
+
+  @override
+  String get restorePurchases => 'กู้คืนการซื้อ';
 }

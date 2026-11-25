@@ -5,10 +5,10 @@ leaderboards and a social feed.
 
 ## Make
 
-- `make init` → `make start ENV=…` (= `make dev`) — `ENV=testing-local` (Docker), `testing` (hosted testing API), `staging` or `prod` (vault-gated, local-only).
+- `make init` → `make start ENV=…` (= `make dev`) — `ENV=testing-local` (Docker, reads `../backend/.env/testing-local.env`), `testing`/`staging`/`prod` (vault-gated release envs).
 - `make build ENV=… TARGET=ios-adhoc|simulator|android|all` · `make install ENV=…` · `make signing-restore`.
-- `make analyze check secrets hooks env` · `make test`.
-- Release (local-only, vault-gated): `make deploy ENV=staging|prod TARGET=ios|android|all TRACK=…`.
+- `make analyze check secrets hooks env` · `make test` (static gate + `flutter test test/tail`).
+- Release (local-only, vault-gated): `make deploy ENV=testing|staging|prod TARGET=ios|android|all TRACK=… [RC=true]`.
 
 ## Docs
 

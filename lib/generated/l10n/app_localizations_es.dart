@@ -1920,4 +1920,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get handleLabel => 'Nombre de usuario';
+
+  @override
+  String get trailStyleSetting => 'Estela';
+
+  @override
+  String get trailStyleFire => 'Ascua';
+
+  @override
+  String get trailStyleSaber => 'Sable';
+
+  @override
+  String get trailStylePulse => 'Pulso';
+
+  @override
+  String get tailPackLocked =>
+      'Compra el paquete cosmético para desbloquear esta estela';
+
+  @override
+  String get tailPackUnlock => 'Desbloquear paquete de estelas';
+
+  @override
+  String get tailPackOwned => 'Paquete de estelas adquirido';
+
+  @override
+  String get restorePurchases => 'Restaurar compras';
 }

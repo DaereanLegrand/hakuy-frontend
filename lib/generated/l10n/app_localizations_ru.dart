@@ -1919,4 +1919,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get handleLabel => 'Имя пользователя';
+
+  @override
+  String get trailStyleSetting => 'След';
+
+  @override
+  String get trailStyleFire => 'Уголь';
+
+  @override
+  String get trailStyleSaber => 'Сабля';
+
+  @override
+  String get trailStylePulse => 'Пульс';
+
+  @override
+  String get tailPackLocked =>
+      'Купите косметический набор, чтобы открыть этот след';
+
+  @override
+  String get tailPackUnlock => 'Открыть набор следов';
+
+  @override
+  String get tailPackOwned => 'Набор следов куплен';
+
+  @override
+  String get restorePurchases => 'Восстановить покупки';
 }

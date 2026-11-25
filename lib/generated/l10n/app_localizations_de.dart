@@ -1925,4 +1925,29 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get handleLabel => 'Benutzername';
+
+  @override
+  String get trailStyleSetting => 'Spur';
+
+  @override
+  String get trailStyleFire => 'Glut';
+
+  @override
+  String get trailStyleSaber => 'Klinge';
+
+  @override
+  String get trailStylePulse => 'Puls';
+
+  @override
+  String get tailPackLocked =>
+      'Kaufe das Kosmetikpaket, um diese Spur freizuschalten';
+
+  @override
+  String get tailPackUnlock => 'Spurenpaket freischalten';
+
+  @override
+  String get tailPackOwned => 'Spurenpaket gekauft';
+
+  @override
+  String get restorePurchases => 'Käufe wiederherstellen';
 }

@@ -1897,4 +1897,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get handleLabel => '用户名';
+
+  @override
+  String get trailStyleSetting => '轨迹';
+
+  @override
+  String get trailStyleFire => '余烬';
+
+  @override
+  String get trailStyleSaber => '光刃';
+
+  @override
+  String get trailStylePulse => '脉冲';
+
+  @override
+  String get tailPackLocked => '购买外观包以解锁此轨迹';
+
+  @override
+  String get tailPackUnlock => '解锁轨迹包';
+
+  @override
+  String get tailPackOwned => '已拥有轨迹包';
+
+  @override
+  String get restorePurchases => '恢复购买';
 }

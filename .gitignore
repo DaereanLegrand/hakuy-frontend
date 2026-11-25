@@ -83,5 +83,8 @@ screenshots/
 **/.*.yaml
 
 
-# Local env (never commit)
+# Local env (never commit). There is no app env file: testing-local reads
+# ../backend/.env/testing-local.env and release ENVs read the vault; a stray
+# .env is never used. .env.local holds per-developer overrides only.
 .env
+.env.local

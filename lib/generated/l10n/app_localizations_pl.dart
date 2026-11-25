@@ -1920,4 +1920,29 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get handleLabel => 'Identyfikator';
+
+  @override
+  String get trailStyleSetting => 'Smuga';
+
+  @override
+  String get trailStyleFire => 'Żar';
+
+  @override
+  String get trailStyleSaber => 'Szabla';
+
+  @override
+  String get trailStylePulse => 'Puls';
+
+  @override
+  String get tailPackLocked =>
+      'Kup pakiet kosmetyczny, aby odblokować tę smugę';
+
+  @override
+  String get tailPackUnlock => 'Odblokuj pakiet smug';
+
+  @override
+  String get tailPackOwned => 'Pakiet smug kupiony';
+
+  @override
+  String get restorePurchases => 'Przywróć zakupy';
 }

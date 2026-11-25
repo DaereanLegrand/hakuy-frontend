@@ -3603,6 +3603,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Nombre de usuario'**
   String get handleLabel;
+
+  /// Settings label — cosmetic tail style
+  ///
+  /// In es, this message translates to:
+  /// **'Estela'**
+  String get trailStyleSetting;
+
+  /// Tail style name — fire/ember
+  ///
+  /// In es, this message translates to:
+  /// **'Ascua'**
+  String get trailStyleFire;
+
+  /// Tail style name — tron/light-saber
+  ///
+  /// In es, this message translates to:
+  /// **'Sable'**
+  String get trailStyleSaber;
+
+  /// Tail style name — pulsating solid colour
+  ///
+  /// In es, this message translates to:
+  /// **'Pulso'**
+  String get trailStylePulse;
+
+  /// Settings hint — premium tail style locked
+  ///
+  /// In es, this message translates to:
+  /// **'Compra el paquete cosmético para desbloquear esta estela'**
+  String get tailPackLocked;
+
+  /// Button — purchase the cosmetic tail pack
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear paquete de estelas'**
+  String get tailPackUnlock;
+
+  /// Settings value — the cosmetic pack is owned
+  ///
+  /// In es, this message translates to:
+  /// **'Paquete de estelas adquirido'**
+  String get tailPackOwned;
+
+  /// Button — restore previous purchases
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar compras'**
+  String get restorePurchases;
 }
 
 class _AppLocalizationsDelegate

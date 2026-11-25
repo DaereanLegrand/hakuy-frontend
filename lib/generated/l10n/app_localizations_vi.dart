@@ -1917,4 +1917,28 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get handleLabel => 'Tên người dùng';
+
+  @override
+  String get trailStyleSetting => 'Vệt';
+
+  @override
+  String get trailStyleFire => 'Tàn lửa';
+
+  @override
+  String get trailStyleSaber => 'Kiếm';
+
+  @override
+  String get trailStylePulse => 'Nhịp';
+
+  @override
+  String get tailPackLocked => 'Mua gói trang trí để mở khóa vệt này';
+
+  @override
+  String get tailPackUnlock => 'Mở khóa gói vệt';
+
+  @override
+  String get tailPackOwned => 'Đã sở hữu gói vệt';
+
+  @override
+  String get restorePurchases => 'Khôi phục giao dịch';
 }

@@ -1915,4 +1915,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get handleLabel => 'हैंडल';
+
+  @override
+  String get trailStyleSetting => 'पगडंडी';
+
+  @override
+  String get trailStyleFire => 'अंगार';
+
+  @override
+  String get trailStyleSaber => 'तलवार';
+
+  @override
+  String get trailStylePulse => 'स्पंदन';
+
+  @override
+  String get tailPackLocked => 'यह पगडंडी खोलने के लिए कॉस्मेटिक पैक खरीदें';
+
+  @override
+  String get tailPackUnlock => 'पगडंडी पैक अनलॉक करें';
+
+  @override
+  String get tailPackOwned => 'पगडंडी पैक खरीदा गया';
+
+  @override
+  String get restorePurchases => 'खरीदारी पुनर्स्थापित करें';
 }

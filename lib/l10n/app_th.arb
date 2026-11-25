@@ -1811,5 +1811,37 @@
   "handleLabel": "ชื่อผู้ใช้",
   "@handleLabel": {
     "description": "Settings label — user handle"
+  },
+  "trailStyleSetting": "เส้นทาง",
+  "@trailStyleSetting": {
+    "description": "Settings label — cosmetic tail style"
+  },
+  "trailStyleFire": "ถ่าน",
+  "@trailStyleFire": {
+    "description": "Tail style name — fire/ember"
+  },
+  "trailStyleSaber": "ดาบ",
+  "@trailStyleSaber": {
+    "description": "Tail style name — tron/light-saber"
+  },
+  "trailStylePulse": "ชีพจร",
+  "@trailStylePulse": {
+    "description": "Tail style name — pulsating solid colour"
+  },
+  "tailPackLocked": "ซื้อแพ็กเครื่องประดับเพื่อปลดล็อกเส้นทางนี้",
+  "@tailPackLocked": {
+    "description": "Settings hint — premium tail style locked"
+  },
+  "tailPackUnlock": "ปลดล็อกแพ็กเส้นทาง",
+  "@tailPackUnlock": {
+    "description": "Button — purchase the cosmetic tail pack"
+  },
+  "tailPackOwned": "เป็นเจ้าของแพ็กเส้นทางแล้ว",
+  "@tailPackOwned": {
+    "description": "Settings value — the cosmetic pack is owned"
+  },
+  "restorePurchases": "กู้คืนการซื้อ",
+  "@restorePurchases": {
+    "description": "Button — restore previous purchases"
   }
 }

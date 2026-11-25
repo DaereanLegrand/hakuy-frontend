@@ -15,7 +15,10 @@ import '../../../core/utils/app_logger.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/supabase_schema.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../map/tail/trail_style.dart';
 import '../../profile/providers/profile_provider.dart';
+import '../../../core/services/billing_service.dart';
+import '../providers/tail_style_provider.dart';
 import 'debug_log_screen.dart';
 import 'eula_screen.dart';
 import 'privacy_policy_screen.dart';
@@ -48,6 +51,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final colors = context.hakuyColors;
     final themeAsync = ref.watch(themeProvider);
+    final tailAsync = ref.watch(tailStyleProvider);
+    final ownsPack = ref.watch(tailPackOwnedProvider).asData?.value ?? false;
     final l10n = AppLocalizations.of(context);
 
     final themePrefLabel = switch (themeAsync.whenOrNull(data: (t) => t.userPreference) ?? HakuyThemeMode.auto) {
@@ -102,6 +107,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   icon: Icons.palette_outlined,
                   colors: colors,
                   onTap: () => ref.read(themeProvider.notifier).togglePreference(),
+                ),
+                Divider(color: colors.border, height: 1),
+                _SettingsRow(
+                  label: l10n.trailStyleSetting,
+                  value: _tailStyleLabel(
+                    tailAsync.asData?.value ?? TrailStyle.fire, l10n),
+                  icon: Icons.gesture,
+                  colors: colors,
+                  onTap: () => _openTailStyleSheet(ownsPack),
                 ),
               ]).animate(delay: 50.ms).fadeIn(),
 
@@ -220,6 +234,179 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: AppSpacing.md + 4),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  // ── Cosmetic tail style ────────────────────────────────────────────────────
+  String _tailStyleLabel(TrailStyle style, AppLocalizations l10n) => switch (style) {
+        TrailStyle.fire => l10n.trailStyleFire,
+        TrailStyle.saber => l10n.trailStyleSaber,
+        TrailStyle.pulse => l10n.trailStylePulse,
+      };
+
+  void _openTailStyleSheet(bool ownsPack) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: context.hakuyColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+      ),
+      builder: (_) => _TailStyleSheet(ownsPack: ownsPack),
+    );
+  }
+}
+
+/// Bottom sheet listing the three tail styles. Premium styles show a lock and
+/// the purchase CTA until [tailPackOwnedProvider] is true. Purchase and restore
+/// go through [billingServiceProvider]; neither runs in stub mode.
+class _TailStyleSheet extends ConsumerStatefulWidget {
+  const _TailStyleSheet({required this.ownsPack});
+
+  final bool ownsPack;
+
+  @override
+  ConsumerState<_TailStyleSheet> createState() => _TailStyleSheetState();
+}
+
+class _TailStyleSheetState extends ConsumerState<_TailStyleSheet> {
+  bool _busy = false;
+
+  Future<void> _buy() async {
+    setState(() => _busy = true);
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(billingServiceProvider).purchase();
+      ref.invalidate(tailPackOwnedProvider);
+    } catch (e) {
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.tailPackLocked)));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _restore() async {
+    setState(() => _busy = true);
+    try {
+      await ref.read(billingServiceProvider).restore();
+      ref.invalidate(tailPackOwnedProvider);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.hakuyColors;
+    final l10n = AppLocalizations.of(context);
+    final selected = ref.watch(tailStyleProvider).asData?.value ?? TrailStyle.fire;
+    final owns = ref.watch(tailPackOwnedProvider).asData?.value ?? widget.ownsPack;
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.trailStyleSetting, style: AppTypography.headlineSmall(colors.primary)),
+            const SizedBox(height: AppSpacing.md),
+            for (final style in TrailStyle.values)
+              _TailStyleOption(
+                style: style,
+                label: switch (style) {
+                  TrailStyle.fire => l10n.trailStyleFire,
+                  TrailStyle.saber => l10n.trailStyleSaber,
+                  TrailStyle.pulse => l10n.trailStylePulse,
+                },
+                selected: style == selected,
+                locked: !isTailStyleUnlocked(style, ownsPack: owns),
+                colors: colors,
+                onTap: () {
+                  if (isTailStyleUnlocked(style, ownsPack: owns)) {
+                    ref.read(tailStyleProvider.notifier).select(style);
+                  }
+                },
+              ),
+            if (!owns) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(l10n.tailPackLocked, style: AppTypography.bodySmall(colors.textMuted)),
+              const SizedBox(height: AppSpacing.sm),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _busy ? null : _buy,
+                  child: Text(l10n.tailPackUnlock),
+                ),
+              ),
+            ] else ...[
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  Icon(Icons.check_circle_outline, size: AppIconSizes.sm, color: colors.accent),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(l10n.tailPackOwned, style: AppTypography.bodySmall(colors.textMuted)),
+                ],
+              ),
+            ],
+            const SizedBox(height: AppSpacing.xs),
+            TextButton(
+              onPressed: _busy ? null : _restore,
+              child: Text(l10n.restorePurchases),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TailStyleOption extends StatelessWidget {
+  const _TailStyleOption({
+    required this.style,
+    required this.label,
+    required this.selected,
+    required this.locked,
+    required this.colors,
+    required this.onTap,
+  });
+
+  final TrailStyle style;
+  final String label;
+  final bool selected;
+  final bool locked;
+  final HakuyColorScheme colors;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
+        child: Row(
+          children: [
+            Icon(
+              switch (style) {
+                TrailStyle.fire => Icons.local_fire_department_outlined,
+                TrailStyle.saber => Icons.bolt_outlined,
+                TrailStyle.pulse => Icons.graphic_eq,
+              },
+              color: locked ? colors.textMuted : colors.accent,
+              size: AppIconSizes.md,
+            ),
+            const SizedBox(width: 14),
+            Expanded(child: Text(label, style: AppTypography.bodyMedium(colors.primary))),
+            if (locked)
+              Icon(Icons.lock_outline, size: AppIconSizes.sm, color: colors.textMuted)
+            else if (selected)
+              Icon(Icons.check, size: AppIconSizes.sm, color: colors.accent),
+          ],
         ),
       ),
     );

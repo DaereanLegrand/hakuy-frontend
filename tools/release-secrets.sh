@@ -10,7 +10,9 @@ set -euo pipefail
 # LAN first (`laptop-local`), tailnet fallback. Override with VAULT_HOST
 # (single) or VAULT_HOSTS.
 VAULT_HOSTS="${VAULT_HOSTS:-${VAULT_HOST:-vault@laptop-local vault@laptop}}"
-RAM_DIR="${RAM_DIR:-/Volumes/QallariyRAM}"
+RAM_DIR_DEFAULT="/Volumes/HakuyRAM-$$-$(od -An -N2 -tu2 /dev/urandom | tr -d ' ')"
+RAM_DIR="${RAM_DIR:-$RAM_DIR_DEFAULT}"
+RAM_NAME="${RAM_NAME:-$(basename "$RAM_DIR")}"
 RAM_MB="${RAM_MB:-4096}"
 # Marker proving the mount is OUR volatile RAM disk (never persistent storage),
 # and that a pre-existing mount is not a stale leftover from a prior run.
@@ -42,8 +44,9 @@ mount_ram() {
   local dev
   dev="$(hdiutil attach -nomount "ram://$((RAM_MB * 2048))" | tr -d '[:space:]')"
   [ -n "$dev" ] || { echo "release-secrets: could not create a RAM device" >&2; exit 1; }
-  diskutil eraseVolume APFS "QallariyRAM" "$dev" >/dev/null
-  [ -d "$RAM_DIR" ] || { echo "release-secrets: RAM disk did not mount at $RAM_DIR" >&2; exit 1; }
+  diskutil eraseVolume APFS "$RAM_NAME" "$dev" >/dev/null
+  [ -d "$RAM_DIR" ] || { echo "release-secrets: RAM disk $RAM_NAME did not mount at $RAM_DIR" >&2; exit 1; }
+  echo "release-secrets: RAM disk $RAM_NAME mounted at $RAM_DIR"
   : > "$RAM_DIR/$RAM_MARKER"; chmod 600 "$RAM_DIR/$RAM_MARKER"
 }
 
@@ -60,6 +63,7 @@ wipe() {
 }
 
 setup_keychain() {
+  security delete-keychain "$KEYCHAIN" >/dev/null 2>&1 || true
   local p
   p="$(openssl rand -hex 24)"
   printf '%s' "$p" > "$KC_PASS_FILE"; chmod 600 "$KC_PASS_FILE"
@@ -125,6 +129,26 @@ case "${1:-}" in
       printf 'GOOGLE_OAUTH_CLIENT_ID=%s\n' "$(cat "$RAM_DIR/google-oauth-client-id")" >> "$RAM_DIR/dart_defines.env"
     else
       echo "release-secrets: WARN vault profile '$profile' has no google-oauth-client-id (Google sign-in hidden)" >&2
+    fi
+    # RevenueCat public SDK keys — OPT-IN: only when the caller passes RC=true
+    # (the app-build profile emits them via emit_opt). At least one key must be
+    # present, else RC=true is a hard failure.
+    if [ "${RC:-false}" = "true" ]; then
+      rc_any=0
+      for pair in \
+        "revenuecat-public-sdk-key-apple:REVENUECAT_PUBLIC_SDK_KEY_APPLE" \
+        "revenuecat-public-sdk-key-google:REVENUECAT_PUBLIC_SDK_KEY_GOOGLE" \
+        "revenuecat-test-store-key:REVENUECAT_TEST_STORE_KEY"; do
+        file="${pair%%:*}"; var="${pair##*:}"
+        if [ -s "$RAM_DIR/$file" ]; then
+          printf '%s=%s\n' "$var" "$(cat "$RAM_DIR/$file")" >> "$RAM_DIR/dart_defines.env"
+          rc_any=1
+        fi
+      done
+      [ "$rc_any" = "1" ] || {
+        echo "release-secrets: RC=true but profile '$BROKER_PROFILE' has no RevenueCat public key" >&2
+        exit 1
+      }
     fi
     chmod 600 "$RAM_DIR/dart_defines.env"
     if [ "$profile" = "apple" ]; then

@@ -23,17 +23,24 @@ TARGET     ?=
 SKIP_STRIP ?= false
 
 # Single environment selector; ENV is explicit and has no default.
-#   testing-local — local Docker stack (127.0.0.1:53386)
-#   testing       — hosted testing API (API_TESTING_URL)
+#   testing-local — local Docker stack, files-only (../backend/.env/testing-local.env)
+#   testing       — hosted testing stack, vault-fed (testing-apple/-android)
 #   staging       — vault-gated staging release
 #   prod          — vault-gated production release
-RELEASE := $(filter staging prod,$(ENV))
+#
+# `testing` is a RELEASE env: it takes the same signed/store path as staging and
+# prod (vault fetch -> signed IPA/AAB -> store track). Its only differences are
+# the vault profile it reads and APP_ENV=dev. COHERENCE WITH THE BACKEND: the
+# backend Makefile treats `testing` the same way (vault-fed, same 5338x stack),
+# so app and API always agree on which stack an ENV means.
+RELEASE := $(filter testing staging prod,$(ENV))
 PROD    := $(if $(RELEASE),true,false)
 TESTING := $(if $(filter testing-local,$(ENV)),true,false)
 BUILD_MODE     ?= $(if $(RELEASE),release,debug)
-# Android product flavor (build.gradle.kts flavorDimensions "env"): `dev` for
-# testing-local/testing (AGP reserves the "test" prefix), else the ENV value.
-ANDROID_FLAVOR ?= $(if $(RELEASE),$(ENV),dev)
+# Android product flavor (build.gradle.kts flavorDimensions "env"): `testing`
+# maps to the `dev` flavor (AGP reserves the "test" prefix), staging/prod use
+# their own flavor, testing-local is `dev`.
+ANDROID_FLAVOR ?= $(if $(filter testing,$(ENV)),dev,$(if $(filter staging prod,$(ENV)),$(ENV),dev))
 # Compile define for the app.
 APP_ENV := $(if $(filter prod,$(ENV)),prod,$(if $(filter staging,$(ENV)),staging,dev))
 # iOS export method for `build ENV=staging|prod TARGET=ios`: store (App Store
@@ -54,9 +61,11 @@ endif
 
 IOS_DEVELOPMENT_TEAM ?= $(shell sed -n 's/^IOS_DEVELOPMENT_TEAM=//p' .env.local 2>/dev/null | head -1)
 
-# Qallariy tiles token (anti-hotlink guard; see .env.example). Read from
-# .env or override with TILES_TOKEN=... ; passed as a dart-define.
-TILES_TOKEN ?= $(shell sed -n 's/^TILES_TOKEN=//p' .env 2>/dev/null | head -1)
+# Qallariy tiles token (anti-hotlink guard; not a secret). Release builds get it
+# from the vault profile; a local/testing build can override with
+# TILES_TOKEN=... . There is no frontend .env.
+TILES_TOKEN ?=
+TILES_TOKEN := $(if $(TILES_TOKEN),$(TILES_TOKEN),$(shell sed -n 's/^TILES_TOKEN=//p' ../backend/.env/testing-local.env 2>/dev/null | head -1))
 
 # Store-native release tracks (for `build ENV=staging|prod` + `deploy`). TRACK is
 # a comma-separated list; there is NO TRACK=all. Vocabularies are per-TARGET and
@@ -68,15 +77,34 @@ IOS_TRACKS     := internal external prod
 ANDROID_TRACKS := internal alpha beta production
 TRACK_REQUIRED ?= false
 
+# RevenueCat: unset public SDK keys keep the app in stub mode (purchase UI
+# disabled). RC=true makes the vault fetch emit REVENUECAT_PUBLIC_SDK_KEY_* /
+# REVENUECAT_TEST_STORE_KEY into dart_defines.env.
+RC ?= false
+
 # Backend selection: ENV drives everything; these are internal aliases.
+# testing-local is the ONLY file-fed env, and the file is the BACKEND's:
+# ../backend/.env/testing-local.env (one generation, shared by construction).
 TESTING_HOST      ?= 127.0.0.1
-TESTING_KONG_PORT ?= $(shell sed -n 's/^KONG_HTTP_PORT=\([0-9]*\).*/\1/p' ../backend/supabase/.env 2>/dev/null | head -1)
+TESTING_KONG_PORT ?= $(shell sed -n 's/^KONG_HTTP_PORT=\([0-9]*\).*/\1/p' ../backend/.env/testing-local.env 2>/dev/null | head -1)
 ifeq ($(strip $(TESTING_KONG_PORT)),)
-TESTING_KONG_PORT := 53386
+TESTING_KONG_PORT := 53396
 endif
 # The local stack's anon key is registered by kong.yml (HS256) — no mint step.
-TESTING_ANON_KEY    := $(shell sed -n 's/^SUPABASE_ANON_KEY=//p' ../backend/supabase/.env 2>/dev/null | head -1 | tr -d '"')
+TESTING_ANON_KEY    := $(shell sed -n 's/^SUPABASE_ANON_KEY=//p' ../backend/.env/testing-local.env 2>/dev/null | head -1 | tr -d '"')
+# Google OAuth ids: the backend file carries the pair WEB-FIRST, comma-joined
+# (GoTrue's audience list). The app needs them split: web is serverClientId,
+# iOS is GIDClientID.
+_comma := ,
+TESTING_GOOGLE_CLIENTS := $(shell sed -n 's/^GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID=//p' ../backend/.env/testing-local.env 2>/dev/null | head -1 | tr -d '"')
+TESTING_GOOGLE_CLIENT_ID := $(word 1,$(subst $(_comma), ,$(TESTING_GOOGLE_CLIENTS)))
+TESTING_GOOGLE_IOS_CLIENT_ID := $(word 2,$(subst $(_comma), ,$(TESTING_GOOGLE_CLIENTS)))
 TESTING_SUPABASE_URL := http://$(TESTING_HOST):$(TESTING_KONG_PORT)
+LOCAL_DEFINES := --dart-define=SUPABASE_URL=$(TESTING_SUPABASE_URL) --dart-define=SUPABASE_ANON_KEY=$(TESTING_ANON_KEY) \
+                 --dart-define=GOOGLE_OAUTH_CLIENT_ID=$(TESTING_GOOGLE_CLIENT_ID) \
+                 --dart-define=GOOGLE_OAUTH_IOS_CLIENT_ID=$(TESTING_GOOGLE_IOS_CLIENT_ID) \
+                 --dart-define=LOCAL=true --dart-define=PROD=false --dart-define=APP_ENV=$(APP_ENV) \
+                 --dart-define=TILES_TOKEN=$(TILES_TOKEN)
 
 # testing-local only: verify the stack anon key is the one Kong serves before a
 # run/build/install (order-only, so it never forces a rebuild). Samay parity.
@@ -87,8 +115,7 @@ install: | testing-kong-register
 tunnel-android: | testing-kong-register
 endif
 
-API_TESTING_URL := $(shell sed -n 's/^API_TESTING_URL=//p' .env 2>/dev/null | head -1)
-API_TESTING_URL := $(if $(API_TESTING_URL),$(API_TESTING_URL),https://hakuy-api-testing.qallariy.lat)
+API_TESTING_URL := https://hakuy-api-testing.qallariy.lat
 
 ifeq ($(NO_PUB),false)
 PUB_FLAG :=
@@ -132,16 +159,20 @@ tunnel-waydroid:
 	$(call tunnel-waydroid, adb -s localhost:$(TUNNEL_WAYDROID_PORT) wait-for-device; echo "tunnel-waydroid up: localhost:$(TUNNEL_WAYDROID_PORT) → device 5555")
 
 # ── Resolved env defines — ONE source per ENV, used by dev + non-store builds ─
-#   testing-local → local Docker stack (:$(TESTING_KONG_PORT)) + the stack anon key
-#   testing       → .env verbatim (written by `make init`)
-#   staging/prod  → vault app-build profile (staging-apple / staging-android)
-ENV_DEFINES = $(if $(filter true,$(TESTING)),--dart-define=LOCAL=true --dart-define=PROD=false --dart-define=SUPABASE_URL=$(TESTING_SUPABASE_URL) --dart-define=SUPABASE_ANON_KEY=$(TESTING_ANON_KEY) --dart-define=TILES_TOKEN=$(TILES_TOKEN) --dart-define=APP_ENV=$(APP_ENV),$(if $(RELEASE),--dart-define-from-file=$(PROD_DEFINES) --dart-define=LOCAL=false --dart-define=PROD=$(PROD) --dart-define=APP_ENV=$(APP_ENV),--dart-define-from-file=.env --dart-define=LOCAL=false --dart-define=PROD=false --dart-define=APP_ENV=$(APP_ENV) --dart-define=TILES_TOKEN=$(TILES_TOKEN)))
+#   testing-local → ../backend/.env/testing-local.env (URL, anon, OAuth, tiles)
+#   testing|staging|prod → the vault's dart_defines.env (release material)
+# There is no frontend env file: every build either reads the backend's
+# testing-local file or the vault material, and guard-env rejects any other ENV.
+ENV_DEFINES = $(if $(filter true,$(TESTING)),$(LOCAL_DEFINES),--dart-define-from-file=$(PROD_DEFINES) --dart-define=LOCAL=false --dart-define=PROD=$(PROD) --dart-define=APP_ENV=$(APP_ENV) --dart-define=TILES_TOKEN=$(TILES_TOKEN))
 
 # Android/Waydroid dev run command. It ALWAYS pins the selected flavor.
 ANDROID_RUN = flutter run --flavor $(ANDROID_FLAVOR) $(PUB_FLAG) $(ENV_DEFINES)
 
+# .env.local carries per-developer overrides only (IOS_DEVELOPMENT_TEAM). There
+# is no frontend .env: testing-local reads the backend's file, release ENVs read
+# the vault. Sourced for dev/local verbs, never for a release build.
 define load-env
-set -a; [ -r ./.env.local ] && . ./.env.local || true; [ -r ./.env ] && . ./.env || true; set +a
+set -a; [ -r ./.env.local ] && . ./.env.local || true; set +a
 endef
 
 ENV_TARGETS := init dev start build build-install install env deploy publish release
@@ -150,7 +181,7 @@ guard-env:
 	@case "$(ENV)" in testing-local|testing|staging|prod) ;; *) echo "ENV is required: testing-local|testing|staging|prod"; exit 2;; esac
 
 guard-release:
-	@case "$(ENV)" in staging|prod) ;; *) echo "ENV=staging|prod required"; exit 2;; esac
+	@case "$(ENV)" in testing|staging|prod) ;; *) echo "ENV=testing|staging|prod required"; exit 2;; esac
 deploy publish release: guard-release
 
 help:
@@ -158,16 +189,16 @@ help:
 	@echo "  BUILD/RUN: build dev install build-install uninstall clear clean signing-restore"
 	@echo "  TUNNELS:   tunnel-android tunnel-waydroid"
 	@echo "  LOGIN:     login [TARGET=simulator] (MCP email injection)"
-	@echo "  ENV:       testing-local (Docker) | testing (tunnel) | staging|prod (vault)"
+	@echo "  ENV:       testing-local (Docker, backend file) | testing|staging|prod (vault + store)"
 	@echo "  GATES:     analyze check secrets hooks env ruby-toolchain testing-kong-register"
 	@echo "  TESTS:     test"
 	@echo "  RELEASE:   release bundle-install"
 	@echo "  TRACKS:    deploy TARGET=ios|android|all TRACK=<list>  (build honours TRACK too)"
-	@echo "  IOS MODE:  build ENV=prod|staging TARGET=ios MODE=store|adhoc   (DRY_RUN=1 to preview deploy)"
+	@echo "  IOS MODE:  build ENV=testing|staging|prod TARGET=ios MODE=store|adhoc   (DRY_RUN=1 to preview deploy)"
 
 env:
 	@echo "ENV=$(ENV)"
-	@echo "config: $(if $(filter true,$(TESTING)),local stack (:$(TESTING_KONG_PORT)),$(if $(RELEASE),vault profile ($(ENV)),.env))"
+	@echo "config: $(if $(filter true,$(TESTING)),local stack ../backend/.env/testing-local.env (:$(TESTING_KONG_PORT)),vault profile ($(ENV)))"
 	@echo "APP_ENV=$(APP_ENV) ANDROID_FLAVOR=$(ANDROID_FLAVOR) BUILD_MODE=$(BUILD_MODE)"
 	@echo "ENV_DEFINES=$(ENV_DEFINES)"
 
@@ -180,10 +211,10 @@ start: dev
 build: guard-local
 	$(load-env)
 	@if [ "$(TESTING)" = "true" ] && [ -z "$(TESTING_ANON_KEY)" ]; then \
-		echo "No anon key in ../backend/supabase/.env (SUPABASE_ANON_KEY). Run 'make -C ../backend init'."; exit 1; \
+		echo "No anon key in ../backend/.env/testing-local.env (SUPABASE_ANON_KEY). Run 'make -C ../backend init ENV=testing-local'."; exit 1; \
 	fi
-	@if [ "$(TESTING)" != "true" ] && [ ! -f .env ]; then \
-		echo ".env not found (required for the standard backend)."; exit 1; \
+	@if [ "$(TESTING)" != "true" ] && [ ! -f "$(PROD_DEFINES)" ]; then \
+		echo "ENV=$(ENV): release material not staged ($(PROD_DEFINES) missing). Use 'make deploy ENV=$(ENV) …' (vault-gated)."; exit 1; \
 	fi
 	@if [ "$(TARGET)" = "all" ]; then \
 		for t in ios-adhoc simulator android; do \
@@ -210,7 +241,7 @@ build: guard-local
 		[ -x "$(RELEASE_SECRETS)" ] || { echo "ENV=staging|prod needs executable $(RELEASE_SECRETS) (vault fetch/wipe)."; exit 1; }; \
 		android_cleanup() { rm -f android/app/src/$(ANDROID_FLAVOR)/google-services.json; [ "$(RAM_MANAGED)" = "1" ] || $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; }; \
 		trap android_cleanup EXIT INT TERM HUP; \
-		if [ "$(RAM_MANAGED)" != "1" ]; then $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; RAM_KEEP=1 $(RELEASE_SECRETS) fetch android $(ENV); fi; \
+		if [ "$(RAM_MANAGED)" != "1" ]; then $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; RAM_KEEP=1 RC="$(RC)" $(RELEASE_SECRETS) fetch android $(ENV); fi; \
 		[ -f "$(PROD_DEFINES)" ] || { echo "vault '$(ENV)/android' profile yielded no $(PROD_DEFINES)."; exit 1; }; \
 		KEYSTORE_PROPERTIES="$(RAM_DIR)/keystore.properties"; \
 		KEYSTORE_PROPERTIES="$$KEYSTORE_PROPERTIES" flutter build appbundle --release --flavor $(ANDROID_FLAVOR) $(PUB_FLAG) --dart-define-from-file="$(PROD_DEFINES)" --dart-define=APP_ENV=$(APP_ENV) && \
@@ -226,7 +257,7 @@ build: guard-local
 			[ "$(RAM_MANAGED)" = "1" ] || $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; \
 		}; \
 		trap cleanup EXIT INT TERM HUP; \
-		if [ "$(RAM_MANAGED)" != "1" ]; then $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; RAM_KEEP=1 IOS_EXPORT_METHOD="$(IOS_EXPORT_METHOD)" $(RELEASE_SECRETS) fetch apple $(ENV); fi; \
+		if [ "$(RAM_MANAGED)" != "1" ]; then $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; RAM_KEEP=1 RC="$(RC)" IOS_EXPORT_METHOD="$(IOS_EXPORT_METHOD)" $(RELEASE_SECRETS) fetch apple $(ENV); fi; \
 		[ -f "$(EXPORT_OPTIONS)" ] || { echo "vault '$(ENV)/apple' profile yielded no $(EXPORT_OPTIONS)."; exit 1; }; \
 		[ -f "$(PROD_DEFINES)" ] || { echo "vault '$(ENV)/apple' profile yielded no $(PROD_DEFINES)."; exit 1; }; \
 		[ -f "$(RAM_DIR)/provisioning-profile.mobileprovision" ] || { echo "vault '$(ENV)/apple' profile yielded no provisioning-profile.mobileprovision."; exit 1; }; \
@@ -252,10 +283,10 @@ build: ruby-toolchain
 dev: guard-local
 	$(load-env)
 	@if [ "$(TESTING)" = "true" ] && [ -z "$(TESTING_ANON_KEY)" ]; then \
-		echo "No anon key in ../backend/supabase/.env."; exit 1; \
+		echo "No anon key in ../backend/.env/testing-local.env."; exit 1; \
 	fi
-	@if [ "$(TESTING)" != "true" ] && [ ! -f .env ]; then \
-		echo ".env not found (required for the standard backend)."; exit 1; \
+	@if [ "$(TESTING)" != "true" ] && [ ! -f "$(PROD_DEFINES)" ]; then \
+		echo "ENV=$(ENV): release material not staged ($(PROD_DEFINES) missing). Use 'make deploy ENV=$(ENV) …' (vault-gated)."; exit 1; \
 	fi
 	@UNAME=$$(uname); \
 	if [ -n "$(RELEASE)" ]; then \
@@ -267,7 +298,7 @@ dev: guard-local
 		esac; \
 		[ -x "$(RELEASE_SECRETS)" ] || { echo "ENV=$(ENV) needs executable $(RELEASE_SECRETS) (vault fetch)."; exit 1; }; \
 		dev_cleanup() { [ "$(RAM_MANAGED)" = "1" ] || $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; }; \
-		RAM_KEEP=1 $(RELEASE_SECRETS) fetch "$(if $(filter ios ios-adhoc simulator,$(TARGET)),apple,android)" $(ENV) || exit 1; \
+		RAM_KEEP=1 RC="$(RC)" $(RELEASE_SECRETS) fetch "$(if $(filter ios ios-adhoc simulator,$(TARGET)),apple,android)" $(ENV) || exit 1; \
 		trap dev_cleanup EXIT INT TERM HUP; \
 	fi; \
 	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
@@ -519,6 +550,7 @@ hooks:
 
 test:
 	bash test/opt-008-makefile-static.sh
+	flutter test test/tail
 
 # Prod / open-testing releases are LOCAL-ONLY and vault-gated: run on the Mac
 # with the vault profile materialized; never in CI.
@@ -569,7 +601,7 @@ deploy: ruby-toolchain track-guard
 	$(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; \
 	for t in $$targets; do \
 		prof=$$(echo "ios ios-adhoc simulator" | grep -qw "$$t" && echo apple || echo android); \
-		RAM_KEEP=1 IOS_EXPORT_METHOD="$(IOS_EXPORT_METHOD)" $(RELEASE_SECRETS) fetch "$$prof" $(ENV); \
+		RAM_KEEP=1 RC="$(RC)" IOS_EXPORT_METHOD="$(IOS_EXPORT_METHOD)" $(RELEASE_SECRETS) fetch "$$prof" $(ENV); \
 	done; \
 	for t in $$targets; do $(MAKE) --no-print-directory build TARGET=$$t ENV="$(ENV)" TRACK="$(TRACK)" NO_PUB=$(NO_PUB) RAM_MANAGED=1; done; \
 	$(MAKE) --no-print-directory publish TARGET="$(TARGET)" ENV="$(ENV)" TRACK="$(TRACK)" RAM_MANAGED=1
@@ -625,8 +657,8 @@ release:
 # backend's SUPABASE_ANON_KEY is the one Kong serves. No-op when there is no
 # local Kong.
 testing-kong-register:
-	@ANON="$$(sed -n 's/^SUPABASE_ANON_KEY=//p' ../backend/supabase/.env 2>/dev/null | head -1 | tr -d '\"')"; \
-	[ -n "$$ANON" ] || { echo "testing-local: no SUPABASE_ANON_KEY in ../backend/supabase/.env (run 'make -C ../backend init')."; exit 1; }; \
+	@ANON="$(TESTING_ANON_KEY)"; \
+	[ -n "$$ANON" ] || { echo "testing-local: no SUPABASE_ANON_KEY in ../backend/.env/testing-local.env (run 'make -C ../backend init ENV=testing-local')."; exit 1; }; \
 	KONG=$$(docker ps --format '{{.Names}}' --filter publish=$(TESTING_KONG_PORT) | head -1); \
 	if [ -z "$$KONG" ]; then \
 		echo "testing-local: no Kong on 127.0.0.1:$(TESTING_KONG_PORT) — nothing to check."; \
