@@ -240,13 +240,13 @@
     "description": "Onboarding step 3 description"
   },
 
-  "privacyAlwaysPrivate": "हमेशा प्राइवेट",
-  "@privacyAlwaysPrivate": {
+  "privacyOnlyMe": "केवल मैं",
+  "@privacyOnlyMe": {
     "description": "Privacy option — always private"
   },
 
-  "privacyAskEveryTime": "हर बार पूछो",
-  "@privacyAskEveryTime": {
+  "privacyFriends": "मित्र",
+  "@privacyFriends": {
     "description": "Privacy option — ask every time"
   },
 
@@ -1799,5 +1799,17 @@
   "friendRequestsNotLoaded": "कुछ मित्र अनुरोध सर्वर त्रुटि के कारण लोड नहीं हो सके।",
   "@friendRequestsNotLoaded": {
     "description": "Banner shown when some friend requests failed to load due to a server error"
+  },
+  "feedPrivateRoute": "मार्ग छिपा है — केवल लेखक के लिए दृश्य",
+  "@feedPrivateRoute": {
+    "description": "Feed card label when a non-public ride route cannot be rendered"
+  },
+  "profileVisibility": "प्रोफ़ाइल दृश्यता",
+  "@profileVisibility": {
+    "description": "Settings label — profile visibility"
+  },
+  "handleLabel": "हैंडल",
+  "@handleLabel": {
+    "description": "Settings label — user handle"
   }
 }

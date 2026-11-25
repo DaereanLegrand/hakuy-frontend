@@ -240,13 +240,13 @@
     "description": "Onboarding step 3 description"
   },
 
-  "privacyAlwaysPrivate": "ส่วนตัวเสมอ",
-  "@privacyAlwaysPrivate": {
+  "privacyOnlyMe": "เฉพาะฉัน",
+  "@privacyOnlyMe": {
     "description": "Privacy option — always private"
   },
 
-  "privacyAskEveryTime": "ถามทุกครั้ง",
-  "@privacyAskEveryTime": {
+  "privacyFriends": "เพื่อน",
+  "@privacyFriends": {
     "description": "Privacy option — ask every time"
   },
 
@@ -1799,5 +1799,17 @@
   "friendRequestsNotLoaded": "ไม่สามารถโหลดคำขอเป็นเพื่อนบางรายการได้เนื่องจากข้อผิดพลาดของเซิร์ฟเวอร์",
   "@friendRequestsNotLoaded": {
     "description": "Banner shown when some friend requests failed to load due to a server error"
+  },
+  "feedPrivateRoute": "เส้นทางถูกซ่อน — เห็นได้เฉพาะผู้เขียน",
+  "@feedPrivateRoute": {
+    "description": "Feed card label when a non-public ride route cannot be rendered"
+  },
+  "profileVisibility": "การมองเห็นโปรไฟล์",
+  "@profileVisibility": {
+    "description": "Settings label — profile visibility"
+  },
+  "handleLabel": "ชื่อผู้ใช้",
+  "@handleLabel": {
+    "description": "Settings label — user handle"
   }
 }

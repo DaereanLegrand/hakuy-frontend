@@ -164,10 +164,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'По умолчанию ты невидим. Только ты видишь свои trail\'ы.';
 
   @override
-  String get privacyAlwaysPrivate => 'Всегда приватно';
+  String get privacyOnlyMe => 'Только я';
 
   @override
-  String get privacyAskEveryTime => 'Спрашивать каждый раз';
+  String get privacyFriends => 'Друзья';
 
   @override
   String get privacyPublicByDefault => 'Публично по умолчанию';
@@ -1353,7 +1353,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get alleycatJoinConditionsMessage =>
-      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.';
+      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.';
 
   @override
   String get alleycatJoinConditionsConfirm => 'Registrarme';
@@ -1910,4 +1910,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get alleycatAdminSaveDraftDiscard => 'Descartar';
+
+  @override
+  String get feedPrivateRoute => 'Маршрут скрыт — виден только автору';
+
+  @override
+  String get profileVisibility => 'Видимость профиля';
+
+  @override
+  String get handleLabel => 'Имя пользователя';
 }

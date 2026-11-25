@@ -164,10 +164,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Varsayılan olarak görünmezsin. İzlerini yalnızca sen görürsün.';
 
   @override
-  String get privacyAlwaysPrivate => 'Hep gizli';
+  String get privacyOnlyMe => 'Sadece ben';
 
   @override
-  String get privacyAskEveryTime => 'Her seferinde sor';
+  String get privacyFriends => 'Arkadaşlar';
 
   @override
   String get privacyPublicByDefault => 'Varsayılan olarak herkese açık';
@@ -1350,7 +1350,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get alleycatJoinConditionsMessage =>
-      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.';
+      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.';
 
   @override
   String get alleycatJoinConditionsConfirm => 'Registrarme';
@@ -1907,4 +1907,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get alleycatAdminSaveDraftDiscard => 'Descartar';
+
+  @override
+  String get feedPrivateRoute => 'Rota gizli — yalnızca yazar görebilir';
+
+  @override
+  String get profileVisibility => 'Profil görünürlüğü';
+
+  @override
+  String get handleLabel => 'Kullanıcı adı';
 }

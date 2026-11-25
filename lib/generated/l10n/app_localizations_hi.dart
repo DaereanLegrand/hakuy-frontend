@@ -163,10 +163,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'डिफ़ॉल्ट रूप से तुम अदृश्य हो। केवल तुम अपने ट्रेल्स देख सकते हो।';
 
   @override
-  String get privacyAlwaysPrivate => 'हमेशा प्राइवेट';
+  String get privacyOnlyMe => 'केवल मैं';
 
   @override
-  String get privacyAskEveryTime => 'हर बार पूछो';
+  String get privacyFriends => 'मित्र';
 
   @override
   String get privacyPublicByDefault => 'डिफ़ॉल्ट रूप से सार्वजनिक';
@@ -1349,7 +1349,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get alleycatJoinConditionsMessage =>
-      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.';
+      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.';
 
   @override
   String get alleycatJoinConditionsConfirm => 'Registrarme';
@@ -1906,4 +1906,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get alleycatAdminSaveDraftDiscard => 'Descartar';
+
+  @override
+  String get feedPrivateRoute => 'मार्ग छिपा है — केवल लेखक के लिए दृश्य';
+
+  @override
+  String get profileVisibility => 'प्रोफ़ाइल दृश्यता';
+
+  @override
+  String get handleLabel => 'हैंडल';
 }

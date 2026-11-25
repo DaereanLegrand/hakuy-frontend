@@ -240,13 +240,13 @@
     "description": "Onboarding step 3 description"
   },
 
-  "privacyAlwaysPrivate": "常に非公開",
-  "@privacyAlwaysPrivate": {
+  "privacyOnlyMe": "自分のみ",
+  "@privacyOnlyMe": {
     "description": "Privacy option — always private"
   },
 
-  "privacyAskEveryTime": "毎回確認する",
-  "@privacyAskEveryTime": {
+  "privacyFriends": "友達",
+  "@privacyFriends": {
     "description": "Privacy option — ask every time"
   },
 
@@ -1799,5 +1799,17 @@
   "friendRequestsNotLoaded": "サーバーエラーのため、一部の友達リクエストを読み込めませんでした。",
   "@friendRequestsNotLoaded": {
     "description": "Banner shown when some friend requests failed to load due to a server error"
+  },
+  "feedPrivateRoute": "ルート非公開 — 作成者のみ表示",
+  "@feedPrivateRoute": {
+    "description": "Feed card label when a non-public ride route cannot be rendered"
+  },
+  "profileVisibility": "プロフィールの公開範囲",
+  "@profileVisibility": {
+    "description": "Settings label — profile visibility"
+  },
+  "handleLabel": "ハンドル",
+  "@handleLabel": {
+    "description": "Settings label — user handle"
   }
 }

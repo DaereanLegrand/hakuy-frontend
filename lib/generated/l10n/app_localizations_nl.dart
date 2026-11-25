@@ -163,10 +163,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je bent standaard onzichtbaar. Alleen jij ziet je sporen.';
 
   @override
-  String get privacyAlwaysPrivate => 'Altijd privé';
+  String get privacyOnlyMe => 'Alleen ik';
 
   @override
-  String get privacyAskEveryTime => 'Elke keer vragen';
+  String get privacyFriends => 'Vrienden';
 
   @override
   String get privacyPublicByDefault => 'Standaard openbaar';
@@ -1353,7 +1353,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get alleycatJoinConditionsMessage =>
-      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.';
+      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.';
 
   @override
   String get alleycatJoinConditionsConfirm => 'Registrarme';
@@ -1910,4 +1910,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get alleycatAdminSaveDraftDiscard => 'Descartar';
+
+  @override
+  String get feedPrivateRoute =>
+      'Route verborgen — alleen zichtbaar voor de auteur';
+
+  @override
+  String get profileVisibility => 'Profielzichtbaarheid';
+
+  @override
+  String get handleLabel => 'Gebruikersnaam';
 }

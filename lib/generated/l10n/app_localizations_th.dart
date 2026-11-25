@@ -162,10 +162,10 @@ class AppLocalizationsTh extends AppLocalizations {
       'โดยค่าเริ่มต้นคุณจะมองไม่เห็น มีแค่คุณที่เห็นเส้นทางของคุณ';
 
   @override
-  String get privacyAlwaysPrivate => 'ส่วนตัวเสมอ';
+  String get privacyOnlyMe => 'เฉพาะฉัน';
 
   @override
-  String get privacyAskEveryTime => 'ถามทุกครั้ง';
+  String get privacyFriends => 'เพื่อน';
 
   @override
   String get privacyPublicByDefault => 'สาธารณะโดยค่าเริ่มต้น';
@@ -1349,7 +1349,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get alleycatJoinConditionsMessage =>
-      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.';
+      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.';
 
   @override
   String get alleycatJoinConditionsConfirm => 'Registrarme';
@@ -1906,4 +1906,13 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get alleycatAdminSaveDraftDiscard => 'Descartar';
+
+  @override
+  String get feedPrivateRoute => 'เส้นทางถูกซ่อน — เห็นได้เฉพาะผู้เขียน';
+
+  @override
+  String get profileVisibility => 'การมองเห็นโปรไฟล์';
+
+  @override
+  String get handleLabel => 'ชื่อผู้ใช้';
 }

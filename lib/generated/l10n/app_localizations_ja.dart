@@ -159,10 +159,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingStep3Desc => 'デフォルトでは非表示です。あなただけがトレイルを見られます。';
 
   @override
-  String get privacyAlwaysPrivate => '常に非公開';
+  String get privacyOnlyMe => '自分のみ';
 
   @override
-  String get privacyAskEveryTime => '毎回確認する';
+  String get privacyFriends => '友達';
 
   @override
   String get privacyPublicByDefault => 'デフォルトで公開';
@@ -1333,7 +1333,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get alleycatJoinConditionsMessage =>
-      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.';
+      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.';
 
   @override
   String get alleycatJoinConditionsConfirm => 'Registrarme';
@@ -1890,4 +1890,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get alleycatAdminSaveDraftDiscard => 'Descartar';
+
+  @override
+  String get feedPrivateRoute => 'ルート非公開 — 作成者のみ表示';
+
+  @override
+  String get profileVisibility => 'プロフィールの公開範囲';
+
+  @override
+  String get handleLabel => 'ハンドル';
 }

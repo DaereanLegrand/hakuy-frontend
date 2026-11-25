@@ -251,14 +251,14 @@
     "description": "Onboarding step 3 description"
   },
 
-  "privacyAlwaysPrivate": "Always private",
-  "@privacyAlwaysPrivate": {
-    "description": "Privacy option — always private"
+  "privacyOnlyMe": "Only me",
+  "@privacyOnlyMe": {
+    "description": "Privacy option — visible only to me"
   },
 
-  "privacyAskEveryTime": "Ask every time",
-  "@privacyAskEveryTime": {
-    "description": "Privacy option — ask every time"
+  "privacyFriends": "Friends",
+  "@privacyFriends": {
+    "description": "Privacy option — visible to friends"
   },
 
   "privacyPublicByDefault": "Public by default",
@@ -2552,7 +2552,7 @@
   "@alleycatJoinConditionsTitle": {
     "description": "Title of the participation conditions shown on Register"
   },
-  "alleycatJoinConditionsMessage": "Your ride will be public by default. If you quit mid-race, the ride is deleted and you are marked ABANDON. The stations you already visited are kept.",
+  "alleycatJoinConditionsMessage": "Your ride will be public by default. If you quit mid-race, the ride is deleted and you are marked ABANDON. The stations you already visited are kept. Check-in locations are validated server-side for anti-cheat; participation is therefore not end-to-end encrypted.",
   "@alleycatJoinConditionsMessage": {
     "description": "Participation conditions: public ride, abandoned ride is deleted, visits kept"
   },
@@ -2579,5 +2579,17 @@
   "alleycatAdminStatusAbandoned": "ABANDON",
   "@alleycatAdminStatusAbandoned": {
     "description": "Admin console status for a player who abandoned the rally"
+  },
+  "feedPrivateRoute": "Route hidden — visible to the author only",
+  "@feedPrivateRoute": {
+    "description": "Feed card label when a non-public ride route cannot be rendered"
+  },
+  "profileVisibility": "Profile visibility",
+  "@profileVisibility": {
+    "description": "Settings label — profile visibility"
+  },
+  "handleLabel": "Handle",
+  "@handleLabel": {
+    "description": "Settings label — user handle"
   }
 }

@@ -164,10 +164,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Domyślnie jesteś niewidzialny. Tylko ty widzisz swoje trasy.';
 
   @override
-  String get privacyAlwaysPrivate => 'Zawsze prywatny';
+  String get privacyOnlyMe => 'Tylko ja';
 
   @override
-  String get privacyAskEveryTime => 'Pytaj za każdym razem';
+  String get privacyFriends => 'Znajomi';
 
   @override
   String get privacyPublicByDefault => 'Publiczny domyślnie';
@@ -1354,7 +1354,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get alleycatJoinConditionsMessage =>
-      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.';
+      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.';
 
   @override
   String get alleycatJoinConditionsConfirm => 'Registrarme';
@@ -1911,4 +1911,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get alleycatAdminSaveDraftDiscard => 'Descartar';
+
+  @override
+  String get feedPrivateRoute => 'Trasa ukryta — widoczna tylko dla autora';
+
+  @override
+  String get profileVisibility => 'Widoczność profilu';
+
+  @override
+  String get handleLabel => 'Identyfikator';
 }

@@ -79,7 +79,7 @@ import 'app_localizations_zh.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -102,11 +102,11 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -127,7 +127,7 @@ abstract class AppLocalizations {
     Locale('th'),
     Locale('tr'),
     Locale('vi'),
-    Locale('zh')
+    Locale('zh'),
   ];
 
   /// Application name
@@ -421,14 +421,14 @@ abstract class AppLocalizations {
   /// Privacy option — always private
   ///
   /// In es, this message translates to:
-  /// **'Privado siempre'**
-  String get privacyAlwaysPrivate;
+  /// **'Solo yo'**
+  String get privacyOnlyMe;
 
   /// Privacy option — ask every time
   ///
   /// In es, this message translates to:
-  /// **'Preguntarme cada vez'**
-  String get privacyAskEveryTime;
+  /// **'Amigos'**
+  String get privacyFriends;
 
   /// Privacy option — public by default
   ///
@@ -2593,7 +2593,7 @@ abstract class AppLocalizations {
   /// Participation conditions: public ride, abandoned ride is deleted, visits kept
   ///
   /// In es, this message translates to:
-  /// **'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.'**
+  /// **'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.'**
   String get alleycatJoinConditionsMessage;
 
   /// Accept action of the participation conditions dialog
@@ -3585,6 +3585,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Descartar'**
   String get alleycatAdminSaveDraftDiscard;
+
+  /// Feed card label when a non-public ride route cannot be rendered
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta oculta — visible solo para el autor'**
+  String get feedPrivateRoute;
+
+  /// Settings label — profile visibility
+  ///
+  /// In es, this message translates to:
+  /// **'Visibilidad del perfil'**
+  String get profileVisibility;
+
+  /// Settings label — user handle
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de usuario'**
+  String get handleLabel;
 }
 
 class _AppLocalizationsDelegate
@@ -3598,25 +3616,25 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) => <String>[
-        'ar',
-        'de',
-        'en',
-        'es',
-        'fr',
-        'hi',
-        'it',
-        'ja',
-        'ko',
-        'nl',
-        'pl',
-        'pt',
-        'ru',
-        'sv',
-        'th',
-        'tr',
-        'vi',
-        'zh'
-      ].contains(locale.languageCode);
+    'ar',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'hi',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'sv',
+    'th',
+    'tr',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -3664,8 +3682,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

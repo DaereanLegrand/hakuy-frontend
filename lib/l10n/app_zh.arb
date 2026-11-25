@@ -240,13 +240,13 @@
     "description": "Onboarding step 3 description"
   },
 
-  "privacyAlwaysPrivate": "始终私密",
-  "@privacyAlwaysPrivate": {
+  "privacyOnlyMe": "仅自己",
+  "@privacyOnlyMe": {
     "description": "Privacy option — always private"
   },
 
-  "privacyAskEveryTime": "每次都询问",
-  "@privacyAskEveryTime": {
+  "privacyFriends": "好友",
+  "@privacyFriends": {
     "description": "Privacy option — ask every time"
   },
 
@@ -1799,5 +1799,17 @@
   "friendRequestsNotLoaded": "由于服务器错误，部分好友请求未能加载。",
   "@friendRequestsNotLoaded": {
     "description": "Banner shown when some friend requests failed to load due to a server error"
+  },
+  "feedPrivateRoute": "路线已隐藏 — 仅作者可见",
+  "@feedPrivateRoute": {
+    "description": "Feed card label when a non-public ride route cannot be rendered"
+  },
+  "profileVisibility": "个人资料可见性",
+  "@profileVisibility": {
+    "description": "Settings label — profile visibility"
+  },
+  "handleLabel": "用户名",
+  "@handleLabel": {
+    "description": "Settings label — user handle"
   }
 }

@@ -159,10 +159,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingStep3Desc => '기본적으로 보이지 않게 설정돼요. 내 경로는 나만 볼 수 있어요.';
 
   @override
-  String get privacyAlwaysPrivate => '항상 비공개';
+  String get privacyOnlyMe => '나만 보기';
 
   @override
-  String get privacyAskEveryTime => '매번 물어보기';
+  String get privacyFriends => '친구';
 
   @override
   String get privacyPublicByDefault => '기본 공개';
@@ -1334,7 +1334,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get alleycatJoinConditionsMessage =>
-      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.';
+      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.';
 
   @override
   String get alleycatJoinConditionsConfirm => 'Registrarme';
@@ -1891,4 +1891,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get alleycatAdminSaveDraftDiscard => 'Descartar';
+
+  @override
+  String get feedPrivateRoute => '경로 숨김 — 작성자만 볼 수 있음';
+
+  @override
+  String get profileVisibility => '프로필 공개 범위';
+
+  @override
+  String get handleLabel => '핸들';
 }

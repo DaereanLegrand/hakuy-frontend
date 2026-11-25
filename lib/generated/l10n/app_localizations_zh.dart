@@ -159,10 +159,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingStep3Desc => '默认不可见。只有你能看到你的轨迹。';
 
   @override
-  String get privacyAlwaysPrivate => '始终私密';
+  String get privacyOnlyMe => '仅自己';
 
   @override
-  String get privacyAskEveryTime => '每次都询问';
+  String get privacyFriends => '好友';
 
   @override
   String get privacyPublicByDefault => '默认公开';
@@ -1331,7 +1331,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get alleycatJoinConditionsMessage =>
-      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.';
+      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.';
 
   @override
   String get alleycatJoinConditionsConfirm => 'Registrarme';
@@ -1888,4 +1888,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get alleycatAdminSaveDraftDiscard => 'Descartar';
+
+  @override
+  String get feedPrivateRoute => '路线已隐藏 — 仅作者可见';
+
+  @override
+  String get profileVisibility => '个人资料可见性';
+
+  @override
+  String get handleLabel => '用户名';
 }

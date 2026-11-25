@@ -240,13 +240,13 @@
     "description": "Onboarding step 3 description"
   },
 
-  "privacyAlwaysPrivate": "Alltid privat",
-  "@privacyAlwaysPrivate": {
+  "privacyOnlyMe": "Endast jag",
+  "@privacyOnlyMe": {
     "description": "Privacy option — always private"
   },
 
-  "privacyAskEveryTime": "Fråga varje gång",
-  "@privacyAskEveryTime": {
+  "privacyFriends": "Vänner",
+  "@privacyFriends": {
     "description": "Privacy option — ask every time"
   },
 
@@ -1799,5 +1799,17 @@
   "friendRequestsNotLoaded": "Vissa vänförfrågningar kunde inte laddas på grund av ett serverfel.",
   "@friendRequestsNotLoaded": {
     "description": "Banner shown when some friend requests failed to load due to a server error"
+  },
+  "feedPrivateRoute": "Rutt dold — endast synlig för författaren",
+  "@feedPrivateRoute": {
+    "description": "Feed card label when a non-public ride route cannot be rendered"
+  },
+  "profileVisibility": "Profilens synlighet",
+  "@profileVisibility": {
+    "description": "Settings label — profile visibility"
+  },
+  "handleLabel": "Användarnamn",
+  "@handleLabel": {
+    "description": "Settings label — user handle"
   }
 }

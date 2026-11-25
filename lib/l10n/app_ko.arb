@@ -240,13 +240,13 @@
     "description": "Onboarding step 3 description"
   },
 
-  "privacyAlwaysPrivate": "항상 비공개",
-  "@privacyAlwaysPrivate": {
+  "privacyOnlyMe": "나만 보기",
+  "@privacyOnlyMe": {
     "description": "Privacy option — always private"
   },
 
-  "privacyAskEveryTime": "매번 물어보기",
-  "@privacyAskEveryTime": {
+  "privacyFriends": "친구",
+  "@privacyFriends": {
     "description": "Privacy option — ask every time"
   },
 
@@ -1799,5 +1799,17 @@
   "friendRequestsNotLoaded": "서버 오류로 일부 친구 요청을 불러오지 못했습니다.",
   "@friendRequestsNotLoaded": {
     "description": "Banner shown when some friend requests failed to load due to a server error"
+  },
+  "feedPrivateRoute": "경로 숨김 — 작성자만 볼 수 있음",
+  "@feedPrivateRoute": {
+    "description": "Feed card label when a non-public ride route cannot be rendered"
+  },
+  "profileVisibility": "프로필 공개 범위",
+  "@profileVisibility": {
+    "description": "Settings label — profile visibility"
+  },
+  "handleLabel": "핸들",
+  "@handleLabel": {
+    "description": "Settings label — user handle"
   }
 }

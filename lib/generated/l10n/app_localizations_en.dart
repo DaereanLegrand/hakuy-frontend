@@ -162,10 +162,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'re invisible by default. Only you see your trails.';
 
   @override
-  String get privacyAlwaysPrivate => 'Always private';
+  String get privacyOnlyMe => 'Only me';
 
   @override
-  String get privacyAskEveryTime => 'Ask every time';
+  String get privacyFriends => 'Friends';
 
   @override
   String get privacyPublicByDefault => 'Public by default';
@@ -1345,7 +1345,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alleycatJoinConditionsMessage =>
-      'Your ride will be public by default. If you quit mid-race, the ride is deleted and you are marked ABANDON. The stations you already visited are kept.';
+      'Your ride will be public by default. If you quit mid-race, the ride is deleted and you are marked ABANDON. The stations you already visited are kept. Check-in locations are validated server-side for anti-cheat; participation is therefore not end-to-end encrypted.';
 
   @override
   String get alleycatJoinConditionsConfirm => 'Register';
@@ -1900,4 +1900,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alleycatAdminSaveDraftDiscard => 'Discard';
+
+  @override
+  String get feedPrivateRoute => 'Route hidden — visible to the author only';
+
+  @override
+  String get profileVisibility => 'Profile visibility';
+
+  @override
+  String get handleLabel => 'Handle';
 }

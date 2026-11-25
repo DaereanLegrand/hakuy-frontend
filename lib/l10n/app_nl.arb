@@ -240,13 +240,13 @@
     "description": "Onboarding step 3 description"
   },
 
-  "privacyAlwaysPrivate": "Altijd privé",
-  "@privacyAlwaysPrivate": {
+  "privacyOnlyMe": "Alleen ik",
+  "@privacyOnlyMe": {
     "description": "Privacy option — always private"
   },
 
-  "privacyAskEveryTime": "Elke keer vragen",
-  "@privacyAskEveryTime": {
+  "privacyFriends": "Vrienden",
+  "@privacyFriends": {
     "description": "Privacy option — ask every time"
   },
 
@@ -1799,5 +1799,17 @@
   "friendRequestsNotLoaded": "Sommige vriendschapsverzoeken konden niet worden geladen vanwege een serverfout.",
   "@friendRequestsNotLoaded": {
     "description": "Banner shown when some friend requests failed to load due to a server error"
+  },
+  "feedPrivateRoute": "Route verborgen — alleen zichtbaar voor de auteur",
+  "@feedPrivateRoute": {
+    "description": "Feed card label when a non-public ride route cannot be rendered"
+  },
+  "profileVisibility": "Profielzichtbaarheid",
+  "@profileVisibility": {
+    "description": "Settings label — profile visibility"
+  },
+  "handleLabel": "Gebruikersnaam",
+  "@handleLabel": {
+    "description": "Settings label — user handle"
   }
 }

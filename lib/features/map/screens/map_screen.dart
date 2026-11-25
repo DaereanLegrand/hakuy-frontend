@@ -38,6 +38,9 @@ import '../../alleycat/providers/alleycat_run_provider.dart';
 import '../../alleycat/widgets/alleycat_entry.dart';
 import '../painters/trail_painter.dart';
 import '../providers/map_data_provider.dart';
+import '../../../shared/models/privacy_zone.dart';
+import '../utils/privacy_zone_evaluator.dart';
+import '../../settings/providers/privacy_zone_provider.dart';
 import '../providers/seed_provider.dart';
 import '../../../shared/services/location_permission_service.dart';
 import '../../../shared/services/live_position_provider.dart';
@@ -177,13 +180,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
     // prompt, and the rider stays on the home map (the rally surface is opened
     // manually). The engine hydrates the persisted points, like Continue does.
     if (recoveryId == 'recovery_event') {
-      ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
+      ref.read(pendingRecoveryRideIdProvider.notifier).clear();
       _autoResumeEventRide();
       return;
     }
 
     final bool wasPaused = recoveryId == 'recovery_paused';
-    ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
+    ref.read(pendingRecoveryRideIdProvider.notifier).clear();
 
     final l10n = AppLocalizations.of(context);
 
@@ -203,7 +206,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           TextButton(
             onPressed: () async {
               Navigator.of(ctx).pop();
-              ref.read(pendingRecoveryRideIdProvider.notifier).state = null;
+              ref.read(pendingRecoveryRideIdProvider.notifier).clear();
               await TrackingSecureStore.clearAll();
               await TrackingPointStore.clearPoints();
             },
@@ -661,8 +664,15 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final radiusFillInner = colors.surface.withValues(alpha: 0.28);
     final radiusStrokeInner = colors.accent.withValues(alpha: 0.75);
 
+    // [E2EE-D4] Privacy zones are evaluated on device — the server never learns
+    // a zone's location/radius. Filter the viewer's own active zones out of the
+    // public trail polylines before drawing.
+    final privacyZones = ref.watch(privacyZoneProvider).asData?.value ?? const <PrivacyZone>[];
+    final zoneEvaluator = PrivacyZoneEvaluator(zones: privacyZones);
+
     // Build public trail polylines (group by ride_id)
-    final publicTrailPolylines = _buildPublicTrailPolylines(mapDataState.whenOrNull(data: (d) => d.publicTrails) ?? [], ext);
+    final publicTrailPolylines = _buildPublicTrailPolylines(
+      mapDataState.whenOrNull(data: (d) => d.publicTrails) ?? [], ext, zoneEvaluator);
 
     // Build pit stop markers — [S-CQ-007] skip pit stops with null locations.
     final pitStopMarkers = (mapDataState.whenOrNull(data: (d) => d.pitStops) ?? [])
@@ -998,7 +1008,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 alignment: Alignment.bottomCenter,
                 children: [
                   ...previousChildren,
-                  if (currentChild != null) currentChild,
+                  ?currentChild,
                 ],
               ),
               child: alleyCatOn
@@ -1122,8 +1132,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
   List<PublicTrailSegment>? _cachedPublicTrailSegments;
   List<Polyline>? _cachedPublicTrailPolylines;
 
-  List<Polyline> _buildPublicTrailPolylines(List<PublicTrailSegment> segments, HakuyThemeExtension ext) {
-    if (identical(segments, _cachedPublicTrailSegments) && _cachedPublicTrailPolylines != null) {
+  PrivacyZoneEvaluator? _cachedZoneEvaluator;
+
+  List<Polyline> _buildPublicTrailPolylines(
+      List<PublicTrailSegment> segments, HakuyThemeExtension ext,
+      [PrivacyZoneEvaluator? zones]) {
+    if (identical(segments, _cachedPublicTrailSegments) &&
+        _cachedPublicTrailPolylines != null &&
+        identical(zones, _cachedZoneEvaluator)) {
       return _cachedPublicTrailPolylines!;
     }
     final byRide = <String, List<PublicTrailSegment>>{};
@@ -1134,7 +1150,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final polylines = <Polyline>[];
     for (final entry in byRide.entries) {
       // [S-CQ-007] Drop null-location segments instead of fabricating (0,0).
-      final points = entry.value.map((s) => s.point).whereType<LatLng>().toList();
+      var points = entry.value.map((s) => s.point).whereType<LatLng>().toList();
+      // [E2EE-D4] Remove points inside any of the viewer's active privacy zones.
+      if (zones != null && zones.zones.isNotEmpty) {
+        points = points
+            .where((p) => !zones.isHidden(p.latitude, p.longitude))
+            .toList();
+      }
       if (points.length < 2) continue;
 
       polylines.add(Polyline(
@@ -1146,6 +1168,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       ));
     }
     _cachedPublicTrailSegments = segments;
+    _cachedZoneEvaluator = zones;
     _cachedPublicTrailPolylines = polylines;
     return polylines;
   }

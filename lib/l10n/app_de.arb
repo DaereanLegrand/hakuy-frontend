@@ -240,13 +240,13 @@
     "description": "Onboarding step 3 description"
   },
 
-  "privacyAlwaysPrivate": "Immer privat",
-  "@privacyAlwaysPrivate": {
+  "privacyOnlyMe": "Nur ich",
+  "@privacyOnlyMe": {
     "description": "Privacy option \u2014 always private"
   },
 
-  "privacyAskEveryTime": "Jedes Mal fragen",
-  "@privacyAskEveryTime": {
+  "privacyFriends": "Freunde",
+  "@privacyFriends": {
     "description": "Privacy option \u2014 ask every time"
   },
 
@@ -1799,5 +1799,17 @@
   "friendRequestsNotLoaded": "Einige Freundschaftsanfragen konnten aufgrund eines Serverfehlers nicht geladen werden.",
   "@friendRequestsNotLoaded": {
     "description": "Banner shown when some friend requests failed to load due to a server error"
+  },
+  "feedPrivateRoute": "Route verborgen — nur für den Autor sichtbar",
+  "@feedPrivateRoute": {
+    "description": "Feed card label when a non-public ride route cannot be rendered"
+  },
+  "profileVisibility": "Profilsichtbarkeit",
+  "@profileVisibility": {
+    "description": "Settings label — profile visibility"
+  },
+  "handleLabel": "Benutzername",
+  "@handleLabel": {
+    "description": "Settings label — user handle"
   }
 }

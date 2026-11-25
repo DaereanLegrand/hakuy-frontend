@@ -163,10 +163,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Por padrão você fica invisível. Só você vê seus trajetos.';
 
   @override
-  String get privacyAlwaysPrivate => 'Sempre privado';
+  String get privacyOnlyMe => 'Só eu';
 
   @override
-  String get privacyAskEveryTime => 'Perguntar toda vez';
+  String get privacyFriends => 'Amigos';
 
   @override
   String get privacyPublicByDefault => 'Público por padrão';
@@ -1356,7 +1356,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get alleycatJoinConditionsMessage =>
-      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.';
+      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.';
 
   @override
   String get alleycatJoinConditionsConfirm => 'Registrarme';
@@ -1913,4 +1913,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get alleycatAdminSaveDraftDiscard => 'Descartar';
+
+  @override
+  String get feedPrivateRoute => 'Rota oculta — visível apenas para o autor';
+
+  @override
+  String get profileVisibility => 'Visibilidade do perfil';
+
+  @override
+  String get handleLabel => 'Nome de usuário';
 }

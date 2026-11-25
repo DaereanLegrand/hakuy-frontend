@@ -251,13 +251,13 @@
     "description": "Onboarding step 3 description"
   },
 
-  "privacyAlwaysPrivate": "Privado siempre",
-  "@privacyAlwaysPrivate": {
+  "privacyOnlyMe": "Solo yo",
+  "@privacyOnlyMe": {
     "description": "Privacy option — always private"
   },
 
-  "privacyAskEveryTime": "Preguntarme cada vez",
-  "@privacyAskEveryTime": {
+  "privacyFriends": "Amigos",
+  "@privacyFriends": {
     "description": "Privacy option — ask every time"
   },
 
@@ -2063,7 +2063,7 @@
   "@alleycatJoinConditionsTitle": {
     "description": "Title of the participation conditions shown on Registrarme"
   },
-  "alleycatJoinConditionsMessage": "Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan.",
+  "alleycatJoinConditionsMessage": "Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.",
   "@alleycatJoinConditionsMessage": {
     "description": "Participation conditions: public ride, abandoned ride is deleted, visits kept"
   },
@@ -2771,5 +2771,17 @@
   "alleycatAdminSaveDraftDiscard": "Descartar",
   "@alleycatAdminSaveDraftDiscard": {
     "description": "Action that leaves the create flow without saving"
+  },
+  "feedPrivateRoute": "Ruta oculta — visible solo para el autor",
+  "@feedPrivateRoute": {
+    "description": "Feed card label when a non-public ride route cannot be rendered"
+  },
+  "profileVisibility": "Visibilidad del perfil",
+  "@profileVisibility": {
+    "description": "Settings label — profile visibility"
+  },
+  "handleLabel": "Nombre de usuario",
+  "@handleLabel": {
+    "description": "Settings label — user handle"
   }
 }

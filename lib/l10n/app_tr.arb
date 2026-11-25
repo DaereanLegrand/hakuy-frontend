@@ -240,13 +240,13 @@
     "description": "Onboarding step 3 description"
   },
 
-  "privacyAlwaysPrivate": "Hep gizli",
-  "@privacyAlwaysPrivate": {
+  "privacyOnlyMe": "Sadece ben",
+  "@privacyOnlyMe": {
     "description": "Privacy option — always private"
   },
 
-  "privacyAskEveryTime": "Her seferinde sor",
-  "@privacyAskEveryTime": {
+  "privacyFriends": "Arkadaşlar",
+  "@privacyFriends": {
     "description": "Privacy option — ask every time"
   },
 
@@ -1799,5 +1799,17 @@
   "friendRequestsNotLoaded": "Bazı arkadaşlık istekleri sunucu hatası nedeniyle yüklenemedi.",
   "@friendRequestsNotLoaded": {
     "description": "Banner shown when some friend requests failed to load due to a server error"
+  },
+  "feedPrivateRoute": "Rota gizli — yalnızca yazar görebilir",
+  "@feedPrivateRoute": {
+    "description": "Feed card label when a non-public ride route cannot be rendered"
+  },
+  "profileVisibility": "Profil görünürlüğü",
+  "@profileVisibility": {
+    "description": "Settings label — profile visibility"
+  },
+  "handleLabel": "Kullanıcı adı",
+  "@handleLabel": {
+    "description": "Settings label — user handle"
   }
 }

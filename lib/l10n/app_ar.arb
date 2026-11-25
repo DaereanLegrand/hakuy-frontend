@@ -240,13 +240,13 @@
     "description": "Onboarding step 3 description"
   },
 
-  "privacyAlwaysPrivate": "خاص دائمًا",
-  "@privacyAlwaysPrivate": {
+  "privacyOnlyMe": "أنا فقط",
+  "@privacyOnlyMe": {
     "description": "Privacy option — always private"
   },
 
-  "privacyAskEveryTime": "اسأل في كل مرة",
-  "@privacyAskEveryTime": {
+  "privacyFriends": "الأصدقاء",
+  "@privacyFriends": {
     "description": "Privacy option — ask every time"
   },
 
@@ -1799,5 +1799,17 @@
   "friendRequestsNotLoaded": "تعذّر تحميل بعض طلبات الصداقة بسبب خطأ في الخادم.",
   "@friendRequestsNotLoaded": {
     "description": "Banner shown when some friend requests failed to load due to a server error"
+  },
+  "feedPrivateRoute": "المسار مخفي — مرئي للمؤلف فقط",
+  "@feedPrivateRoute": {
+    "description": "Feed card label when a non-public ride route cannot be rendered"
+  },
+  "profileVisibility": "ظهور الملف الشخصي",
+  "@profileVisibility": {
+    "description": "Settings label — profile visibility"
+  },
+  "handleLabel": "المعرّف",
+  "@handleLabel": {
+    "description": "Settings label — user handle"
   }
 }
