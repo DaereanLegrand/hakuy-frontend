@@ -4,7 +4,7 @@ publish_to: 'none'
 version: 1.1.1+4
 
 environment:
-  sdk: ^3.5.0
+  sdk: ^3.8.0
 
 dependencies:
   flutter:
@@ -70,9 +70,10 @@ dependencies:
   image: ^4.5.3
   equatable: ^2.0.7
   freezed_annotation: ^3.1.0
-  json_annotation: ^4.9.0
+  json_annotation: ^4.12.0
 
   crypto: ^3.0.7
+  cryptography: ^2.9.0
   unorm_dart: ^0.3.2
   cupertino_icons: ^1.0.8
   flutter_localizations:

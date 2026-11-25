@@ -2,5 +2,5 @@ source "https://rubygems.org"
 
 ruby ">= 3.0"
 
-gem "fastlane"
+gem "fastlane", "2.242.0"
 gem "cocoapods"
