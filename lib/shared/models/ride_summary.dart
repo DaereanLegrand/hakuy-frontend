@@ -9,7 +9,7 @@ part 'ride_summary.g.dart';
 
 // [TRACK-003]
 @freezed
-class RideSummary with _$RideSummary {
+abstract class RideSummary with _$RideSummary {
   const factory RideSummary({
     @Default('') String rideId,
     required double distanceMeters,

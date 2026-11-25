@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,175 +9,272 @@ part of 'speed_entry.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-SpeedEntry _$SpeedEntryFromJson(Map<String, dynamic> json) {
-  return _SpeedEntry.fromJson(json);
-}
 
 /// @nodoc
 mixin _$SpeedEntry {
-  DateTime get timestamp => throw _privateConstructorUsedError;
-  double get speed => throw _privateConstructorUsedError;
+
+ DateTime get timestamp; double get speed;
+/// Create a copy of SpeedEntry
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SpeedEntryCopyWith<SpeedEntry> get copyWith => _$SpeedEntryCopyWithImpl<SpeedEntry>(this as SpeedEntry, _$identity);
 
   /// Serializes this SpeedEntry to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of SpeedEntry
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $SpeedEntryCopyWith<SpeedEntry> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SpeedEntry&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.speed, speed) || other.speed == speed));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,timestamp,speed);
+
+@override
+String toString() {
+  return 'SpeedEntry(timestamp: $timestamp, speed: $speed)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $SpeedEntryCopyWith<$Res> {
-  factory $SpeedEntryCopyWith(
-          SpeedEntry value, $Res Function(SpeedEntry) then) =
-      _$SpeedEntryCopyWithImpl<$Res, SpeedEntry>;
-  @useResult
-  $Res call({DateTime timestamp, double speed});
-}
+abstract mixin class $SpeedEntryCopyWith<$Res>  {
+  factory $SpeedEntryCopyWith(SpeedEntry value, $Res Function(SpeedEntry) _then) = _$SpeedEntryCopyWithImpl;
+@useResult
+$Res call({
+ DateTime timestamp, double speed
+});
 
+
+
+
+}
 /// @nodoc
-class _$SpeedEntryCopyWithImpl<$Res, $Val extends SpeedEntry>
+class _$SpeedEntryCopyWithImpl<$Res>
     implements $SpeedEntryCopyWith<$Res> {
-  _$SpeedEntryCopyWithImpl(this._value, this._then);
+  _$SpeedEntryCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final SpeedEntry _self;
+  final $Res Function(SpeedEntry) _then;
 
-  /// Create a copy of SpeedEntry
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? timestamp = null,
-    Object? speed = null,
-  }) {
-    return _then(_value.copyWith(
-      timestamp: null == timestamp
-          ? _value.timestamp
-          : timestamp // ignore: cast_nullable_to_non_nullable
-              as DateTime,
-      speed: null == speed
-          ? _value.speed
-          : speed // ignore: cast_nullable_to_non_nullable
-              as double,
-    ) as $Val);
-  }
+/// Create a copy of SpeedEntry
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? timestamp = null,Object? speed = null,}) {
+  return _then(_self.copyWith(
+timestamp: null == timestamp ? _self.timestamp : timestamp // ignore: cast_nullable_to_non_nullable
+as DateTime,speed: null == speed ? _self.speed : speed // ignore: cast_nullable_to_non_nullable
+as double,
+  ));
 }
 
-/// @nodoc
-abstract class _$$SpeedEntryImplCopyWith<$Res>
-    implements $SpeedEntryCopyWith<$Res> {
-  factory _$$SpeedEntryImplCopyWith(
-          _$SpeedEntryImpl value, $Res Function(_$SpeedEntryImpl) then) =
-      __$$SpeedEntryImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({DateTime timestamp, double speed});
 }
 
-/// @nodoc
-class __$$SpeedEntryImplCopyWithImpl<$Res>
-    extends _$SpeedEntryCopyWithImpl<$Res, _$SpeedEntryImpl>
-    implements _$$SpeedEntryImplCopyWith<$Res> {
-  __$$SpeedEntryImplCopyWithImpl(
-      _$SpeedEntryImpl _value, $Res Function(_$SpeedEntryImpl) _then)
-      : super(_value, _then);
 
-  /// Create a copy of SpeedEntry
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? timestamp = null,
-    Object? speed = null,
-  }) {
-    return _then(_$SpeedEntryImpl(
-      timestamp: null == timestamp
-          ? _value.timestamp
-          : timestamp // ignore: cast_nullable_to_non_nullable
-              as DateTime,
-      speed: null == speed
-          ? _value.speed
-          : speed // ignore: cast_nullable_to_non_nullable
-              as double,
-    ));
-  }
+/// Adds pattern-matching-related methods to [SpeedEntry].
+extension SpeedEntryPatterns on SpeedEntry {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SpeedEntry value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SpeedEntry() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SpeedEntry value)  $default,){
+final _that = this;
+switch (_that) {
+case _SpeedEntry():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SpeedEntry value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SpeedEntry() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime timestamp,  double speed)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SpeedEntry() when $default != null:
+return $default(_that.timestamp,_that.speed);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime timestamp,  double speed)  $default,) {final _that = this;
+switch (_that) {
+case _SpeedEntry():
+return $default(_that.timestamp,_that.speed);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime timestamp,  double speed)?  $default,) {final _that = this;
+switch (_that) {
+case _SpeedEntry() when $default != null:
+return $default(_that.timestamp,_that.speed);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$SpeedEntryImpl implements _SpeedEntry {
-  const _$SpeedEntryImpl({required this.timestamp, required this.speed});
 
-  factory _$SpeedEntryImpl.fromJson(Map<String, dynamic> json) =>
-      _$$SpeedEntryImplFromJson(json);
+class _SpeedEntry implements SpeedEntry {
+  const _SpeedEntry({required this.timestamp, required this.speed});
+  factory _SpeedEntry.fromJson(Map<String, dynamic> json) => _$SpeedEntryFromJson(json);
 
-  @override
-  final DateTime timestamp;
-  @override
-  final double speed;
+@override final  DateTime timestamp;
+@override final  double speed;
 
-  @override
-  String toString() {
-    return 'SpeedEntry(timestamp: $timestamp, speed: $speed)';
-  }
+/// Create a copy of SpeedEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SpeedEntryCopyWith<_SpeedEntry> get copyWith => __$SpeedEntryCopyWithImpl<_SpeedEntry>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$SpeedEntryImpl &&
-            (identical(other.timestamp, timestamp) ||
-                other.timestamp == timestamp) &&
-            (identical(other.speed, speed) || other.speed == speed));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, timestamp, speed);
-
-  /// Create a copy of SpeedEntry
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$SpeedEntryImplCopyWith<_$SpeedEntryImpl> get copyWith =>
-      __$$SpeedEntryImplCopyWithImpl<_$SpeedEntryImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$SpeedEntryImplToJson(
-      this,
-    );
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$SpeedEntryToJson(this, );
 }
 
-abstract class _SpeedEntry implements SpeedEntry {
-  const factory _SpeedEntry(
-      {required final DateTime timestamp,
-      required final double speed}) = _$SpeedEntryImpl;
-
-  factory _SpeedEntry.fromJson(Map<String, dynamic> json) =
-      _$SpeedEntryImpl.fromJson;
-
-  @override
-  DateTime get timestamp;
-  @override
-  double get speed;
-
-  /// Create a copy of SpeedEntry
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$SpeedEntryImplCopyWith<_$SpeedEntryImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SpeedEntry&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.speed, speed) || other.speed == speed));
 }
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,timestamp,speed);
+
+@override
+String toString() {
+  return 'SpeedEntry(timestamp: $timestamp, speed: $speed)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SpeedEntryCopyWith<$Res> implements $SpeedEntryCopyWith<$Res> {
+  factory _$SpeedEntryCopyWith(_SpeedEntry value, $Res Function(_SpeedEntry) _then) = __$SpeedEntryCopyWithImpl;
+@override @useResult
+$Res call({
+ DateTime timestamp, double speed
+});
+
+
+
+
+}
+/// @nodoc
+class __$SpeedEntryCopyWithImpl<$Res>
+    implements _$SpeedEntryCopyWith<$Res> {
+  __$SpeedEntryCopyWithImpl(this._self, this._then);
+
+  final _SpeedEntry _self;
+  final $Res Function(_SpeedEntry) _then;
+
+/// Create a copy of SpeedEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? timestamp = null,Object? speed = null,}) {
+  return _then(_SpeedEntry(
+timestamp: null == timestamp ? _self.timestamp : timestamp // ignore: cast_nullable_to_non_nullable
+as DateTime,speed: null == speed ? _self.speed : speed // ignore: cast_nullable_to_non_nullable
+as double,
+  ));
+}
+
+
+}
+
+// dart format on

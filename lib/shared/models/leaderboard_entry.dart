@@ -6,7 +6,7 @@ part 'leaderboard_entry.freezed.dart';
 part 'leaderboard_entry.g.dart';
 
 @freezed
-class LeaderboardEntry with _$LeaderboardEntry {
+abstract class LeaderboardEntry with _$LeaderboardEntry {
   const factory LeaderboardEntry({
     @JsonKey(name: 'user_id') required String userId,
     @JsonKey(name: 'display_name') String? displayName,

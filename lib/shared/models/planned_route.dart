@@ -7,7 +7,7 @@ part 'planned_route.freezed.dart';
 part 'planned_route.g.dart';
 
 @freezed
-class PlannedRoute with _$PlannedRoute {
+abstract class PlannedRoute with _$PlannedRoute {
   const factory PlannedRoute({
     required String id,
     required String name,
@@ -35,7 +35,7 @@ class PlannedRoute with _$PlannedRoute {
 }
 
 @freezed
-class RoutePoint with _$RoutePoint {
+abstract class RoutePoint with _$RoutePoint {
   const factory RoutePoint({
     @JsonKey(name: 'lat') required double latitude,
     @JsonKey(name: 'lng') required double longitude,

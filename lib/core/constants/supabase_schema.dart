@@ -43,6 +43,9 @@ abstract class SupabaseSchema {
   // [S-SOC-006] Public feed view with blocklist anti-join (feed reads only —
   // inserts still target social_feed).
   static const String socialFeedSafe = 'social_feed_safe';
+  // [E2EE-C] Per-device public identity keys + opaque wrapped content keys.
+  static const String e2eeIdentityKeys = 'e2ee_identity_keys';
+  static const String e2eeWrappedKeys = 'e2ee_wrapped_keys';
 
   // ── RPC Functions ───────────────────────────────────────────────────────────
 
@@ -88,6 +91,11 @@ abstract class SupabaseSchema {
   // [ALLC-SEC-005] Authoritative clock for client offset calibration.
   static const String serverTime = 'server_time';
 
+  // [E2EE-C] Content-key wrapping + friend key-exchange helpers.
+  static const String wrapContentKey = 'wrap_content_key';
+  static const String unfriend = 'unfriend';
+  static const String friendsContentToBackfill = 'friends_content_to_backfill';
+
   // ── Columns (profiles) ──────────────────────────────────────────────────────
 
   static const String colId = 'id';
@@ -100,7 +108,11 @@ abstract class SupabaseSchema {
   static const String colPrismaShards = 'prisma_shards';
   static const String colThemePreference = 'theme_preference';
   static const String colTimeObfuscationMinutes = 'time_obfuscation_minutes';
-  static const String colIsPublicByDefault = 'is_public_by_default';
+  static const String colDefaultVisibility = 'default_visibility';
+  static const String colHandle = 'handle';
+  static const String colProfileVisibility = 'profile_visibility';
+  static const String colDisplayNameCt = 'display_name_ct';
+  static const String colUsername = 'username';
   static const String colOnboardingComplete = 'onboarding_complete';
   static const String colCreatedAt = 'created_at';
   static const String colUpdatedAt = 'updated_at';
@@ -108,10 +120,12 @@ abstract class SupabaseSchema {
   // ── Columns (rides) ─────────────────────────────────────────────────────────
 
   static const String colRoute = 'route';
+  static const String colRouteCt = 'route_ct';
   static const String colStartedAt = 'started_at';
   static const String colEndedAt = 'ended_at';
   static const String colDistanceM = 'distance_m';
   static const String colDurationS = 'duration_s';
+  static const String colVisibility = 'visibility';
   static const String colIsPublic = 'is_public';
   static const String colIsCompetition = 'is_competition';
   static const String colAvgSpeedKmh = 'avg_speed_kmh';
@@ -127,6 +141,7 @@ abstract class SupabaseSchema {
 
   static const String colSegmentIndex = 'segment_index';
   static const String colPoint = 'point';
+  static const String colPointCt = 'point_ct';
   static const String colSpeedKmh = 'speed_kmh';
   static const String colSlopePct = 'slope_pct';
   static const String colIntensity = 'intensity';
@@ -246,8 +261,33 @@ abstract class SupabaseSchema {
   static const String colArrivedAt = 'arrived_at';
   static const String colConfirmedByUserId = 'confirmed_by_user_id';
 
+  // ── Columns (e2ee_identity_keys / e2ee_wrapped_keys) ───────────────────────
+
+  static const String colDeviceId = 'device_id';
+  static const String colIkDhPublic = 'ik_dh_public';
+  static const String colIkSigPublic = 'ik_sig_public';
+  static const String colContentType = 'content_type';
+  static const String colContentId = 'content_id';
+  static const String colRecipientUserId = 'recipient_user_id';
+  static const String colWrappedKey = 'wrapped_key';
+  static const String colNonce = 'nonce';
+  static const String colEphemeralPublic = 'ephemeral_public';
+
+  // ── Content types (e2ee_wrapped_keys.content_type) ─────────────────────────
+
+  static const String contentTypeRide = 'ride';
+  static const String contentTypeTrailSegment = 'trail_segment';
+  static const String contentTypeProfile = 'profile';
+
   // ── Columns (app_config) ───────────────────────────────────────────────────
 
   static const String colConfigKey = 'key';
   static const String colConfigValue = 'value';
+
+  // ── Visibility values (public.visibility enum) ──────────────────────────────
+
+  static const String visibilityOnlyMe = 'only_me';
+  static const String visibilityFriends = 'friends';
+  static const String visibilityPublic = 'public';
 }
+

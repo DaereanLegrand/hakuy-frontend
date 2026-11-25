@@ -7,7 +7,7 @@ part 'vgroup.g.dart';
 
 // [SOC-001]
 @freezed
-class VGroup with _$VGroup {
+abstract class VGroup with _$VGroup {
   const factory VGroup({
     required String id,
     required String name,

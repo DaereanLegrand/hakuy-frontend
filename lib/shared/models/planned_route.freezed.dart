@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,481 +9,559 @@ part of 'planned_route.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-PlannedRoute _$PlannedRouteFromJson(Map<String, dynamic> json) {
-  return _PlannedRoute.fromJson(json);
-}
 
 /// @nodoc
 mixin _$PlannedRoute {
-  String get id => throw _privateConstructorUsedError;
-  String get name => throw _privateConstructorUsedError;
-  String? get description => throw _privateConstructorUsedError;
-  List<RoutePoint> get points => throw _privateConstructorUsedError;
-  @JsonKey(name: 'created_at')
-  DateTime get createdAt => throw _privateConstructorUsedError;
-  @JsonKey(name: 'updated_at')
-  DateTime get updatedAt => throw _privateConstructorUsedError;
+
+ String get id; String get name; String? get description; List<RoutePoint> get points;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt;
+/// Create a copy of PlannedRoute
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PlannedRouteCopyWith<PlannedRoute> get copyWith => _$PlannedRouteCopyWithImpl<PlannedRoute>(this as PlannedRoute, _$identity);
 
   /// Serializes this PlannedRoute to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of PlannedRoute
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $PlannedRouteCopyWith<PlannedRoute> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlannedRoute&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.points, points)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,name,description,const DeepCollectionEquality().hash(points),createdAt,updatedAt);
+
+@override
+String toString() {
+  return 'PlannedRoute(id: $id, name: $name, description: $description, points: $points, createdAt: $createdAt, updatedAt: $updatedAt)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $PlannedRouteCopyWith<$Res> {
-  factory $PlannedRouteCopyWith(
-          PlannedRoute value, $Res Function(PlannedRoute) then) =
-      _$PlannedRouteCopyWithImpl<$Res, PlannedRoute>;
-  @useResult
-  $Res call(
-      {String id,
-      String name,
-      String? description,
-      List<RoutePoint> points,
-      @JsonKey(name: 'created_at') DateTime createdAt,
-      @JsonKey(name: 'updated_at') DateTime updatedAt});
-}
+abstract mixin class $PlannedRouteCopyWith<$Res>  {
+  factory $PlannedRouteCopyWith(PlannedRoute value, $Res Function(PlannedRoute) _then) = _$PlannedRouteCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name, String? description, List<RoutePoint> points,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
+});
 
+
+
+
+}
 /// @nodoc
-class _$PlannedRouteCopyWithImpl<$Res, $Val extends PlannedRoute>
+class _$PlannedRouteCopyWithImpl<$Res>
     implements $PlannedRouteCopyWith<$Res> {
-  _$PlannedRouteCopyWithImpl(this._value, this._then);
+  _$PlannedRouteCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final PlannedRoute _self;
+  final $Res Function(PlannedRoute) _then;
 
-  /// Create a copy of PlannedRoute
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? description = freezed,
-    Object? points = null,
-    Object? createdAt = null,
-    Object? updatedAt = null,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      description: freezed == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String?,
-      points: null == points
-          ? _value.points
-          : points // ignore: cast_nullable_to_non_nullable
-              as List<RoutePoint>,
-      createdAt: null == createdAt
-          ? _value.createdAt
-          : createdAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
-      updatedAt: null == updatedAt
-          ? _value.updatedAt
-          : updatedAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
-    ) as $Val);
-  }
+/// Create a copy of PlannedRoute
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? points = null,Object? createdAt = null,Object? updatedAt = null,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,points: null == points ? _self.points : points // ignore: cast_nullable_to_non_nullable
+as List<RoutePoint>,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,
+  ));
 }
 
-/// @nodoc
-abstract class _$$PlannedRouteImplCopyWith<$Res>
-    implements $PlannedRouteCopyWith<$Res> {
-  factory _$$PlannedRouteImplCopyWith(
-          _$PlannedRouteImpl value, $Res Function(_$PlannedRouteImpl) then) =
-      __$$PlannedRouteImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {String id,
-      String name,
-      String? description,
-      List<RoutePoint> points,
-      @JsonKey(name: 'created_at') DateTime createdAt,
-      @JsonKey(name: 'updated_at') DateTime updatedAt});
 }
 
-/// @nodoc
-class __$$PlannedRouteImplCopyWithImpl<$Res>
-    extends _$PlannedRouteCopyWithImpl<$Res, _$PlannedRouteImpl>
-    implements _$$PlannedRouteImplCopyWith<$Res> {
-  __$$PlannedRouteImplCopyWithImpl(
-      _$PlannedRouteImpl _value, $Res Function(_$PlannedRouteImpl) _then)
-      : super(_value, _then);
 
-  /// Create a copy of PlannedRoute
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? description = freezed,
-    Object? points = null,
-    Object? createdAt = null,
-    Object? updatedAt = null,
-  }) {
-    return _then(_$PlannedRouteImpl(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      description: freezed == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String?,
-      points: null == points
-          ? _value._points
-          : points // ignore: cast_nullable_to_non_nullable
-              as List<RoutePoint>,
-      createdAt: null == createdAt
-          ? _value.createdAt
-          : createdAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
-      updatedAt: null == updatedAt
-          ? _value.updatedAt
-          : updatedAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
-    ));
-  }
+/// Adds pattern-matching-related methods to [PlannedRoute].
+extension PlannedRoutePatterns on PlannedRoute {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PlannedRoute value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PlannedRoute() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PlannedRoute value)  $default,){
+final _that = this;
+switch (_that) {
+case _PlannedRoute():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PlannedRoute value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PlannedRoute() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  List<RoutePoint> points, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PlannedRoute() when $default != null:
+return $default(_that.id,_that.name,_that.description,_that.points,_that.createdAt,_that.updatedAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  List<RoutePoint> points, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)  $default,) {final _that = this;
+switch (_that) {
+case _PlannedRoute():
+return $default(_that.id,_that.name,_that.description,_that.points,_that.createdAt,_that.updatedAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? description,  List<RoutePoint> points, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,) {final _that = this;
+switch (_that) {
+case _PlannedRoute() when $default != null:
+return $default(_that.id,_that.name,_that.description,_that.points,_that.createdAt,_that.updatedAt);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$PlannedRouteImpl implements _PlannedRoute {
-  const _$PlannedRouteImpl(
-      {required this.id,
-      required this.name,
-      this.description,
-      final List<RoutePoint> points = const [],
-      @JsonKey(name: 'created_at') required this.createdAt,
-      @JsonKey(name: 'updated_at') required this.updatedAt})
-      : _points = points;
 
-  factory _$PlannedRouteImpl.fromJson(Map<String, dynamic> json) =>
-      _$$PlannedRouteImplFromJson(json);
+class _PlannedRoute implements PlannedRoute {
+  const _PlannedRoute({required this.id, required this.name, this.description, final  List<RoutePoint> points = const [], @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt}): _points = points;
+  factory _PlannedRoute.fromJson(Map<String, dynamic> json) => _$PlannedRouteFromJson(json);
 
-  @override
-  final String id;
-  @override
-  final String name;
-  @override
-  final String? description;
-  final List<RoutePoint> _points;
-  @override
-  @JsonKey()
-  List<RoutePoint> get points {
-    if (_points is EqualUnmodifiableListView) return _points;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_points);
-  }
-
-  @override
-  @JsonKey(name: 'created_at')
-  final DateTime createdAt;
-  @override
-  @JsonKey(name: 'updated_at')
-  final DateTime updatedAt;
-
-  @override
-  String toString() {
-    return 'PlannedRoute(id: $id, name: $name, description: $description, points: $points, createdAt: $createdAt, updatedAt: $updatedAt)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$PlannedRouteImpl &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.name, name) || other.name == name) &&
-            (identical(other.description, description) ||
-                other.description == description) &&
-            const DeepCollectionEquality().equals(other._points, _points) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.updatedAt, updatedAt) ||
-                other.updatedAt == updatedAt));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, id, name, description,
-      const DeepCollectionEquality().hash(_points), createdAt, updatedAt);
-
-  /// Create a copy of PlannedRoute
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$PlannedRouteImplCopyWith<_$PlannedRouteImpl> get copyWith =>
-      __$$PlannedRouteImplCopyWithImpl<_$PlannedRouteImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$PlannedRouteImplToJson(
-      this,
-    );
-  }
+@override final  String id;
+@override final  String name;
+@override final  String? description;
+ final  List<RoutePoint> _points;
+@override@JsonKey() List<RoutePoint> get points {
+  if (_points is EqualUnmodifiableListView) return _points;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_points);
 }
 
-abstract class _PlannedRoute implements PlannedRoute {
-  const factory _PlannedRoute(
-          {required final String id,
-          required final String name,
-          final String? description,
-          final List<RoutePoint> points,
-          @JsonKey(name: 'created_at') required final DateTime createdAt,
-          @JsonKey(name: 'updated_at') required final DateTime updatedAt}) =
-      _$PlannedRouteImpl;
+@override@JsonKey(name: 'created_at') final  DateTime createdAt;
+@override@JsonKey(name: 'updated_at') final  DateTime updatedAt;
 
-  factory _PlannedRoute.fromJson(Map<String, dynamic> json) =
-      _$PlannedRouteImpl.fromJson;
+/// Create a copy of PlannedRoute
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PlannedRouteCopyWith<_PlannedRoute> get copyWith => __$PlannedRouteCopyWithImpl<_PlannedRoute>(this, _$identity);
 
-  @override
-  String get id;
-  @override
-  String get name;
-  @override
-  String? get description;
-  @override
-  List<RoutePoint> get points;
-  @override
-  @JsonKey(name: 'created_at')
-  DateTime get createdAt;
-  @override
-  @JsonKey(name: 'updated_at')
-  DateTime get updatedAt;
-
-  /// Create a copy of PlannedRoute
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$PlannedRouteImplCopyWith<_$PlannedRouteImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+Map<String, dynamic> toJson() {
+  return _$PlannedRouteToJson(this, );
 }
 
-RoutePoint _$RoutePointFromJson(Map<String, dynamic> json) {
-  return _RoutePoint.fromJson(json);
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlannedRoute&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other._points, _points)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,name,description,const DeepCollectionEquality().hash(_points),createdAt,updatedAt);
+
+@override
+String toString() {
+  return 'PlannedRoute(id: $id, name: $name, description: $description, points: $points, createdAt: $createdAt, updatedAt: $updatedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PlannedRouteCopyWith<$Res> implements $PlannedRouteCopyWith<$Res> {
+  factory _$PlannedRouteCopyWith(_PlannedRoute value, $Res Function(_PlannedRoute) _then) = __$PlannedRouteCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name, String? description, List<RoutePoint> points,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
+});
+
+
+
+
+}
+/// @nodoc
+class __$PlannedRouteCopyWithImpl<$Res>
+    implements _$PlannedRouteCopyWith<$Res> {
+  __$PlannedRouteCopyWithImpl(this._self, this._then);
+
+  final _PlannedRoute _self;
+  final $Res Function(_PlannedRoute) _then;
+
+/// Create a copy of PlannedRoute
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? points = null,Object? createdAt = null,Object? updatedAt = null,}) {
+  return _then(_PlannedRoute(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,points: null == points ? _self._points : points // ignore: cast_nullable_to_non_nullable
+as List<RoutePoint>,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$RoutePoint {
-  @JsonKey(name: 'lat')
-  double get latitude => throw _privateConstructorUsedError;
-  @JsonKey(name: 'lng')
-  double get longitude => throw _privateConstructorUsedError;
-  String get label => throw _privateConstructorUsedError;
+
+@JsonKey(name: 'lat') double get latitude;@JsonKey(name: 'lng') double get longitude; String get label;
+/// Create a copy of RoutePoint
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RoutePointCopyWith<RoutePoint> get copyWith => _$RoutePointCopyWithImpl<RoutePoint>(this as RoutePoint, _$identity);
 
   /// Serializes this RoutePoint to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of RoutePoint
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $RoutePointCopyWith<RoutePoint> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoutePoint&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.label, label) || other.label == label));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,latitude,longitude,label);
+
+@override
+String toString() {
+  return 'RoutePoint(latitude: $latitude, longitude: $longitude, label: $label)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $RoutePointCopyWith<$Res> {
-  factory $RoutePointCopyWith(
-          RoutePoint value, $Res Function(RoutePoint) then) =
-      _$RoutePointCopyWithImpl<$Res, RoutePoint>;
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'lat') double latitude,
-      @JsonKey(name: 'lng') double longitude,
-      String label});
-}
+abstract mixin class $RoutePointCopyWith<$Res>  {
+  factory $RoutePointCopyWith(RoutePoint value, $Res Function(RoutePoint) _then) = _$RoutePointCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'lat') double latitude,@JsonKey(name: 'lng') double longitude, String label
+});
 
+
+
+
+}
 /// @nodoc
-class _$RoutePointCopyWithImpl<$Res, $Val extends RoutePoint>
+class _$RoutePointCopyWithImpl<$Res>
     implements $RoutePointCopyWith<$Res> {
-  _$RoutePointCopyWithImpl(this._value, this._then);
+  _$RoutePointCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final RoutePoint _self;
+  final $Res Function(RoutePoint) _then;
 
-  /// Create a copy of RoutePoint
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? latitude = null,
-    Object? longitude = null,
-    Object? label = null,
-  }) {
-    return _then(_value.copyWith(
-      latitude: null == latitude
-          ? _value.latitude
-          : latitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      longitude: null == longitude
-          ? _value.longitude
-          : longitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      label: null == label
-          ? _value.label
-          : label // ignore: cast_nullable_to_non_nullable
-              as String,
-    ) as $Val);
-  }
+/// Create a copy of RoutePoint
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? latitude = null,Object? longitude = null,Object? label = null,}) {
+  return _then(_self.copyWith(
+latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
+as double,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
 }
 
-/// @nodoc
-abstract class _$$RoutePointImplCopyWith<$Res>
-    implements $RoutePointCopyWith<$Res> {
-  factory _$$RoutePointImplCopyWith(
-          _$RoutePointImpl value, $Res Function(_$RoutePointImpl) then) =
-      __$$RoutePointImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'lat') double latitude,
-      @JsonKey(name: 'lng') double longitude,
-      String label});
 }
 
-/// @nodoc
-class __$$RoutePointImplCopyWithImpl<$Res>
-    extends _$RoutePointCopyWithImpl<$Res, _$RoutePointImpl>
-    implements _$$RoutePointImplCopyWith<$Res> {
-  __$$RoutePointImplCopyWithImpl(
-      _$RoutePointImpl _value, $Res Function(_$RoutePointImpl) _then)
-      : super(_value, _then);
 
-  /// Create a copy of RoutePoint
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? latitude = null,
-    Object? longitude = null,
-    Object? label = null,
-  }) {
-    return _then(_$RoutePointImpl(
-      latitude: null == latitude
-          ? _value.latitude
-          : latitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      longitude: null == longitude
-          ? _value.longitude
-          : longitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      label: null == label
-          ? _value.label
-          : label // ignore: cast_nullable_to_non_nullable
-              as String,
-    ));
-  }
+/// Adds pattern-matching-related methods to [RoutePoint].
+extension RoutePointPatterns on RoutePoint {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _RoutePoint value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _RoutePoint() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _RoutePoint value)  $default,){
+final _that = this;
+switch (_that) {
+case _RoutePoint():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _RoutePoint value)?  $default,){
+final _that = this;
+switch (_that) {
+case _RoutePoint() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'lat')  double latitude, @JsonKey(name: 'lng')  double longitude,  String label)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _RoutePoint() when $default != null:
+return $default(_that.latitude,_that.longitude,_that.label);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'lat')  double latitude, @JsonKey(name: 'lng')  double longitude,  String label)  $default,) {final _that = this;
+switch (_that) {
+case _RoutePoint():
+return $default(_that.latitude,_that.longitude,_that.label);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'lat')  double latitude, @JsonKey(name: 'lng')  double longitude,  String label)?  $default,) {final _that = this;
+switch (_that) {
+case _RoutePoint() when $default != null:
+return $default(_that.latitude,_that.longitude,_that.label);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$RoutePointImpl implements _RoutePoint {
-  const _$RoutePointImpl(
-      {@JsonKey(name: 'lat') required this.latitude,
-      @JsonKey(name: 'lng') required this.longitude,
-      this.label = 'waypoint'});
 
-  factory _$RoutePointImpl.fromJson(Map<String, dynamic> json) =>
-      _$$RoutePointImplFromJson(json);
+class _RoutePoint implements RoutePoint {
+  const _RoutePoint({@JsonKey(name: 'lat') required this.latitude, @JsonKey(name: 'lng') required this.longitude, this.label = 'waypoint'});
+  factory _RoutePoint.fromJson(Map<String, dynamic> json) => _$RoutePointFromJson(json);
 
-  @override
-  @JsonKey(name: 'lat')
-  final double latitude;
-  @override
-  @JsonKey(name: 'lng')
-  final double longitude;
-  @override
-  @JsonKey()
-  final String label;
+@override@JsonKey(name: 'lat') final  double latitude;
+@override@JsonKey(name: 'lng') final  double longitude;
+@override@JsonKey() final  String label;
 
-  @override
-  String toString() {
-    return 'RoutePoint(latitude: $latitude, longitude: $longitude, label: $label)';
-  }
+/// Create a copy of RoutePoint
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$RoutePointCopyWith<_RoutePoint> get copyWith => __$RoutePointCopyWithImpl<_RoutePoint>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$RoutePointImpl &&
-            (identical(other.latitude, latitude) ||
-                other.latitude == latitude) &&
-            (identical(other.longitude, longitude) ||
-                other.longitude == longitude) &&
-            (identical(other.label, label) || other.label == label));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, latitude, longitude, label);
-
-  /// Create a copy of RoutePoint
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$RoutePointImplCopyWith<_$RoutePointImpl> get copyWith =>
-      __$$RoutePointImplCopyWithImpl<_$RoutePointImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$RoutePointImplToJson(
-      this,
-    );
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$RoutePointToJson(this, );
 }
 
-abstract class _RoutePoint implements RoutePoint {
-  const factory _RoutePoint(
-      {@JsonKey(name: 'lat') required final double latitude,
-      @JsonKey(name: 'lng') required final double longitude,
-      final String label}) = _$RoutePointImpl;
-
-  factory _RoutePoint.fromJson(Map<String, dynamic> json) =
-      _$RoutePointImpl.fromJson;
-
-  @override
-  @JsonKey(name: 'lat')
-  double get latitude;
-  @override
-  @JsonKey(name: 'lng')
-  double get longitude;
-  @override
-  String get label;
-
-  /// Create a copy of RoutePoint
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$RoutePointImplCopyWith<_$RoutePointImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoutePoint&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.label, label) || other.label == label));
 }
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,latitude,longitude,label);
+
+@override
+String toString() {
+  return 'RoutePoint(latitude: $latitude, longitude: $longitude, label: $label)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$RoutePointCopyWith<$Res> implements $RoutePointCopyWith<$Res> {
+  factory _$RoutePointCopyWith(_RoutePoint value, $Res Function(_RoutePoint) _then) = __$RoutePointCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'lat') double latitude,@JsonKey(name: 'lng') double longitude, String label
+});
+
+
+
+
+}
+/// @nodoc
+class __$RoutePointCopyWithImpl<$Res>
+    implements _$RoutePointCopyWith<$Res> {
+  __$RoutePointCopyWithImpl(this._self, this._then);
+
+  final _RoutePoint _self;
+  final $Res Function(_RoutePoint) _then;
+
+/// Create a copy of RoutePoint
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? latitude = null,Object? longitude = null,Object? label = null,}) {
+  return _then(_RoutePoint(
+latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
+as double,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+// dart format on

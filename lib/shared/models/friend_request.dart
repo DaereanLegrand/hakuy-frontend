@@ -7,7 +7,7 @@ part 'friend_request.g.dart';
 
 // [SOC-001]
 @freezed
-class FriendRequest with _$FriendRequest {
+abstract class FriendRequest with _$FriendRequest {
   const factory FriendRequest({
     required String type,
     @JsonKey(name: 'friendship_id') required String friendshipId,

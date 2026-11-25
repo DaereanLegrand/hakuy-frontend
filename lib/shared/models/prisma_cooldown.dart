@@ -7,7 +7,7 @@ part 'prisma_cooldown.g.dart';
 
 @freezed
 // [MAPD-004]
-class PrismaCooldown with _$PrismaCooldown {
+abstract class PrismaCooldown with _$PrismaCooldown {
   const factory PrismaCooldown({
     @JsonKey(name: 'prisma_id') required String prismaId,
     @JsonKey(name: 'collected_at') required DateTime collectedAt,

@@ -6,23 +6,22 @@ part of 'ride_summary.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$RideSummaryImpl _$$RideSummaryImplFromJson(Map<String, dynamic> json) =>
-    _$RideSummaryImpl(
-      rideId: json['rideId'] as String? ?? '',
-      distanceMeters: (json['distanceMeters'] as num).toDouble(),
-      durationSeconds: (json['durationSeconds'] as num).toInt(),
-      avgSpeedKmh: (json['avgSpeedKmh'] as num).toDouble(),
-      maxSpeedKmh: (json['maxSpeedKmh'] as num).toDouble(),
-      elevationGainM: (json['elevationGainM'] as num).toDouble(),
-      beastModeTriggered: json['beastModeTriggered'] as bool,
-      startedAt: DateTime.parse(json['startedAt'] as String),
-      endedAt: DateTime.parse(json['endedAt'] as String),
-      points: (json['points'] as List<dynamic>)
-          .map((e) => TrackPoint.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    );
+_RideSummary _$RideSummaryFromJson(Map<String, dynamic> json) => _RideSummary(
+  rideId: json['rideId'] as String? ?? '',
+  distanceMeters: (json['distanceMeters'] as num).toDouble(),
+  durationSeconds: (json['durationSeconds'] as num).toInt(),
+  avgSpeedKmh: (json['avgSpeedKmh'] as num).toDouble(),
+  maxSpeedKmh: (json['maxSpeedKmh'] as num).toDouble(),
+  elevationGainM: (json['elevationGainM'] as num).toDouble(),
+  beastModeTriggered: json['beastModeTriggered'] as bool,
+  startedAt: DateTime.parse(json['startedAt'] as String),
+  endedAt: DateTime.parse(json['endedAt'] as String),
+  points: (json['points'] as List<dynamic>)
+      .map((e) => TrackPoint.fromJson(e as Map<String, dynamic>))
+      .toList(),
+);
 
-Map<String, dynamic> _$$RideSummaryImplToJson(_$RideSummaryImpl instance) =>
+Map<String, dynamic> _$RideSummaryToJson(_RideSummary instance) =>
     <String, dynamic>{
       'rideId': instance.rideId,
       'distanceMeters': instance.distanceMeters,

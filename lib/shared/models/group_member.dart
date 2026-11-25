@@ -5,11 +5,13 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'group_member.freezed.dart';
 part 'group_member.g.dart';
 
-// [SOC-001]
+// [SOC-001] Wire values are the DB enum text (`group_admin`, `co_admin`), so the
+// identifiers must stay snake_case.
+// ignore: constant_identifier_names
 enum GroupRole { member, group_admin, co_admin }
 
 @freezed
-class GroupMember with _$GroupMember {
+abstract class GroupMember with _$GroupMember {
   const factory GroupMember({
     required String id,
     @JsonKey(name: 'group_id') required String groupId,

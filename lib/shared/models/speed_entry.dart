@@ -5,7 +5,7 @@ part 'speed_entry.g.dart';
 
 // [TRACK-002]
 @freezed
-class SpeedEntry with _$SpeedEntry {
+abstract class SpeedEntry with _$SpeedEntry {
   const factory SpeedEntry({
     required DateTime timestamp,
     required double speed,

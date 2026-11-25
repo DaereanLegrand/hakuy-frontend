@@ -6,15 +6,14 @@ part of 'prisma_cooldown.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$PrismaCooldownImpl _$$PrismaCooldownImplFromJson(Map<String, dynamic> json) =>
-    _$PrismaCooldownImpl(
+_PrismaCooldown _$PrismaCooldownFromJson(Map<String, dynamic> json) =>
+    _PrismaCooldown(
       prismaId: json['prisma_id'] as String,
       collectedAt: DateTime.parse(json['collected_at'] as String),
       respawnHours: (json['respawn_hours'] as num).toInt(),
     );
 
-Map<String, dynamic> _$$PrismaCooldownImplToJson(
-        _$PrismaCooldownImpl instance) =>
+Map<String, dynamic> _$PrismaCooldownToJson(_PrismaCooldown instance) =>
     <String, dynamic>{
       'prisma_id': instance.prismaId,
       'collected_at': instance.collectedAt.toIso8601String(),

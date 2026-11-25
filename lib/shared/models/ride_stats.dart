@@ -7,7 +7,7 @@ part 'ride_stats.g.dart';
 
 // [PROF-001]
 @freezed
-class RideStats with _$RideStats {
+abstract class RideStats with _$RideStats {
   const factory RideStats({
     @Default(0) int totalRides,
     @Default(0.0) double totalDistanceM,

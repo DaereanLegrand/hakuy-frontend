@@ -6,9 +6,8 @@ part of 'leaderboard_entry.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$LeaderboardEntryImpl _$$LeaderboardEntryImplFromJson(
-        Map<String, dynamic> json) =>
-    _$LeaderboardEntryImpl(
+_LeaderboardEntry _$LeaderboardEntryFromJson(Map<String, dynamic> json) =>
+    _LeaderboardEntry(
       userId: json['user_id'] as String,
       displayName: json['display_name'] as String?,
       avatarUrl: json['avatar_url'] as String?,
@@ -21,8 +20,7 @@ _$LeaderboardEntryImpl _$$LeaderboardEntryImplFromJson(
       beastModeUnlocked: json['beast_mode_unlocked'] as bool? ?? false,
     );
 
-Map<String, dynamic> _$$LeaderboardEntryImplToJson(
-        _$LeaderboardEntryImpl instance) =>
+Map<String, dynamic> _$LeaderboardEntryToJson(_LeaderboardEntry instance) =>
     <String, dynamic>{
       'user_id': instance.userId,
       'display_name': instance.displayName,

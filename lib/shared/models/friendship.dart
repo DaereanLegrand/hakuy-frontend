@@ -9,7 +9,7 @@ part 'friendship.g.dart';
 enum FriendshipStatus { pending, accepted, blocked }
 
 @freezed
-class Friendship with _$Friendship {
+abstract class Friendship with _$Friendship {
   const factory Friendship({
     required String id,
     @JsonKey(name: 'requester_id') required String requesterId,

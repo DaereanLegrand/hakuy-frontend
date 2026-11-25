@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,176 +9,272 @@ part of 'ride_stats.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-RideStats _$RideStatsFromJson(Map<String, dynamic> json) {
-  return _RideStats.fromJson(json);
-}
 
 /// @nodoc
 mixin _$RideStats {
-  int get totalRides => throw _privateConstructorUsedError;
-  double get totalDistanceM => throw _privateConstructorUsedError;
+
+ int get totalRides; double get totalDistanceM;
+/// Create a copy of RideStats
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RideStatsCopyWith<RideStats> get copyWith => _$RideStatsCopyWithImpl<RideStats>(this as RideStats, _$identity);
 
   /// Serializes this RideStats to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of RideStats
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $RideStatsCopyWith<RideStats> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RideStats&&(identical(other.totalRides, totalRides) || other.totalRides == totalRides)&&(identical(other.totalDistanceM, totalDistanceM) || other.totalDistanceM == totalDistanceM));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,totalRides,totalDistanceM);
+
+@override
+String toString() {
+  return 'RideStats(totalRides: $totalRides, totalDistanceM: $totalDistanceM)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $RideStatsCopyWith<$Res> {
-  factory $RideStatsCopyWith(RideStats value, $Res Function(RideStats) then) =
-      _$RideStatsCopyWithImpl<$Res, RideStats>;
-  @useResult
-  $Res call({int totalRides, double totalDistanceM});
-}
+abstract mixin class $RideStatsCopyWith<$Res>  {
+  factory $RideStatsCopyWith(RideStats value, $Res Function(RideStats) _then) = _$RideStatsCopyWithImpl;
+@useResult
+$Res call({
+ int totalRides, double totalDistanceM
+});
 
+
+
+
+}
 /// @nodoc
-class _$RideStatsCopyWithImpl<$Res, $Val extends RideStats>
+class _$RideStatsCopyWithImpl<$Res>
     implements $RideStatsCopyWith<$Res> {
-  _$RideStatsCopyWithImpl(this._value, this._then);
+  _$RideStatsCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final RideStats _self;
+  final $Res Function(RideStats) _then;
 
-  /// Create a copy of RideStats
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? totalRides = null,
-    Object? totalDistanceM = null,
-  }) {
-    return _then(_value.copyWith(
-      totalRides: null == totalRides
-          ? _value.totalRides
-          : totalRides // ignore: cast_nullable_to_non_nullable
-              as int,
-      totalDistanceM: null == totalDistanceM
-          ? _value.totalDistanceM
-          : totalDistanceM // ignore: cast_nullable_to_non_nullable
-              as double,
-    ) as $Val);
-  }
+/// Create a copy of RideStats
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? totalRides = null,Object? totalDistanceM = null,}) {
+  return _then(_self.copyWith(
+totalRides: null == totalRides ? _self.totalRides : totalRides // ignore: cast_nullable_to_non_nullable
+as int,totalDistanceM: null == totalDistanceM ? _self.totalDistanceM : totalDistanceM // ignore: cast_nullable_to_non_nullable
+as double,
+  ));
 }
 
-/// @nodoc
-abstract class _$$RideStatsImplCopyWith<$Res>
-    implements $RideStatsCopyWith<$Res> {
-  factory _$$RideStatsImplCopyWith(
-          _$RideStatsImpl value, $Res Function(_$RideStatsImpl) then) =
-      __$$RideStatsImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({int totalRides, double totalDistanceM});
 }
 
-/// @nodoc
-class __$$RideStatsImplCopyWithImpl<$Res>
-    extends _$RideStatsCopyWithImpl<$Res, _$RideStatsImpl>
-    implements _$$RideStatsImplCopyWith<$Res> {
-  __$$RideStatsImplCopyWithImpl(
-      _$RideStatsImpl _value, $Res Function(_$RideStatsImpl) _then)
-      : super(_value, _then);
 
-  /// Create a copy of RideStats
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? totalRides = null,
-    Object? totalDistanceM = null,
-  }) {
-    return _then(_$RideStatsImpl(
-      totalRides: null == totalRides
-          ? _value.totalRides
-          : totalRides // ignore: cast_nullable_to_non_nullable
-              as int,
-      totalDistanceM: null == totalDistanceM
-          ? _value.totalDistanceM
-          : totalDistanceM // ignore: cast_nullable_to_non_nullable
-              as double,
-    ));
-  }
+/// Adds pattern-matching-related methods to [RideStats].
+extension RideStatsPatterns on RideStats {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _RideStats value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _RideStats() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _RideStats value)  $default,){
+final _that = this;
+switch (_that) {
+case _RideStats():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _RideStats value)?  $default,){
+final _that = this;
+switch (_that) {
+case _RideStats() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int totalRides,  double totalDistanceM)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _RideStats() when $default != null:
+return $default(_that.totalRides,_that.totalDistanceM);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int totalRides,  double totalDistanceM)  $default,) {final _that = this;
+switch (_that) {
+case _RideStats():
+return $default(_that.totalRides,_that.totalDistanceM);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int totalRides,  double totalDistanceM)?  $default,) {final _that = this;
+switch (_that) {
+case _RideStats() when $default != null:
+return $default(_that.totalRides,_that.totalDistanceM);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$RideStatsImpl implements _RideStats {
-  const _$RideStatsImpl({this.totalRides = 0, this.totalDistanceM = 0.0});
 
-  factory _$RideStatsImpl.fromJson(Map<String, dynamic> json) =>
-      _$$RideStatsImplFromJson(json);
+class _RideStats implements RideStats {
+  const _RideStats({this.totalRides = 0, this.totalDistanceM = 0.0});
+  factory _RideStats.fromJson(Map<String, dynamic> json) => _$RideStatsFromJson(json);
 
-  @override
-  @JsonKey()
-  final int totalRides;
-  @override
-  @JsonKey()
-  final double totalDistanceM;
+@override@JsonKey() final  int totalRides;
+@override@JsonKey() final  double totalDistanceM;
 
-  @override
-  String toString() {
-    return 'RideStats(totalRides: $totalRides, totalDistanceM: $totalDistanceM)';
-  }
+/// Create a copy of RideStats
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$RideStatsCopyWith<_RideStats> get copyWith => __$RideStatsCopyWithImpl<_RideStats>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$RideStatsImpl &&
-            (identical(other.totalRides, totalRides) ||
-                other.totalRides == totalRides) &&
-            (identical(other.totalDistanceM, totalDistanceM) ||
-                other.totalDistanceM == totalDistanceM));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, totalRides, totalDistanceM);
-
-  /// Create a copy of RideStats
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$RideStatsImplCopyWith<_$RideStatsImpl> get copyWith =>
-      __$$RideStatsImplCopyWithImpl<_$RideStatsImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$RideStatsImplToJson(
-      this,
-    );
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$RideStatsToJson(this, );
 }
 
-abstract class _RideStats implements RideStats {
-  const factory _RideStats(
-      {final int totalRides, final double totalDistanceM}) = _$RideStatsImpl;
-
-  factory _RideStats.fromJson(Map<String, dynamic> json) =
-      _$RideStatsImpl.fromJson;
-
-  @override
-  int get totalRides;
-  @override
-  double get totalDistanceM;
-
-  /// Create a copy of RideStats
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$RideStatsImplCopyWith<_$RideStatsImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RideStats&&(identical(other.totalRides, totalRides) || other.totalRides == totalRides)&&(identical(other.totalDistanceM, totalDistanceM) || other.totalDistanceM == totalDistanceM));
 }
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,totalRides,totalDistanceM);
+
+@override
+String toString() {
+  return 'RideStats(totalRides: $totalRides, totalDistanceM: $totalDistanceM)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$RideStatsCopyWith<$Res> implements $RideStatsCopyWith<$Res> {
+  factory _$RideStatsCopyWith(_RideStats value, $Res Function(_RideStats) _then) = __$RideStatsCopyWithImpl;
+@override @useResult
+$Res call({
+ int totalRides, double totalDistanceM
+});
+
+
+
+
+}
+/// @nodoc
+class __$RideStatsCopyWithImpl<$Res>
+    implements _$RideStatsCopyWith<$Res> {
+  __$RideStatsCopyWithImpl(this._self, this._then);
+
+  final _RideStats _self;
+  final $Res Function(_RideStats) _then;
+
+/// Create a copy of RideStats
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? totalRides = null,Object? totalDistanceM = null,}) {
+  return _then(_RideStats(
+totalRides: null == totalRides ? _self.totalRides : totalRides // ignore: cast_nullable_to_non_nullable
+as int,totalDistanceM: null == totalDistanceM ? _self.totalDistanceM : totalDistanceM // ignore: cast_nullable_to_non_nullable
+as double,
+  ));
+}
+
+
+}
+
+// dart format on

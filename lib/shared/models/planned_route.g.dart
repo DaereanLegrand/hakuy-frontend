@@ -6,12 +6,13 @@ part of 'planned_route.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$PlannedRouteImpl _$$PlannedRouteImplFromJson(Map<String, dynamic> json) =>
-    _$PlannedRouteImpl(
+_PlannedRoute _$PlannedRouteFromJson(Map<String, dynamic> json) =>
+    _PlannedRoute(
       id: json['id'] as String,
       name: json['name'] as String,
       description: json['description'] as String?,
-      points: (json['points'] as List<dynamic>?)
+      points:
+          (json['points'] as List<dynamic>?)
               ?.map((e) => RoutePoint.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
@@ -19,7 +20,7 @@ _$PlannedRouteImpl _$$PlannedRouteImplFromJson(Map<String, dynamic> json) =>
       updatedAt: DateTime.parse(json['updated_at'] as String),
     );
 
-Map<String, dynamic> _$$PlannedRouteImplToJson(_$PlannedRouteImpl instance) =>
+Map<String, dynamic> _$PlannedRouteToJson(_PlannedRoute instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
@@ -29,14 +30,13 @@ Map<String, dynamic> _$$PlannedRouteImplToJson(_$PlannedRouteImpl instance) =>
       'updated_at': instance.updatedAt.toIso8601String(),
     };
 
-_$RoutePointImpl _$$RoutePointImplFromJson(Map<String, dynamic> json) =>
-    _$RoutePointImpl(
-      latitude: (json['lat'] as num).toDouble(),
-      longitude: (json['lng'] as num).toDouble(),
-      label: json['label'] as String? ?? 'waypoint',
-    );
+_RoutePoint _$RoutePointFromJson(Map<String, dynamic> json) => _RoutePoint(
+  latitude: (json['lat'] as num).toDouble(),
+  longitude: (json['lng'] as num).toDouble(),
+  label: json['label'] as String? ?? 'waypoint',
+);
 
-Map<String, dynamic> _$$RoutePointImplToJson(_$RoutePointImpl instance) =>
+Map<String, dynamic> _$RoutePointToJson(_RoutePoint instance) =>
     <String, dynamic>{
       'lat': instance.latitude,
       'lng': instance.longitude,

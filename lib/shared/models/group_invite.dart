@@ -7,7 +7,7 @@ part 'group_invite.g.dart';
 
 // [SOC-001]
 @freezed
-class GroupInvite with _$GroupInvite {
+abstract class GroupInvite with _$GroupInvite {
   const factory GroupInvite({
     @JsonKey(name: 'id') required String membershipId,
     @JsonKey(name: 'group_id') required String groupId,

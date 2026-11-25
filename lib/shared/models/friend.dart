@@ -9,7 +9,7 @@ part 'friend.g.dart';
 
 // [SOC-001]
 @freezed
-class Friend with _$Friend {
+abstract class Friend with _$Friend {
   const factory Friend({
     @JsonKey(name: 'friendship_id') required String friendshipId,
     @JsonKey(name: 'user_id') required String userId,
