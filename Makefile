@@ -1,8 +1,9 @@
 # Hakuy frontend — Flutter app.
-.PHONY: help init start build dev install build-install uninstall clear clean prepare \
+.PHONY: help init start build dev install build-install uninstall clear clean \
         signing-restore env analyze check secrets hooks guard-local guard-env guard-release track-guard deploy publish \
-        test integration all \
-        ios-beta ios-release android-alpha android-release bundle-install
+        test ruby-toolchain \
+        tunnel-android tunnel-waydroid login release testing-kong-register \
+        bundle-install
 
 export PATH := /opt/homebrew/opt/openjdk@21/bin:/opt/homebrew/opt/ruby/bin:/Users/daerean/.local/share/gem/ruby/4.0.0/bin:$(PATH)
 export JAVA_HOME := /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
@@ -77,6 +78,15 @@ endif
 TESTING_ANON_KEY    := $(shell sed -n 's/^SUPABASE_ANON_KEY=//p' ../backend/supabase/.env 2>/dev/null | head -1 | tr -d '"')
 TESTING_SUPABASE_URL := http://$(TESTING_HOST):$(TESTING_KONG_PORT)
 
+# testing-local only: verify the stack anon key is the one Kong serves before a
+# run/build/install (order-only, so it never forces a rebuild). Samay parity.
+ifeq ($(TESTING),true)
+build: | testing-kong-register
+dev: | testing-kong-register
+install: | testing-kong-register
+tunnel-android: | testing-kong-register
+endif
+
 API_TESTING_URL := $(shell sed -n 's/^API_TESTING_URL=//p' .env 2>/dev/null | head -1)
 API_TESTING_URL := $(if $(API_TESTING_URL),$(API_TESTING_URL),https://hakuy-api-testing.qallariy.lat)
 
@@ -110,6 +120,17 @@ define waydroid-preflight
 command -v waydroid >/dev/null 2>&1 || { echo "waydroid CLI not found."; exit 1; }; WS=$$(waydroid status 2>/dev/null || true); echo "$$WS" | grep -Eq 'Container:[[:space:]]*RUNNING' || { echo "Waydroid container not RUNNING."; exit 1; }; WIP=$$(echo "$$WS" | awk '/IP address:/ {print $$3}'); [ -n "$$WIP" ] || { echo "Waydroid has no session IP yet."; exit 1; }; echo "$$WIP"
 endef
 
+# Standalone tunnel helpers (Samay parity). `dev TARGET=android|waydroid` already
+# opens a tunnel inline; these let you bring the SSH tunnel up on its own (to run
+# a one-off `flutter run`, `adb`, or a remote build without the full `make dev`).
+# The host is resolved by tools/pick_tunnel_host.sh (same helper the inline path
+# uses), so TUNNEL_HOST is optional here.
+tunnel-android:
+	$(call tunnel-android, adb -s localhost:$(TUNNEL_ANDROID_PORT) wait-for-device; echo "tunnel-android up: localhost:$(TUNNEL_ANDROID_PORT) → device 5555")
+
+tunnel-waydroid:
+	$(call tunnel-waydroid, adb -s localhost:$(TUNNEL_WAYDROID_PORT) wait-for-device; echo "tunnel-waydroid up: localhost:$(TUNNEL_WAYDROID_PORT) → device 5555")
+
 # ── Resolved env defines — ONE source per ENV, used by dev + non-store builds ─
 #   testing-local → local Docker stack (:$(TESTING_KONG_PORT)) + the stack anon key
 #   testing       → .env verbatim (written by `make init`)
@@ -123,24 +144,26 @@ define load-env
 set -a; [ -r ./.env.local ] && . ./.env.local || true; [ -r ./.env ] && . ./.env || true; set +a
 endef
 
-ENV_TARGETS := init dev start build build-install install env deploy publish
+ENV_TARGETS := init dev start build build-install install env deploy publish release
 $(ENV_TARGETS): guard-env
 guard-env:
 	@case "$(ENV)" in testing-local|testing|staging|prod) ;; *) echo "ENV is required: testing-local|testing|staging|prod"; exit 2;; esac
 
 guard-release:
 	@case "$(ENV)" in staging|prod) ;; *) echo "ENV=staging|prod required"; exit 2;; esac
-deploy publish: guard-release
+deploy publish release: guard-release
 
 help:
 	@echo "Hakuy frontend — ENV=<testing-local|testing|staging|prod> required"
-	@echo "  BUILD/RUN: build dev install build-install uninstall clear clean prepare signing-restore"
+	@echo "  BUILD/RUN: build dev install build-install uninstall clear clean signing-restore"
+	@echo "  TUNNELS:   tunnel-android tunnel-waydroid"
+	@echo "  LOGIN:     login [TARGET=simulator] (MCP email injection)"
 	@echo "  ENV:       testing-local (Docker) | testing (tunnel) | staging|prod (vault)"
-	@echo "  GATES:     analyze check secrets hooks env"
-	@echo "  TESTS:     test   test integration   test all"
-	@echo "  RELEASE:   ios-beta ios-release android-alpha android-release bundle-install"
+	@echo "  GATES:     analyze check secrets hooks env ruby-toolchain testing-kong-register"
+	@echo "  TESTS:     test"
+	@echo "  RELEASE:   release bundle-install"
 	@echo "  TRACKS:    deploy TARGET=ios|android|all TRACK=<list>  (build honours TRACK too)"
-	@echo "  IOS MODE:  build ENV=prod|staging TARGET=ios MODE=store|adhoc"
+	@echo "  IOS MODE:  build ENV=prod|staging TARGET=ios MODE=store|adhoc   (DRY_RUN=1 to preview deploy)"
 
 env:
 	@echo "ENV=$(ENV)"
@@ -185,10 +208,9 @@ build: guard-local
 		echo "Simulator app: build/ios/iphonesimulator/Runner.app"; \
 	elif [ "$(TARGET)" = "android" ] && [ "$(PROD)" = "true" ]; then \
 		[ -x "$(RELEASE_SECRETS)" ] || { echo "ENV=staging|prod needs executable $(RELEASE_SECRETS) (vault fetch/wipe)."; exit 1; }; \
-		android_cleanup() { rm -f android/app/src/$(ANDROID_FLAVOR)/google-services.json; $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; }; \
+		android_cleanup() { rm -f android/app/src/$(ANDROID_FLAVOR)/google-services.json; [ "$(RAM_MANAGED)" = "1" ] || $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; }; \
 		trap android_cleanup EXIT INT TERM HUP; \
-		$(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; \
-		$(RELEASE_SECRETS) fetch android $(ENV); \
+		if [ "$(RAM_MANAGED)" != "1" ]; then $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; RAM_KEEP=1 $(RELEASE_SECRETS) fetch android $(ENV); fi; \
 		[ -f "$(PROD_DEFINES)" ] || { echo "vault '$(ENV)/android' profile yielded no $(PROD_DEFINES)."; exit 1; }; \
 		KEYSTORE_PROPERTIES="$(RAM_DIR)/keystore.properties"; \
 		KEYSTORE_PROPERTIES="$$KEYSTORE_PROPERTIES" flutter build appbundle --release --flavor $(ANDROID_FLAVOR) $(PUB_FLAG) --dart-define-from-file="$(PROD_DEFINES)" --dart-define=APP_ENV=$(APP_ENV) && \
@@ -201,11 +223,10 @@ build: guard-local
 		cleanup() { \
 			[ -n "$$PBX_BACKUP" ] && cp "$$PBX_BACKUP" ios/Runner.xcodeproj/project.pbxproj; \
 			[ -n "$$PLIST_BACKUP" ] && tools/ios_google_oauth.sh restore "$$PLIST_BACKUP" >/dev/null 2>&1; \
-			$(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; \
+			[ "$(RAM_MANAGED)" = "1" ] || $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; \
 		}; \
 		trap cleanup EXIT INT TERM HUP; \
-		$(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; \
-		IOS_EXPORT_METHOD="$(IOS_EXPORT_METHOD)" $(RELEASE_SECRETS) fetch apple $(ENV); \
+		if [ "$(RAM_MANAGED)" != "1" ]; then $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; RAM_KEEP=1 IOS_EXPORT_METHOD="$(IOS_EXPORT_METHOD)" $(RELEASE_SECRETS) fetch apple $(ENV); fi; \
 		[ -f "$(EXPORT_OPTIONS)" ] || { echo "vault '$(ENV)/apple' profile yielded no $(EXPORT_OPTIONS)."; exit 1; }; \
 		[ -f "$(PROD_DEFINES)" ] || { echo "vault '$(ENV)/apple' profile yielded no $(PROD_DEFINES)."; exit 1; }; \
 		[ -f "$(RAM_DIR)/provisioning-profile.mobileprovision" ] || { echo "vault '$(ENV)/apple' profile yielded no provisioning-profile.mobileprovision."; exit 1; }; \
@@ -226,6 +247,7 @@ build: guard-local
 	fi
 
 build: track-guard
+build: ruby-toolchain
 
 dev: guard-local
 	$(load-env)
@@ -244,7 +266,9 @@ dev: guard-local
 			   exit 1 ;; \
 		esac; \
 		[ -x "$(RELEASE_SECRETS)" ] || { echo "ENV=$(ENV) needs executable $(RELEASE_SECRETS) (vault fetch)."; exit 1; }; \
-		$(RELEASE_SECRETS) fetch "$(if $(filter ios ios-adhoc simulator,$(TARGET)),apple,android)" $(ENV) || exit 1; \
+		dev_cleanup() { [ "$(RAM_MANAGED)" = "1" ] || $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; }; \
+		RAM_KEEP=1 $(RELEASE_SECRETS) fetch "$(if $(filter ios ios-adhoc simulator,$(TARGET)),apple,android)" $(ENV) || exit 1; \
+		trap dev_cleanup EXIT INT TERM HUP; \
 	fi; \
 	if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
 		$(call tunnel-android, $(ANDROID_RUN) -d localhost:$(TUNNEL_ANDROID_PORT)); \
@@ -277,7 +301,6 @@ dev: guard-local
 	elif [ "$(TARGET)" = "ios" ] || [ "$(TARGET)" = "ios-adhoc" ]; then \
 		DEVICE=$$(idevice_id -l 2>/dev/null | head -1); \
 		if [ -z "$$DEVICE" ]; then echo "No iOS device connected."; exit 1; fi; \
-		make prepare; \
 		make signing-restore; \
 		trap 'make signing-restore 2>/dev/null' EXIT INT TERM HUP; \
 		TEAM="$(IOS_DEVELOPMENT_TEAM)"; \
@@ -310,16 +333,14 @@ dev: guard-local
 		flutter run $(PUB_FLAG) $(ENV_DEFINES); \
 	fi
 
-prepare:
-	@DEVICE=$$(idevice_id -l | head -1); \
-	if [ -z "$$DEVICE" ]; then echo "No iOS device connected."; exit 1; fi; \
-	MODEL=$$(ideviceinfo -k ProductType); \
-	VERSION=$$(ideviceinfo -k ProductVersion | sed 's/\.[0-9]*$$//'); \
-	echo "Preparing device support for $$MODEL iOS $$VERSION..."; \
-	xcodebuild -prepareDeviceSupport -platform iOS -osVersion "$$VERSION" -modelCode "$$MODEL" -quiet 2>&1; \
-	echo "Device support ready"
+# MCP-driven simulator login (Samay parity): focuses the login screen's email
+# field and injects the address through Xcode's DeviceInteraction tools, because
+# the macOS→Simulator keyboard path drops '@'. Interaction-only: never builds,
+# installs, or launches, and refuses unless the login screen is on screen.
+login:
+	@python3 tools/xcode_login.py --target "$(TARGET)" --device "$(DEVICE)" $(if $(DRY_RUN),--dry-run,)
 
-install:
+install: guard-local
 	@UNAME=$$(uname); \
 	if [ "$(TARGET)" = "android" ] || [ "$(TARGET)" = "waydroid" ]; then \
 		if [ ! -f "$(APK)" ]; then \
@@ -482,58 +503,22 @@ clean:
 	rm -rf build/ios/ipa
 
 analyze:
-	@out="$$(flutter analyze 2>&1)"; err="$$(printf '%s\n' "$$out" | grep -E '^\s*error' | grep -E '• (lib|test)/' | wc -l | tr -d ' ')"; \
-	if [ "$$err" -gt 0 ]; then \
-		printf '%s\n' "$$out" | grep -E '^\s*error' | grep -E '• (lib|test)/'; \
-		echo "flutter analyze: $$err error-level issue(s) in lib/ or test/."; \
-		exit 1; \
-	fi; \
-	echo "flutter analyze clean (lib/ + test/ error-free; baseline tolerated)"
+	dart analyze
 
 secrets:
 	@tools/check_secrets.sh
 
-check: analyze secrets
+check: secrets ruby-toolchain
+	dart analyze
+	flutter analyze
 
 hooks:
 	@git config core.hooksPath tools/hooks
 	@[ -x tools/hooks/pre-commit ] || { echo "tools/hooks/pre-commit missing or not executable"; exit 1; }
 	@echo "core.hooksPath -> tools/hooks"
 
-define _hakuy_integration
-UNAME=$$(uname); \
-if [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "android" ]; then \
-	$(call tunnel-android, flutter test integration_test/ -d localhost:$(TUNNEL_ANDROID_PORT)); \
-elif [ "$$UNAME" = "Darwin" ] && [ "$(TARGET)" = "waydroid" ]; then \
-	$(call tunnel-waydroid, flutter test integration_test/ -d localhost:$(TUNNEL_WAYDROID_PORT)); \
-elif [ "$(TARGET)" = "waydroid" ]; then \
-	IP=$$(waydroid status | awk '/IP address:/ {print $$3}'); \
-	adb connect "$$IP:5555"; \
-	flutter test integration_test/ -d "$$IP:5555"; \
-elif [ "$(TARGET)" = "android" ]; then \
-	DEV=$$(adb devices | grep -o 'emulator-[0-9]*' | head -1); \
-	if [ -n "$$DEV" ]; then flutter test integration_test/ -d "$$DEV"; else flutter test integration_test/; fi; \
-else \
-	flutter test integration_test/; \
-fi
-endef
-
 test:
-	@case "$(filter integration all,$(MAKECMDGOALS))" in \
-	  integration) $(call _hakuy_integration) ;; \
-	  all) bash test/opt-008-makefile-static.sh && $(call _hakuy_integration) ;; \
-	  *) bash test/opt-008-makefile-static.sh ;; \
-	esac
-
-integration all: ;
-
-ios-beta: guard-local
-	@set -a; . ./.env; set +a; \
-	./bin/fastlane ios beta_testflight
-
-ios-release: guard-local
-	@set -a; . ./.env; set +a; \
-	./bin/fastlane ios release_appstore
+	bash test/opt-008-makefile-static.sh
 
 # Prod / open-testing releases are LOCAL-ONLY and vault-gated: run on the Mac
 # with the vault profile materialized; never in CI.
@@ -562,15 +547,6 @@ track-guard:
 		case " $$allowed " in *" $$t "*) : ;; *) echo "unknown TRACK '$$t' for TARGET=$(TARGET) (allowed: $$allowed)."; exit 1;; esac; \
 	done
 
-# Android open testing (Google Play `open` track) / Firebase distribution.
-android-alpha: guard-local
-	@set -a; [ -f .env ] && . ./.env; set +a; \
-	./bin/fastlane android alpha_firebase
-
-android-release: guard-local
-	@set -a; [ -f .env ] && . ./.env; set +a; \
-	./bin/fastlane android release_play
-
 # ── Track-aware build + deploy ───────────────────────────────────────────────
 # build ENV=staging|prod TARGET=ios|android TRACK=<list>   → validated build only
 # deploy TARGET=ios|android|all TRACK=<list>       → build every platform in
@@ -578,24 +554,44 @@ android-release: guard-local
 #   store track via fastlane. TRACK is required, store-native, comma-separated;
 #   there is NO TRACK=all.
 deploy: TRACK_REQUIRED=true
-deploy: track-guard
+deploy: ruby-toolchain track-guard
 	@set -e; \
+	if [ -n "$(DRY_RUN)" ]; then \
+		echo "deploy: dry run (-n) — not fetching the vault or touching the RAM disk."; \
+		echo "deploy: TARGET=$(TARGET) ENV=$(ENV) TRACK=$(TRACK)"; \
+		exit 0; \
+	fi; \
 	targets="$(TARGET)"; \
 	case "$$targets" in ios|android) : ;; all) targets="ios android";; *) echo "deploy: TARGET must be ios|android|all"; exit 1;; esac; \
-	for t in $$targets; do $(MAKE) --no-print-directory build TARGET=$$t ENV="$(ENV)" TRACK="$(TRACK)" NO_PUB=$(NO_PUB); done; \
-	$(MAKE) --no-print-directory publish TARGET="$(TARGET)" ENV="$(ENV)" TRACK="$(TRACK)"
+	[ -x "$(RELEASE_SECRETS)" ] || { echo "deploy: needs executable $(RELEASE_SECRETS) (vault fetch/wipe)."; exit 1; }; \
+	deploy_cleanup() { [ "$(RAM_MANAGED)" = "1" ] || $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; }; \
+	trap deploy_cleanup EXIT INT TERM HUP; \
+	$(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; \
+	for t in $$targets; do \
+		prof=$$(echo "ios ios-adhoc simulator" | grep -qw "$$t" && echo apple || echo android); \
+		RAM_KEEP=1 IOS_EXPORT_METHOD="$(IOS_EXPORT_METHOD)" $(RELEASE_SECRETS) fetch "$$prof" $(ENV); \
+	done; \
+	for t in $$targets; do $(MAKE) --no-print-directory build TARGET=$$t ENV="$(ENV)" TRACK="$(TRACK)" NO_PUB=$(NO_PUB) RAM_MANAGED=1; done; \
+	$(MAKE) --no-print-directory publish TARGET="$(TARGET)" ENV="$(ENV)" TRACK="$(TRACK)" RAM_MANAGED=1
 
 publish: TRACK_REQUIRED=true
-publish: track-guard
+publish: ruby-toolchain track-guard
 	@set -e; \
+	if [ -n "$(DRY_RUN)" ]; then \
+		echo "publish: dry run (-n) — not fetching the vault or touching the RAM disk."; \
+		echo "publish: TARGET=$(TARGET) ENV=$(ENV) TRACK=$(TRACK)"; \
+		exit 0; \
+	fi; \
 	targets="$(TARGET)"; \
 	case "$$targets" in ios|android) : ;; all) targets="ios android";; *) echo "publish: TARGET must be ios|android|all"; exit 1;; esac; \
 	[ -x "$(RELEASE_SECRETS)" ] || { echo "publish: needs executable $(RELEASE_SECRETS) (vault fetch/wipe)."; exit 1; }; \
-	pub_cleanup() { $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; true; }; \
+	pub_cleanup() { [ "$(RAM_MANAGED)" = "1" ] || $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; true; }; \
 	trap pub_cleanup EXIT INT TERM HUP; \
 	for t in $$targets; do \
 		case "$$t" in ios) profile=apple;; android) profile=android;; esac; \
-		IOS_EXPORT_METHOD="$(IOS_EXPORT_METHOD)" $(RELEASE_SECRETS) fetch "$$profile" $(ENV); \
+		if [ "$(RAM_MANAGED)" != "1" ]; then \
+			IOS_EXPORT_METHOD="$(IOS_EXPORT_METHOD)" $(RELEASE_SECRETS) fetch "$$profile" $(ENV); \
+		fi; \
 		eval "$$($(RELEASE_SECRETS) env "$$profile")"; \
 		for track in $$(echo "$(TRACK)" | tr ',' ' '); do \
 			[ -n "$$track" ] || continue; \
@@ -609,9 +605,37 @@ publish: track-guard
 					ENV="$(ENV)" TRACK="$$track" bundle exec fastlane android track_play;; \
 			esac; \
 		done; \
-		$(RELEASE_SECRETS) wipe; \
+		[ "$(RAM_MANAGED)" = "1" ] || $(RELEASE_SECRETS) wipe; \
 	done
 
-bundle-install:
+ruby-toolchain:
+	@bash tools/check_ruby_toolchain.sh --repair
+
+# Signed release artifacts for BOTH platforms in one command (local-only,
+# release material provisioned out-of-band). The per-platform targets are
+# `build ENV=staging|prod TARGET=ios|android`; this target is just the two-step
+# convenience wrapper (Samay parity).
+release:
+	@$(MAKE) build TARGET=ios ENV="$(ENV)" NO_PUB=$(NO_PUB)
+	@$(MAKE) build TARGET=android ENV="$(ENV)" NO_PUB=$(NO_PUB)
+
+# [SUPA-KONG] The local Docker stack registers the anon key via kong.yml (HS256),
+# so there is no mint step — but a rotated anon key can drift from what Kong
+# serves, which would make `make dev ENV=testing-local` 401. This verifies the
+# backend's SUPABASE_ANON_KEY is the one Kong serves. No-op when there is no
+# local Kong.
+testing-kong-register:
+	@ANON="$$(sed -n 's/^SUPABASE_ANON_KEY=//p' ../backend/supabase/.env 2>/dev/null | head -1 | tr -d '\"')"; \
+	[ -n "$$ANON" ] || { echo "testing-local: no SUPABASE_ANON_KEY in ../backend/supabase/.env (run 'make -C ../backend init')."; exit 1; }; \
+	KONG=$$(docker ps --format '{{.Names}}' --filter publish=$(TESTING_KONG_PORT) | head -1); \
+	if [ -z "$$KONG" ]; then \
+		echo "testing-local: no Kong on 127.0.0.1:$(TESTING_KONG_PORT) — nothing to check."; \
+	elif docker exec "$$KONG" sh -c 'grep -qF "$1" /usr/local/kong/kong.yml' _ "$$ANON" 2>/dev/null; then \
+		echo "testing-local: anon key already registered in $$KONG"; \
+	else \
+		echo "testing-local: WARNING: the backend anon key is NOT in $$KONG's kong.yml (rotate/re-init the backend stack)."; \
+	fi
+
+bundle-install: ruby-toolchain
 	@[ -f Gemfile ] || { echo "No Gemfile."; exit 1; }
 	$(BREW_BUNDLE) install

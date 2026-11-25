@@ -13,15 +13,16 @@ echo "frontend makefile-static"
 # ---- target resolution (ENV is required on every run/build/install verb) ----
 ENV=testing-local
 TARGETS="help init start build dev install build-install clean clear uninstall \
-prepare signing-restore track-guard \
-check test analyze env secrets hooks \
-ios-beta ios-release android-alpha android-release bundle-install"
+signing-restore track-guard \
+check test analyze env secrets hooks ruby-toolchain \
+tunnel-android tunnel-waydroid login testing-kong-register \
+bundle-install"
 for t in $TARGETS; do
   if make -n "$t" ENV=$ENV >/dev/null 2>&1; then pass "make -n $t"; else fail "make -n $t does not resolve"; fi
 done
-for pair in "test integration" "test all"; do
-  if make -n $pair ENV=$ENV >/dev/null 2>&1; then pass "make -n $pair"; else fail "make -n $pair does not resolve"; fi
-done
+grep -qE '^release:' "$MAKEFILE" && pass "release target present" || fail "release target missing"
+# deploy/publish support DRY_RUN (release is a plain two-build wrapper, Samay parity).
+make -s deploy ENV=staging TARGET=android TRACK=internal DRY_RUN=1 >/dev/null 2>&1 && pass "deploy DRY_RUN short-circuits" || fail "deploy DRY_RUN did not short-circuit"
 
 # ---- ENV contract: testing-local|testing|staging|prod; no PROD/TESTING input -
 for e in testing-local testing staging prod; do
@@ -80,12 +81,16 @@ pass "no legacy/renamed targets defined"
 
 # ---- fastlane contract -------------------------------------------------------
 FL="$REPO/fastlane/Fastfile"
-for TGT in ios-beta ios-release android-alpha android-release; do
-  grep -qE "^$TGT:" "$MAKEFILE" && pass "target '$TGT:' exists" || fail "target '$TGT:' missing"
+# Redundant legacy release verbs must be gone (deploy/publish/release are the path).
+for TGT in prepare ios-beta ios-release android-alpha android-release; do
+  grep -qE "^$TGT:" "$MAKEFILE" && fail "redundant target '$TGT:' still defined" || pass "redundant target '$TGT:' removed"
 done
 if [ -f "$FL" ]; then
-  for lane in adhoc_local track_internal track_external track_prod track_play beta_testflight release_appstore alpha_firebase release_play; do
+  for lane in adhoc_local track_internal track_external track_prod track_play; do
     grep -q "lane :$lane" "$FL" && pass "Fastfile defines :$lane" || fail "Fastfile missing :$lane"
+  done
+  for lane in beta_testflight release_appstore alpha_firebase release_play; do
+    grep -q "lane :$lane" "$FL" && fail "redundant lane :$lane still defined" || pass "redundant lane :$lane removed"
   done
   grep -q 'app_identifier("com.qallariy.hakuy")' "$REPO/fastlane/Appfile" && pass "Appfile bundle id" || fail "Appfile bundle id wrong"
 else
@@ -93,9 +98,13 @@ else
 fi
 
 # ---- release tooling ---------------------------------------------------------
-for f in "$REPO/tools/release-secrets.sh" "$REPO/tools/ios_store_signing.rb" "$REPO/tools/ios_dev_signing.rb" "$REPO/tools/ios_google_oauth.sh" "$REPO/tools/init.sh"; do
+for f in "$REPO/tools/release-secrets.sh" "$REPO/tools/ios_store_signing.rb" "$REPO/tools/ios_dev_signing.rb" "$REPO/tools/ios_google_oauth.sh" "$REPO/tools/init.sh" "$REPO/tools/check_ruby_toolchain.sh" "$REPO/tools/xcode_login.py"; do
   [ -e "$f" ] && pass "exists: ${f#$REPO/}" || fail "missing: ${f#$REPO/}"
 done
+if command -v python3 >/dev/null 2>&1; then
+  python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read())" "$REPO/tools/xcode_login.py" 2>/dev/null && pass "python3 parse xcode_login.py" || fail "python3 parse xcode_login.py"
+fi
+if bash -n "$REPO/tools/check_ruby_toolchain.sh" 2>/dev/null; then pass "bash -n check_ruby_toolchain.sh"; else fail "bash -n check_ruby_toolchain.sh"; fi
 
 # ---- shell/Ruby parse gates --------------------------------------------------
 for f in "$REPO/tools/check_secrets.sh" "$REPO/tools/pre-commit.sh" "$REPO/tools/pick_tunnel_host.sh" "$REPO/tools/release-secrets.sh" "$REPO/tools/ios_google_oauth.sh" "$REPO/tools/init.sh"; do

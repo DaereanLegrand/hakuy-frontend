@@ -169,6 +169,12 @@ PLIST
       echo "apple signing staged (profile: $PROF_NAME, team: $PROF_TEAM, method: $EXPORT_METHOD)"
     fi
     echo "vault profile '$BROKER_PROFILE' materialized in $RAM_DIR"
+    # RAM_KEEP=1: the outer target consumes the material and owns the wipe
+    # (single-passphrase deploy/build/publish). Disarm the failure-wipe trap so
+    # a still-successful fetch does not eject the disk before it is used.
+    if [ "${RAM_KEEP:-0}" = "1" ]; then
+      trap - EXIT INT TERM HUP
+    fi
     ;;
   wipe) wipe ;;
   env)
