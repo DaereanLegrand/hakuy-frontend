@@ -46,11 +46,31 @@ APP_ENV := $(if $(filter prod,$(ENV)),prod,$(if $(filter staging,$(ENV)),staging
 # iOS export method for `build ENV=staging|prod TARGET=ios`: store (App Store
 # Connect, default) or ad-hoc (an on-device ad-hoc IPA). MODE=adhoc shorthand.
 MODE ?= store
+# `install TARGET=ios` can only push a SIGNED ipa, so it forces ad-hoc
+# regardless of the ambient MODE. Without this it defaulted to MODE=store and
+# still reached for the -adhoc file — that mismatch is how a stale build once
+# got installed after the icons had changed.
+ifeq ($(TARGET),ios)
+override MODE := adhoc
+endif
+ifeq ($(TARGET),ios-adhoc)
+override MODE := adhoc
+endif
 IOS_EXPORT_METHOD ?= $(if $(filter adhoc,$(MODE)),ad-hoc,app-store-connect)
 
 APK := build/app/outputs/flutter-apk/app-$(ANDROID_FLAVOR)-$(BUILD_MODE).apk
+# Exactly three iOS artifacts, and their names say what they are:
+#   -adhoc    signed and installable
+#   -release  store-signed
+#   -unsigned a --no-codesign zip for inspection only, NEVER installed
+# `install TARGET=ios` reads the signed ones only. Never write a bare
+# $(APP_NAME).ipa again: an ambiguous name is what let an old build be installed.
 IPA_ADHOC := build/ios/ipa/$(APP_NAME)-adhoc.ipa
 IPA_RELEASE := build/ios/ipa/$(APP_NAME)-release.ipa
+IPA_UNSIGNED := build/ios/ipa/$(APP_NAME)-unsigned.ipa
+# Everything that ends up inside the app; `install` refuses an IPA older than
+# any of these, so a stale build can never be installed silently again.
+IPA_INPUTS := lib assets pubspec.yaml ios/Runner ios/Flutter
 
 ifneq ($(filter command line environment,$(origin PROD)),)
 $(error PROD is not an input; use ENV=testing-local|testing|staging|prod)
@@ -221,18 +241,26 @@ build: guard-local
 			echo "build for $$t"; \
 			make build TARGET=$$t ENV="$(ENV)" NO_PUB=$(NO_PUB) || true; \
 		done; \
+	elif [ "$(TARGET)" = "ios" ] && [ "$(PROD)" != "true" ] && [ "$(IOS_EXPORT_METHOD)" = "ad-hoc" ]; then \
+		IOS_DEVELOPMENT_TEAM="$(IOS_DEVELOPMENT_TEAM)" \
+		SUPABASE_URL="$(TESTING_SUPABASE_URL)" \
+		SUPABASE_ANON_KEY="$(TESTING_ANON_KEY)" \
+		./bin/fastlane ios adhoc_local && \
+		touch "$(IPA_ADHOC)" && \
+		echo "IPA (ad-hoc): $(IPA_ADHOC)"; \
 	elif [ "$(TARGET)" = "ios" ] && [ "$(PROD)" != "true" ]; then \
 		flutter build ios --release --no-codesign $(PUB_FLAG) $(ENV_DEFINES) && \
 		cd build/ios && rm -rf Payload && mkdir Payload && \
 		cp -R iphoneos/Runner.app Payload/ && \
-		mkdir -p ipa && zip -r -y ipa/$(APP_NAME).ipa Payload && rm -rf Payload && \
-		echo "IPA: build/ios/ipa/$(APP_NAME).ipa"; \
+		mkdir -p ipa && zip -r -y "ipa/$(APP_NAME)-unsigned.ipa" Payload && rm -rf Payload && \
+		echo "IPA (unsigned, not installable): $(IPA_UNSIGNED)"; \
 	elif [ "$(TARGET)" = "ios-adhoc" ]; then \
 		[ -n "$(RELEASE)" ] && { echo "ENV=$(ENV): use 'make build ENV=$(ENV) TARGET=ios MODE=adhoc' for a vault-signed ad-hoc IPA."; exit 1; }; \
 		IOS_DEVELOPMENT_TEAM="$(IOS_DEVELOPMENT_TEAM)" \
 		SUPABASE_URL="$(TESTING_SUPABASE_URL)" \
 		SUPABASE_ANON_KEY="$(TESTING_ANON_KEY)" \
 		./bin/fastlane ios adhoc_local && \
+		touch "$(IPA_ADHOC)" && \
 		echo "IPA: $(IPA_ADHOC)"; \
 	elif [ "$(TARGET)" = "simulator" ]; then \
 		flutter build ios --simulator $(PUB_FLAG) $(ENV_DEFINES) && \
@@ -394,7 +422,13 @@ install: guard-local
 			echo "no iOS device connected — skipped."; exit 0; \
 		fi; \
 		IPA="$(IPA_ADHOC)"; [ -f "$$IPA" ] || IPA="$(IPA_RELEASE)"; \
-		if [ ! -f "$$IPA" ]; then echo "No IPA built — run 'make build ENV=$(ENV) TARGET=ios MODE=adhoc' first."; exit 0; fi; \
+		if [ ! -f "$$IPA" ]; then echo "No IPA built — run 'make build ENV=$(ENV) TARGET=ios MODE=adhoc' first."; exit 1; fi; \
+		NEWER=$$(find $(IPA_INPUTS) -type f -newer "$$IPA" -print -quit 2>/dev/null); \
+		if [ -n "$$NEWER" ]; then \
+			echo "IPA is stale: $$NEWER is newer than $$IPA."; \
+			echo "Rebuild first:  make build ENV=$(ENV) TARGET=ios MODE=adhoc"; \
+			exit 1; \
+		fi; \
 		xcrun devicectl device install app --device "$$DEVICE" "$$IPA" && \
 		echo "Installed to device $$DEVICE"; \
 	elif [ "$(TARGET)" = "simulator" ]; then \
@@ -467,8 +501,8 @@ build-install: guard-local
 		echo "make build-install REQUIRES a target: TARGET=all|android|waydroid|ios|simulator"; \
 		exit 1; \
 	fi
-	@make build TARGET=$(TARGET) ENV="$(ENV)" NO_PUB=$(NO_PUB) && \
-		make install TARGET=$(TARGET) ENV="$(ENV)" NO_PUB=$(NO_PUB)
+	@make build TARGET=$(TARGET) ENV="$(ENV)" MODE="$(MODE)" NO_PUB=$(NO_PUB) && \
+		make install TARGET=$(TARGET) ENV="$(ENV)" MODE="$(MODE)" NO_PUB=$(NO_PUB)
 
 uninstall:
 	@if [ -z "$(TARGET)" ]; then \
