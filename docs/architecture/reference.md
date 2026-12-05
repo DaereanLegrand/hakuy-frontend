@@ -46,17 +46,12 @@ Flutter Request
 - **Update/Delete:** Implemented for `rides` (UPDATE, DELETE), `social_feed` (DELETE), `user_prisma_collections` (UPDATE)
 - **FORCE RLS:** Applied to 15 of the 16 tables — enforcement cannot be bypassed by table owner or any role (locked down in `20260607000001`). **Exception:** `rate_limits` (created `20260809000002`) has RLS but is **not** FORCE'd — it has no policies, privileges `REVOKE`d from `anon`/`authenticated` (migration header comment), and is reachable only via the `check_rate_limit` SECURITY DEFINER function.
 
-### PostGIS Fog of War
-The `public_trails` view adds a spatial filter on top of RLS:
-```sql
-NOT EXISTS (
-  SELECT 1 FROM privacy_zones pz
-   WHERE pz.is_active = true
-     AND (pz.user_id IS NULL OR pz.user_id = r.user_id)
-     AND ST_DWithin(ts.point, pz.location, pz.radius_m)
-)
-```
-Even if a ride is public, segments inside a privacy zone are invisible at the SQL view layer.
+### Privacy-zone fog of war (on device)
+The `public_trails` view is strictly "public, non-expired" — it has **no**
+spatial filter any more (`20261123000003`). The client fetches plaintext public
+points and hides anything inside one of the viewer's active zones
+(`PrivacyZoneEvaluator`, `lib/features/map/utils/privacy_zone_evaluator.dart`).
+The server never learns a zone's location or radius.
 
 ## Error Handling & Resilience
 

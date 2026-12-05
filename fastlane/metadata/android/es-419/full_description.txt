@@ -1,0 +1,22 @@
+Hakuy es un rastreador GPS para quienes quieren ver por dónde han pasado y decidir quién más puede verlo.
+
+REGISTRA TU RUTA
+Inicia una salida en bici o a pie y Hakuy registra distancia, duración, velocidad media y máxima, y desnivel positivo a partir del GPS y del barómetro. El registro sobrevive a una pausa, a un cierre inesperado o a que se apague la pantalla, así que una salida larga nunca se pierde.
+
+EXPLORA EL MAPA
+Tus rutas se dibujan sobre un mapa vectorial servido desde la propia infraestructura del proyecto. Tres estilos de estela cambian cómo se ve la línea: Ember (un cometa que se enfría), Saber (una hoja limpia) y Pulse (un solo color que respira).
+
+COLECCIONA PRISMAS
+Los prismas aparecen en el mapa. Pasa por uno para coleccionarlo. Cuanto más te mueves, más mapa iluminas.
+
+SUBE EN LA TABLA
+Cada mes la app clasifica a los corredores por distancia, desnivel y velocidad máxima. Tus estadísticas salen de la actividad registrada, nunca de una suposición del servidor.
+
+CARRERAS ALLEYCAT
+Únete a una carrera por estaciones con tiempo. Llega a cada estación en orden, escanea el QR de la estación y termina. Las ubicaciones del registro se validan en el servidor para evitar trampas, así que una carrera no se puede falsificar teletransportándose.
+
+PRIVADO POR DEFECTO
+Las rutas son privadas hasta que digas lo contrario. La visibilidad es por ruta: solo yo, amigos o pública. Las rutas de amigos y privadas van cifradas de extremo a extremo: la geometría se cifra en tu dispositivo y el servidor solo guarda texto cifrado que no puede leer. Las zonas de privacidad se calculan en tu dispositivo, así que el servidor nunca sabe dónde está una zona ni su tamaño.
+
+SIN ANUNCIOS. SIN RASTREO.
+Tus datos se usan solo para operar Hakuy. No se venden y no hay publicidad ni analítica de terceros.

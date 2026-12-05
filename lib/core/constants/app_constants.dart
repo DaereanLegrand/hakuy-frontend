@@ -5,7 +5,7 @@ class AppConstants {
 
   // [CONST-001] App identity
   static const String appName = 'Hakuy';
-  static const String appVersion = '1.1.1+4';
+  static const String appVersion = '1.1.1+5';
   // Tagline is now in l10n (app_localizations) — see appTagline in arb
   static const String appLocale = 'es_PE';
 
@@ -29,7 +29,7 @@ class AppConstants {
   /// Max trail buffer rendered behind user (meters)
   static const double trailRenderBufferMeters = 500.0;
 
-  /// Pixel size range for Thanos dissolve effect
+  /// Legacy pixel-size range from the retired dissolve renderer (unused)
   static const double trailPixelSizeMax = 14.0;
   static const double trailPixelSizeMin = 2.0;
 

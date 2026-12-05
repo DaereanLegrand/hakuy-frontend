@@ -1,12 +1,12 @@
 # Hakuy — Frontend Overview
 
-> **Version:** 1.1.1+4
+> **Version:** 1.1.1+5
 > **Dart SDK:** ^3.8.0
 > **Last Updated:** 2026-08-09 (full codebase audit)
 
 ## Overview
 
-Hakuy is a cross-platform mobile app built with **Flutter** for cyclists and runners worldwide. Features include real-time GPS tracking, interactive maps with a "Thanos pixel-dissolve" trail renderer, gamified prisma collection, and a dynamic theme system with intensity-reactive **Beast Mode**.
+Hakuy is a cross-platform mobile app built with **Flutter** for cyclists and runners worldwide. Features include real-time GPS tracking, interactive maps with three cosmetic trail styles (Ember, Saber, Pulse), gamified prisma collection, and a dynamic theme system with intensity-reactive **Beast Mode**.
 
 The codebase follows a **feature-first** structure with a shared core layer. State management uses **Flutter Riverpod** (v3, `AsyncNotifier` patterns). Navigation uses **GoRouter** (v17). Backend is consumed through **Supabase Flutter** (v2.8.x).
 

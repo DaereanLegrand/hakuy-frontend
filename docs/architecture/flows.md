@@ -138,7 +138,7 @@ User taps Start → MapScreen._handleStartTracking() → LocationPermissionServi
 4. TrackingScreen rebuilds speedometer, distance, slope, intensity
 5. ThemeNotifier may toggle Beast Mode (global theme rebuild)
 6. MapScreen watches same trackingProvider for user dot + trail
-7. ThanosaTrailPainter receives new points via CustomPainter repaint
+7. TailPainter receives new points via CustomPainter repaint
 8. `TrackingState.isMoving` (currentSpeedKmh ≥ minMovingSpeedKmh, tracking_engine.dart:64) exists but is UNUSED — legacy accessor retained (no consumer).
 
 ## Map Rendering Flow
@@ -148,7 +148,7 @@ MapScreen (ConsumerStatefulWidget)
   → FlutterMap
     ├─ VectorTileLayer (Protomaps darkV4/lightV4, self-hosted MVT)
     ├─ CircleLayer 50m (prisma collection range) + 30m (pit-stop proximity) (map_screen.dart:662-689)
-    ├─ _TrailLayer (CustomPaint → ThanosaTrailPainter)
+    ├─ _TrailLayer (CustomPaint → TailPainter)
     └─ MarkerLayer → _UserDot (pulse animation)
     + Beast Mode edge-glow border overlay — Positioned.fill, pulsing boxShadow
       (map_screen.dart:770-785)
@@ -161,8 +161,8 @@ MapScreen (ConsumerStatefulWidget)
 - Re-center only fires when the user's position moved ≥ 5m from the last centered
   position — avoids registering post-frame callbacks on every rebuild (map_screen.dart:557-574)
 
-### Trail Rendering (ThanosaTrailPainter)
-Per-point algorithm: dynamic buffer (speed×15, 100-800m) → age ratio → culling → pixel size lerp → quadratic opacity → color lerp by intensity → jitter scatter → offscreen culling → Beast glow via MaskFilter.blur → RRect draw
+### Trail Rendering (`TailPainter`)
+Geometry is pure and unit-tested in `TailMath` (`lib/features/map/tail/trail_style.dart`): a shared speed-driven tail length (100–800 m), then a per-style sample (Ember: cooling comet with a deterministic ember scatter; Saber: constant-width blade that tapers only in the last 15%; Pulse: one hue whose brightness breathes sinusoidally). `TailPainter` only projects samples to pixels; the retired Thanos pixel-dissolve painter is gone.
 
 ## Prisma Generation (Client-Side, Seed-Based) & Collection Flow
 
@@ -349,11 +349,13 @@ Tap delete icon on a zone
     → ref.invalidateSelf() triggers UI refresh from DB
 ```
 
-### Fog of War Effect
-When the `public_trails` view is queried for the public map:
-1. Admin zones (`user_id IS NULL`) block ALL trail segments within their radius
-2. User zones block ONLY segments belonging to that user's rides
-3. Both types are evaluated via `ST_DWithin` in the `public_trails` view
+### Fog of War Effect (on device)
+`public_trails` returns plaintext public-route points only (no server-side zone
+filter, since `20261123000003`). On the client:
+1. `PrivacyZoneEvaluator` takes the active zones and the fetched points
+2. Admin zones (`user_id IS NULL`) hide every point within their radius
+3. A user zone (`user_id` set) hides that user's points within its radius
+4. The map draws only the surviving points; the server never sees the zones
 
 ## Friends & Groups Flow
 

@@ -10,8 +10,13 @@
   `PrivacyInfo.xcprivacy` wired into the Runner target.
 
 ## TODO
-- [ ] Add `fastlane/metadata/` store copy + screenshots (absent; the release
-      lanes fall back to "Open beta build.").
+- [x] `fastlane/metadata/` store copy — en-US + es-419 (iOS + Play), Play
+      changelogs, `review_information/` scaffold, README with limits.
+- [ ] Store graphics: Play icon 512², feature graphic 1024×500, phone
+      screenshots; App Store 6.9" + 13" per locale (needs a device run).
+- [ ] `review_information/*` — owner fills contact + demo account.
+- [ ] Bump `pubspec.yaml` `version:` and `AppConstants.appVersion` together, and
+      add a matching `fastlane/metadata/android/<loc>/changelogs/<build>.txt`.
 - [ ] Comment prune (lib/, docs/).
 - [ ] TODO(vault): `qallariy/hakuy/{signing/android,signing/apple,server,public}` + `{testing,staging}/**` (now also `qallariy/hakuy/**` flat prod).
 - [x] Google/Apple sign-in client (`SocialAuthService`, native id-token flow).

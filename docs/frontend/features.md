@@ -30,7 +30,7 @@
 - **OtpVerificationScreen** (`verify_email_screen.dart`) — 6-digit OTP entry; auto-submit is gated by the public static `shouldAutoVerify(prevLength, newLength, loading, blocked)` [S-CQ-005] — only true when the field crosses INTO 6 digits (backspace from 7→6 does not re-verify) and no verify is in flight and the user is not rate-limit blocked. Below the "código enviado a <email>" message it shows the `otpExpiresIn` hint text (verify_email_screen.dart:350-354). Pushed via `Navigator.push` from LoginScreen (not a GoRouter route). Uses `AnimationController` for a 120s resend cooldown — `_startCooldown()` runs in `initState`, so it measures time since the SCREEN mounted, not since the OTP was sent. Calls `verifyOtp(email, token, password)` which verifies the code, sets the password, and creates the session. Cooldown/block messages are dynamic (rendered by build with live countdown, auto-disappear). Error messages via `_error` (red) only for non-cooldown errors — all failed OTP verifications show "El codigo es erróneo." "Reenviar codigo" button: pressed during 120s cooldown → reveals `_hasPressedResend` countdown message (no API call); pressed after cooldown → `resendOtp()` + cooldown reset (button disabled while a resend is in flight). Client-side rate-limit: 5 wrong OTPs → 5min block (Timer-based, persistent via **SHA-256-hashed email** SharedPreferences keys — S-APP-004, live countdown). "Volver al inicio de sesion" signs out. On success → navigates to onboarding or map.
 - **ForgotPasswordScreen** (`forgot_password_screen.dart`) — Email form to request a password reset link. Calls `AuthNotifier.resetPasswordForEmail()` → Supabase sends recovery email via Purelymail SMTP. On success shows check icon + "Link enviado" message with snackbar feedback. Error handled via inline error text. "Volver al inicio de sesion" button pops back. Wired as a public GoRouter route at `/forgot-password`.
 - **ResetPasswordScreen** (`reset_password_screen.dart`) — New password + confirm password form (min 6 chars). Called after user clicks recovery link from email. Calls `AuthNotifier.updatePassword()` → Supabase updates password. On success shows check icon + "Continuar" button navigating to `/map`. Wired as a public GoRouter route at `/reset-password`.
-- **OnboardingScreen** — 4-step PageView: activity type, theme preference, privacy default (`['always_private', 'ask_every_time', 'public']` — 3 distinct values, not boolean), time obfuscation. On finish → `updateProfile({onboarding_complete: true})` → `/map`
+- **OnboardingScreen** — 4-step PageView: activity type, theme preference, default visibility (`only_me | friends | public`), time obfuscation. On finish → `updateProfile({onboarding_complete: true})` → `/map`
 
 ## Profile (`features/profile/`)
 
@@ -67,7 +67,7 @@
 
 ### Widgets
 - **RideDetailSheet** (`lib/features/profile/widgets/ride_detail_sheet.dart`) — modal dialog showing ride details (route info, photos, stats, embedded `RideRoutePreview` mini-map). Supports owner edit/delete actions via `showRideDetail(context, ref, rideId, isOwner:)`. Photos open a full-screen paged viewer (`_showFullScreenImage`, dark `Dialog` + `PageView` + `InteractiveViewer` for pinch-zoom, ride_detail_sheet.dart:314-340).
-- **RideRoutePreview** (`lib/features/social/widgets/ride_route_preview.dart`) — reusable `FlutterMap` widget that renders a ride's route geometry from the `rides` table (`route` column, parsed via `parseLineStringGeography`). Used in both `RideDetailSheet` and `FeedScreen` cards.
+- **RideRoutePreview** (`lib/features/social/widgets/ride_route_preview.dart`) — reusable `FlutterMap` widget that renders a ride's route geometry: `route` (plaintext PostGIS) for public rides, or `route_ct` decrypted via `E2eeService.decryptRide` for the owner/accepted friends. In the feed it renders only for `public` items; a `friends`/`only_me` item shows the non-geographic "route hidden" card (`feedPrivateRoute`).
 - **RideStatsDisplay** (`ride_detail_sheet.dart`) — reusable stats grid showing distance, duration, avg/max speed, elevation, beast mode
 - **RideListTile** (`lib/features/profile/widgets/ride_list_tile.dart`) — list tile for a ride in the user's ride history
 - **PlannedRouteListTile** (`lib/features/profile/widgets/planned_route_list_tile.dart`) — styled list tile showing planned route summary (name, point count, distance in km via `PlannedRoute.calculateTotalDistanceKm`, date) with delete icon and chevron. Fade-in animation. Used in ProfileScreen's "Rutas creadas" section.
@@ -93,8 +93,8 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
   - `stopTracking()` [TRACK-011] — Cancel streams, drain iOS buffer, compute RideSummary, clear prefs. Also clears `TrackingPointStore` + `TrackingSecureStore`.
   - `_hydrateFromRecovery()` [TRACK-030] — on start, loads the persisted point file (before the iOS native clear) and rebuilds distance/max-speed/elevation/Kalman state from it
   - `_insertAllSegments(rideId, points)` [TRACK-012] — **single bulk insert** of trail_segments (WKT encoding), pre-simplified by `LineSimplifier` (Douglas-Peucker, 3m tolerance — S-TRK-012; ~93% point reduction on real rides)
-  - `makeRidePublic(...)` [TRACK-013] — Insert ride + trail_segments + social feed entry + photos. **`force: false` default** — the engine checks `profiles.is_public_by_default` and downgrades to private save when `always_private` (S-APP-009); explicit "Publish" passes `force: true` + `override_privacy_default: true`.
-  - `saveRidePrivate(...)` [TRACK-014] — Same as publish but `is_public = false` (no feed entry)
+  - `makeRidePublic(...)` [TRACK-013] — Insert ride + trail_segments + social feed entry + photos. **`force: false` default** — the engine checks `profiles.default_visibility` and downgrades to a private (E2EE) save when it is `only_me` (S-APP-009); explicit "Publish" passes `force: true` + `override_privacy_default: true`.
+  - `saveRidePrivate(...)` [TRACK-014] — E2EE save: `visibility` is `only_me` (default) or `friends`, route stored as `route_ct` with a wrapped content key, no public feed entry
   - `discardRide()` [TRACK-015] — Clear lastRide without saving
   - `_uploadRidePhotos(...)` [TRACK-016] — `UploadValidator` magic-byte check → `ImageProcessor` (pure-Dart decode/resize/encode in `Isolate.run`, Flutter-codec fallback for HEIC — S-TRK-008), resize to 1920px max dimension, upload to ride_photos bucket. **Exponential-backoff retry** (3 attempts, [1s,2s,4s] max 8s, 4xx not retried — S-TRK-009).
   - `_cleanupRide(rideId, photoPaths)` [TRACK-017] — rollback helper on publish/save failure (also explicitly deletes orphaned trail_segments — S-TRK-012)
@@ -169,11 +169,13 @@ See `docs/architecture/flows.md` for detailed flow diagrams.
   - `_checkRecovery()` [MAPS-022] — on mount, offers to continue/discard crashed session
 - **Key inline widgets:** `_ShardCounter` [MAPS-014] — the diamond icon turns `HakuyColors.prismaLegendary` while the bounce animation runs (map_screen.dart:893). `_MapControlPill` [MAPS-015] — theme toggle + layers button; the layers button is **currently a no-op** (`onPressed: () {}`, map_screen.dart:937-941). `_FloatingMapButton` [MAPS-016], `_StartStopButton` [MAPS-017], `_UserDot` [MAPS-018], `_PitStopMarker` [MAPS-019], `_PrismaMarker` [MAPS-020] — per-rarity pulse duration: bronce **3s** / plata **2s** / oro **1s** (map_screen.dart:1139-1146). `_TrailLayer` [MAPS-021]
 
-### Trail Painter (`painters/trail_painter.dart`)
-`ThanosaTrailPainter` extends `CustomPainter`:
-- Dynamic buffer (speed × 15.0, clamped 100–800m)
-- Age ratio computed per point → pixel size lerp(14px→2px), quadratic opacity dropoff, color lerp by intensity, jitter scatter, offscreen culling, Beast glow via `MaskFilter.blur`
-- Draws rounded squares with 15% corner radius
+### Trail styles (`tail/trail_style.dart`, `tail/tail_painter.dart`)
+`TailStyle` is `fire|saber|pulse` (UI labels Ember/Saber/Pulse); the retired Thanos pixel-dissolve painter is gone.
+- `TailMath` is pure geometry, unit-tested (`test/tail/trail_style_test.dart`, 31 cases): a shared speed-driven tail length (100–800 m, monotonic in speed) and a per-style sample.
+- `fire` — hot head cooling white-yellow → orange → red with a deterministic ember scatter; hotter intensity burns brighter at the same age.
+- `saber` — near-constant width, fully opaque until the final 15%, then a taper; never jitters.
+- `pulse` — one hue, bounded size, opacity breathing sinusoidally with the animation clock.
+- `TailPainter` projects samples to pixels and draws; only `pulse` reads the animation clock.
 
 ## Social Feed & Community (`features/social/`)
 
@@ -183,7 +185,7 @@ The social feature encompasses three tabs: **Feed** (activity stream), **Amigos*
 - **FeedItem** model [FEED-001] — `id`, `userId`, `displayName`, `avatarUrl`, `type`, `payload`, `isPublic`, `createdAt`. Derived: `buildActionText(AppLocalizations l10n)` — a **method**, not a getter (Spanish action text per type, feed_item.dart:38-49), plus `emoji` and `accentColor` getters. `payload` uses a safe `_parsePayload` handler (any JSONB → `Map<String, dynamic>`, never crashes — S-SOC-003).
 - **SocialFeedState** [FEED-002] — items list, hasMore (loading/error states come from the `AsyncValue` wrapper; no client-clock fields remain — S-SOC-005)
 - **SocialFeedNotifier** [FEED-003]:
-   - `build()` — initial fetch via `_fetchPage()` on notifier creation; queries the **`social_feed_safe` view** (blocklist anti-join, `is_public` filtering inside the view), ordered by `created_at DESC`, paginated (20 per page). [FEED-004]
+   - `build()` — initial fetch via `_fetchPage()` on notifier creation; queries the **`social_feed_safe` view** (blocklist anti-join, per-viewer `visibility` filtering inside the view), ordered by `created_at DESC`, paginated (20 per page). [FEED-004]
    - `loadMore()` [FEED-005] — compound cursor pagination (server `created_at` UTC + id)
    - `refresh()` — **server-anchored pull-to-refresh only** (S-SOC-005): cursor from the newest server item via `feedRefreshCursor(state)`; `mergeFeedItems` id-dedups; refresh is unbounded (never truncated). No 15s throttle, no `DateTime.now()` in the query path.
    - `insertRideFeedEvent()` [FEED-006] — writes `ride_complete` type with `ride_id`, `distance_m`, `duration_s`; pre-validated by `SocialFeedValidator.validatePayload()` (S-SOC-003)
@@ -290,7 +292,7 @@ Data-access layer abstracting Supabase queries for friendships, groups, and user
 
 ### SettingsScreen
 - **Visual Section:** Theme toggle (cycles auto/light/dark — Beast Mode is activated only by the tracking engine)
-- **Privacy Section:** Route public default (cycles `always_private`/`ask_every_time`/`public`, persists to DB), **time obfuscation (fully wired)** — cycles 15/30/60 min and persists `time_obfuscation_minutes` via `updateProfile`. At **display time** `TimeObfuscation` is applied using the **ride/post author's** `timeObfuscationMinutes` setting: `ride_detail_sheet.dart` (non-owner view only) obfuscates the ride start time (ride_detail_sheet.dart:204-216) and `feed_screen.dart` obfuscates each item's `createdAt` (feed_screen.dart:266-276) — both with a deterministic per-ride/item seed (FNV-1a `stabilitySeed`). The author's profile is loaded via `friendProfileProvider`; when it cannot be loaded (or the user is viewing their own ride), the app falls back to `AppConstants.defaultTimeObfuscationMinutes` (30) / exact timestamps respectively (S-APP-002). Privacy zones (`PrivacyZonesScreen`)
+- **Privacy Section:** Route default visibility (cycles `only_me`/`friends`/`public`, persists to DB), **time obfuscation (fully wired)** — cycles 15/30/60 min and persists `time_obfuscation_minutes` via `updateProfile`. At **display time** `TimeObfuscation` is applied using the **ride/post author's** `timeObfuscationMinutes` setting: `ride_detail_sheet.dart` (non-owner view only) obfuscates the ride start time (ride_detail_sheet.dart:204-216) and `feed_screen.dart` obfuscates each item's `createdAt` (feed_screen.dart:266-276) — both with a deterministic per-ride/item seed (FNV-1a `stabilitySeed`). The author's profile is loaded via `friendProfileProvider`; when it cannot be loaded (or the user is viewing their own ride), the app falls back to `AppConstants.defaultTimeObfuscationMinutes` (30) / exact timestamps respectively (S-APP-002). Privacy zones (`PrivacyZonesScreen`)
 - **Account Section:** Team assignment (placeholder), Sign Out → `/login`
 - **Legal Section:** "Términos de uso" → pushes `EulaScreen`, "Política de privacidad" → pushes `PrivacyPolicyScreen`
 - **Depuración Section:** Link to `DebugLogScreen` — reads `hakuy_debug.log`, supports copy-to-clipboard and clearing

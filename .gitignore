@@ -75,6 +75,10 @@ docs/alleycat-images-preview/
 # Local screenshot / critique scratch
 screenshots/
 
+# Store listing screenshots (fastlane convention) ARE tracked
+!fastlane/screenshots/
+!fastlane/screenshots/**
+
 # Agent semaphore lock files (empty invisible same-name dotfiles while a file is being edited)
 **/.*.dart
 **/.*.sh

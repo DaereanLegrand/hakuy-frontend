@@ -816,11 +816,10 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     return sb.toString();
   }
 
-  // [TRACK-013] makeRidePublic — inserts ride (is_public=true), uploads photos, inserts trail_segments, inserts social_feed ride_complete event, with rollback on failure.
+  // [TRACK-013] makeRidePublic — inserts ride (visibility=public), uploads photos, inserts trail_segments, inserts social_feed ride_complete event, with rollback on failure.
   // [S-APP-009] Privacy default enforcement:
-  //   force=false (auto-save): checks profile.isPublicByDefault.
-  //     If 'always_private', silently downgrades to private save.
-  //     If 'ask_every_time', rejects with error (should never auto-save).
+  //   force=false (auto-save): checks profile.defaultVisibility.
+  //     If the profile default is 'only_me', silently downgrades to a private save.
   //   force=true  (explicit publish): always publishes regardless of default.
   //     This is set by the manual "Publish" button in RideSummaryScreen.
   Future<void> makeRidePublic({

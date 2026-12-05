@@ -1,0 +1,9 @@
+Primera beta abierta.
+
+- Registra salidas en bici y a pie con distancia, duración, velocidad y desnivel.
+- Colecciona prismas en el mapa.
+- Tabla de clasificación mensual.
+- Carreras AlleyCat con registro por QR.
+- Tres estilos de estela: Ember, Saber y Pulse.
+- Visibilidad por ruta: solo yo, amigos o pública. Las rutas de amigos y privadas van cifradas de extremo a extremo.
+- Zonas de privacidad calculadas en el dispositivo.

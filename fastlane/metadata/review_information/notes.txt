@@ -1,0 +1,17 @@
+TODO(owner): App Review notes + a working demo account for the staging build.
+
+Suggested notes to complete:
+- Hakuy is a GPS fitness tracker. The reviewer must start a tracking session to
+  see the map, prisma and leaderboard screens populated.
+- Sign-in: email + one-time code, Google, or Apple. Provide a seeded account
+  (email / password) if the OTP mail path is not reachable from the review
+  device.
+- Location permission: "While Using" is enough to record a ride; "Always" plus
+  background location is only needed for screen-off tracking.
+- The AlleyCat checker requires a published event and staff assignment; do not
+  attempt it on the review account unless a demo event is seeded.
+- In-app purchase: `hakuy_tail_pack` (non-consumable). It unlocks the Saber and
+  Pulse trail styles. The rest of the app is fully usable without it.
+- Encryption: the binary uses AES-256-GCM, X25519 and Ed25519 for end-to-end
+  encrypted routes and profile names. Export-compliance documentation is filed
+  separately; the App Store build declares `ITSAppUsesNonExemptEncryption`.

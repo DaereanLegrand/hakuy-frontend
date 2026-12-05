@@ -67,8 +67,9 @@ lib/                               # Flutter application source
 │   │   ├── providers/leaderboard_provider.dart [LEAD-*]
 │   │   └── screens/leaderboard_screen.dart
 │   ├── map/                         # 🔑 Main gameplay screen
-│   │   ├── painters/
-│   │   │   └── trail_painter.dart   # Thanos pixel-dissolve trail renderer
+│   │   ├── tail/
+│   │   │   ├── trail_style.dart     # TrailStyle enum + pure TailMath geometry
+│   │   │   └── tail_painter.dart    # Renders Ember / Saber / Pulse tails
 │   │   ├── providers/
 │   │   │   ├── map_data_provider.dart # MapDataState, MapDataNotifier [MAPD-*]
 │   │   │   └── seed_provider.dart     # Daily prisma seed provider
@@ -395,7 +396,7 @@ All state uses `AsyncNotifier` + `AsyncNotifierProvider` from Riverpod:
 All database access is governed by RLS policies. See `docs/backend/schema.md` for the full RLS matrix. Key policies:
 - Each user can only SELECT/INSERT their own `user_prisma_collections`.
 - `social_feed` has SELECT (public) and INSERT (own) policies.
-- Trails are filtered through the `public_trails` view with fog-of-war privacy zones.
+- `public_trails` returns plaintext public-route points only; privacy zones are applied on device (`PrivacyZoneEvaluator`) before drawing.
 
 ### Supabase Client
 Access the singleton via `SupabaseConfig.client` anywhere. See `[SUPA-005]`.

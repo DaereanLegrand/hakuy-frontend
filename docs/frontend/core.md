@@ -140,14 +140,14 @@ HakuyColorScheme.dark   // same fields, dark values
 | Constant | Value | Description |
 |----------|-------|-------------|
 | App identity (`appName`, `appTagline`, `appLocale`) | — | `Hakuy` / see `appTagline` in l10n / `es_PE`, `en`, 16 more [CONST-001] |
-| `appVersion` | `'1.1.1+4'` | App version string; shown in the settings screen footer (`versionFooter` l10n string) [CONST-001] |
+| `appVersion` | `'1.1.1+5'` | App version string; shown in the settings screen footer (`versionFooter` l10n string) [CONST-001] |
 | `gpsIntervalSeconds` | `2` | Conceptual GPS sampling [CONST-002] |
 | `minMovingSpeedKmh` | `5.0` | Threshold to consider user moving [CONST-002] |
 | `minDistanceFilterMeters` | `5` | Min GPS distance between points (tracking engine) [CONST-002] |
 | `mapGpsDistanceFilterMeters` | `10` | Min GPS distance between points (map screen) [CONST-002] |
 | `trailExpiryDays` | `30` | Public trail TTL [CONST-003] |
-| `trailPixelSizeMax/Min` | `14.0` / `2.0` | Pixel size for dissolve effect [CONST-003] |
-| `trailRenderBufferMeters` | `500.0` | Trail render buffer distance [CONST-003] |
+| `trailPixelSizeMax/Min` | `14.0` / `2.0` | Legacy from the retired dissolve renderer; no live consumer (tail geometry uses `TailMath.minBufferMeters`/`maxBufferMeters` = 100/800) [CONST-003] |
+| `trailRenderBufferMeters` | `500.0` | Legacy from the retired dissolve renderer; no live consumer [CONST-003] |
 | `routeSimilarityThresholdMeters` | `100.0` | Route similarity threshold [CONST-003] |
 | `defaultBeastModeSpeedKmh` | `35.0` | Fallback beast speed threshold [CONST-004] |
 | `defaultBeastModeSlopePct` | `8.0` | Fallback beast slope threshold [CONST-004] |

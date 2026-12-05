@@ -1,0 +1,22 @@
+Hakuy is a GPS tracker for people who want to see where they have been — and decide who else gets to see it.
+
+RECORD YOUR ROUTE
+Start a ride or a run and Hakuy records distance, duration, average and top speed, and elevation gain from GPS plus the barometer. Tracking survives a pause, a crash, or the screen turning off, so a long ride is never lost.
+
+EXPLORE THE MAP
+Your routes draw over a vector map served from the project's own infrastructure. Three trail styles change how the line renders: Ember (a cooling comet), Saber (a clean blade), and Pulse (a single breathing colour).
+
+COLLECT PRISMAS
+Prismas appear on the map. Ride through one to collect it. The more you move, the more of the map you light up.
+
+CLIMB THE LEADERBOARD
+Every month the app ranks riders by distance, elevation, and top speed. Your stats come from recorded activity, never from a server guess.
+
+ALLEYCAT RACES
+Join a timed checkpoint race. Reach each station in order, scan the QR at the station, and finish. Check-in positions are validated server-side for anti-cheat, so a race cannot be faked by teleporting.
+
+PRIVATE BY DEFAULT
+Routes are private until you say otherwise. Visibility is per route: only me, friends, or public. Friends-only and private routes are end-to-end encrypted — the route geometry is encrypted on your device and the server only stores ciphertext it cannot read. Privacy zones are computed on your device, so the server never learns where a zone is or how big it is.
+
+NO ADS. NO TRACKING.
+Your data is used only to run Hakuy. It is never sold, and there is no advertising and no third-party analytics.
