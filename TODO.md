@@ -18,7 +18,9 @@
 - [ ] Bump `pubspec.yaml` `version:` and `AppConstants.appVersion` together, and
       add a matching `fastlane/metadata/android/<loc>/changelogs/<build>.txt`.
 - [ ] Comment prune (lib/, docs/).
-- [ ] TODO(vault): `qallariy/hakuy/{signing/android,signing/apple,server,public}` + `{testing,staging}/**` (now also `qallariy/hakuy/**` flat prod).
+- [x] TODO(vault): `qallariy/hakuy/staging/**` + `qallariy/hakuy/signing/**` complete
+      (2026-12-05: 32 staging rows + 7 signing rows, `check` → 0 missing). Flat prod
+      `qallariy/hakuy/**` still owed for the `.205` prod VM.
 - [x] Google/Apple sign-in client (`SocialAuthService`, native id-token flow).
 - [x] Billing: one cosmetic microtransaction (tail pack) — `core/services/billing_service.dart`,
       settings picker, `purchases_flutter`. Store products/entitlement are console work.
