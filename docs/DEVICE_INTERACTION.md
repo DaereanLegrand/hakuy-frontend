@@ -1,7 +1,9 @@
 # Device Interaction Guide (Xcode MCP) — verified
 
 How to drive the iOS Simulator from an agent. Every command below was verified
-working on this project (iPhone 17 Pro / iPhone 11, iOS 27).
+working on this project. The current device is **iPhone 18 Pro**
+(`329DD27E-D89D-435A-AFAE-550ECA3CED61`, iOS 27); older notes were captured on an
+iPhone 17 Pro / iPhone 11.
 
 > TL;DR: press a `sender keyboard kbd <text>` for typing, `t <x> <y>` for taps,
 > `w <seconds>` to wait, and send an **empty** `interactionCommand` to capture a
@@ -135,5 +137,6 @@ Synthesize(key, "")                         # capture the map
 EndSession(key)
 ```
 
-Coordinates above are for a 402×874 pt device (iPhone 17 Pro). Always re-read
-the hierarchy and use the reported `hitPoint` instead of copying these.
+Coordinates above were captured on an iPhone 17 Pro (402×874 pt). The iPhone 18
+Pro has a different screen size, so treat them as illustrative only: always
+re-read the hierarchy and use the reported `hitPoint`.
