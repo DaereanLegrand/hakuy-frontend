@@ -17,6 +17,10 @@ RELEASE_SECRETS ?= tools/release-secrets.sh
 RAM_DIR             ?= /Volumes/QallariyRAM
 PROD_DEFINES        ?= $(RAM_DIR)/dart_defines.env
 EXPORT_OPTIONS      ?= $(RAM_DIR)/ExportOptions.plist
+# The fetch (tools/release-secrets.sh) must materialize onto the SAME disk the
+# build reads; without exporting RAM_DIR it fell back to a random /Volumes/
+# HakuyRAM-* path and the build looked at an empty /Volumes/QallariyRAM.
+export RAM_DIR
 
 NO_PUB     ?= true
 TARGET     ?=
@@ -313,7 +317,7 @@ dev: guard-local
 	@if [ "$(TESTING)" = "true" ] && [ -z "$(TESTING_ANON_KEY)" ]; then \
 		echo "No anon key in ../backend/.env/testing-local.env."; exit 1; \
 	fi
-	@if [ "$(TESTING)" != "true" ] && [ ! -f "$(PROD_DEFINES)" ]; then \
+	@if [ "$(TESTING)" != "true" ] && [ -z "$(RELEASE)" ] && [ ! -f "$(PROD_DEFINES)" ]; then \
 		echo "ENV=$(ENV): release material not staged ($(PROD_DEFINES) missing). Use 'make deploy ENV=$(ENV) …' (vault-gated)."; exit 1; \
 	fi
 	@UNAME=$$(uname); \
@@ -351,7 +355,20 @@ dev: guard-local
 			xcrun simctl boot "$$DEV"; \
 			open -a Simulator; \
 		fi; \
-		flutter run $(PUB_FLAG) $(ENV_DEFINES) -d "$$DEV"; \
+		SIM_GID_ARGS=""; SIM_PLIST_BACKUP=""; \
+		if [ -n "$(RELEASE)" ]; then \
+			IOS_GID=$$(cat "$(RAM_DIR)/google-oauth-ios-client-id" 2>/dev/null || true); \
+			if [ -n "$$IOS_GID" ]; then \
+				SIM_PLIST_BACKUP=$$(tools/ios_google_oauth.sh apply "$$IOS_GID") || exit 1; \
+				SIM_GID_ARGS="--dart-define=GOOGLE_OAUTH_IOS_CLIENT_ID=$$IOS_GID"; \
+			fi; \
+			trap '[ -n "$$SIM_PLIST_BACKUP" ] && tools/ios_google_oauth.sh restore "$$SIM_PLIST_BACKUP" >/dev/null 2>&1; [ "$(RAM_MANAGED)" = "1" ] || $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true' EXIT INT TERM HUP; \
+		fi; \
+		flutter run $(PUB_FLAG) $(ENV_DEFINES) $$SIM_GID_ARGS -d "$$DEV"; \
+		if [ -n "$(RELEASE)" ]; then \
+			[ -n "$$SIM_PLIST_BACKUP" ] && tools/ios_google_oauth.sh restore "$$SIM_PLIST_BACKUP" >/dev/null 2>&1; \
+			[ "$(RAM_MANAGED)" = "1" ] || $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; \
+		fi; \
 	elif [ "$(TARGET)" = "ios" ] || [ "$(TARGET)" = "ios-adhoc" ]; then \
 		DEVICE=$$(idevice_id -l 2>/dev/null | head -1); \
 		if [ -z "$$DEVICE" ]; then echo "No iOS device connected."; exit 1; fi; \

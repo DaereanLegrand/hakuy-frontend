@@ -97,9 +97,13 @@ case "${1:-}" in
     trap 'wipe; exit 130' INT TERM HUP
     # The broker needs TWO verbs: a TTY `unlock` (one GPG prompt) then a
     # non-TTY `fetch` (clean base64 — a TTY would mix the pinentry UI into the
-    # payload). The action is still atomic: any failure wipes the RAM disk.
-    ssh -t "$vault_host" unlock
-    ssh -T "$vault_host" "fetch $BROKER_PROFILE" | base64 -D | tar -xf - -C "$RAM_DIR"
+    # payload). The app travels ON THE WIRE (`unlock hakuy`, `fetch hakuy <p>`)
+    # so one operator key (router entrypoint) serves every app; a pinned hakuy
+    # key accepts the same form (it strips the matching app). The action is
+    # still atomic: any failure wipes the RAM disk.
+    VAULT_APP="${VAULT_APP:-hakuy}"
+    ssh -t "$vault_host" "unlock $VAULT_APP"
+    ssh -T "$vault_host" "fetch $VAULT_APP $BROKER_PROFILE" | base64 -D | tar -xf - -C "$RAM_DIR"
     chmod 600 "$RAM_DIR"/* 2>/dev/null || true
     # App config for the release build, kept in RAM. `make build ENV=staging|prod`
     # consumes it via --dart-define-from-file. All-or-nothing: a profile missing

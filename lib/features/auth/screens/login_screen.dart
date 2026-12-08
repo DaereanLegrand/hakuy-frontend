@@ -142,16 +142,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],
-              if (SocialAuthService.isGoogleConfigured) ...[
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: _loading ? null : _submitGoogle,
-                    child: Text(l10n.authContinueWithGoogle),
-                  ),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: _loading ? null : _submitGoogle,
+                  child: Text(l10n.authContinueWithGoogle),
                 ),
-                const SizedBox(height: AppSpacing.md),
-              ],
+              ),
+
+              const SizedBox(height: AppSpacing.lg),
+              _OrDivider(label: l10n.authOrDivider),
+              const SizedBox(height: AppSpacing.lg),
 
               Form(
                 key: _formKey,
@@ -231,6 +232,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "or" rule between the social buttons and the email form (Samay parity).
+class _OrDivider extends StatelessWidget {
+  const _OrDivider({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.hakuyColors;
+    return Row(
+      children: [
+        Expanded(child: Divider(color: colors.border, thickness: 1)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Text(
+            label,
+            style: AppTypography.labelSmall(colors.textMuted),
+          ),
+        ),
+        Expanded(child: Divider(color: colors.border, thickness: 1)),
+      ],
     );
   }
 }
