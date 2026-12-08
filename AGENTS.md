@@ -10,6 +10,8 @@ Detailed conventions: `.opencode/AGENTS.md`.
 - Release (local-only, vault-gated): `make deploy ENV=staging|prod TARGET=ios|android|all TRACK=…`.
 
 ## Rules
+- Simulator pickers use `tools/pick_simulator.sh` (labels `Name (UDID)`, UDID
+  passed to flutter/simctl). Standard: `Admin/infra/FRONTEND-STANDARD.md`.
 - Testing is backend-only; do not recreate Dart tests.
 - Never kill/restart the user's `make dev`; ask them to press `r`/`R`
   (`.opencode/DEV-SERVER.md`).

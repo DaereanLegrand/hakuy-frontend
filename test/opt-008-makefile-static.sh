@@ -98,16 +98,21 @@ else
 fi
 
 # ---- release tooling ---------------------------------------------------------
-for f in "$REPO/tools/release-secrets.sh" "$REPO/tools/ios_store_signing.rb" "$REPO/tools/ios_dev_signing.rb" "$REPO/tools/ios_google_oauth.sh" "$REPO/tools/init.sh" "$REPO/tools/check_ruby_toolchain.sh" "$REPO/tools/xcode_login.py"; do
+for f in "$REPO/tools/release-secrets.sh" "$REPO/tools/ios_store_signing.rb" "$REPO/tools/ios_dev_signing.rb" "$REPO/tools/ios_google_oauth.sh" "$REPO/tools/init.sh" "$REPO/tools/check_ruby_toolchain.sh" "$REPO/tools/xcode_login.py" "$REPO/tools/pick_simulator.sh"; do
   [ -e "$f" ] && pass "exists: ${f#$REPO/}" || fail "missing: ${f#$REPO/}"
 done
+
+# ---- simulator picker (Admin/infra/FRONTEND-STANDARD.md) ---------------------
+[ -x "$REPO/tools/pick_simulator.sh" ] && pass "pick_simulator.sh executable" || fail "pick_simulator.sh not executable"
+grep -q 'tools/pick_simulator.sh' "$MAKEFILE" && pass "Makefile uses tools/pick_simulator.sh" || fail "Makefile does not call tools/pick_simulator.sh"
+grep -q 'gum choose --header "Pick a simulator:"' "$MAKEFILE" && fail "Makefile still has an inline simulator picker" || pass "Makefile has no inline simulator picker"
 if command -v python3 >/dev/null 2>&1; then
   python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read())" "$REPO/tools/xcode_login.py" 2>/dev/null && pass "python3 parse xcode_login.py" || fail "python3 parse xcode_login.py"
 fi
 if bash -n "$REPO/tools/check_ruby_toolchain.sh" 2>/dev/null; then pass "bash -n check_ruby_toolchain.sh"; else fail "bash -n check_ruby_toolchain.sh"; fi
 
 # ---- shell/Ruby parse gates --------------------------------------------------
-for f in "$REPO/tools/check_secrets.sh" "$REPO/tools/pre-commit.sh" "$REPO/tools/pick_tunnel_host.sh" "$REPO/tools/release-secrets.sh" "$REPO/tools/ios_google_oauth.sh" "$REPO/tools/init.sh"; do
+for f in "$REPO/tools/check_secrets.sh" "$REPO/tools/pre-commit.sh" "$REPO/tools/pick_tunnel_host.sh" "$REPO/tools/pick_simulator.sh" "$REPO/tools/release-secrets.sh" "$REPO/tools/ios_google_oauth.sh" "$REPO/tools/init.sh"; do
   if bash -n "$f" 2>/dev/null; then pass "bash -n $(basename "$f")"; else fail "bash -n $(basename "$f")"; fi
 done
 if command -v ruby >/dev/null 2>&1; then
