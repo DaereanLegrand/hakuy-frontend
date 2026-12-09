@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/extensions/hakuy_theme_context.dart';
@@ -80,16 +81,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   // [AUTH-016] Social sign-in. A dismissed provider sheet is a no-op.
-  Future<void> _submitGoogle() => _runSocial(
-        () => ref.read(authProvider.notifier).signInWithGoogle(),
-        'Google sign-in failed',
-      );
-
-  Future<void> _submitApple() => _runSocial(
-        () => ref.read(authProvider.notifier).signInWithApple(),
-        'Apple sign-in failed',
-      );
-
   Future<void> _runSocial(Future<void> Function() action, String label) async {
     setState(() { _loading = true; _error = null; });
     try {
@@ -106,10 +97,108 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  Widget _socialIconButton({
+    required String label,
+    required VoidCallback? onPressed,
+    required Widget child,
+  }) {
+    final colors = context.hakuyColors;
+    return Semantics(
+      button: true,
+      enabled: !_loading,
+      label: label,
+      child: Tooltip(
+        message: label,
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: TextButton(
+            onPressed: onPressed,
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: const CircleBorder(),
+              foregroundColor: colors.primary,
+              backgroundColor: HakuyColors.transparent,
+              overlayColor: colors.primary,
+            ),
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 150),
+              opacity: _loading ? 0.4 : 1,
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _googleSignInButton(AppLocalizations l10n) {
+    return _socialIconButton(
+      label: l10n.authContinueWithGoogle,
+      onPressed: _loading
+          ? null
+          : () => _runSocial(
+                () => ref.read(authProvider.notifier).signInWithGoogle(),
+                'Google sign-in failed',
+              ),
+      child: Container(
+        width: 44,
+        height: 44,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+        ),
+        child: Image.asset(
+          'assets/icons/google.png',
+          width: 18,
+          height: 18,
+          filterQuality: FilterQuality.high,
+        ),
+      ),
+    );
+  }
+
+  Widget _appleSignInButton(AppLocalizations l10n) {
+    return _socialIconButton(
+      label: l10n.authContinueWithApple,
+      onPressed: _loading
+          ? null
+          : () => _runSocial(
+                () => ref.read(authProvider.notifier).signInWithApple(),
+                'Apple sign-in failed',
+              ),
+      child: Container(
+        width: 44,
+        height: 44,
+        alignment: Alignment.center,
+        clipBehavior: Clip.antiAlias,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+        ),
+        child: Transform.scale(
+          scale: 56 / 44,
+          child: SvgPicture.asset(
+            'assets/icons/apple_logo_only.svg',
+            width: 44,
+            height: 44,
+            excludeFromSemantics: true,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.hakuyColors;
     final l10n = AppLocalizations.of(context);
+    final showGoogle = SocialAuthService.isGoogleConfigured;
+    final showApple = SocialAuthService.isAppleConfigured;
+    final showSocial = showGoogle || showApple;
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -128,31 +217,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ).animate(delay: 100.ms).fadeIn(),
 
               const SizedBox(height: 48),
-
-              if (SocialAuthService.isAppleConfigured) ...[
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _loading ? null : _submitApple,
-                    child: _loading
-                        ? const SizedBox(height: 20, width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2))
-                        : Text(l10n.authContinueWithApple),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: _loading ? null : _submitGoogle,
-                  child: Text(l10n.authContinueWithGoogle),
-                ),
-              ),
-
-              const SizedBox(height: AppSpacing.lg),
-              _OrDivider(label: l10n.authOrDivider),
-              const SizedBox(height: AppSpacing.lg),
 
               Form(
                 key: _formKey,
@@ -218,6 +282,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ).animate(delay: 200.ms).fadeIn(duration: 400.ms).slideY(begin: 0.1),
 
+              if (showSocial) ...[
+                const SizedBox(height: AppSpacing.lg),
+                _OrDivider(label: l10n.authOrDivider),
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (showApple) _appleSignInButton(l10n),
+                    if (showApple && showGoogle) const SizedBox(width: 16),
+                    if (showGoogle) _googleSignInButton(l10n),
+                  ],
+                ),
+              ],
+
               const SizedBox(height: AppSpacing.md + 4),
               Center(
                 child: TextButton(
@@ -236,7 +314,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-/// "or" rule between the social buttons and the email form (Samay parity).
+/// "or" rule between the primary CTA and the icon-only social controls.
 class _OrDivider extends StatelessWidget {
   const _OrDivider({required this.label});
 

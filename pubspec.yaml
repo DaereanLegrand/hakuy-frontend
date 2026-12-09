@@ -16,6 +16,8 @@ dependencies:
   # ── Social sign-in (native id-token flow) ─────────────────
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^8.2.0
+  # Logo-only Sign in with Apple control renders the official SVG (Samay parity).
+  flutter_svg: ^2.3.0
 
   # ── Billing (RevenueCat; one cosmetic microtransaction) ────
   purchases_flutter: ^10.8.0
