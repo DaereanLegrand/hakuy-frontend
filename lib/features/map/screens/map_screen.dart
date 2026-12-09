@@ -886,6 +886,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Flexible(
                                         child: Text(
@@ -926,6 +927,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
                           ),
                         ),
                       ),
+                      // Equal gap title↔shards↔theme, even when the rally name
+                      // grows the title card to the full available width.
+                      const SizedBox(width: AppSpacing.sm),
                       // Shard counter — bounces on change
                       _ShardCounter(
                         count: prismaShards,
