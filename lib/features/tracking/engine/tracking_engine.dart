@@ -817,11 +817,8 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
   }
 
   // [TRACK-013] makeRidePublic — inserts ride (visibility=public), uploads photos, inserts trail_segments, inserts social_feed ride_complete event, with rollback on failure.
-  // [S-APP-009] Privacy default enforcement:
-  //   force=false (auto-save): checks profile.defaultVisibility.
-  //     If the profile default is 'only_me', silently downgrades to a private save.
-  //   force=true  (explicit publish): always publishes regardless of default.
-  //     This is set by the manual "Publish" button in RideSummaryScreen.
+  // Visibility is chosen per ride by the rider (Public button) or forced for an
+  // AlleyCat competition ride; there is no profile default to enforce.
   Future<void> makeRidePublic({
     String name = '',
     String description = '',
@@ -837,36 +834,6 @@ class TrackingNotifier extends AsyncNotifier<TrackingState> {
     final ride = state.asData?.value.lastRide;
     final user = SupabaseConfig.currentUser;
     if (ride == null || user == null) return;
-
-    // [S-APP-009] Enforce privacy default for non-forced saves
-    if (!force) {
-      try {
-        final profileRes = await SupabaseConfig.client
-            .from(SupabaseSchema.profiles)
-            .select(SupabaseSchema.colDefaultVisibility)
-            .eq(SupabaseSchema.colId, user.id)
-            .single();
-        final privacyDefault = profileRes[SupabaseSchema.colDefaultVisibility] as String? ?? SupabaseSchema.visibilityOnlyMe;
-
-        if (privacyDefault == SupabaseSchema.visibilityOnlyMe) {
-          _log.info('makeRidePublic: privacy default is only_me — downgrading to private save');
-          await saveRidePrivate(
-            name: safeName,
-            description: safeDescription,
-            photos: photos,
-            isCompetition: isCompetition,
-            onRideSaved: onRideSaved,
-          );
-          return;
-        }
-        if (privacyDefault == SupabaseSchema.visibilityOnlyMe) {
-          _log.warn('makeRidePublic called without force but default is only_me — this should not happen via auto-save');
-          // Fall through — the caller may still intend to publish
-        }
-      } catch (e) {
-        _log.warn('makeRidePublic: failed to read profile default, proceeding with public save: $e');
-      }
-    }
 
     _log.info('makeRidePublic: name="$name" desc="$description" photos=${photos.length} force=$force');
 
