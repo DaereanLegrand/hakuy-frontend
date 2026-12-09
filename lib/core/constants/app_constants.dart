@@ -136,10 +136,6 @@ class AppConstants {
   static const double defaultLatitude = -16.3988;
   static const double defaultLongitude = -71.5369;
 
-  // [CONST-009] Privacy
-  /// Default time obfuscation window in minutes
-  static const int defaultTimeObfuscationMinutes = 30;
-
   // [S-TRK-007] Elevation gain smoothing
   /// Moving average window size for barometric altitude smoothing.
   /// 5 samples at 1Hz = 5-second rolling average, effectively

@@ -63,16 +63,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     };
 
     final profileAsync = ref.watch(profileProvider);
-    final privacyDefault = profileAsync.whenOrNull(
-      data: (p) => p.profile.defaultVisibility,
-    ) ?? 'only_me';
-
-    final privacyLabel = switch (privacyDefault) {
-      'only_me' => l10n.privacyOnlyMe,
-      'friends' => l10n.privacyFriends,
-      'public'  => l10n.privacyPublicByDefault,
-      _         => l10n.privacyOnlyMe,
-    };
 
     // [WS3] Profile visibility controls whether the display name + avatar are
     // readable by others at all (public) or stored E2EE (only_me/friends).
@@ -138,35 +128,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   };
                   ref.read(profileProvider.notifier)
                       .updateProfile({SupabaseSchema.colProfileVisibility: next});
-                }),
-                Divider(color: colors.border, height: 1),
-                _SettingsRow(label: l10n.publicRoutesDefault, value: privacyLabel,
-                    icon: Icons.lock_outline, colors: colors, onTap: () {
-                  final next = switch (privacyDefault) {
-                    'only_me' => 'friends',
-                    'friends' => 'public',
-                    _         => 'only_me',
-                  };
-                  ref.read(profileProvider.notifier)
-                      .updateProfile({SupabaseSchema.colDefaultVisibility: next});
-                }),
-                Divider(color: colors.border, height: 1),
-                _SettingsRow(label: l10n.timeObfuscation,
-                    value: switch (profileAsync.whenOrNull(data: (p) => p.profile.timeObfuscationMinutes)) {
-                      15 => l10n.obfuscation15min,
-                      30 => l10n.obfuscation30min,
-                      60 => l10n.obfuscation1hour,
-                      _  => l10n.obfuscation30min,
-                    },
-                    icon: Icons.schedule_outlined, colors: colors, onTap: () {
-                  final current = profileAsync.whenOrNull(data: (p) => p.profile.timeObfuscationMinutes) ?? 30;
-                  final next = switch (current) {
-                    15 => 30,
-                    30 => 60,
-                    _  => 15,
-                  };
-                  ref.read(profileProvider.notifier)
-                      .updateProfile({SupabaseSchema.colTimeObfuscationMinutes: next});
                 }),
                 Divider(color: colors.border, height: 1),
                 _SettingsRow(label: l10n.privacyZones, value: l10n.manage,

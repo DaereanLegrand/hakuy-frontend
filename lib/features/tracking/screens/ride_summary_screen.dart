@@ -50,6 +50,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   final _descController = TextEditingController();
   bool _savingPublish = false;
   bool _savingPrivate = false;
+  bool _savingFriends = false;
   String? _error;
   final List<({String name, Uint8List bytes})> _photos = [];
   bool _uploadingPhotos = false;
@@ -75,58 +76,30 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     if (_initDone) return;
     _initDone = true;
 
-    // [S-CQ-004] Await the profile future instead of reading asData?.value —
-    // a still-loading (or errored) profile provider previously returned null
-    // here and silently dropped the ride without ever saving it.
-    final ProfileScreenData profileData;
-    try {
-      profileData = await ref.read(profileProvider.future);
-    } catch (e, st) {
-      _log.error('Auto-save: profile load failed — falling back to manual form', e, st);
-      final ride = ref.read(trackingProvider).asData?.value.lastRide;
-      if (ride == null) return;
-      _nameController.text = await _buildTitle(ride);
-      return;
-    }
-
-    // [ALLC-ABANDON] AlleyCat participation conditions: the rally ride is
-    // fully public by default, regardless of the profile privacy preference.
-    final privacyDefault = widget.isCompetition
-        ? SupabaseSchema.visibilityPublic
-        : profileData.profile.defaultVisibility;
     final ride = ref.read(trackingProvider).asData?.value.lastRide;
     if (ride == null) return;
 
     final title = await _buildTitle(ride);
+    if (!mounted) return;
+    _nameController.text = title;
 
-    // The visibility enum has no "ask every time" state: public auto-saves as
-    // public, only_me/friends auto-save privately (the visibility is the gate).
+    // Visibility is chosen per ride. Only an AlleyCat competition ride is
+    // forced public (the rally reads the route), and only that one auto-saves;
+    // every other ride waits for the rider to pick public / friends / only me.
+    if (!widget.isCompetition) return;
 
     setState(() => _autoSaving = true);
-
     try {
-      if (privacyDefault == SupabaseSchema.visibilityPublic) {
-        await ref.read(trackingProvider.notifier).makeRidePublic(
-          name: title,
-          isCompetition: widget.isCompetition,
-          onRideSaved: widget.onRideSaved,
-        );
-      } else {
-        await ref.read(trackingProvider.notifier).saveRidePrivate(
-          name: title,
-          isCompetition: widget.isCompetition,
-          visibility: privacyDefault == SupabaseSchema.visibilityFriends
-              ? SupabaseSchema.visibilityFriends
-              : SupabaseSchema.visibilityOnlyMe,
-          onRideSaved: widget.onRideSaved,
-        );
-      }
-
+      await ref.read(trackingProvider.notifier).makeRidePublic(
+        name: title,
+        isCompetition: true,
+        onRideSaved: widget.onRideSaved,
+      );
       if (!mounted) return;
 
       final err = ref.read(trackingProvider).error;
       if (err != null) {
-        _log.error('Auto-save failed: ${err.toAppError().message}');
+        _log.error('Competition auto-save failed: ${err.toAppError().message}');
         setState(() {
           _autoSaving = false;
           _autoSaveError = err.toAppError().message;
@@ -134,27 +107,19 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
         return;
       }
 
-      _log.info('Auto-save completed: privacyDefault=$privacyDefault');
       ref.read(profileProvider.notifier).fetchRideStats();
-      if (privacyDefault == SupabaseSchema.visibilityPublic) {
-        ref.invalidate(socialFeedProvider);
-      }
-
+      ref.invalidate(socialFeedProvider);
       if (mounted) {
         final l10n = AppLocalizations.of(context);
-        final msg = privacyDefault == SupabaseSchema.visibilityPublic
-            ? l10n.ridePublished
-            : l10n.rideSavedPrivate;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.ridePublished)));
         context.pop();
       }
     } catch (e, st) {
-      _log.error('Auto-save exception', e, st);
+      _log.error('Competition auto-save exception', e, st);
       if (mounted) {
         setState(() {
           _autoSaving = false;
-          // [S-CQ-004] Same user-facing mapping as the provider-error path
-          // above — never surface a raw exception string in the banner.
           _autoSaveError = e.toAppError().message;
         });
       }
@@ -221,7 +186,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     setState(() => _photos.removeAt(index));
   }
 
-  bool get _anySaving => _savingPublish || _savingPrivate;
+  bool get _anySaving => _savingPublish || _savingPrivate || _savingFriends;
 
   Future<void> _publish() async {
     final name = _nameController.text.trim();
@@ -271,6 +236,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
         description: desc,
         photos: _photos,
         isCompetition: widget.isCompetition,
+        visibility: SupabaseSchema.visibilityOnlyMe,
         onRideSaved: widget.onRideSaved,
       );
     } catch (e, st) {
@@ -286,6 +252,38 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     final err = ref.read(trackingProvider).error;
     if (err != null) {
       setState(() { _savingPrivate = false; _uploadingPhotos = false; _error = err.toAppError().message; });
+      return;
+    }
+
+    ref.read(profileProvider.notifier).fetchRideStats();
+    if (mounted) context.pop();
+  }
+
+  Future<void> _saveFriends() async {
+    final name = _nameController.text.trim();
+    final desc = _descController.text.trim();
+
+    setState(() { _savingFriends = true; _uploadingPhotos = _photos.isNotEmpty; _error = null; });
+    try {
+      await ref.read(trackingProvider.notifier).saveRidePrivate(
+        name: name,
+        description: desc,
+        photos: _photos,
+        isCompetition: widget.isCompetition,
+        visibility: SupabaseSchema.visibilityFriends,
+        onRideSaved: widget.onRideSaved,
+      );
+    } catch (e, st) {
+      _log.error('Save friends exception', e, st);
+      if (!mounted) return;
+      setState(() { _savingFriends = false; _uploadingPhotos = false; _error = e.toAppError().message; });
+      return;
+    }
+    if (!mounted) return;
+
+    final err = ref.read(trackingProvider).error;
+    if (err != null) {
+      setState(() { _savingFriends = false; _uploadingPhotos = false; _error = err.toAppError().message; });
       return;
     }
 
@@ -551,6 +549,9 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
               _ActionButton(label: l10n.publish, icon: Icons.public,
                 color: colors.accent, filled: true, loading: _savingPublish, onTap: _anySaving ? null : _publish),
+              const SizedBox(height: AppSpacing.sm + 4),
+              _ActionButton(label: l10n.privacyFriends, icon: Icons.group_outlined,
+                color: colors.textMuted, filled: false, loading: _savingFriends, onTap: _anySaving ? null : _saveFriends),
               const SizedBox(height: AppSpacing.sm + 4),
               _ActionButton(label: l10n.saveForMe, icon: Icons.lock_outline,
                 color: colors.textMuted, filled: false, loading: _savingPrivate, onTap: _anySaving ? null : _savePrivate),
