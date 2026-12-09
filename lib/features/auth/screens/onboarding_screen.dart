@@ -19,7 +19,20 @@ import '../../profile/providers/profile_provider.dart';
 import '../../../core/constants/supabase_schema.dart';
 
 // ── Onboarding Steps ──────────────────────────────────────────────────────────
+// Deliberately minimal: choose a username (required for email AND OAuth
+// sign-ups), pick the activity, pick the theme. Privacy is chosen per ride and
+// time obfuscation was removed.
+final _handlePattern = RegExp(r'^[A-Za-z0-9_]{3,20}$');
+
 List<_OnboardingStep> _buildSteps(AppLocalizations l10n) => [
+  _OnboardingStep(
+    emoji: '🏷️',
+    title: l10n.handleLabel,
+    description: '',
+    options: const [],
+    field: SupabaseSchema.colHandle,
+    isText: true,
+  ),
   _OnboardingStep(
     emoji: '🚴',
     title: l10n.onboardingStep1Title,
@@ -34,20 +47,6 @@ List<_OnboardingStep> _buildSteps(AppLocalizations l10n) => [
     options: [l10n.themeAuto, l10n.themeLight, l10n.themeDark],
     field: SupabaseSchema.colThemePreference,
   ),
-  _OnboardingStep(
-    emoji: '🔒',
-    title: l10n.onboardingStep3Title,
-    description: l10n.onboardingStep3Desc,
-    options: [l10n.privacyOnlyMe, l10n.privacyFriends, l10n.privacyPublicByDefault],
-    field: 'privacy_default',
-  ),
-  _OnboardingStep(
-    emoji: '⏱️',
-    title: l10n.onboardingStep4Title,
-    description: l10n.onboardingStep4Desc,
-    options: [l10n.obfuscation15min, l10n.obfuscation30min, l10n.obfuscation1hour],
-    field: 'time_obfuscation',
-  ),
 ];
 
 class _OnboardingStep {
@@ -56,12 +55,14 @@ class _OnboardingStep {
   final String description;
   final List<String> options;
   final String field;
+  final bool isText;
   const _OnboardingStep({
     required this.emoji,
     required this.title,
     required this.description,
     required this.options,
     required this.field,
+    this.isText = false,
   });
 }
 
@@ -76,6 +77,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _log = AppLogger('OnboardingScreen');
   final PageController _pageController = PageController();
+  final TextEditingController _handleController = TextEditingController();
   int _currentPage = 0;
   final Map<String, int> _answers = {};
   bool _saving = false;
@@ -85,6 +87,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   void dispose() {
     _pageController.dispose();
+    _handleController.dispose();
     super.dispose();
   }
 
@@ -94,6 +97,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       const modes = [HakuyThemeMode.auto, HakuyThemeMode.light, HakuyThemeMode.dark];
       ref.read(themeProvider.notifier).setPreference(modes[index]);
     }
+  }
+
+  bool get _canContinue {
+    final step = _steps[_currentPage];
+    if (step.isText) return _handlePattern.hasMatch(_handleController.text.trim());
+    return _answers[step.field] != null;
   }
 
   void _next() {
@@ -108,25 +117,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
+    final handle = _handleController.text.trim();
+    if (!_handlePattern.hasMatch(handle)) {
+      _showSaveError();
+      return;
+    }
+
     const activityMap = ['bike', 'run', 'both'];
     const themeMap = ['auto', 'light', 'dark'];
-    const privacyMap = [
-      SupabaseSchema.visibilityOnlyMe,
-      SupabaseSchema.visibilityFriends,
-      SupabaseSchema.visibilityPublic,
-    ];
-    const obfuscationMap = [15, 30, 60];
 
     final updates = <String, dynamic>{
-      SupabaseSchema.colActivityType: activityMap[_answers['activity_type'] ?? 0],
-      SupabaseSchema.colThemePreference: themeMap[_answers['theme_preference'] ?? 0],
-      SupabaseSchema.colDefaultVisibility: privacyMap[_answers['privacy_default'] ?? 0],
-      SupabaseSchema.colTimeObfuscationMinutes: obfuscationMap[_answers['time_obfuscation'] ?? 1],
+      SupabaseSchema.colHandle: handle.toLowerCase(),
+      SupabaseSchema.colActivityType: activityMap[_answers[SupabaseSchema.colActivityType] ?? 0],
+      SupabaseSchema.colThemePreference: themeMap[_answers[SupabaseSchema.colThemePreference] ?? 0],
       SupabaseSchema.colOnboardingComplete: true,
     };
 
     setState(() => _saving = true);
-    _log.info('Saving onboarding: activity=${updates[SupabaseSchema.colActivityType]} theme=${updates[SupabaseSchema.colThemePreference]}');
+    _log.info('Saving onboarding: handle=$handle activity=${updates[SupabaseSchema.colActivityType]} theme=${updates[SupabaseSchema.colThemePreference]}');
 
     try {
       await ref.read(profileProvider.future);
@@ -148,7 +156,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       _log.info('Onboarding complete — navigating to map');
       context.go(Routes.map);
     } else {
-      _log.warn('Onboarding save returned false');
+      // A taken handle surfaces here (unique constraint) — the save returns
+      // false rather than throwing.
+      _log.warn('Onboarding save returned false (handle invalid/taken?)');
       _showSaveError();
     }
   }
@@ -204,8 +214,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   final step = _steps[i];
                   return _OnboardingPage(
                     step: step,
+                    handleController: _handleController,
                     selectedIndex: _answers[step.field],
                     onSelect: (idx) => _select(step.field, idx),
+                    onTextChanged: () => setState(() {}),
                     colors: colors,
                     accent: accent,
                   );
@@ -219,9 +231,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _answers[_steps[_currentPage].field] != null && !_saving
-                      ? _next
-                      : null,
+                  onPressed: _canContinue && !_saving ? _next : null,
                   child: _saving && _currentPage == _steps.length - 1
                       ? const SizedBox(
                           width: 20,
@@ -245,15 +255,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
 class _OnboardingPage extends StatelessWidget {
   final _OnboardingStep step;
+  final TextEditingController handleController;
   final int? selectedIndex;
   final void Function(int) onSelect;
+  final VoidCallback onTextChanged;
   final HakuyColorScheme colors;
   final Color accent;
 
   const _OnboardingPage({
     required this.step,
+    required this.handleController,
     required this.selectedIndex,
     required this.onSelect,
+    required this.onTextChanged,
     required this.colors,
     required this.accent,
   });
@@ -276,51 +290,81 @@ class _OnboardingPage extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           Text(step.title, style: AppTypography.headlineLarge(text))
               .animate(delay: 100.ms).fadeIn().slideX(begin: -0.05),
-          const SizedBox(height: AppSpacing.sm),
-          Text(step.description, style: AppTypography.bodyMedium(muted))
-              .animate(delay: 150.ms).fadeIn(),
+          if (step.description.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(step.description, style: AppTypography.bodyMedium(muted))
+                .animate(delay: 150.ms).fadeIn(),
+          ],
           const SizedBox(height: AppSpacing.xl + 8),
 
-          // ── Options ──────────────────────────────────────
-          ...List.generate(step.options.length, (i) {
-            final selected = selectedIndex == i;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm + 4),
-              child: GestureDetector(
-                onTap: () => onSelect(i),
-                child: AnimatedContainer(
-                  duration: AppDurations.fast + 50.ms,
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4, vertical: AppSpacing.lg - 6),
-                  decoration: BoxDecoration(
-                    color: selected ? accent.withValues(alpha: 0.12) : surface,
-                    borderRadius: BorderRadius.circular(AppRadius.md + 2),
-                    border: Border.all(
-                      color: selected ? accent : border,
-                      width: selected ? 2 : 1,
+          if (step.isText)
+            TextField(
+              controller: handleController,
+              autofocus: true,
+              maxLength: 20,
+              textInputAction: TextInputAction.done,
+              onChanged: (_) => onTextChanged(),
+              style: AppTypography.bodyLarge(text),
+              decoration: InputDecoration(
+                prefixText: '@',
+                hintText: step.title,
+                hintStyle: AppTypography.bodyMedium(muted),
+                counterStyle: AppTypography.labelSmall(muted),
+                filled: true,
+                fillColor: surface,
+                contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md, vertical: AppSpacing.md + 4),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md + 2),
+                  borderSide: BorderSide(color: border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md + 2),
+                  borderSide: BorderSide(color: accent, width: 2),
+                ),
+              ),
+            ),
+
+          if (!step.isText)
+            ...List.generate(step.options.length, (i) {
+              final selected = selectedIndex == i;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm + 4),
+                child: GestureDetector(
+                  onTap: () => onSelect(i),
+                  child: AnimatedContainer(
+                    duration: AppDurations.fast + 50.ms,
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg - 4, vertical: AppSpacing.lg - 6),
+                    decoration: BoxDecoration(
+                      color: selected ? accent.withValues(alpha: 0.12) : surface,
+                      borderRadius: BorderRadius.circular(AppRadius.md + 2),
+                      border: Border.all(
+                        color: selected ? accent : border,
+                        width: selected ? 2 : 1,
+                      ),
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          step.options[i],
-                          style: AppTypography.labelLarge(
-                            selected ? accent : text,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            step.options[i],
+                            style: AppTypography.labelLarge(
+                              selected ? accent : text,
+                            ),
                           ),
                         ),
-                      ),
-                      AnimatedOpacity(
-                        opacity: selected ? 1 : 0,
-                        duration: AppDurations.fast + 50.ms,
-                        child: Icon(Icons.check_circle, color: accent, size: AppIconSizes.md),
-                      ),
-                    ],
+                        AnimatedOpacity(
+                          opacity: selected ? 1 : 0,
+                          duration: AppDurations.fast + 50.ms,
+                          child: Icon(Icons.check_circle, color: accent, size: AppIconSizes.md),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ).animate(delay: Duration(milliseconds: 200 + i * 80)).fadeIn().slideX(begin: 0.05),
-            );
-          }),
+                ).animate(delay: Duration(milliseconds: 200 + i * 80)).fadeIn().slideX(begin: 0.05),
+              );
+            }),
         ],
       ),
     );
