@@ -119,12 +119,14 @@ case "${1:-}" in
       printf 'SUPABASE_ANON_KEY=%s\n' "$(cat "$RAM_DIR/supabase-anon-key")"
     } > "$RAM_DIR/dart_defines.env"
     # Shared tiles token -> the app's `--dart-define=TILES_TOKEN` (the gated
-    # Caddy gateway in front of Martin). Non-fatal if absent so a stale profile
-    # does not block a signing build.
+    # Caddy gateway in front of Martin). Required: the release build takes the
+    # token ONLY from this vault material, so a profile without it must not
+    # produce a signed build that 401s every tile.
     if [ -s "$RAM_DIR/tiles-token" ]; then
       printf 'TILES_TOKEN=%s\n' "$(cat "$RAM_DIR/tiles-token")" >> "$RAM_DIR/dart_defines.env"
     else
-      echo "release-secrets: WARN vault profile '$profile' has no tiles-token (maps may 401)" >&2
+      echo "release-secrets: vault profile '$BROKER_PROFILE' has no tiles-token — refusing (maps would 401)" >&2
+      exit 1
     fi
     # Google OAuth client ids -> the native sign-in defines. The Web client is
     # the Android `serverClientId`; the iOS client is added to the app-build

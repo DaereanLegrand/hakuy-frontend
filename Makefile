@@ -187,7 +187,7 @@ tunnel-waydroid:
 #   testing|staging|prod → the vault's dart_defines.env (release material)
 # There is no frontend env file: every build either reads the backend's
 # testing-local file or the vault material, and guard-env rejects any other ENV.
-ENV_DEFINES = $(if $(filter true,$(TESTING)),$(LOCAL_DEFINES),--dart-define-from-file=$(PROD_DEFINES) --dart-define=LOCAL=false --dart-define=PROD=$(PROD) --dart-define=APP_ENV=$(APP_ENV) --dart-define=TILES_TOKEN=$(TILES_TOKEN))
+ENV_DEFINES = $(if $(filter true,$(TESTING)),$(LOCAL_DEFINES),--dart-define-from-file=$(PROD_DEFINES) --dart-define=LOCAL=false --dart-define=PROD=$(PROD) --dart-define=APP_ENV=$(APP_ENV))
 
 # Android/Waydroid dev run command. It ALWAYS pins the selected flavor.
 ANDROID_RUN = flutter run --flavor $(ANDROID_FLAVOR) $(PUB_FLAG) $(ENV_DEFINES)
