@@ -168,3 +168,27 @@ Google mark, and both sit at (or beside) their vendor proportion.
 6. Community record of the "no smaller" rule (Stack Overflow *"App submission
    rejected because of Apple login button"*) —
    <https://stackoverflow.com/questions/61243303/>
+
+---
+
+## 7. iOS release signing (why SiWA silently breaks)
+
+The Sign in with Apple entitlement is only declared in
+`ios/Runner/Runner.entitlements` (`com.apple.developer.applesignin`). It reaches
+the signed app **only if the Release archive is code-signed**: Xcode's export
+step copies the archived app's entitlements and cannot re-add one the archive
+never carried.
+
+- `ios/Flutter/Release.xcconfig` must **not** set `CODE_SIGNING_ALLOWED = NO`
+  or `CODE_SIGNING_REQUIRED = NO`. Those (from commit `43dd7c8`, "Compiles
+  again in vm") left the Release archive unsigned; export then signed with only
+  `application-identifier` / `team-identifier` / `get-task-allow`, dropping
+  `applesignin`, so `SignInWithApple.getAppleIDCredential` failed on device.
+  Unsigned local builds already pass `--no-codesign`, so the xcconfig override
+  is unnecessary.
+- `make build ENV=… TARGET=ios` applies the profile that matches the export
+  method (ad-hoc → the Ad Hoc profile), so the archive signs with the profile
+  `release-secrets.sh` actually installed.
+- After `flutter build ipa` the Makefile asserts the archive app's entitlements
+  contain `com.apple.developer.applesignin`, and refuses to emit the IPA
+  otherwise.

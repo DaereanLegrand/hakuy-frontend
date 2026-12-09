@@ -304,10 +304,12 @@ build: guard-local
 		if [ "$(RAM_MANAGED)" != "1" ]; then $(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; RAM_KEEP=1 RC="$(RC)" IOS_EXPORT_METHOD="$(IOS_EXPORT_METHOD)" $(RELEASE_SECRETS) fetch apple $(ENV); fi; \
 		[ -f "$(EXPORT_OPTIONS)" ] || { echo "vault '$(ENV)/apple' profile yielded no $(EXPORT_OPTIONS)."; exit 1; }; \
 		[ -f "$(PROD_DEFINES)" ] || { echo "vault '$(ENV)/apple' profile yielded no $(PROD_DEFINES)."; exit 1; }; \
-		[ -f "$(RAM_DIR)/provisioning-profile.mobileprovision" ] || { echo "vault '$(ENV)/apple' profile yielded no provisioning-profile.mobileprovision."; exit 1; }; \
+		PROF_FILE="$(RAM_DIR)/provisioning-profile.mobileprovision"; \
+		[ "$(IOS_EXPORT_METHOD)" = "ad-hoc" ] && PROF_FILE="$(RAM_DIR)/adhoc-provisioning-profile.mobileprovision"; \
+		[ -f "$$PROF_FILE" ] || { echo "vault '$(ENV)/apple' profile yielded no $$(basename "$$PROF_FILE")."; exit 1; }; \
 		IOS_GID=$$(cat "$(RAM_DIR)/google-oauth-ios-client-id" 2>/dev/null || true); \
-		PROF_NAME=$$(security cms -D -i "$(RAM_DIR)/provisioning-profile.mobileprovision" | plutil -extract Name raw -); \
-		PROF_TEAM=$$(security cms -D -i "$(RAM_DIR)/provisioning-profile.mobileprovision" | plutil -extract TeamIdentifier.0 raw -); \
+		PROF_NAME=$$(security cms -D -i "$$PROF_FILE" | plutil -extract Name raw -); \
+		PROF_TEAM=$$(security cms -D -i "$$PROF_FILE" | plutil -extract TeamIdentifier.0 raw -); \
 		PBX_BACKUP=$$(mktemp); cp ios/Runner.xcodeproj/project.pbxproj "$$PBX_BACKUP"; \
 		$(BREW_BUNDLE) exec ruby tools/ios_store_signing.rb apply "$$PROF_TEAM" "$$PROF_NAME" && \
 		grep -q "DEVELOPMENT_TEAM = $$PROF_TEAM" ios/Runner.xcodeproj/project.pbxproj || { echo "store signing patch did not stick (profile '$$PROF_NAME', team '$$PROF_TEAM')."; exit 1; }; \
@@ -317,6 +319,8 @@ build: guard-local
 			--dart-define=APP_ENV=$(APP_ENV) --export-options-plist="$(EXPORT_OPTIONS)" || exit 1; \
 		IPA_SRC="$$(ls -t build/ios/ipa/*.ipa 2>/dev/null | head -1)"; \
 		[ -n "$$IPA_SRC" ] || { echo "flutter build ipa produced no .ipa"; exit 1; }; \
+		APP_SIGNED="build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app"; \
+		codesign -d --entitlements :- "$$APP_SIGNED" 2>/dev/null | grep -q "com.apple.developer.applesignin" || { echo "ERROR: signed app lacks com.apple.developer.applesignin (Sign in with Apple / push would fail). Refusing to emit the IPA."; exit 1; }; \
 		if [ -n "$$PBX_BACKUP" ]; then cp "$$PBX_BACKUP" ios/Runner.xcodeproj/project.pbxproj; rm -f "$$PBX_BACKUP"; PBX_BACKUP=""; fi; \
 		if [ -n "$$PLIST_BACKUP" ]; then tools/ios_google_oauth.sh restore "$$PLIST_BACKUP" >/dev/null 2>&1; PLIST_BACKUP=""; fi; \
 		IPA_OUT=$(if $(filter adhoc,$(MODE)),$(IPA_ADHOC),$(IPA_RELEASE)); \
