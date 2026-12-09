@@ -37,5 +37,20 @@ class SceneDelegate: FlutterSceneDelegate {
         result(FlutterMethodNotImplemented)
       }
     }
+
+    // [ALLC-SEC-001] Device-integrity probe for the AlleyCat anti-cheat gate.
+    // UIScene owns the window/FlutterViewController, so the channel must be
+    // registered here (AppDelegate's `window` is nil at launch with scenes).
+    let integrityChannel = FlutterMethodChannel(
+      name: "com.qallariy.hakuy/integrity",
+      binaryMessenger: controller.binaryMessenger
+    )
+    integrityChannel.setMethodCallHandler { (call, result) in
+      if call.method == "getIntegrityReport" {
+        result(LocationIntegrity.report())
+      } else {
+        result(FlutterMethodNotImplemented)
+      }
+    }
   }
 }

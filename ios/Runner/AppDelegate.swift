@@ -10,8 +10,9 @@ import UIKit
   ) -> Bool {
     GeneratedPluginRegistrant.register(with: self)
 
-    // [ALLC-SEC-001] Device-integrity probe for the AlleyCat anti-cheat gate.
-    registerIntegrityChannel()
+    // [ALLC-SEC-001] The device-integrity channel is registered in SceneDelegate:
+    // the app uses the UIScene lifecycle, so `window` (and the scene's
+    // FlutterViewController) does not exist yet here.
 
     // [TRACK-030] Flush pending positions on terminate
     NotificationCenter.default.addObserver(
@@ -26,24 +27,6 @@ import UIKit
 
   @objc func handleAppWillTerminate() {
     LocationService.shared.flushToFile()
-  }
-
-  // [ALLC-SEC-001] Exposes jailbreak / software-simulation / debug signals to
-  // Dart. Client signals only — the database is the authority.
-  private func registerIntegrityChannel() {
-    guard let controller = window?.rootViewController as? FlutterViewController else {
-      return
-    }
-    let channel = FlutterMethodChannel(
-      name: "com.qallariy.hakuy/integrity",
-      binaryMessenger: controller.binaryMessenger)
-    channel.setMethodCallHandler { call, result in
-      if call.method == "getIntegrityReport" {
-        result(LocationIntegrity.report())
-      } else {
-        result(FlutterMethodNotImplemented)
-      }
-    }
   }
 }
 
