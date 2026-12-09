@@ -101,40 +101,55 @@ case "${1:-}" in
     # so one operator key (router entrypoint) serves every app; a pinned hakuy
     # key accepts the same form (it strips the matching app). The action is
     # still atomic: any failure wipes the RAM disk.
-    VAULT_APP="${VAULT_APP:-hakuy}"
+    #
+    # FAIL CLOSED: the app and whether it has a backend are per-Makefile facts.
+    # There is deliberately NO default — a caller that forgets either one must
+    # abort rather than silently fetch another app's material or invent one.
+    : "${VAULT_APP:?VAULT_APP must be set explicitly by the app Makefile (e.g. samay|hakuy|ruway)}"
+    case "${BACKEND:-}" in
+      true|false) : ;;
+      *) echo "release-secrets: BACKEND must be explicitly 'true' or 'false' (got '${BACKEND:-<unset>}')." >&2; exit 2 ;;
+    esac
     ssh -t "$vault_host" "unlock $VAULT_APP"
     ssh -T "$vault_host" "fetch $VAULT_APP $BROKER_PROFILE" | base64 -D | tar -xf - -C "$RAM_DIR"
     chmod 600 "$RAM_DIR"/* 2>/dev/null || true
     # App config for the release build, kept in RAM. `make build ENV=staging|prod`
     # consumes it via --dart-define-from-file. All-or-nothing: a profile missing
     # any of these required entries aborts the fetch (no fallback to .env).
-    for entry in supabase-url supabase-anon-key; do
-      [ -s "$RAM_DIR/$entry" ] || {
-        echo "release-secrets: vault profile '$profile' missing required entry: $entry" >&2
+    if [ "$BACKEND" = "true" ]; then
+      for entry in supabase-url supabase-anon-key; do
+        [ -s "$RAM_DIR/$entry" ] || {
+          echo "release-secrets: vault profile '$profile' missing required entry: $entry" >&2
+          exit 1
+        }
+      done
+      {
+        printf 'SUPABASE_URL=%s\n' "$(cat "$RAM_DIR/supabase-url")"
+        printf 'SUPABASE_ANON_KEY=%s\n' "$(cat "$RAM_DIR/supabase-anon-key")"
+      } > "$RAM_DIR/dart_defines.env"
+      # Shared tiles token -> the app's `--dart-define=TILES_TOKEN` (the gated
+      # Caddy gateway in front of Martin). Required: the release build takes the
+      # token ONLY from this vault material, so a profile without it must not
+      # produce a signed build that 401s every tile.
+      if [ -s "$RAM_DIR/tiles-token" ]; then
+        printf 'TILES_TOKEN=%s\n' "$(cat "$RAM_DIR/tiles-token")" >> "$RAM_DIR/dart_defines.env"
+      else
+        echo "release-secrets: vault profile '$BROKER_PROFILE' has no tiles-token — refusing (maps would 401)" >&2
         exit 1
-      }
-    done
-    {
-      printf 'SUPABASE_URL=%s\n' "$(cat "$RAM_DIR/supabase-url")"
-      printf 'SUPABASE_ANON_KEY=%s\n' "$(cat "$RAM_DIR/supabase-anon-key")"
-    } > "$RAM_DIR/dart_defines.env"
-    # Shared tiles token -> the app's `--dart-define=TILES_TOKEN` (the gated
-    # Caddy gateway in front of Martin). Required: the release build takes the
-    # token ONLY from this vault material, so a profile without it must not
-    # produce a signed build that 401s every tile.
-    if [ -s "$RAM_DIR/tiles-token" ]; then
-      printf 'TILES_TOKEN=%s\n' "$(cat "$RAM_DIR/tiles-token")" >> "$RAM_DIR/dart_defines.env"
+      fi
+      # Google OAuth client ids -> the native sign-in defines. The Web client is
+      # the Android `serverClientId`; the iOS client is added to the app-build
+      # profile on iOS. Both are public; absent means the button is hidden.
+      if [ -s "$RAM_DIR/google-oauth-client-id" ]; then
+        printf 'GOOGLE_OAUTH_CLIENT_ID=%s\n' "$(cat "$RAM_DIR/google-oauth-client-id")" >> "$RAM_DIR/dart_defines.env"
+      else
+        echo "release-secrets: WARN vault profile '$profile' has no google-oauth-client-id (Google sign-in hidden)" >&2
+      fi
     else
-      echo "release-secrets: vault profile '$BROKER_PROFILE' has no tiles-token — refusing (maps would 401)" >&2
-      exit 1
-    fi
-    # Google OAuth client ids -> the native sign-in defines. The Web client is
-    # the Android `serverClientId`; the iOS client is added to the app-build
-    # profile on iOS. Both are public; absent means the button is hidden.
-    if [ -s "$RAM_DIR/google-oauth-client-id" ]; then
-      printf 'GOOGLE_OAUTH_CLIENT_ID=%s\n' "$(cat "$RAM_DIR/google-oauth-client-id")" >> "$RAM_DIR/dart_defines.env"
-    else
-      echo "release-secrets: WARN vault profile '$profile' has no google-oauth-client-id (Google sign-in hidden)" >&2
+      # Backend-less app (BACKEND=false): no Supabase/OAuth/Firebase material
+      # exists and none must be invented. Still materialize the file the build
+      # passes to `--dart-define-from-file`, empty.
+      : > "$RAM_DIR/dart_defines.env"
     fi
     # RevenueCat public SDK keys — OPT-IN: only when the caller passes RC=true
     # (the app-build profile emits them via emit_opt). At least one key must be
@@ -177,8 +192,8 @@ case "${1:-}" in
       # the Xcode 16+ path (Xcode 26/27 hosts).
       mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" \
                "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
-      cp "$PI" "$HOME/Library/MobileDevice/Provisioning Profiles/hakuy.mobileprovision"
-      cp "$PI" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/hakuy.mobileprovision"
+      cp "$PI" "$HOME/Library/MobileDevice/Provisioning Profiles/$VAULT_APP.mobileprovision"
+      cp "$PI" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$VAULT_APP.mobileprovision"
       PROF_NAME="$(security cms -D -i "$PI" | plutil -extract Name raw -)"
       PROF_TEAM="$(security cms -D -i "$PI" | plutil -extract TeamIdentifier.0 raw -)"
       BUNDLE_ID="$(cat "$RAM_DIR/apple-bundle-id")"

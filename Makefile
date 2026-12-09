@@ -11,6 +11,12 @@ BREW_BUNDLE := /opt/homebrew/opt/ruby/bin/bundle
 
 APP_NAME := hakuy
 APP_ID   := com.qallariy.hakuy
+# Vault identity — explicit, never defaulted. `release-secrets.sh` fails closed
+# if either is unset, so a deploy can never silently fetch another app's
+# material. BACKEND=true: Hakuy fetches Supabase/OAuth/Firebase secrets.
+VAULT_APP := hakuy
+BACKEND   := true
+export VAULT_APP BACKEND
 # Vault fetch/wipe helper for staging/prod builds (all-or-nothing).
 RELEASE_SECRETS ?= tools/release-secrets.sh
 # RAM disk for the vault material (marker-gated, wiped on exit).
