@@ -86,7 +86,9 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
       final res = await query;
       final rows = (res as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
       // [S-SOC-006] The view returns display_name/avatar_url flat on each row.
-      final newItems = rows.map((m) {
+      final newItems = rows
+          .where((m) => m[SupabaseSchema.colFeedType] != 'prisma_earned')
+          .map((m) {
         final clean = Map<String, dynamic>.from(m);
         clean[SupabaseSchema.colAvatarUrl] = SupabaseConfig.normalizeStorageUrl(
           clean[SupabaseSchema.colAvatarUrl] as String?,
@@ -146,7 +148,9 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
 
       final res = await query;
       final rows = (res as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
-      return rows.map((m) {
+      return rows
+          .where((m) => m[SupabaseSchema.colFeedType] != 'prisma_earned')
+          .map((m) {
         final clean = Map<String, dynamic>.from(m);
         clean[SupabaseSchema.colAvatarUrl] = SupabaseConfig.normalizeStorageUrl(
           clean[SupabaseSchema.colAvatarUrl] as String?,
@@ -203,27 +207,6 @@ class SocialFeedNotifier extends AsyncNotifier<SocialFeedState> {
     });
   }
 
-  // [FEED-010] Inserts a prisma_earned entry into the social feed. Called after
-  // a successful `collect_prisma` RPC; the payload carries only the rarity (no
-  // coordinates — the feed must never reveal where a prisma was picked up).
-  Future<void> insertPrismaFeedEvent({required String rarity}) async {
-    final user = SupabaseConfig.currentUser;
-    if (user == null) return;
-
-    const feedType = 'prisma_earned';
-    final payload = <String, dynamic>{'rarity': rarity};
-
-    // [S-SOC-003] Layer 2: Dart pre-insert validation
-    SocialFeedValidator.validatePayload(feedType, payload);
-
-    _log.info('insertPrismaFeedEvent: rarity=$rarity');
-    await SupabaseConfig.client.from(SupabaseSchema.socialFeed).insert({
-      SupabaseSchema.colUserId: user.id,
-      SupabaseSchema.colFeedType: feedType,
-      SupabaseSchema.colPayload: payload,
-      SupabaseSchema.colVisibility: SupabaseSchema.visibilityPublic,
-    });
-  }
 }
 
 // [FEED-007] — removed (retired, do not reuse)

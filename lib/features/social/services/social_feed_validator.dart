@@ -22,10 +22,6 @@ class SocialFeedValidator {
         if (!payload.containsKey('duration_s') || (payload['duration_s'] is! num)) {
           throw ValidationError('payload.duration_s', 'Must be a number for ride_complete events');
         }
-      case 'prisma_earned':
-        if (!payload.containsKey('rarity') || payload['rarity'] is! String) {
-          throw ValidationError('payload.rarity', 'Must be a string for prisma_earned events');
-        }
     }
   }
 }

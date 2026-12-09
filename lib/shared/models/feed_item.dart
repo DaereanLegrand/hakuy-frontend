@@ -40,41 +40,12 @@ abstract class FeedItem with _$FeedItem {
       _$FeedItemFromJson(json);
 
   String buildActionText(AppLocalizations l10n) {
-    switch (type) {
-      case 'prisma_earned':
-        final rarity = payload['rarity'] as String? ?? 'common';
-        return l10n.feedFoundPrisma(rarity.toUpperCase());
-      case 'ride_complete':
-      default:
-        final distanceM = (payload['distance_m'] as num?)?.toDouble() ?? 0;
-        final distanceKm = distanceM / 1000;
-        return l10n.feedCompletedRoute(distanceKm.toStringAsFixed(1));
-    }
+    final distanceM = (payload['distance_m'] as num?)?.toDouble() ?? 0;
+    final distanceKm = distanceM / 1000;
+    return l10n.feedCompletedRoute(distanceKm.toStringAsFixed(1));
   }
 
-  String get emoji {
-    switch (type) {
-      case 'prisma_earned':
-        return '💎';
-      case 'ride_complete':
-      default:
-        return '🚴';
-    }
-  }
+  String get emoji => '🚴';
 
-  Color get accentColor {
-    switch (type) {
-      case 'prisma_earned':
-        final rarity = payload['rarity'] as String? ?? 'common';
-        switch (rarity) {
-          case 'rare': return HakuyColors.feedAccentRare;
-          case 'epic': return HakuyColors.feedAccentEpic;
-          case 'legendary': return HakuyColors.prismaLegendary;
-          default: return HakuyColors.feedAccentCommon;
-        }
-      case 'ride_complete':
-      default:
-        return HakuyColors.lightAccent;
-    }
-  }
+  Color get accentColor => HakuyColors.lightAccent;
 }

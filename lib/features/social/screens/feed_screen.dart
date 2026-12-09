@@ -13,15 +13,12 @@ import '../../../core/constants/supabase_schema.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/app_logger.dart';
-import '../../../core/constants/app_constants.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/main_shell.dart';
-import '../../../shared/utils/time_obfuscation.dart';
 import '../../profile/widgets/ride_detail_sheet.dart';
 import '../../../shared/models/feed_item.dart';
 import '../providers/social_feed_provider.dart';
 import '../providers/friends_groups_provider.dart';
-import '../providers/friend_profile_provider.dart';
 import '../widgets/ride_route_preview.dart';
 import 'friends_tab.dart';
 import 'groups_tab.dart';
@@ -265,20 +262,7 @@ class _FeedCard extends ConsumerWidget {
     final muted   = colors.textMuted;
     final cardAccent = item.accentColor;
 
-    // [PRIV-010] Feed is a public view: obfuscate the post time by the POST
-    // AUTHOR's timeObfuscationMinutes setting (deterministic per item.id seed).
-    // Defaults to the app default when the author's profile cannot be loaded.
-    final authorObfuscationMinutes =
-        ref.watch(friendProfileProvider(item.userId)).value
-                ?.timeObfuscationMinutes ??
-            AppConstants.defaultTimeObfuscationMinutes;
-
-    final obfuscatedTime = TimeObfuscation.obfuscate(
-      original: item.createdAt,
-      obfuscationMinutes: authorObfuscationMinutes,
-      stabilitySeed: item.id,
-    );
-    final timeAgo = _formatTimeAgo(obfuscatedTime, l10n);
+    final timeAgo = _formatTimeAgo(item.createdAt, l10n);
 
     return GestureDetector(
       onTap: onTapRide,
