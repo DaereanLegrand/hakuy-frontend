@@ -237,8 +237,8 @@ build: guard-local
 	@if [ "$(TESTING)" = "true" ] && [ -z "$(TESTING_ANON_KEY)" ]; then \
 		echo "No anon key in ../backend/.env/testing-local.env (SUPABASE_ANON_KEY). Run 'make -C ../backend init ENV=testing-local'."; exit 1; \
 	fi
-	@if [ "$(TESTING)" != "true" ] && [ ! -f "$(PROD_DEFINES)" ]; then \
-		echo "ENV=$(ENV): release material not staged ($(PROD_DEFINES) missing). Use 'make deploy ENV=$(ENV) …' (vault-gated)."; exit 1; \
+	@if [ "$(TESTING)" != "true" ] && [ "$(RAM_MANAGED)" = "1" ] && [ ! -f "$(PROD_DEFINES)" ]; then \
+		echo "ENV=$(ENV): deploy staged no release material ($(PROD_DEFINES) missing)."; exit 1; \
 	fi
 	@if [ "$(TARGET)" = "all" ]; then \
 		for t in ios-adhoc simulator android; do \
@@ -267,6 +267,12 @@ build: guard-local
 		touch "$(IPA_ADHOC)" && \
 		echo "IPA: $(IPA_ADHOC)"; \
 	elif [ "$(TARGET)" = "simulator" ]; then \
+		if [ "$(PROD)" = "true" ] && [ "$(RAM_MANAGED)" != "1" ]; then \
+			[ -x "$(RELEASE_SECRETS)" ] || { echo "ENV=$(ENV) needs executable $(RELEASE_SECRETS) (vault fetch)."; exit 1; }; \
+			$(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true; \
+			RAM_KEEP=1 RC="$(RC)" IOS_EXPORT_METHOD="$(IOS_EXPORT_METHOD)" $(RELEASE_SECRETS) fetch apple "$(ENV)" || exit 1; \
+			trap '$(RELEASE_SECRETS) wipe >/dev/null 2>&1 || true' EXIT INT TERM HUP; \
+		fi; \
 		flutter build ios --simulator $(PUB_FLAG) $(ENV_DEFINES) && \
 		echo "Simulator app: build/ios/iphonesimulator/Runner.app"; \
 	elif [ "$(TARGET)" = "android" ] && [ "$(PROD)" = "true" ]; then \
@@ -302,8 +308,13 @@ build: guard-local
 		if [ -n "$$IOS_GID" ]; then PLIST_BACKUP=$$(tools/ios_google_oauth.sh apply "$$IOS_GID") || exit 1; fi; \
 		flutter build ipa --release $(PUB_FLAG) --dart-define-from-file="$(PROD_DEFINES)" \
 			$${IOS_GID:+--dart-define=GOOGLE_OAUTH_IOS_CLIENT_ID=$$IOS_GID} \
-			--dart-define=APP_ENV=$(APP_ENV) --export-options-plist="$(EXPORT_OPTIONS)" && \
-		echo "IPA: build/ios/ipa/*.ipa"; \
+			--dart-define=APP_ENV=$(APP_ENV) --export-options-plist="$(EXPORT_OPTIONS)" || exit 1; \
+		IPA_SRC="$$(ls -t build/ios/ipa/*.ipa 2>/dev/null | head -1)"; \
+		[ -n "$$IPA_SRC" ] || { echo "flutter build ipa produced no .ipa"; exit 1; }; \
+		if [ -n "$$PBX_BACKUP" ]; then cp "$$PBX_BACKUP" ios/Runner.xcodeproj/project.pbxproj; rm -f "$$PBX_BACKUP"; PBX_BACKUP=""; fi; \
+		if [ -n "$$PLIST_BACKUP" ]; then tools/ios_google_oauth.sh restore "$$PLIST_BACKUP" >/dev/null 2>&1; PLIST_BACKUP=""; fi; \
+		IPA_OUT=$(if $(filter adhoc,$(MODE)),$(IPA_ADHOC),$(IPA_RELEASE)); \
+		cp "$$IPA_SRC" "$$IPA_OUT" && touch "$$IPA_OUT" && echo "IPA: $$IPA_OUT"; \
 	else \
 		flutter build apk --$(BUILD_MODE) --flavor $(ANDROID_FLAVOR) $(PUB_FLAG) $(ENV_DEFINES) && \
 		echo "APK: $(APK)"; \
