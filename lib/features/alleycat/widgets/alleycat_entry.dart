@@ -17,68 +17,68 @@ import 'alleycat_bolt.dart';
 // the rally opens, whether the shell is currently owned by a rally) lives here
 // so the map screen stays free of AlleyCat branch logic.
 
+/// Re-entrancy guard: opening is async (navigation + lazy fetch), so a rapid
+/// double-tap used to push the hub twice (screens stacking). While a hub is on
+/// top the guard stays set, so only one shell ever opens.
+bool _opening = false;
+
 /// Opens AlleyCat on the home screen. An active run resumes straight into its
 /// rally (the home map gains the AlleyCat chrome). A non-admin, non-staff rider
-/// with exactly one event enters it directly — the hub would be a pointless
-/// one-row detour. Otherwise the hub opens so the rider can pick one. The mode
-/// is presentation only — the home map/NavBar are replaced and restored, never
-/// a separate screen.
+/// with exactly one cached event enters it directly. Otherwise the hub opens
+/// and fetches the events from the server lazily. The mode is presentation
+/// only — the home map/NavBar are replaced and restored, never a separate
+/// screen.
 Future<void> openEventShell(BuildContext context, WidgetRef ref) async {
-  final run = ref.read(alleycatRunProvider);
-  debugPrint('[EventShell] open: run=${run?.runId} event=${run?.eventId} '
-      'finished=${run?.finished} abandoned=${run?.abandoned} '
-      'canPop=${context.canPop()}');
-  if (run != null && !run.finished && !run.abandoned && run.eventId.isNotEmpty) {
-    for (final info in ref.read(alleycatEventsProvider).value ?? const []) {
-      if (info.event.id == run.eventId) {
-        debugPrint('[EventShell] resuming active run -> enter + go(/map)');
-        ref.read(eventModeProvider.notifier).enter(info.event);
-        context.go(Routes.map);
-        return;
+  if (_opening) return;
+  _opening = true;
+  try {
+    final run = ref.read(alleycatRunProvider);
+    debugPrint('[EventShell] open: run=${run?.runId} event=${run?.eventId} '
+        'finished=${run?.finished} abandoned=${run?.abandoned} '
+        'canPop=${context.canPop()}');
+
+    // Resume an active run from the cached event list — never await the network
+    // here, that was the tap-lag source.
+    if (run != null &&
+        !run.finished &&
+        !run.abandoned &&
+        run.eventId.isNotEmpty) {
+      for (final info in ref.read(alleycatEventsProvider).value ?? const []) {
+        if (info.event.id == run.eventId) {
+          debugPrint('[EventShell] resuming active run -> enter + go(/map)');
+          ref.read(eventModeProvider.notifier).enter(info.event);
+          context.go(Routes.map);
+          return;
+        }
       }
     }
-  }
 
-  // [ALLC-ROLE] Skip the hub when there is exactly one event to show. The map
-  // is already mounted under this call, so entering the mode is enough.
-  final single = await _singleEventToEnter(ref);
-  if (single != null) {
-    debugPrint('[EventShell] single event -> direct enter ${single.event.id}');
-    ref.read(eventModeProvider.notifier).enter(single.event);
-    return;
-  }
+    // [ALLC-ROLE] Direct-entry only when roles, staff and events are already
+    // cached: the hub is a pointless one-row detour for a lone event, but the
+    // tap must never block on those fetches.
+    final events = ref.read(alleycatEventsProvider).value;
+    final roles = ref.read(userRolesProvider).value;
+    final staff = ref.read(myStaffEventsProvider).value;
+    if (events != null &&
+        roles != null &&
+        staff != null &&
+        !roles.contains(AppRole.admin) &&
+        staff.isEmpty &&
+        events.length == 1) {
+      debugPrint('[EventShell] single cached event -> direct enter '
+          '${events.first.event.id}');
+      ref.read(eventModeProvider.notifier).enter(events.first.event);
+      return;
+    }
 
-  if (!context.mounted) return;
-  debugPrint('[EventShell] pushing event hub');
-  context.push(Routes.alleycat);
-}
-
-// Resolves roles (awaiting the first fetch) and staff grants, then returns the
-// one visible event to enter directly, or null when the hub should open. Admin
-// or any staff grant keeps the hub so those entry points stay reachable. A
-// roles or events failure returns null so the hub can surface the error.
-Future<AlleyCatEventInfo?> _singleEventToEnter(WidgetRef ref) async {
-  final rolesAsync = ref.read(userRolesProvider);
-  final roles = rolesAsync.value ?? await _rolesOrNull(ref);
-  if (roles == null || roles.contains(AppRole.admin)) return null;
-
-  final staff = await ref.read(myStaffEventsProvider.future);
-  if (staff.isNotEmpty) return null;
-
-  final List<AlleyCatEventInfo> events;
-  try {
-    events = await ref.read(alleycatEventsProvider.future);
-  } catch (_) {
-    return null;
-  }
-  return events.length == 1 ? events.first : null;
-}
-
-Future<Set<AppRole>?> _rolesOrNull(WidgetRef ref) async {
-  try {
-    return await ref.read(userRolesProvider.future);
-  } catch (_) {
-    return null;
+    if (!context.mounted) return;
+    debugPrint('[EventShell] pushing event hub (lazy server fetch)');
+    // Force the hub to pull the current events: a cached-empty list must not
+    // hide a newly-created event, and nothing is fetched until this tap.
+    ref.invalidate(alleycatEventsProvider);
+    await context.push(Routes.alleycat);
+  } finally {
+    _opening = false;
   }
 }
 
