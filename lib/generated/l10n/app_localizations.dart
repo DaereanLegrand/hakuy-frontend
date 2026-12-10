@@ -132,3525 +132,3525 @@ abstract class AppLocalizations {
 
   /// Application name
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Hakuy'**
   String get appName;
 
   /// App tagline shown on splash screen
   ///
-  /// In es, this message translates to:
-  /// **'Quema tu huella.'**
+  /// In en, this message translates to:
+  /// **'Burn your trail.'**
   String get appTagline;
 
   /// Foreground service notification title
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Hakuy'**
   String get serviceNotificationTitle;
 
   /// Foreground service notification content while tracking
   ///
-  /// In es, this message translates to:
-  /// **'Registrando tu ruta...'**
+  /// In en, this message translates to:
+  /// **'Recording your route...'**
   String get serviceNotificationContent;
 
   /// Login screen greeting in login mode
   ///
-  /// In es, this message translates to:
-  /// **'Bienvenido de vuelta.'**
+  /// In en, this message translates to:
+  /// **'Welcome back.'**
   String get welcomeBack;
 
   /// Login screen subtitle in signup mode
   ///
-  /// In es, this message translates to:
-  /// **'Crea tu cuenta.'**
+  /// In en, this message translates to:
+  /// **'Create your account.'**
   String get createAccount;
 
   /// Email field label
   ///
-  /// In es, this message translates to:
-  /// **'Correo electrónico'**
+  /// In en, this message translates to:
+  /// **'Email'**
   String get emailLabel;
 
   /// Sign in with Apple button label
   ///
-  /// In es, this message translates to:
-  /// **'Continuar con Apple'**
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
   String get authContinueWithApple;
 
   /// Google sign-in button label
   ///
-  /// In es, this message translates to:
-  /// **'Continuar con Google'**
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
   String get authContinueWithGoogle;
 
   /// Divider label between social sign-in and the email form
   ///
-  /// In es, this message translates to:
-  /// **'o'**
+  /// In en, this message translates to:
+  /// **'or'**
   String get authOrDivider;
 
   /// Email validation error
   ///
-  /// In es, this message translates to:
-  /// **'Correo inválido'**
+  /// In en, this message translates to:
+  /// **'Invalid email'**
   String get emailInvalid;
 
   /// Password field label
   ///
-  /// In es, this message translates to:
-  /// **'Contraseña'**
+  /// In en, this message translates to:
+  /// **'Password'**
   String get passwordLabel;
 
   /// Password minimum length validation error
   ///
-  /// In es, this message translates to:
-  /// **'Mínimo 6 caracteres'**
+  /// In en, this message translates to:
+  /// **'Minimum 6 characters'**
   String get passwordMinLength;
 
   /// Password confirmation field label
   ///
-  /// In es, this message translates to:
-  /// **'Repite la contraseña'**
+  /// In en, this message translates to:
+  /// **'Repeat password'**
   String get confirmPasswordLabel;
 
   /// Password mismatch validation error
   ///
-  /// In es, this message translates to:
-  /// **'Las contraseñas no coinciden'**
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
   String get passwordsDoNotMatch;
 
   /// Rate limit error on signup
   ///
-  /// In es, this message translates to:
-  /// **'Intentaste registrate recientemente, inténtalo en un par de minutos.'**
+  /// In en, this message translates to:
+  /// **'You recently tried to sign up. Try again in a couple of minutes.'**
   String get rateLimitError;
 
   /// Invalid credentials error on login
   ///
-  /// In es, this message translates to:
-  /// **'Las credenciales ingresadas no son válidas.'**
+  /// In en, this message translates to:
+  /// **'Invalid credentials.'**
   String get invalidCredentials;
 
   /// Submit button in login mode
   ///
-  /// In es, this message translates to:
-  /// **'Iniciar sesión'**
+  /// In en, this message translates to:
+  /// **'Sign in'**
   String get signIn;
 
   /// Submit button in signup mode
   ///
-  /// In es, this message translates to:
-  /// **'Registrarse'**
+  /// In en, this message translates to:
+  /// **'Sign up'**
   String get signUp;
 
   /// Toggle text to switch to signup mode
   ///
-  /// In es, this message translates to:
-  /// **'¿Sin cuenta? Regístrate'**
+  /// In en, this message translates to:
+  /// **'No account? Sign up'**
   String get toggleSignUp;
 
   /// Toggle text to switch to login mode
   ///
-  /// In es, this message translates to:
-  /// **'¿Ya tienes cuenta? Inicia sesión'**
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
   String get toggleSignIn;
 
   /// Divider text between email form and social buttons
   ///
-  /// In es, this message translates to:
-  /// **'o'**
+  /// In en, this message translates to:
+  /// **'or'**
   String get orDivider;
 
   /// Google sign-in button
   ///
-  /// In es, this message translates to:
-  /// **'Continuar con Google'**
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
   String get continueWithGoogle;
 
   /// Apple sign-in button
   ///
-  /// In es, this message translates to:
-  /// **'Continuar con Apple'**
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
   String get continueWithApple;
 
   /// OTP verification screen title
   ///
-  /// In es, this message translates to:
-  /// **'Verifica tu correo'**
+  /// In en, this message translates to:
+  /// **'Verify your email'**
   String get verifyEmailTitle;
 
   /// OTP sent message — email appended after this
   ///
-  /// In es, this message translates to:
-  /// **'Enviamos un codigo de 6 digitos a'**
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to'**
   String get otpSentMessage;
 
   /// OTP expiration note
   ///
-  /// In es, this message translates to:
-  /// **'El codigo expira en 1 hora'**
+  /// In en, this message translates to:
+  /// **'Code expires in 1 hour'**
   String get otpExpiresIn;
 
   /// Verify OTP button
   ///
-  /// In es, this message translates to:
-  /// **'Verificar'**
+  /// In en, this message translates to:
+  /// **'Verify'**
   String get verify;
 
   /// Resend OTP button
   ///
-  /// In es, this message translates to:
-  /// **'Reenviar codigo'**
+  /// In en, this message translates to:
+  /// **'Resend code'**
   String get resendCode;
 
   /// Back to login button on OTP screen
   ///
-  /// In es, this message translates to:
-  /// **'Volver al inicio de sesion'**
+  /// In en, this message translates to:
+  /// **'Back to login'**
   String get backToLogin;
 
   /// Validation error when OTP is not 6 digits
   ///
-  /// In es, this message translates to:
-  /// **'Ingresa el codigo de 6 digitos'**
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code'**
   String get otpRequired;
 
   /// Error shown when OTP is wrong
   ///
-  /// In es, this message translates to:
-  /// **'El codigo es erróneo.'**
+  /// In en, this message translates to:
+  /// **'Incorrect code.'**
   String get otpIncorrect;
 
   /// Snackbar after successful resend
   ///
-  /// In es, this message translates to:
-  /// **'Nuevo codigo enviado a tu correo'**
+  /// In en, this message translates to:
+  /// **'New code sent to your email'**
   String get otpResent;
 
   /// Warning when resend cooldown is active
   ///
-  /// In es, this message translates to:
-  /// **'Limite de envio alcanzado.\nEspera {cooldown} e intenta de nuevo.'**
+  /// In en, this message translates to:
+  /// **'Resend limit reached.\nWait {cooldown} and try again.'**
   String otpResendLimit(String cooldown);
 
   /// Warning when blocked due to too many wrong attempts
   ///
-  /// In es, this message translates to:
-  /// **'Demasiados intentos. Intenta de nuevo en {time}.'**
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {time}.'**
   String otpTooManyAttempts(String time);
 
   /// Remaining OTP attempts — {count} is the number, singular assumed
   ///
-  /// In es, this message translates to:
-  /// **'{count} intento restante'**
+  /// In en, this message translates to:
+  /// **'{count} attempt remaining'**
   String otpAttemptsRemaining(String count);
 
   /// Onboarding step 1 title — activity type
   ///
-  /// In es, this message translates to:
-  /// **'¿Cuál es tu actividad principal?'**
+  /// In en, this message translates to:
+  /// **'What\'\'s your main activity?'**
   String get onboardingStep1Title;
 
   /// Onboarding step 1 description
   ///
-  /// In es, this message translates to:
-  /// **'Tu actividad principal nos ayuda a personalizar tu experiencia.'**
+  /// In en, this message translates to:
+  /// **'Your main activity helps us personalize your experience.'**
   String get onboardingStep1Desc;
 
   /// Activity type option — cyclist
   ///
-  /// In es, this message translates to:
-  /// **'Ciclista'**
+  /// In en, this message translates to:
+  /// **'Cyclist'**
   String get activityCyclist;
 
   /// Activity type option — runner
   ///
-  /// In es, this message translates to:
-  /// **'Corredor'**
+  /// In en, this message translates to:
+  /// **'Runner'**
   String get activityRunner;
 
   /// Activity type option — both
   ///
-  /// In es, this message translates to:
-  /// **'Ambos'**
+  /// In en, this message translates to:
+  /// **'Both'**
   String get activityBoth;
 
   /// Onboarding step 2 title — theme preference
   ///
-  /// In es, this message translates to:
-  /// **'¿Cuál es tu estilo visual?'**
+  /// In en, this message translates to:
+  /// **'What\'\'s your visual style?'**
   String get onboardingStep2Title;
 
   /// Onboarding step 2 description
   ///
-  /// In es, this message translates to:
-  /// **'Puedes cambiarlo cuando quieras en ajustes.'**
+  /// In en, this message translates to:
+  /// **'You can change it anytime in settings.'**
   String get onboardingStep2Desc;
 
   /// Theme option — auto
   ///
-  /// In es, this message translates to:
-  /// **'Automático (día/noche)'**
+  /// In en, this message translates to:
+  /// **'Auto (day/night)'**
   String get themeAuto;
 
   /// Theme option — light mode
   ///
-  /// In es, this message translates to:
-  /// **'Clásico (claro)'**
+  /// In en, this message translates to:
+  /// **'Classic (light)'**
   String get themeLight;
 
   /// Theme option — dark mode
   ///
-  /// In es, this message translates to:
-  /// **'Oscuro (Dracula)'**
+  /// In en, this message translates to:
+  /// **'Dark (Dracula)'**
   String get themeDark;
 
   /// Onboarding step 3 title — privacy default
   ///
-  /// In es, this message translates to:
-  /// **'¿Quieres que tus rutas sean públicas?'**
+  /// In en, this message translates to:
+  /// **'Do you want your routes to be public?'**
   String get onboardingStep3Title;
 
   /// Onboarding step 3 description
   ///
-  /// In es, this message translates to:
-  /// **'Por defecto eres invisible. Solo tú ves tus trails.'**
+  /// In en, this message translates to:
+  /// **'You\'\'re invisible by default. Only you see your trails.'**
   String get onboardingStep3Desc;
 
-  /// Privacy option — always private
+  /// Privacy option — visible only to me
   ///
-  /// In es, this message translates to:
-  /// **'Solo yo'**
+  /// In en, this message translates to:
+  /// **'Only me'**
   String get privacyOnlyMe;
 
-  /// Privacy option — ask every time
+  /// Privacy option — visible to friends
   ///
-  /// In es, this message translates to:
-  /// **'Amigos'**
+  /// In en, this message translates to:
+  /// **'Friends'**
   String get privacyFriends;
 
   /// Privacy option — public by default
   ///
-  /// In es, this message translates to:
-  /// **'Público por defecto'**
+  /// In en, this message translates to:
+  /// **'Public by default'**
   String get privacyPublicByDefault;
 
   /// Onboarding step 4 title — time obfuscation
   ///
-  /// In es, this message translates to:
-  /// **'¿Cuánto difuminar tus tiempos?'**
+  /// In en, this message translates to:
+  /// **'How much to blur your times?'**
   String get onboardingStep4Title;
 
   /// Onboarding step 4 description
   ///
-  /// In es, this message translates to:
-  /// **'Protege tu privacidad mostrando tiempos aproximados.'**
+  /// In en, this message translates to:
+  /// **'Protect your privacy by showing approximate times.'**
   String get onboardingStep4Desc;
 
   /// Time obfuscation option — 15 minutes
   ///
-  /// In es, this message translates to:
-  /// **'±15 minutos'**
+  /// In en, this message translates to:
+  /// **'±15 minutes'**
   String get obfuscation15min;
 
   /// Time obfuscation option — 30 minutes
   ///
-  /// In es, this message translates to:
-  /// **'±30 minutos'**
+  /// In en, this message translates to:
+  /// **'±30 minutes'**
   String get obfuscation30min;
 
   /// Time obfuscation option — 1 hour
   ///
-  /// In es, this message translates to:
-  /// **'±1 hora'**
+  /// In en, this message translates to:
+  /// **'±1 hour'**
   String get obfuscation1hour;
 
   /// Next button on onboarding
   ///
-  /// In es, this message translates to:
-  /// **'Siguiente'**
+  /// In en, this message translates to:
+  /// **'Next'**
   String get next;
 
   /// Finish button on last onboarding step
   ///
-  /// In es, this message translates to:
-  /// **'¡Empezar a Jugar!'**
+  /// In en, this message translates to:
+  /// **'Start Playing!'**
   String get startPlaying;
 
   /// Error shown when onboarding profile update fails
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo guardar tu perfil. Inténtalo de nuevo.'**
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t save your profile. Try again.'**
   String get onboardingSaveError;
 
   /// Settings screen title
   ///
-  /// In es, this message translates to:
-  /// **'Ajustes'**
+  /// In en, this message translates to:
+  /// **'Settings'**
   String get settingsTitle;
 
   /// Settings section — visual
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Visual'**
   String get sectionVisual;
 
   /// Theme setting label
   ///
-  /// In es, this message translates to:
-  /// **'Tema'**
+  /// In en, this message translates to:
+  /// **'Theme'**
   String get themeSetting;
 
   /// Theme value — auto (for settings screen)
   ///
-  /// In es, this message translates to:
-  /// **'Automático'**
+  /// In en, this message translates to:
+  /// **'Auto'**
   String get themeAutoShort;
 
   /// Theme preference label for light mode (settings)
   ///
-  /// In es, this message translates to:
-  /// **'Siempre Clásico'**
+  /// In en, this message translates to:
+  /// **'Always Classic'**
   String get themeLightShort;
 
   /// Theme preference label for dark mode (settings)
   ///
-  /// In es, this message translates to:
-  /// **'Siempre Oscuro'**
+  /// In en, this message translates to:
+  /// **'Always Dark'**
   String get themeDarkShort;
 
   /// Settings section — privacy
   ///
-  /// In es, this message translates to:
-  /// **'Privacidad'**
+  /// In en, this message translates to:
+  /// **'Privacy'**
   String get sectionPrivacy;
 
   /// Public routes default setting label
   ///
-  /// In es, this message translates to:
-  /// **'Rutas públicas por defecto'**
+  /// In en, this message translates to:
+  /// **'Public routes by default'**
   String get publicRoutesDefault;
 
   /// Disabled state value
   ///
-  /// In es, this message translates to:
-  /// **'Desactivado'**
+  /// In en, this message translates to:
+  /// **'Disabled'**
   String get disabled;
 
   /// Time obfuscation setting label
   ///
-  /// In es, this message translates to:
-  /// **'Difuminar tiempos'**
+  /// In en, this message translates to:
+  /// **'Blur times'**
   String get timeObfuscation;
 
   /// Time obfuscation display value
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'±30 min'**
   String get timeObfuscationValue;
 
   /// Privacy zones setting label
   ///
-  /// In es, this message translates to:
-  /// **'Zonas de privacidad'**
+  /// In en, this message translates to:
+  /// **'Privacy zones'**
   String get privacyZones;
 
   /// Manage button label
   ///
-  /// In es, this message translates to:
-  /// **'Gestionar'**
+  /// In en, this message translates to:
+  /// **'Manage'**
   String get manage;
 
   /// Settings section — account
   ///
-  /// In es, this message translates to:
-  /// **'Cuenta'**
+  /// In en, this message translates to:
+  /// **'Account'**
   String get sectionAccount;
 
   /// Team setting label
   ///
-  /// In es, this message translates to:
-  /// **'Equipo'**
+  /// In en, this message translates to:
+  /// **'Team'**
   String get team;
 
   /// No team value
   ///
-  /// In es, this message translates to:
-  /// **'Sin equipo'**
+  /// In en, this message translates to:
+  /// **'No team'**
   String get noTeam;
 
   /// Sign out button
   ///
-  /// In es, this message translates to:
-  /// **'Cerrar sesión'**
+  /// In en, this message translates to:
+  /// **'Sign out'**
   String get signOut;
 
   /// Settings section — legal
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Legal'**
   String get sectionLegal;
 
   /// Terms of use link
   ///
-  /// In es, this message translates to:
-  /// **'Términos de uso'**
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
   String get termsOfUse;
 
   /// Privacy policy link
   ///
-  /// In es, this message translates to:
-  /// **'Política de privacidad'**
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
   String get privacyPolicy;
 
   /// Settings section — debug
   ///
-  /// In es, this message translates to:
-  /// **'Depuración'**
+  /// In en, this message translates to:
+  /// **'Debug'**
   String get sectionDebug;
 
   /// Debug log setting label
   ///
-  /// In es, this message translates to:
-  /// **'Registro de depuración'**
+  /// In en, this message translates to:
+  /// **'Debug log'**
   String get debugLog;
 
   /// View action label
   ///
-  /// In es, this message translates to:
-  /// **'Ver'**
+  /// In en, this message translates to:
+  /// **'View'**
   String get view;
 
   /// Version and location footer
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Hakuy {version} 🦅'**
   String versionFooter(String version);
 
   /// Default display name fallback
   ///
-  /// In es, this message translates to:
-  /// **'Jugador'**
+  /// In en, this message translates to:
+  /// **'Player'**
   String get profileDefaultName;
 
   /// Activity type label — bike
   ///
-  /// In es, this message translates to:
-  /// **'Ciclista'**
+  /// In en, this message translates to:
+  /// **'Cyclist'**
   String get activityBike;
 
   /// Activity type label — run
   ///
-  /// In es, this message translates to:
-  /// **'Corredor'**
+  /// In en, this message translates to:
+  /// **'Runner'**
   String get activityRun;
 
   /// Activity type label — both sports
   ///
-  /// In es, this message translates to:
-  /// **'Multideporte'**
+  /// In en, this message translates to:
+  /// **'Multisport'**
   String get activityMulti;
 
   /// Stat card label — monthly distance
   ///
-  /// In es, this message translates to:
-  /// **'km / mes'**
+  /// In en, this message translates to:
+  /// **'km / month'**
   String get statsKmPerMonth;
 
   /// Stat card label — prisma shards
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Shards'**
   String get statsShards;
 
   /// Stat card label — total rides
   ///
-  /// In es, this message translates to:
-  /// **'Carreras'**
+  /// In en, this message translates to:
+  /// **'Rides'**
   String get statsRides;
 
   /// Section title for prisma gallery
   ///
-  /// In es, this message translates to:
-  /// **'Colección de Prismas'**
+  /// In en, this message translates to:
+  /// **'Prisma Collection'**
   String get prismaCollection;
 
   /// Prisma collection progress text
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'0 / 24'**
   String get prismaProgress;
 
   /// Empty state — no prismas collected
   ///
-  /// In es, this message translates to:
-  /// **'Aún no tienes prismas'**
+  /// In en, this message translates to:
+  /// **'No prismas yet'**
   String get noPrismasYet;
 
   /// Empty state hint — how to get prismas
   ///
-  /// In es, this message translates to:
-  /// **'Completa carreras para descubrirlos en el mapa.'**
+  /// In en, this message translates to:
+  /// **'Complete rides to discover them on the map.'**
   String get noPrismasHint;
 
   /// Section title for planned routes
   ///
-  /// In es, this message translates to:
-  /// **'Rutas creadas'**
+  /// In en, this message translates to:
+  /// **'Planned routes'**
   String get plannedRoutes;
 
   /// Empty state — no planned routes
   ///
-  /// In es, this message translates to:
-  /// **'Sin rutas planificadas'**
+  /// In en, this message translates to:
+  /// **'No planned routes'**
   String get noPlannedRoutes;
 
   /// Empty state hint — how to create routes
   ///
-  /// In es, this message translates to:
-  /// **'Planifica tus rutas con anticipación\npara tenerlas siempre a mano.'**
+  /// In en, this message translates to:
+  /// **'Plan your routes ahead of time\nto always have them ready.'**
   String get noPlannedRoutesHint;
 
   /// Section title for recent rides
   ///
-  /// In es, this message translates to:
-  /// **'Actividad reciente'**
+  /// In en, this message translates to:
+  /// **'Recent activity'**
   String get recentActivity;
 
   /// Empty state — no recent rides
   ///
-  /// In es, this message translates to:
-  /// **'Sin actividad reciente'**
+  /// In en, this message translates to:
+  /// **'No recent activity'**
   String get noRecentActivity;
 
   /// Empty state hint for recent activity
   ///
-  /// In es, this message translates to:
-  /// **'Tus próximas carreras aparecerán aquí.'**
+  /// In en, this message translates to:
+  /// **'Your upcoming rides will show up here.'**
   String get noRecentActivityHint;
 
   /// Edit display name dialog title
   ///
-  /// In es, this message translates to:
-  /// **'Editar nombre'**
+  /// In en, this message translates to:
+  /// **'Edit name'**
   String get editName;
 
   /// Hint text for display name input
   ///
-  /// In es, this message translates to:
-  /// **'Tu nombre de jugador'**
+  /// In en, this message translates to:
+  /// **'Your player name'**
   String get yourPlayerName;
 
   /// Cancel button text
   ///
-  /// In es, this message translates to:
-  /// **'Cancelar'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get cancel;
 
   /// Save button text
   ///
-  /// In es, this message translates to:
-  /// **'Guardar'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get save;
 
   /// Error when avatar image can't be read
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo leer la imagen.'**
+  /// In en, this message translates to:
+  /// **'Could not read the image.'**
   String get imageReadError;
 
   /// Error when avatar upload fails
   ///
-  /// In es, this message translates to:
-  /// **'Error al cambiar avatar: {error}'**
+  /// In en, this message translates to:
+  /// **'Error changing avatar: {error}'**
   String avatarUploadError(String error);
 
   /// Delete planned route dialog title
   ///
-  /// In es, this message translates to:
-  /// **'Eliminar ruta'**
+  /// In en, this message translates to:
+  /// **'Delete route'**
   String get deleteRoute;
 
   /// Delete confirmation — {name} is route name
   ///
-  /// In es, this message translates to:
-  /// **'¿Eliminar \"{name}\"?'**
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
   String confirmDeleteRoute(String name);
 
   /// Success snackbar after deleting route
   ///
-  /// In es, this message translates to:
-  /// **'Ruta eliminada'**
+  /// In en, this message translates to:
+  /// **'Route deleted'**
   String get routeDeleted;
 
   /// Error when route deletion fails
   ///
-  /// In es, this message translates to:
-  /// **'Error al eliminar la ruta'**
+  /// In en, this message translates to:
+  /// **'Error deleting route'**
   String get routeDeleteError;
 
   /// Profile subtitle with activity and rank
   ///
-  /// In es, this message translates to:
-  /// **'{activityLabel} • Rango V'**
+  /// In en, this message translates to:
+  /// **'{activityLabel} • Rank V'**
   String profileRank(String activityLabel);
 
   /// Screen title — creating new route
   ///
-  /// In es, this message translates to:
-  /// **'Nueva ruta'**
+  /// In en, this message translates to:
+  /// **'New route'**
   String get newRoute;
 
   /// Screen title — editing route
   ///
-  /// In es, this message translates to:
-  /// **'Editar ruta'**
+  /// In en, this message translates to:
+  /// **'Edit route'**
   String get editRoute;
 
   /// Validation error when saving route with insufficient points
   ///
-  /// In es, this message translates to:
-  /// **'Necesitas al menos un punto de inicio y de fin'**
+  /// In en, this message translates to:
+  /// **'You need at least a start and end point'**
   String get routeNeedsStartEnd;
 
   /// Default route name when empty
   ///
-  /// In es, this message translates to:
-  /// **'Ruta sin nombre'**
+  /// In en, this message translates to:
+  /// **'Unnamed route'**
   String get unnamedRoute;
 
   /// Success snackbar after saving route
   ///
-  /// In es, this message translates to:
-  /// **'Ruta guardada'**
+  /// In en, this message translates to:
+  /// **'Route saved'**
   String get routeSaved;
 
   /// Error when saving route fails
   ///
-  /// In es, this message translates to:
-  /// **'Error al guardar la ruta'**
+  /// In en, this message translates to:
+  /// **'Error saving route'**
   String get routeSaveError;
 
   /// Save dialog title when creating route
   ///
-  /// In es, this message translates to:
-  /// **'Guardar ruta'**
+  /// In en, this message translates to:
+  /// **'Save route'**
   String get saveRoute;
 
   /// Hint for route name field
   ///
-  /// In es, this message translates to:
-  /// **'Nombre de la ruta'**
+  /// In en, this message translates to:
+  /// **'Route name'**
   String get routeName;
 
   /// Hint for description field
   ///
-  /// In es, this message translates to:
-  /// **'Descripción (opcional)'**
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
   String get descriptionOptional;
 
   /// Instruction title when no points placed
   ///
-  /// In es, this message translates to:
-  /// **'Toca el mapa para agregar puntos'**
+  /// In en, this message translates to:
+  /// **'Tap the map to add points'**
   String get tapMapToAddPoints;
 
   /// Instructions for route editor
   ///
-  /// In es, this message translates to:
-  /// **'Primer toque = punto de inicio\nToques siguientes = waypoints\nPresiona \"Finalizar\" para el punto final'**
+  /// In en, this message translates to:
+  /// **'First tap = start point\nNext taps = waypoints\nPress \"Set End\" for the finish point'**
   String get routeInstructions;
 
   /// Undo button
   ///
-  /// In es, this message translates to:
-  /// **'Deshacer'**
+  /// In en, this message translates to:
+  /// **'Undo'**
   String get undo;
 
   /// Set end point button (when not end)
   ///
-  /// In es, this message translates to:
-  /// **'Finalizar'**
+  /// In en, this message translates to:
+  /// **'Set End'**
   String get setEnd;
 
   /// End point marker label
   ///
-  /// In es, this message translates to:
-  /// **'Fin'**
+  /// In en, this message translates to:
+  /// **'End'**
   String get endPoint;
 
   /// Save dialog title when editing existing route
   ///
-  /// In es, this message translates to:
-  /// **'Editar ruta'**
+  /// In en, this message translates to:
+  /// **'Edit route'**
   String get editRouteTitle;
 
   /// Default ride name when missing in detail sheet
   ///
-  /// In es, this message translates to:
-  /// **'Ruta sin nombre'**
+  /// In en, this message translates to:
+  /// **'Unnamed ride'**
   String get unnamedRide;
 
   /// Stat label — distance
   ///
-  /// In es, this message translates to:
-  /// **'Distancia'**
+  /// In en, this message translates to:
+  /// **'Distance'**
   String get statDistance;
 
   /// Stat label — duration
   ///
-  /// In es, this message translates to:
-  /// **'Duración'**
+  /// In en, this message translates to:
+  /// **'Duration'**
   String get statDuration;
 
   /// Stat label — average speed
   ///
-  /// In es, this message translates to:
-  /// **'Vel. media'**
+  /// In en, this message translates to:
+  /// **'Avg speed'**
   String get statAvgSpeed;
 
   /// Stat label — maximum speed
   ///
-  /// In es, this message translates to:
-  /// **'Vel. máxima'**
+  /// In en, this message translates to:
+  /// **'Max speed'**
   String get statMaxSpeed;
 
   /// Stat label — elevation gain
   ///
-  /// In es, this message translates to:
-  /// **'Elevación'**
+  /// In en, this message translates to:
+  /// **'Elevation'**
   String get statElevation;
 
   /// Stat label — beast mode
   ///
-  /// In es, this message translates to:
-  /// **'Modo bestia'**
+  /// In en, this message translates to:
+  /// **'Beast mode'**
   String get statBeastMode;
 
   /// Yes (beast mode triggered)
   ///
-  /// In es, this message translates to:
-  /// **'Sí'**
+  /// In en, this message translates to:
+  /// **'Yes'**
   String get yes;
 
   /// No (beast mode not triggered)
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'No'**
   String get no;
 
   /// Edit button
   ///
-  /// In es, this message translates to:
-  /// **'Editar'**
+  /// In en, this message translates to:
+  /// **'Edit'**
   String get edit;
 
   /// Delete button
   ///
-  /// In es, this message translates to:
-  /// **'Eliminar'**
+  /// In en, this message translates to:
+  /// **'Delete'**
   String get delete;
 
   /// Delete ride confirmation dialog title
   ///
-  /// In es, this message translates to:
-  /// **'¿Eliminar ruta?'**
+  /// In en, this message translates to:
+  /// **'Delete ride?'**
   String get confirmDeleteRide;
 
   /// Delete permanent warning text
   ///
-  /// In es, this message translates to:
-  /// **'Se eliminará permanentemente.'**
+  /// In en, this message translates to:
+  /// **'It will be permanently deleted.'**
   String get deletePermanentWarning;
 
   /// Close button
   ///
-  /// In es, this message translates to:
-  /// **'Cerrar'**
+  /// In en, this message translates to:
+  /// **'Close'**
   String get close;
 
   /// Retry button
   ///
-  /// In es, this message translates to:
-  /// **'Reintentar'**
+  /// In en, this message translates to:
+  /// **'Retry'**
   String get retry;
 
   /// Not found message when ride data is null
   ///
-  /// In es, this message translates to:
-  /// **'Ruta no encontrada'**
+  /// In en, this message translates to:
+  /// **'Ride not found'**
   String get rideNotFound;
 
   /// Dialog title for editing ride name/description
   ///
-  /// In es, this message translates to:
-  /// **'Editar ruta'**
+  /// In en, this message translates to:
+  /// **'Edit ride'**
   String get editRideTitle;
 
   /// Hint for ride name in edit dialog
   ///
-  /// In es, this message translates to:
-  /// **'Nombre'**
+  /// In en, this message translates to:
+  /// **'Name'**
   String get rideName;
 
   /// Hint for ride description in edit dialog
   ///
-  /// In es, this message translates to:
-  /// **'Descripción'**
+  /// In en, this message translates to:
+  /// **'Description'**
   String get rideDescription;
 
   /// Altitude stat label in tracking HUD
   ///
-  /// In es, this message translates to:
-  /// **'ALTITUD'**
+  /// In en, this message translates to:
+  /// **'ALTITUDE'**
   String get altitude;
 
   /// Speed unit label
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'KM/H'**
   String get speedUnit;
 
   /// Distance stat label in tracking HUD
   ///
-  /// In es, this message translates to:
-  /// **'DISTANCIA'**
+  /// In en, this message translates to:
+  /// **'DISTANCE'**
   String get distance;
 
   /// Slope stat label in tracking HUD
   ///
-  /// In es, this message translates to:
-  /// **'PENDIENTE'**
+  /// In en, this message translates to:
+  /// **'SLOPE'**
   String get slope;
 
   /// Intensity stat label in tracking HUD
   ///
-  /// In es, this message translates to:
-  /// **'INTENSIDAD'**
+  /// In en, this message translates to:
+  /// **'INTENSITY'**
   String get intensity;
 
   /// Stop button text while ride is saving
   ///
-  /// In es, this message translates to:
-  /// **'FINALIZANDO...'**
+  /// In en, this message translates to:
+  /// **'FINISHING...'**
   String get finishing;
 
   /// Finish ride button text
   ///
-  /// In es, this message translates to:
-  /// **'FINALIZAR RUTA'**
+  /// In en, this message translates to:
+  /// **'FINISH RIDE'**
   String get finishRoute;
 
   /// Retry button in caps
   ///
-  /// In es, this message translates to:
-  /// **'REINTENTAR'**
+  /// In en, this message translates to:
+  /// **'RETRY'**
   String get retryLabel;
 
   /// Empty state when no ride data
   ///
-  /// In es, this message translates to:
-  /// **'No hay ruta para mostrar'**
+  /// In en, this message translates to:
+  /// **'No ride to show'**
   String get noRideToShow;
 
   /// Go back button
   ///
-  /// In es, this message translates to:
-  /// **'Volver'**
+  /// In en, this message translates to:
+  /// **'Go back'**
   String get goBack;
 
   /// Ride summary screen title
   ///
-  /// In es, this message translates to:
-  /// **'¡RUTA COMPLETADA!'**
+  /// In en, this message translates to:
+  /// **'RIDE COMPLETE!'**
   String get rideCompleted;
 
   /// Hint for ride name field
   ///
-  /// In es, this message translates to:
-  /// **'Nombre de la ruta (opcional)'**
+  /// In en, this message translates to:
+  /// **'Ride name (optional)'**
   String get rideNameOptional;
 
   /// Hint for ride description field
   ///
-  /// In es, this message translates to:
-  /// **'Descripción (opcional)'**
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
   String get rideDescOptional;
 
   /// Photos section title
   ///
-  /// In es, this message translates to:
-  /// **'Fotos'**
+  /// In en, this message translates to:
+  /// **'Photos'**
   String get photos;
 
   /// Add photos button
   ///
-  /// In es, this message translates to:
-  /// **'Añadir'**
+  /// In en, this message translates to:
+  /// **'Add'**
   String get add;
 
   /// Uploading indicator text
   ///
-  /// In es, this message translates to:
-  /// **'Subiendo fotos...'**
+  /// In en, this message translates to:
+  /// **'Uploading photos...'**
   String get uploadingPhotos;
 
   /// Publish ride button (public)
   ///
-  /// In es, this message translates to:
-  /// **'Publicar'**
+  /// In en, this message translates to:
+  /// **'Publish'**
   String get publish;
 
   /// Save ride privately button
   ///
-  /// In es, this message translates to:
-  /// **'Guardar para mí'**
+  /// In en, this message translates to:
+  /// **'Save for me'**
   String get saveForMe;
 
   /// Discard ride button
   ///
-  /// In es, this message translates to:
-  /// **'Descartar'**
+  /// In en, this message translates to:
+  /// **'Discard'**
   String get discard;
 
   /// Discard confirmation dialog title
   ///
-  /// In es, this message translates to:
-  /// **'¿Descartar ruta?'**
+  /// In en, this message translates to:
+  /// **'Discard ride?'**
   String get confirmDiscardRide;
 
   /// Discard permanent warning
   ///
-  /// In es, this message translates to:
-  /// **'La ruta se eliminará permanentemente y no se podrá recuperar.'**
+  /// In en, this message translates to:
+  /// **'The ride will be permanently deleted and cannot be recovered.'**
   String get discardWarning;
 
   /// GPS stream error
   ///
-  /// In es, this message translates to:
-  /// **'Error del GPS: {error}'**
+  /// In en, this message translates to:
+  /// **'GPS error: {error}'**
   String gpsError(String error);
 
   /// Error when tracking fails to start
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo iniciar el seguimiento: {error}'**
+  /// In en, this message translates to:
+  /// **'Could not start tracking: {error}'**
   String trackingStartError(String error);
 
   /// Error when publishing ride fails
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo publicar la ruta: {error}'**
+  /// In en, this message translates to:
+  /// **'Could not publish ride: {error}'**
   String ridePublishError(String error);
 
   /// Error when saving private ride fails
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo guardar la ruta: {error}'**
+  /// In en, this message translates to:
+  /// **'Could not save ride: {error}'**
   String rideSaveError(String error);
 
   /// Privacy zones screen title
   ///
-  /// In es, this message translates to:
-  /// **'Zonas de privacidad'**
+  /// In en, this message translates to:
+  /// **'Privacy zones'**
   String get privacyZonesTitle;
 
   /// Snackbar when location permission denied
   ///
-  /// In es, this message translates to:
-  /// **'Se necesita acceso a la ubicación'**
+  /// In en, this message translates to:
+  /// **'Location access required'**
   String get locationRequired;
 
   /// Snackbar when GPS fails
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo obtener la ubicación'**
+  /// In en, this message translates to:
+  /// **'Could not get location'**
   String get locationFetchError;
 
   /// Default name for new privacy zone
   ///
-  /// In es, this message translates to:
-  /// **'Mi zona'**
+  /// In en, this message translates to:
+  /// **'My zone'**
   String get defaultZoneName;
 
   /// Dialog title for creating zone
   ///
-  /// In es, this message translates to:
-  /// **'Nueva zona de privacidad'**
+  /// In en, this message translates to:
+  /// **'New privacy zone'**
   String get newZoneTitle;
 
   /// Zone name field label
   ///
-  /// In es, this message translates to:
-  /// **'Nombre'**
+  /// In en, this message translates to:
+  /// **'Name'**
   String get zoneName;
 
   /// Zone radius field label
   ///
-  /// In es, this message translates to:
-  /// **'Radio (metros)'**
+  /// In en, this message translates to:
+  /// **'Radius (meters)'**
   String get radiusMeters;
 
   /// Meter abbreviation
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'m'**
   String get meterSuffix;
 
   /// Success snackbar after creating zone
   ///
-  /// In es, this message translates to:
-  /// **'Zona de privacidad creada'**
+  /// In en, this message translates to:
+  /// **'Privacy zone created'**
   String get zoneCreated;
 
   /// Error when zone creation fails
   ///
-  /// In es, this message translates to:
-  /// **'Error al crear la zona'**
+  /// In en, this message translates to:
+  /// **'Error creating zone'**
   String get zoneCreateError;
 
   /// Empty state title for privacy zones
   ///
-  /// In es, this message translates to:
-  /// **'Sin zonas de privacidad'**
+  /// In en, this message translates to:
+  /// **'No privacy zones'**
   String get noZones;
 
   /// Empty state description for privacy zones
   ///
-  /// In es, this message translates to:
-  /// **'Agrega zonas alrededor de tu casa, trabajo\no cualquier lugar sensible para ocultar\ntus rutas del mapa público.'**
+  /// In en, this message translates to:
+  /// **'Add zones around your home, work,\nor any sensitive place to hide\nyour routes from the public map.'**
   String get noZonesHint;
 
   /// Floating action button
   ///
-  /// In es, this message translates to:
-  /// **'Agregar zona'**
+  /// In en, this message translates to:
+  /// **'Add zone'**
   String get addZone;
 
   /// Delete zone confirmation dialog title
   ///
-  /// In es, this message translates to:
-  /// **'Eliminar zona'**
+  /// In en, this message translates to:
+  /// **'Delete zone'**
   String get deleteZone;
 
   /// Delete zone confirmation — {name} is zone name
   ///
-  /// In es, this message translates to:
-  /// **'¿Eliminar \"{name}\"?\nLos segmentos de ruta en esta zona volverán a ser visibles en el mapa público.'**
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?\nRoute segments in this zone will become visible on the public map again.'**
   String confirmDeleteZone(String name);
 
   /// Success snackbar after deleting zone
   ///
-  /// In es, this message translates to:
-  /// **'Zona eliminada'**
+  /// In en, this message translates to:
+  /// **'Zone deleted'**
   String get zoneDeleted;
 
   /// Error when zone deletion fails
   ///
-  /// In es, this message translates to:
-  /// **'Error al eliminar la zona'**
+  /// In en, this message translates to:
+  /// **'Error deleting zone'**
   String get zoneDeleteError;
 
   /// Empty state for debug log
   ///
-  /// In es, this message translates to:
-  /// **'No hay registros todavía.'**
+  /// In en, this message translates to:
+  /// **'No logs yet.'**
   String get noLogs;
 
   /// Snackbar after copying log
   ///
-  /// In es, this message translates to:
-  /// **'Registro copiado al portapapeles'**
+  /// In en, this message translates to:
+  /// **'Log copied to clipboard'**
   String get logCopied;
 
   /// Export error
   ///
-  /// In es, this message translates to:
-  /// **'Error al exportar: {error}'**
+  /// In en, this message translates to:
+  /// **'Export error: {error}'**
   String logExportError(String error);
 
   /// Clear log dialog title
   ///
-  /// In es, this message translates to:
-  /// **'Limpiar registro'**
+  /// In en, this message translates to:
+  /// **'Clear log'**
   String get clearLog;
 
   /// Clear log confirmation text
   ///
-  /// In es, this message translates to:
-  /// **'¿Eliminar todo el historial de depuración?'**
+  /// In en, this message translates to:
+  /// **'Delete all debug history?'**
   String get confirmClearLog;
 
   /// Text shown after log cleared
   ///
-  /// In es, this message translates to:
-  /// **'Registro limpiado.'**
+  /// In en, this message translates to:
+  /// **'Log cleared.'**
   String get logCleared;
 
   /// Error when clearing log fails
   ///
-  /// In es, this message translates to:
-  /// **'Error al limpiar: {error}'**
+  /// In en, this message translates to:
+  /// **'Clear error: {error}'**
   String logClearError(String error);
 
   /// Debug log screen title
   ///
-  /// In es, this message translates to:
-  /// **'Registro de depuración'**
+  /// In en, this message translates to:
+  /// **'Debug log'**
   String get debugLogTitle;
 
   /// Export button tooltip
   ///
-  /// In es, this message translates to:
-  /// **'Exportar'**
+  /// In en, this message translates to:
+  /// **'Export'**
   String get exportLog;
 
   /// Clear button tooltip
   ///
-  /// In es, this message translates to:
-  /// **'Limpiar'**
+  /// In en, this message translates to:
+  /// **'Clear'**
   String get clear;
 
   /// EULA screen title
   ///
-  /// In es, this message translates to:
-  /// **'Términos de Uso'**
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
   String get eulaTitle;
 
   /// Error when EULA fails to load
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo cargar los términos de uso.'**
+  /// In en, this message translates to:
+  /// **'Could not load terms of use.'**
   String get eulaLoadError;
 
   /// Privacy policy screen title
   ///
-  /// In es, this message translates to:
-  /// **'Política de Privacidad'**
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
   String get privacyPolicyTitle;
 
   /// Error when privacy policy fails to load
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo cargar la política de privacidad.'**
+  /// In en, this message translates to:
+  /// **'Could not load privacy policy.'**
   String get privacyPolicyLoadError;
 
   /// Feed screen header title
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Hakuy'**
   String get feedTitle;
 
   /// Feed screen subtitle
   ///
-  /// In es, this message translates to:
-  /// **'Actividad de la comunidad'**
+  /// In en, this message translates to:
+  /// **'Community activity'**
   String get feedSubtitle;
 
   /// Feed tab label
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Feed'**
   String get tabFeed;
 
   /// Friends tab label
   ///
-  /// In es, this message translates to:
-  /// **'Amigos'**
+  /// In en, this message translates to:
+  /// **'Friends'**
   String get tabFriends;
 
   /// Groups tab label
   ///
-  /// In es, this message translates to:
-  /// **'Equipos'**
+  /// In en, this message translates to:
+  /// **'Teams'**
   String get tabGroups;
 
   /// Empty state for feed
   ///
-  /// In es, this message translates to:
-  /// **'Aún no hay actividad'**
+  /// In en, this message translates to:
+  /// **'No activity yet'**
   String get noActivity;
 
   /// Feed error state
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Error: {error}'**
   String feedError(String error);
 
   /// Fallback display name
   ///
-  /// In es, this message translates to:
-  /// **'Anónimo'**
+  /// In en, this message translates to:
+  /// **'Anonymous'**
   String get anonymous;
 
   /// Time ago format — days
   ///
-  /// In es, this message translates to:
-  /// **'Hace {d} d'**
+  /// In en, this message translates to:
+  /// **'{d}d ago'**
   String timeAgoDays(String d);
 
   /// Time ago format — hours
   ///
-  /// In es, this message translates to:
-  /// **'Hace {h} h'**
+  /// In en, this message translates to:
+  /// **'{h}h ago'**
   String timeAgoHours(String h);
 
   /// Time ago format — minutes
   ///
-  /// In es, this message translates to:
-  /// **'Hace {m} m'**
+  /// In en, this message translates to:
+  /// **'{m}m ago'**
   String timeAgoMinutes(String m);
 
   /// Time ago format — just now
   ///
-  /// In es, this message translates to:
-  /// **'Ahora'**
+  /// In en, this message translates to:
+  /// **'Just now'**
   String get timeAgoNow;
 
   /// Action tile — search users
   ///
-  /// In es, this message translates to:
-  /// **'Buscar'**
+  /// In en, this message translates to:
+  /// **'Search'**
   String get search;
 
   /// Action tile — friend requests
   ///
-  /// In es, this message translates to:
-  /// **'Solicitudes'**
+  /// In en, this message translates to:
+  /// **'Requests'**
   String get requests;
 
   /// Action tile — blocked users
   ///
-  /// In es, this message translates to:
-  /// **'Bloqueados'**
+  /// In en, this message translates to:
+  /// **'Blocked'**
   String get blocked;
 
   /// Empty state for friends list
   ///
-  /// In es, this message translates to:
-  /// **'Aún no tienes amigos'**
+  /// In en, this message translates to:
+  /// **'No friends yet'**
   String get noFriends;
 
   /// Hint to find friends
   ///
-  /// In es, this message translates to:
-  /// **'Buscar por nombre de usuario y enviar solicitud'**
+  /// In en, this message translates to:
+  /// **'Search by username and send a request'**
   String get noFriendsHint;
 
   /// Default user display name fallback
   ///
-  /// In es, this message translates to:
-  /// **'Usuario'**
+  /// In en, this message translates to:
+  /// **'User'**
   String get user;
 
   /// Remove friend action
   ///
-  /// In es, this message translates to:
-  /// **'Eliminar amigo'**
+  /// In en, this message translates to:
+  /// **'Remove friend'**
   String get removeFriend;
 
   /// Empty state for groups
   ///
-  /// In es, this message translates to:
-  /// **'Aún no perteneces a un equipo.'**
+  /// In en, this message translates to:
+  /// **'You\'\'re not in a team yet.'**
   String get noGroups;
 
   /// Hint to create/join group
   ///
-  /// In es, this message translates to:
-  /// **'Crea o únete a un equipo y juega en mancha.'**
+  /// In en, this message translates to:
+  /// **'Create or join a team and play together.'**
   String get noGroupsHint;
 
   /// Create team button
   ///
-  /// In es, this message translates to:
-  /// **'Crear equipo'**
+  /// In en, this message translates to:
+  /// **'Create team'**
   String get createTeam;
 
   /// Group admin role label
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Admin'**
   String get roleAdmin;
 
   /// Co-admin role label
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Co-Admin'**
   String get roleCoAdmin;
 
   /// Member role label (English in current codebase)
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Member'**
   String get roleMember;
 
   /// Search screen title
   ///
-  /// In es, this message translates to:
-  /// **'Buscar amigos'**
+  /// In en, this message translates to:
+  /// **'Search friends'**
   String get searchFriends;
 
   /// Search field hint
   ///
-  /// In es, this message translates to:
-  /// **'Ingresa el nombre de usuario...'**
+  /// In en, this message translates to:
+  /// **'Enter username...'**
   String get searchHint;
 
   /// Empty search results
   ///
-  /// In es, this message translates to:
-  /// **'Ningún usuario encontrado'**
+  /// In en, this message translates to:
+  /// **'No users found'**
   String get noUsersFound;
 
   /// Send friend request button
   ///
-  /// In es, this message translates to:
-  /// **'Agregar'**
+  /// In en, this message translates to:
+  /// **'Add'**
   String get addFriend;
 
   /// Pending friend request status
   ///
-  /// In es, this message translates to:
-  /// **'Pendiente'**
+  /// In en, this message translates to:
+  /// **'Pending'**
   String get pendingStatus;
 
   /// Accepted friend status
   ///
-  /// In es, this message translates to:
-  /// **'Amigos'**
+  /// In en, this message translates to:
+  /// **'Friends'**
   String get friendsStatus;
 
   /// Blocked user status
   ///
-  /// In es, this message translates to:
-  /// **'Bloqueados'**
+  /// In en, this message translates to:
+  /// **'Blocked'**
   String get blockedStatus;
 
   /// Invite screen title
   ///
-  /// In es, this message translates to:
-  /// **'Invitar miembros'**
+  /// In en, this message translates to:
+  /// **'Invite members'**
   String get inviteMembers;
 
   /// Invite button with selected count
   ///
-  /// In es, this message translates to:
-  /// **'Invita ({count})'**
+  /// In en, this message translates to:
+  /// **'Invite ({count})'**
   String inviteButton(String count);
 
   /// Snackbar shown when all selected members were invited successfully
   ///
-  /// In es, this message translates to:
-  /// **'Se invitó a {count} miembros'**
+  /// In en, this message translates to:
+  /// **'Invited {count} members'**
   String inviteSuccess(String count);
 
   /// Snackbar shown when one or more invitations could not be sent
   ///
-  /// In es, this message translates to:
-  /// **'No se pudieron enviar {count} invitaciones'**
+  /// In en, this message translates to:
+  /// **'Could not send {count} invitations'**
   String inviteFailure(String count);
 
   /// Requests screen title
   ///
-  /// In es, this message translates to:
-  /// **'Solicitudes'**
+  /// In en, this message translates to:
+  /// **'Requests'**
   String get requestsTitle;
 
   /// Received friend requests tab
   ///
-  /// In es, this message translates to:
-  /// **'Recibidas'**
+  /// In en, this message translates to:
+  /// **'Received'**
   String get tabReceived;
 
   /// Sent friend requests tab
   ///
-  /// In es, this message translates to:
-  /// **'Enviadas'**
+  /// In en, this message translates to:
+  /// **'Sent'**
   String get tabSent;
 
   /// Group invitations tab
   ///
-  /// In es, this message translates to:
-  /// **'Invitaciones'**
+  /// In en, this message translates to:
+  /// **'Invitations'**
   String get tabInvitations;
 
   /// Empty state for received requests
   ///
-  /// In es, this message translates to:
-  /// **'No tienes solicitudes pendientes'**
+  /// In en, this message translates to:
+  /// **'No pending requests'**
   String get noPendingRequests;
 
   /// Empty state for sent requests
   ///
-  /// In es, this message translates to:
-  /// **'No tienes solicitudes enviadas'**
+  /// In en, this message translates to:
+  /// **'No sent requests'**
   String get noSentRequests;
 
   /// Empty state for group invites
   ///
-  /// In es, this message translates to:
-  /// **'No tienes invitaciones'**
+  /// In en, this message translates to:
+  /// **'No invitations'**
   String get noInvitations;
 
   /// Pending status label with ellipsis
   ///
-  /// In es, this message translates to:
-  /// **'Pendiente...'**
+  /// In en, this message translates to:
+  /// **'Pending...'**
   String get pendingDot;
 
   /// Blocked users screen title
   ///
-  /// In es, this message translates to:
-  /// **'Usuarios bloqueados'**
+  /// In en, this message translates to:
+  /// **'Blocked users'**
   String get blockedUsersTitle;
 
   /// Empty state for blocked users
   ///
-  /// In es, this message translates to:
-  /// **'No hay usuarios bloqueados'**
+  /// In en, this message translates to:
+  /// **'No blocked users'**
   String get noBlockedUsers;
 
   /// Unblock user button
   ///
-  /// In es, this message translates to:
-  /// **'Desbloquear'**
+  /// In en, this message translates to:
+  /// **'Unblock'**
   String get unblock;
 
   /// Label when users are already friends
   ///
-  /// In es, this message translates to:
-  /// **'Ya son amigos'**
+  /// In en, this message translates to:
+  /// **'Already friends'**
   String get alreadyFriends;
 
   /// Block user action in menu
   ///
-  /// In es, this message translates to:
-  /// **'Bloquear'**
+  /// In en, this message translates to:
+  /// **'Block'**
   String get blockUser;
 
   /// Send friend request on public profile
   ///
-  /// In es, this message translates to:
-  /// **'Agregar amigo'**
+  /// In en, this message translates to:
+  /// **'Add friend'**
   String get addFriendLabel;
 
   /// User not found on public profile
   ///
-  /// In es, this message translates to:
-  /// **'Usuario no encontrado'**
+  /// In en, this message translates to:
+  /// **'User not found'**
   String get userNotFound;
 
   /// Leave team confirmation dialog title
   ///
-  /// In es, this message translates to:
-  /// **'¿Dejar equipo?'**
+  /// In en, this message translates to:
+  /// **'Leave team?'**
   String get confirmLeaveTeam;
 
   /// Leave team confirmation — {name} is team name
   ///
-  /// In es, this message translates to:
-  /// **'¿Estás seguro quieres dejar el equipo: {name}?'**
+  /// In en, this message translates to:
+  /// **'Are you sure you want to leave the team: {name}?'**
   String confirmLeaveTeamMsg(String name);
 
   /// Leave team action
   ///
-  /// In es, this message translates to:
-  /// **'Dejar equipo'**
+  /// In en, this message translates to:
+  /// **'Leave team'**
   String get leaveTeam;
 
   /// Leave button
   ///
-  /// In es, this message translates to:
-  /// **'Dejar'**
+  /// In en, this message translates to:
+  /// **'Leave'**
   String get leave;
 
   /// Status for invited group members
   ///
-  /// In es, this message translates to:
-  /// **'Invitado'**
+  /// In en, this message translates to:
+  /// **'Invited'**
   String get invitedStatus;
 
   /// Kick member action
   ///
-  /// In es, this message translates to:
-  /// **'Botar'**
+  /// In en, this message translates to:
+  /// **'Remove'**
   String get kickMember;
 
   /// Demote co-admin to member
   ///
-  /// In es, this message translates to:
-  /// **'Convertir a miembro'**
+  /// In en, this message translates to:
+  /// **'Demote to member'**
   String get demoteToMember;
 
   /// Promote member to co-admin
   ///
-  /// In es, this message translates to:
-  /// **'Promover a co-admin'**
+  /// In en, this message translates to:
+  /// **'Promote to co-admin'**
   String get promoteToCoAdmin;
 
   /// Transfer admin role action
   ///
-  /// In es, this message translates to:
-  /// **'Transferir admin'**
+  /// In en, this message translates to:
+  /// **'Transfer admin'**
   String get transferAdmin;
 
   /// Team name field label
   ///
-  /// In es, this message translates to:
-  /// **'Nombre del equipo'**
+  /// In en, this message translates to:
+  /// **'Team name'**
   String get teamName;
 
   /// Leaderboard screen title
   ///
-  /// In es, this message translates to:
-  /// **'Rankings'**
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
   String get leaderboardTitle;
 
   /// Leaderboard speed category
   ///
-  /// In es, this message translates to:
-  /// **'Velocidad'**
+  /// In en, this message translates to:
+  /// **'Speed'**
   String get categorySpeed;
 
   /// Leaderboard distance category
   ///
-  /// In es, this message translates to:
-  /// **'Distancia'**
+  /// In en, this message translates to:
+  /// **'Distance'**
   String get categoryDistance;
 
   /// Leaderboard score category
   ///
-  /// In es, this message translates to:
-  /// **'Puntaje'**
+  /// In en, this message translates to:
+  /// **'Score'**
   String get categoryScore;
 
   /// Empty leaderboard state
   ///
-  /// In es, this message translates to:
-  /// **'Aún no hay rankings este mes'**
+  /// In en, this message translates to:
+  /// **'No rankings this month yet'**
   String get noRankings;
 
   /// Leaderboard error state
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Error: {error}'**
   String leaderboardError(String error);
 
   /// Speed unit in leaderboard
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'km/h'**
   String get unitSpeed;
 
   /// Distance unit in leaderboard
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'km'**
   String get unitDistance;
 
   /// Score unit in leaderboard
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'pts'**
   String get unitScore;
 
   /// Month name
   ///
-  /// In es, this message translates to:
-  /// **'Enero'**
+  /// In en, this message translates to:
+  /// **'January'**
   String get monthJanuary;
 
   /// Month name
   ///
-  /// In es, this message translates to:
-  /// **'Febrero'**
+  /// In en, this message translates to:
+  /// **'February'**
   String get monthFebruary;
 
   /// Month name
   ///
-  /// In es, this message translates to:
-  /// **'Marzo'**
+  /// In en, this message translates to:
+  /// **'March'**
   String get monthMarch;
 
   /// Month name
   ///
-  /// In es, this message translates to:
-  /// **'Abril'**
+  /// In en, this message translates to:
+  /// **'April'**
   String get monthApril;
 
   /// Month name
   ///
-  /// In es, this message translates to:
-  /// **'Mayo'**
+  /// In en, this message translates to:
+  /// **'May'**
   String get monthMay;
 
   /// Month name
   ///
-  /// In es, this message translates to:
-  /// **'Junio'**
+  /// In en, this message translates to:
+  /// **'June'**
   String get monthJune;
 
   /// Month name
   ///
-  /// In es, this message translates to:
-  /// **'Julio'**
+  /// In en, this message translates to:
+  /// **'July'**
   String get monthJuly;
 
   /// Month name
   ///
-  /// In es, this message translates to:
-  /// **'Agosto'**
+  /// In en, this message translates to:
+  /// **'August'**
   String get monthAugust;
 
   /// Month name
   ///
-  /// In es, this message translates to:
-  /// **'Septiembre'**
+  /// In en, this message translates to:
+  /// **'September'**
   String get monthSeptember;
 
   /// Month name
   ///
-  /// In es, this message translates to:
-  /// **'Octubre'**
+  /// In en, this message translates to:
+  /// **'October'**
   String get monthOctober;
 
   /// Month name
   ///
-  /// In es, this message translates to:
-  /// **'Noviembre'**
+  /// In en, this message translates to:
+  /// **'November'**
   String get monthNovember;
 
   /// Month name
   ///
-  /// In es, this message translates to:
-  /// **'Diciembre'**
+  /// In en, this message translates to:
+  /// **'December'**
   String get monthDecember;
 
   /// Dialog title for seed loading error
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Error'**
   String get seedErrorTitle;
 
   /// Dialog content for seed error
   ///
-  /// In es, this message translates to:
-  /// **'No se pudieron cargar los shards. Error interno.'**
+  /// In en, this message translates to:
+  /// **'Could not load shards. Internal error.'**
   String get seedErrorMessage;
 
   /// Acknowledge button
   ///
-  /// In es, this message translates to:
-  /// **'Entendido'**
+  /// In en, this message translates to:
+  /// **'Got it'**
   String get understood;
 
   /// Recovery dialog title — paused ride
   ///
-  /// In es, this message translates to:
-  /// **'Ruta pausada'**
+  /// In en, this message translates to:
+  /// **'Ride paused'**
   String get recoveryPaused;
 
   /// Recovery dialog title — in-progress ride
   ///
-  /// In es, this message translates to:
-  /// **'Ruta en progreso'**
+  /// In en, this message translates to:
+  /// **'Ride in progress'**
   String get recoveryInProgress;
 
   /// Recovery dialog content — paused
   ///
-  /// In es, this message translates to:
-  /// **'Tienes una ruta pausada. ¿Quieres continuarla?'**
+  /// In en, this message translates to:
+  /// **'You have a paused ride. Would you like to continue?'**
   String get recoveryPausedMsg;
 
   /// Recovery dialog content — not finished
   ///
-  /// In es, this message translates to:
-  /// **'Tienes una ruta que no se terminó. ¿Quieres continuarla?'**
+  /// In en, this message translates to:
+  /// **'You have an unfinished ride. Would you like to continue?'**
   String get recoveryInProgressMsg;
 
   /// Continue button
   ///
-  /// In es, this message translates to:
-  /// **'Continuar'**
+  /// In en, this message translates to:
+  /// **'Continue'**
   String get continueAction;
 
   /// Dialog title — location denied
   ///
-  /// In es, this message translates to:
-  /// **'Acceso a ubicación requerido'**
+  /// In en, this message translates to:
+  /// **'Location access required'**
   String get locationRequiredTitle;
 
   /// Dialog content — location denied
   ///
-  /// In es, this message translates to:
-  /// **'Para registrar rutas necesitamos acceso a tu ubicación. Ve a Configuración para habilitarlo.'**
+  /// In en, this message translates to:
+  /// **'To record routes, we need access to your location. Go to Settings to enable it.'**
   String get locationRequiredMsg;
 
   /// Open settings button
   ///
-  /// In es, this message translates to:
-  /// **'Ir a Configuración'**
+  /// In en, this message translates to:
+  /// **'Open Settings'**
   String get openSettings;
 
   /// Dialog title — background location
   ///
-  /// In es, this message translates to:
-  /// **'Ubicación en segundo plano'**
+  /// In en, this message translates to:
+  /// **'Background location'**
   String get backgroundLocationTitle;
 
   /// Dialog content — background location
   ///
-  /// In es, this message translates to:
-  /// **'Para registrar rutas cuando la app está en segundo plano, necesitamos acceso a ubicación siempre. Ve a Configuración para cambiarlo.'**
+  /// In en, this message translates to:
+  /// **'To record routes while the app is in the background, we need location access at all times. Go to Settings to change it.'**
   String get backgroundLocationMsg;
 
   /// Beast mode badge indicator
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'⚡ BEAST'**
   String get beastBadge;
 
   /// Prisma rarity — gold
   ///
-  /// In es, this message translates to:
-  /// **'Oro'**
+  /// In en, this message translates to:
+  /// **'Gold'**
   String get prismaGold;
 
   /// Prisma rarity — silver
   ///
-  /// In es, this message translates to:
-  /// **'Plata'**
+  /// In en, this message translates to:
+  /// **'Silver'**
   String get prismaSilver;
 
   /// Prisma rarity — bronze
   ///
-  /// In es, this message translates to:
-  /// **'Bronce'**
+  /// In en, this message translates to:
+  /// **'Bronze'**
   String get prismaBronze;
 
   /// Prisma status — on cooldown/collected
   ///
-  /// In es, this message translates to:
-  /// **'Ya recolectado'**
+  /// In en, this message translates to:
+  /// **'Already collected'**
   String get prismaCollected;
 
   /// Prisma status — available
   ///
-  /// In es, this message translates to:
-  /// **'Disponible para recolectar'**
+  /// In en, this message translates to:
+  /// **'Available to collect'**
   String get prismaAvailable;
 
   /// Distance label in prisma sheet
   ///
-  /// In es, this message translates to:
-  /// **'Distancia:'**
+  /// In en, this message translates to:
+  /// **'Distance:'**
   String get distanceLabel;
 
   /// Cooldown remaining label
   ///
-  /// In es, this message translates to:
-  /// **'Disponible en:'**
+  /// In en, this message translates to:
+  /// **'Available in:'**
   String get availableIn;
 
   /// Ranked pit stop label
   ///
-  /// In es, this message translates to:
-  /// **'Pit Stop Competitivo'**
+  /// In en, this message translates to:
+  /// **'Competitive Pit Stop'**
   String get pitStopCompetitive;
 
   /// Casual pit stop label
   ///
-  /// In es, this message translates to:
-  /// **'Pit Stop Casual'**
+  /// In en, this message translates to:
+  /// **'Casual Pit Stop'**
   String get pitStopCasual;
 
   /// Challenge description label in pit stop sheet
   ///
-  /// In es, this message translates to:
-  /// **'Desafío:'**
+  /// In en, this message translates to:
+  /// **'Challenge:'**
   String get challengeLabel;
 
   /// Pit stop radius — {radius} is dynamic integer
   ///
-  /// In es, this message translates to:
-  /// **'Radio: {radius} m'**
+  /// In en, this message translates to:
+  /// **'Radius: {radius} m'**
   String radiusLabel(String radius);
 
   /// Map screen HUD header
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Hakuy'**
   String get mapHudTitle;
 
   /// Auto-generated ride title prefix — short ride (<5km)
   ///
-  /// In es, this message translates to:
-  /// **'Rutita'**
+  /// In en, this message translates to:
+  /// **'Shortie'**
   String get rideTitleShort;
 
   /// Auto-generated ride title prefix — medium ride (5-20km)
   ///
-  /// In es, this message translates to:
-  /// **'Ruta'**
+  /// In en, this message translates to:
+  /// **'Ride'**
   String get rideTitleMedium;
 
   /// Auto-generated ride title prefix — long ride (>20km)
   ///
-  /// In es, this message translates to:
-  /// **'Rutaza'**
+  /// In en, this message translates to:
+  /// **'Epic'**
   String get rideTitleLong;
 
   /// Time phrase — midnight (00:00-00:59)
   ///
-  /// In es, this message translates to:
-  /// **'a la medianoche'**
+  /// In en, this message translates to:
+  /// **'at midnight'**
   String get timeMidnight;
 
   /// Time phrase — early morning (01:00-05:59)
   ///
-  /// In es, this message translates to:
-  /// **'de madrugada'**
+  /// In en, this message translates to:
+  /// **'at dawn'**
   String get timeEarlyMorning;
 
   /// Time phrase — morning (06:00-11:59)
   ///
-  /// In es, this message translates to:
-  /// **'en la mañana'**
+  /// In en, this message translates to:
+  /// **'in the morning'**
   String get timeMorning;
 
   /// Time phrase — noon (12:00-13:59)
   ///
-  /// In es, this message translates to:
-  /// **'al mediodía'**
+  /// In en, this message translates to:
+  /// **'at noon'**
   String get timeNoon;
 
   /// Time phrase — afternoon (14:00-16:59)
   ///
-  /// In es, this message translates to:
-  /// **'en la tarde'**
+  /// In en, this message translates to:
+  /// **'in the afternoon'**
   String get timeAfternoon;
 
   /// Time phrase — evening / sunset (17:00-18:59)
   ///
-  /// In es, this message translates to:
-  /// **'al atardecer'**
+  /// In en, this message translates to:
+  /// **'at dusk'**
   String get timeEvening;
 
   /// Time phrase — night (19:00-23:59)
   ///
-  /// In es, this message translates to:
-  /// **'en la noche'**
+  /// In en, this message translates to:
+  /// **'at night'**
   String get timeNight;
 
   /// Auto-generated ride title
   ///
-  /// In es, this message translates to:
-  /// **'{distancePrefix} {timePhrase} en {place}'**
+  /// In en, this message translates to:
+  /// **'{distancePrefix} {timePhrase} in {place}'**
   String autoRideTitle(String distancePrefix, String timePhrase, String place);
 
   /// Fallback place name when reverse geocoding fails
   ///
-  /// In es, this message translates to:
-  /// **'el mundo'**
+  /// In en, this message translates to:
+  /// **'the world'**
   String get placeEarth;
 
   /// Forgot password link on login screen
   ///
-  /// In es, this message translates to:
-  /// **'¿Olvidaste tu contraseña?'**
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
   String get forgotPassword;
 
   /// Forgot password screen title
   ///
-  /// In es, this message translates to:
-  /// **'Recuperar contraseña'**
+  /// In en, this message translates to:
+  /// **'Reset password'**
   String get forgotPasswordTitle;
 
   /// Forgot password screen description
   ///
-  /// In es, this message translates to:
-  /// **'Ingresa tu correo y te enviaremos un enlace para restablecer tu contraseña.'**
+  /// In en, this message translates to:
+  /// **'Enter your email and we\'\'ll send you a link to reset your password.'**
   String get forgotPasswordMessage;
 
   /// Send reset link button text
   ///
-  /// In es, this message translates to:
-  /// **'Enviar enlace'**
+  /// In en, this message translates to:
+  /// **'Send link'**
   String get sendResetLink;
 
   /// Snackbar after reset link email is sent
   ///
-  /// In es, this message translates to:
-  /// **'Te hemos enviado un enlace de recuperación a tu correo.'**
+  /// In en, this message translates to:
+  /// **'We\'\'ve sent a recovery link to your email.'**
   String get resetLinkSent;
 
   /// Reset password screen title
   ///
-  /// In es, this message translates to:
-  /// **'Nueva contraseña'**
+  /// In en, this message translates to:
+  /// **'New password'**
   String get resetPasswordTitle;
 
   /// New password field label
   ///
-  /// In es, this message translates to:
-  /// **'Nueva contraseña'**
+  /// In en, this message translates to:
+  /// **'New password'**
   String get newPasswordLabel;
 
   /// Confirm new password field label
   ///
-  /// In es, this message translates to:
-  /// **'Repite la nueva contraseña'**
+  /// In en, this message translates to:
+  /// **'Repeat new password'**
   String get confirmNewPasswordLabel;
 
   /// Snackbar after password is successfully updated
   ///
-  /// In es, this message translates to:
-  /// **'Contraseña actualizada correctamente.'**
+  /// In en, this message translates to:
+  /// **'Password updated successfully.'**
   String get passwordUpdated;
 
   /// Update password button text
   ///
-  /// In es, this message translates to:
-  /// **'Actualizar contraseña'**
+  /// In en, this message translates to:
+  /// **'Update password'**
   String get updatePassword;
 
   /// Success message after password reset
   ///
-  /// In es, this message translates to:
-  /// **'Tu contraseña ha sido actualizada.'**
+  /// In en, this message translates to:
+  /// **'Your password has been updated.'**
   String get passwordResetSuccess;
 
   /// Route distance in save dialog — {distance} is the formatted number
   ///
-  /// In es, this message translates to:
-  /// **'Distancia: {distance} km'**
+  /// In en, this message translates to:
+  /// **'Distance: {distance} km'**
   String routeDistance(String distance);
 
   /// Estimated time to complete route — {time} is formatted duration
   ///
-  /// In es, this message translates to:
-  /// **'Tiempo estimado: {time}'**
+  /// In en, this message translates to:
+  /// **'Estimated time: {time}'**
   String estimatedTime(String time);
 
   /// Speed label in route save dialog
   ///
-  /// In es, this message translates to:
-  /// **'Velocidad'**
+  /// In en, this message translates to:
+  /// **'Speed'**
   String get speedLabel;
 
   /// Kilometers per hour unit
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'km/h'**
   String get unitKmh;
 
   /// Feed post text — ride completion
   ///
-  /// In es, this message translates to:
-  /// **'completó {distance} km de ruta'**
+  /// In en, this message translates to:
+  /// **'completed a {distance} km ride'**
   String feedCompletedRoute(String distance);
 
   /// Feed post text — prisma discovery
   ///
-  /// In es, this message translates to:
-  /// **'encontró un Prisma {rarity}'**
+  /// In en, this message translates to:
+  /// **'found a {rarity} Prisma'**
   String feedFoundPrisma(String rarity);
 
   /// Group detail — number of members
   ///
-  /// In es, this message translates to:
-  /// **'{count} miembros'**
+  /// In en, this message translates to:
+  /// **'{count} members'**
   String memberCount(String count);
 
   /// Loading text while ride is auto-saving
   ///
-  /// In es, this message translates to:
-  /// **'Guardando...'**
+  /// In en, this message translates to:
+  /// **'Saving...'**
   String get saving;
 
   /// Error shown when saving a ride fails
   ///
-  /// In es, this message translates to:
-  /// **'Error al guardar la ruta'**
+  /// In en, this message translates to:
+  /// **'Error saving ride'**
   String get errorSavingRide;
 
   /// Snackbar when ride is published
   ///
-  /// In es, this message translates to:
-  /// **'Ruta publicada'**
+  /// In en, this message translates to:
+  /// **'Ride published'**
   String get ridePublished;
 
   /// Snackbar when ride is saved privately
   ///
-  /// In es, this message translates to:
-  /// **'Ruta guardada como privada'**
+  /// In en, this message translates to:
+  /// **'Ride saved as private'**
   String get rideSavedPrivate;
 
   /// Error when debug log cannot be read
   ///
-  /// In es, this message translates to:
-  /// **'Error al leer el registro: {error}'**
+  /// In en, this message translates to:
+  /// **'Error reading log: {error}'**
   String errorReadingLog(String error);
 
   /// Fatal error shown when the server (Supabase) cannot be reached
   ///
-  /// In es, this message translates to:
-  /// **'Servidor no disponible.\nIntenta de nuevo más tarde.'**
+  /// In en, this message translates to:
+  /// **'Server is down.\nPlease try again later.'**
   String get fatalErrorServerDown;
 
   /// Dialog title when mutual friend request is detected
   ///
-  /// In es, this message translates to:
-  /// **'¡Solicitud de amistad coincidida!'**
+  /// In en, this message translates to:
+  /// **'Friend request matched!'**
   String get friendRequestMutualTitle;
 
   /// Dialog message when mutual friend request auto-accepts — {name} is the other user's name
   ///
-  /// In es, this message translates to:
-  /// **'{name} ya te envió una solicitud. ¡Ahora son amigos!'**
+  /// In en, this message translates to:
+  /// **'{name} already sent you a friend request. You are now friends!'**
   String friendRequestMutualMsg(String name);
 
   /// Snackbar when friend request is sent successfully
   ///
-  /// In es, this message translates to:
-  /// **'¡Solicitud de amistad enviada!'**
+  /// In en, this message translates to:
+  /// **'Friend request sent!'**
   String get friendRequestSent;
 
   /// Error message when friend request fails
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo enviar la solicitud de amistad'**
+  /// In en, this message translates to:
+  /// **'Could not send friend request'**
   String get friendRequestError;
 
   /// Accept mutual friend request button
   ///
-  /// In es, this message translates to:
-  /// **'Aceptar'**
+  /// In en, this message translates to:
+  /// **'Accept'**
   String get mutualRequestAccept;
 
   /// Banner shown when some data failed to load due to a server error
   ///
-  /// In es, this message translates to:
-  /// **'Algunos datos no se cargaron por un error del servidor.'**
+  /// In en, this message translates to:
+  /// **'Some data could not be loaded due to a server error.'**
   String get dataNotLoaded;
 
   /// Banner shown when some friend requests failed to load due to a server error
   ///
-  /// In es, this message translates to:
-  /// **'Algunas solicitudes de amistad no se cargaron por un error del servidor.'**
+  /// In en, this message translates to:
+  /// **'Some friend requests could not be loaded due to a server error.'**
   String get friendRequestsNotLoaded;
-
-  /// Title of the AlleyCat GPS scavenger-hunt minigame
-  ///
-  /// In es, this message translates to:
-  /// **'AlleyCat'**
-  String get alleycatTitle;
-
-  /// Short explanation of the AlleyCat game
-  ///
-  /// In es, this message translates to:
-  /// **'Carrera de sellos GPS: visita todas las estaciones y vuelve al inicio. ¡El más rápido gana!'**
-  String get alleycatTagline;
-
-  /// Error shown when the event list fails to load
-  ///
-  /// In es, this message translates to:
-  /// **'No se pudieron cargar los eventos AlleyCat.'**
-  String get alleycatLoadError;
-
-  /// Empty state when there are no AlleyCat events
-  ///
-  /// In es, this message translates to:
-  /// **'Aún no hay eventos AlleyCat. ¡Vuelve pronto!'**
-  String get alleycatNoEvents;
-
-  /// Chip for an open AlleyCat event
-  ///
-  /// In es, this message translates to:
-  /// **'En vivo'**
-  String get alleycatLive;
-
-  /// Chip for a finished AlleyCat event
-  ///
-  /// In es, this message translates to:
-  /// **'Finalizado'**
-  String get alleycatFinished;
-
-  /// Chip for a non-open (draft/cancelled) AlleyCat event
-  ///
-  /// In es, this message translates to:
-  /// **'No abierto'**
-  String get alleycatNotOpen;
-
-  /// All-caps status shown in place of the CTA once an AlleyCat run is finished
-  ///
-  /// In es, this message translates to:
-  /// **'Completado'**
-  String get alleycatCompleted;
-
-  /// Event card subtitle showing the number of checkpoints
-  ///
-  /// In es, this message translates to:
-  /// **'{count} estaciones'**
-  String alleycatStations(int count);
-
-  /// Badge on an event card while the user has an active run
-  ///
-  /// In es, this message translates to:
-  /// **'Mi carrera en curso'**
-  String get alleycatMyRunActive;
-
-  /// Badge on an event card showing the user's best finished time
-  ///
-  /// In es, this message translates to:
-  /// **'Mi mejor tiempo: {time}'**
-  String alleycatMyRunFinished(String time);
-
-  /// Button to leave the event detail screen
-  ///
-  /// In es, this message translates to:
-  /// **'Volver'**
-  String get alleycatGoHome;
-
-  /// Section header listing the event checkpoints
-  ///
-  /// In es, this message translates to:
-  /// **'Manifiesto del rally'**
-  String get alleycatManifest;
-
-  /// Section header of the event leaderboard
-  ///
-  /// In es, this message translates to:
-  /// **'Clasificación'**
-  String get alleycatRankTitle;
-
-  /// Primary button to join and start an AlleyCat run
-  ///
-  /// In es, this message translates to:
-  /// **'Registrarme (estoy en la salida)'**
-  String get alleycatJoin;
-
-  /// First line of the collapsed-bar join button
-  ///
-  /// In es, this message translates to:
-  /// **'Registrarme'**
-  String get alleycatJoinPrimary;
-
-  /// Second line of the collapsed-bar join button
-  ///
-  /// In es, this message translates to:
-  /// **'(estoy en la salida)'**
-  String get alleycatJoinSecondary;
-
-  /// Hint below the join button
-  ///
-  /// In es, this message translates to:
-  /// **'Debes estar físicamente en la estación de salida para comenzar.'**
-  String get alleycatJoinHint;
-
-  /// Button to resume an active AlleyCat run
-  ///
-  /// In es, this message translates to:
-  /// **'Continuar mi carrera'**
-  String get alleycatContinue;
-
-  /// Warning when joining away from the start checkpoint
-  ///
-  /// In es, this message translates to:
-  /// **'Estás a {meters} km de la salida. Acércate a la zona de salida.'**
-  String alleycatNotNearStart(String meters);
-
-  /// Error when the start RPC fails
-  ///
-  /// In es, this message translates to:
-  /// **'No se pudo registrar la salida: {error}'**
-  String alleycatStartFailed(String error);
-
-  /// Message when location permission is denied
-  ///
-  /// In es, this message translates to:
-  /// **'Se necesita acceso a tu ubicación para participar en el rally.'**
-  String get alleycatLocationDenied;
-
-  /// Short label before the visited/total counter on the run screen
-  ///
-  /// In es, this message translates to:
-  /// **'Sellos:'**
-  String get alleycatStationsShort;
-
-  /// Hint when all checkpoints are visited and the user must return to start
-  ///
-  /// In es, this message translates to:
-  /// **'¡Ya sellaste todo! Vuelve al inicio para terminar.'**
-  String get alleycatBackToStart;
-
-  /// Message when the finish attempt happens with remaining stations
-  ///
-  /// In es, this message translates to:
-  /// **'Te faltan estaciones por sellar.'**
-  String get alleycatRemainingStations;
-
-  /// Persistent hint at the bottom of the run screen
-  ///
-  /// In es, this message translates to:
-  /// **'El reloj corre. Vuelve al punto de salida al terminar.'**
-  String get alleycatBackToStartHint;
-
-  /// Snack shown after the rally ride is saved
-  ///
-  /// In es, this message translates to:
-  /// **'Recorrido guardado. ¡Buen rally!'**
-  String get alleycatRideSavedNote;
-
-  /// Snack shown right after registering at the start; the run happens on the event map
-  ///
-  /// In es, this message translates to:
-  /// **'¡Rally iniciado! Sigue el mapa y sella todas las estaciones.'**
-  String get alleycatRunStarted;
-
-  /// Snack shown when resuming an active rally run
-  ///
-  /// In es, this message translates to:
-  /// **'Retomando tu rally. El reloj sigue corriendo.'**
-  String get alleycatRunResumed;
-
-  /// Shown (PROD builds) when the anti-cheat gate blocks AlleyCat because mock location / emulator / root was detected
-  ///
-  /// In es, this message translates to:
-  /// **'Rally no disponible: se detectó ubicación simulada o un dispositivo no confiable. Desactiva el GPS falso para participar.'**
-  String get alleycatMockBlocked;
-
-  /// Celebration message when the run finishes
-  ///
-  /// In es, this message translates to:
-  /// **'¡Rally terminado!'**
-  String get alleycatResultTitle;
-
-  /// Confirmation when a checkpoint stamp verifies
-  ///
-  /// In es, this message translates to:
-  /// **'Sello: {name}'**
-  String alleycatStampDone(String name);
-
-  /// Message when a stamp is rejected for being too soon
-  ///
-  /// In es, this message translates to:
-  /// **'Muy rápido entre sellos. Sigue y reintenta.'**
-  String get alleycatStampTooSoon;
-
-  /// Message when a stamp is rejected by the speed sanity check
-  ///
-  /// In es, this message translates to:
-  /// **'Movimiento no plausible detectado.'**
-  String get alleycatStampTooFast;
-
-  /// Message when a stamp attempt is outside the checkpoint radius
-  ///
-  /// In es, this message translates to:
-  /// **'Sigue acercándote a la estación.'**
-  String get alleycatStampOutside;
-
-  /// Message when GPS accuracy is too low to stamp
-  ///
-  /// In es, this message translates to:
-  /// **'Señal GPS imprecisa. Acércate más.'**
-  String get alleycatStampAccuracy;
-
-  /// Generic message when a stamp RPC fails
-  ///
-  /// In es, this message translates to:
-  /// **'No se pudo verificar el sello. Reintentando…'**
-  String get alleycatStampError;
-
-  /// Leaderboard summary line
-  ///
-  /// In es, this message translates to:
-  /// **'{participants} participantes · {finished} finalistas'**
-  String alleycatStats(int participants, int finished);
-
-  /// Empty leaderboard message
-  ///
-  /// In es, this message translates to:
-  /// **'Aún no hay finalistas en este rally.'**
-  String get alleycatNoFinishers;
-
-  /// Label shown next to the start/finish checkpoint
-  ///
-  /// In es, this message translates to:
-  /// **'Inicio / Meta'**
-  String get alleycatInicioMeta;
-
-  /// Label for the start checkpoint of a point-to-point route
-  ///
-  /// In es, this message translates to:
-  /// **'Inicio'**
-  String get alleycatInicio;
-
-  /// Label for the finish checkpoint of a point-to-point route
-  ///
-  /// In es, this message translates to:
-  /// **'Meta'**
-  String get alleycatMeta;
-
-  /// Stamp text shown on the visited START station card (it has no previous location to split against)
-  ///
-  /// In es, this message translates to:
-  /// **'PARTIDA'**
-  String get alleycatPartida;
-
-  /// Title of the event map bottom panel listing the checkpoints
-  ///
-  /// In es, this message translates to:
-  /// **'Estaciones del rally'**
-  String get alleycatStationsListTitle;
-
-  /// Shown when registering cannot get a GPS fix (edge case)
-  ///
-  /// In es, this message translates to:
-  /// **'No se pudo obtener tu posición. Verifica tu GPS e inténtalo de nuevo.'**
-  String get alleycatLocationUnavailable;
-
-  /// Shown when the rider tries to leave an active run while the event is live
-  ///
-  /// In es, this message translates to:
-  /// **'No puedes salir a mitad del rally: termina el recorrido o espera a que cierre el evento.'**
-  String get alleycatCannotLeave;
-
-  /// Message when the event window closes while a run is active
-  ///
-  /// In es, this message translates to:
-  /// **'El rally ha terminado. Tu recorrido ya no cuenta para la clasificación, pero puedes guardarlo.'**
-  String get alleycatEventEnded;
-
-  /// Button that saves the recorded ride and leaves a closed event run
-  ///
-  /// In es, this message translates to:
-  /// **'Guardar recorrido y salir'**
-  String get alleycatSaveAndExit;
-
-  /// Title of the abandon safety guard shown before leaving an active run
-  ///
-  /// In es, this message translates to:
-  /// **'¡AVISO!'**
-  String get alleycatAbandonTitle;
-
-  /// Body of the abandon safety guard shown before leaving an active run
-  ///
-  /// In es, this message translates to:
-  /// **'Esto cuenta como abandonar el AlleyCat. Ve a tu ritmo, tranquilo.'**
-  String get alleycatAbandonMessage;
-
-  /// Confirm action of the abandon guard; quitting abandons the active run
-  ///
-  /// In es, this message translates to:
-  /// **'¿Continuar igual?'**
-  String get alleycatAbandonConfirm;
-
-  /// Cancel action of the abandon guard; keeps the rider in the active run
-  ///
-  /// In es, this message translates to:
-  /// **'Quedarme'**
-  String get alleycatAbandonStay;
-
-  /// Red, background-less carousel action that abandons an active run
-  ///
-  /// In es, this message translates to:
-  /// **'ABANDONAR'**
-  String get alleycatAbandonButton;
-
-  /// Red carousel status shown once the rider has abandoned the rally
-  ///
-  /// In es, this message translates to:
-  /// **'ABANDONASTE'**
-  String get alleycatAbandoned;
-
-  /// Shown when the abandon RPC fails
-  ///
-  /// In es, this message translates to:
-  /// **'No se pudo abandonar la carrera. Inténtalo de nuevo.'**
-  String get alleycatAbandonFailed;
-
-  /// Finish celebration title shown when the rider completes the rally
-  ///
-  /// In es, this message translates to:
-  /// **'¡Felicidades por terminar!'**
-  String get alleycatFinishedTitle;
-
-  /// Finish celebration body shown when the rider completes the rally
-  ///
-  /// In es, this message translates to:
-  /// **'Gracias por participar.'**
-  String get alleycatFinishedMessage;
-
-  /// Title of the participation conditions shown on Registrarme
-  ///
-  /// In es, this message translates to:
-  /// **'Condiciones de participación'**
-  String get alleycatJoinConditionsTitle;
-
-  /// Participation conditions: public ride, abandoned ride is deleted, visits kept
-  ///
-  /// In es, this message translates to:
-  /// **'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.'**
-  String get alleycatJoinConditionsMessage;
-
-  /// Accept action of the participation conditions dialog
-  ///
-  /// In es, this message translates to:
-  /// **'Registrarme'**
-  String get alleycatJoinConditionsConfirm;
-
-  /// Title of the tracking-screen finish warning while a rally is active
-  ///
-  /// In es, this message translates to:
-  /// **'Estás en un AlleyCat'**
-  String get alleycatFinishRouteTitle;
-
-  /// Body of the tracking-screen finish warning while a rally is active
-  ///
-  /// In es, this message translates to:
-  /// **'Finalizar la ruta aquí abandona la carrera: el recorrido se elimina y quedarás como ABANDON. Las estaciones visitadas se conservan.'**
-  String get alleycatFinishRouteMessage;
-
-  /// Title shown when opening AlleyCat while a plain tracking ride is recording
-  ///
-  /// In es, this message translates to:
-  /// **'Ruta en curso'**
-  String get alleycatRideActiveTitle;
-
-  /// Body shown when opening AlleyCat while a plain tracking ride is recording
-  ///
-  /// In es, this message translates to:
-  /// **'Tienes una ruta en curso. Finalízala, descártala o cancélala antes de entrar a un AlleyCat.'**
-  String get alleycatRideActiveMessage;
-
-  /// Admin console status for a player who abandoned the rally
-  ///
-  /// In es, this message translates to:
-  /// **'ABANDON'**
-  String get alleycatAdminStatusAbandoned;
 
   /// Title of the AlleyCat admin console
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'AlleyCat · Admin'**
   String get alleycatAdminTitle;
 
   /// Button to create a new AlleyCat event
   ///
-  /// In es, this message translates to:
-  /// **'Crear evento'**
+  /// In en, this message translates to:
+  /// **'Create event'**
   String get alleycatAdminCreateEvent;
 
   /// Admin event list load failure
   ///
-  /// In es, this message translates to:
-  /// **'Error al cargar los eventos.\n{error}'**
+  /// In en, this message translates to:
+  /// **'Could not load events.\n{error}'**
   String alleycatAdminEventsLoadError(String error);
 
   /// Empty admin event list
   ///
-  /// In es, this message translates to:
-  /// **'Aún no hay eventos.'**
+  /// In en, this message translates to:
+  /// **'No events yet.'**
   String get alleycatAdminNoEvents;
 
   /// Chip on an event card when QR is enabled
   ///
-  /// In es, this message translates to:
-  /// **'QR activo'**
+  /// In en, this message translates to:
+  /// **'QR on'**
   String get alleycatAdminQrActive;
 
   /// Admin event status chip: live
   ///
-  /// In es, this message translates to:
-  /// **'EN VIVO'**
+  /// In en, this message translates to:
+  /// **'LIVE'**
   String get alleycatAdminStatusLive;
 
   /// Admin event status chip: finished
   ///
-  /// In es, this message translates to:
-  /// **'Finalizado'**
+  /// In en, this message translates to:
+  /// **'Finished'**
   String get alleycatAdminStatusFinished;
 
   /// Admin event status chip: cancelled
   ///
-  /// In es, this message translates to:
-  /// **'Cancelado'**
+  /// In en, this message translates to:
+  /// **'Cancelled'**
   String get alleycatAdminStatusCancelled;
 
   /// Admin event status chip: draft
   ///
-  /// In es, this message translates to:
-  /// **'Borrador'**
+  /// In en, this message translates to:
+  /// **'Draft'**
   String get alleycatAdminStatusDraft;
 
   /// Validation: event/checkpoint name is required
   ///
-  /// In es, this message translates to:
-  /// **'El nombre es obligatorio.'**
+  /// In en, this message translates to:
+  /// **'Name is required.'**
   String get alleycatAdminNameRequired;
 
   /// Validation: name length
   ///
-  /// In es, this message translates to:
-  /// **'El nombre supera los 80 caracteres.'**
+  /// In en, this message translates to:
+  /// **'Name exceeds 80 characters.'**
   String get alleycatAdminNameTooLong;
 
   /// Validation: description length
   ///
-  /// In es, this message translates to:
-  /// **'La descripción supera los 250 caracteres.'**
+  /// In en, this message translates to:
+  /// **'Description exceeds 250 characters.'**
   String get alleycatAdminDescriptionTooLong;
 
   /// Validation: event window missing
   ///
-  /// In es, this message translates to:
-  /// **'Define la fecha de inicio y fin.'**
+  /// In en, this message translates to:
+  /// **'Set a start and end date.'**
   String get alleycatAdminDatesRequired;
 
   /// Validation: event window ordering
   ///
-  /// In es, this message translates to:
-  /// **'El fin debe ser después del inicio.'**
+  /// In en, this message translates to:
+  /// **'End must be after the start.'**
   String get alleycatAdminEndAfterStart;
 
   /// Snack when creating an event fails
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo crear el evento. Revisa los datos.'**
+  /// In en, this message translates to:
+  /// **'Could not create the event. Check the data.'**
   String get alleycatAdminCreateFailed;
 
   /// Snack when saving an event fails
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo guardar el evento.'**
+  /// In en, this message translates to:
+  /// **'Could not save the event.'**
   String get alleycatAdminSaveFailed;
 
   /// Dialog title before publishing an event
   ///
-  /// In es, this message translates to:
-  /// **'Publicar evento'**
+  /// In en, this message translates to:
+  /// **'Publish event'**
   String get alleycatAdminPublishTitle;
 
   /// Dialog message before publishing an event
   ///
-  /// In es, this message translates to:
-  /// **'El evento pasará a estado EN VIVO. El QR quedará bloqueado.'**
+  /// In en, this message translates to:
+  /// **'The event will go LIVE. QR will be locked.'**
   String get alleycatAdminPublishMessage;
 
   /// Confirm/action label to publish an event
   ///
-  /// In es, this message translates to:
-  /// **'Publicar'**
+  /// In en, this message translates to:
+  /// **'Publish'**
   String get alleycatAdminPublish;
 
   /// Dialog title before deleting a checkpoint
   ///
-  /// In es, this message translates to:
-  /// **'Eliminar estación'**
+  /// In en, this message translates to:
+  /// **'Delete checkpoint'**
   String get alleycatAdminDeleteCheckpointTitle;
 
   /// Dialog message before deleting a checkpoint
   ///
-  /// In es, this message translates to:
-  /// **'¿Eliminar \"{name}\"? Esta acción no se puede deshacer.'**
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? This action cannot be undone.'**
   String alleycatAdminDeleteCheckpointMessage(String name);
 
   /// Snack when deleting a checkpoint fails
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo eliminar la estación.'**
+  /// In en, this message translates to:
+  /// **'Could not delete the checkpoint.'**
   String get alleycatAdminDeleteCheckpointFailed;
 
   /// Dialog title before removing a staff member
   ///
-  /// In es, this message translates to:
-  /// **'Quitar staff'**
+  /// In en, this message translates to:
+  /// **'Remove staff'**
   String get alleycatAdminRemoveStaffTitle;
 
   /// Dialog message before removing a staff member
   ///
-  /// In es, this message translates to:
-  /// **'¿Quitar a {name} del evento?'**
+  /// In en, this message translates to:
+  /// **'Remove {name} from the event?'**
   String alleycatAdminRemoveStaffMessage(String name);
 
   /// Confirm/action label to remove a staff member
   ///
-  /// In es, this message translates to:
-  /// **'Quitar'**
+  /// In en, this message translates to:
+  /// **'Remove'**
   String get alleycatAdminRemove;
 
   /// Snack when removing a staff member fails
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo quitar al staff.'**
+  /// In en, this message translates to:
+  /// **'Could not remove the staff member.'**
   String get alleycatAdminRemoveStaffFailed;
 
   /// Shared event fetch failure message
   ///
-  /// In es, this message translates to:
-  /// **'Error al cargar el evento.\n{error}'**
+  /// In en, this message translates to:
+  /// **'Could not load the event.\n{error}'**
   String alleycatEventLoadError(String error);
 
   /// Shown when an event id resolves to nothing
   ///
-  /// In es, this message translates to:
-  /// **'Evento no encontrado.'**
+  /// In en, this message translates to:
+  /// **'Event not found.'**
   String get alleycatEventNotFound;
 
   /// Semantic label for the participant map camera recenter control
   ///
-  /// In es, this message translates to:
-  /// **'Centrar en mi ubicación'**
+  /// In en, this message translates to:
+  /// **'Recenter on my location'**
   String get alleycatCameraRecenter;
+
+  /// First line of the collapsed-bar join button
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get alleycatJoinPrimary;
+
+  /// Second line of the collapsed-bar join button
+  ///
+  /// In en, this message translates to:
+  /// **'(I\'\'m at the start)'**
+  String get alleycatJoinSecondary;
 
   /// Event editor title in create mode
   ///
-  /// In es, this message translates to:
-  /// **'Nuevo evento'**
+  /// In en, this message translates to:
+  /// **'New event'**
   String get alleycatAdminNewEvent;
 
   /// Event editor title in edit mode
   ///
-  /// In es, this message translates to:
-  /// **'Editar evento'**
+  /// In en, this message translates to:
+  /// **'Edit event'**
   String get alleycatAdminEditEvent;
 
   /// Title/action label for scanning QR codes
   ///
-  /// In es, this message translates to:
-  /// **'Escanear'**
+  /// In en, this message translates to:
+  /// **'Scan'**
   String get alleycatScanTitle;
 
   /// Event/checkpoint name field label
   ///
-  /// In es, this message translates to:
-  /// **'Nombre'**
+  /// In en, this message translates to:
+  /// **'Name'**
   String get alleycatAdminNameLabel;
 
   /// Event/checkpoint description field label
   ///
-  /// In es, this message translates to:
-  /// **'Descripción (opcional)'**
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
   String get alleycatAdminDescriptionLabel;
 
   /// Event start field label
   ///
-  /// In es, this message translates to:
-  /// **'Inicio'**
+  /// In en, this message translates to:
+  /// **'Start'**
   String get alleycatAdminStartLabel;
 
   /// Event end field label
   ///
-  /// In es, this message translates to:
-  /// **'Fin'**
+  /// In en, this message translates to:
+  /// **'End'**
   String get alleycatAdminEndLabel;
 
   /// QR switch subtitle while editable
   ///
-  /// In es, this message translates to:
-  /// **'Los corredores necesitan un escaneo de staff.'**
+  /// In en, this message translates to:
+  /// **'Riders need a staff scan.'**
   String get alleycatAdminQrStaffScanHint;
 
   /// QR switch subtitle when locked
   ///
-  /// In es, this message translates to:
-  /// **'Bloqueado: el evento ya no es borrador.'**
+  /// In en, this message translates to:
+  /// **'Locked: the event is no longer a draft.'**
   String get alleycatAdminQrLockedHint;
 
   /// Note explaining when the QR switch can be changed
   ///
-  /// In es, this message translates to:
-  /// **'El QR se define al crear el evento o mientras está en borrador.'**
+  /// In en, this message translates to:
+  /// **'QR is set when the event is created or while it is a draft.'**
   String get alleycatAdminQrLockedNote;
 
   /// Label for the event route-type selector
   ///
-  /// In es, this message translates to:
-  /// **'Tipo de ruta'**
+  /// In en, this message translates to:
+  /// **'Route type'**
   String get alleycatAdminRouteType;
 
   /// Route type option: loop (start is the finish)
   ///
-  /// In es, this message translates to:
-  /// **'Circuito'**
+  /// In en, this message translates to:
+  /// **'Loop'**
   String get alleycatAdminRouteLoop;
 
   /// Route type option: point-to-point (start and finish differ)
   ///
-  /// In es, this message translates to:
-  /// **'Punto a punto'**
+  /// In en, this message translates to:
+  /// **'Point-to-point'**
   String get alleycatAdminRoutePointToPoint;
 
   /// Route type subtitle while editable
   ///
-  /// In es, this message translates to:
-  /// **'Circuito: la meta es la salida. Punto a punto: la meta es una estación distinta.'**
+  /// In en, this message translates to:
+  /// **'Loop: finish is the start. Point-to-point: finish is a distinct checkpoint.'**
   String get alleycatAdminRouteHint;
 
   /// Route type subtitle when locked
   ///
-  /// In es, this message translates to:
-  /// **'Bloqueado: el evento ya no es un borrador.'**
+  /// In en, this message translates to:
+  /// **'Locked: the event is no longer a draft.'**
   String get alleycatAdminRouteLockedHint;
 
   /// Save button in event edit mode
   ///
-  /// In es, this message translates to:
-  /// **'Guardar cambios'**
+  /// In en, this message translates to:
+  /// **'Save changes'**
   String get alleycatAdminSaveChanges;
 
   /// Hint shown while creating an event
   ///
-  /// In es, this message translates to:
-  /// **'Guarda el evento para poder agregar estaciones y staff.'**
+  /// In en, this message translates to:
+  /// **'Save the event to add checkpoints and staff.'**
   String get alleycatAdminSaveEventHint;
 
   /// Section header for the checkpoint list
   ///
-  /// In es, this message translates to:
-  /// **'Estaciones'**
+  /// In en, this message translates to:
+  /// **'Checkpoints'**
   String get alleycatAdminStationsSection;
 
   /// Checkpoint list load failure
   ///
-  /// In es, this message translates to:
-  /// **'Error al cargar estaciones.\n{error}'**
+  /// In en, this message translates to:
+  /// **'Could not load checkpoints.\n{error}'**
   String alleycatCheckpointsLoadError(String error);
 
   /// Empty checkpoint list
   ///
-  /// In es, this message translates to:
-  /// **'Sin estaciones todavía.'**
+  /// In en, this message translates to:
+  /// **'No checkpoints yet.'**
   String get alleycatAdminNoStations;
 
   /// Section header for the staff list
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Staff'**
   String get alleycatAdminStaffSection;
 
   /// Staff list load failure
   ///
-  /// In es, this message translates to:
-  /// **'Error al cargar staff: {error}'**
+  /// In en, this message translates to:
+  /// **'Could not load staff: {error}'**
   String alleycatAdminStaffLoadError(String error);
 
   /// Empty staff list
   ///
-  /// In es, this message translates to:
-  /// **'Sin staff asignado.'**
+  /// In en, this message translates to:
+  /// **'No staff assigned.'**
   String get alleycatAdminNoStaff;
 
   /// Add button tooltip
   ///
-  /// In es, this message translates to:
-  /// **'Agregar'**
+  /// In en, this message translates to:
+  /// **'Add'**
   String get alleycatAdminAdd;
 
   /// Shown when an event date is not set
   ///
-  /// In es, this message translates to:
-  /// **'Sin definir'**
+  /// In en, this message translates to:
+  /// **'Not set'**
   String get alleycatAdminNoDate;
 
   /// Checkpoint summary line in the admin editor
   ///
-  /// In es, this message translates to:
-  /// **'Radio {radius} m · orden {order} · {qr}'**
+  /// In en, this message translates to:
+  /// **'Radius {radius} m · order {order} · {qr}'**
   String alleycatAdminCheckpointMeta(int radius, int order, String qr);
 
   /// Inline QR label: inherits the event switch
   ///
-  /// In es, this message translates to:
-  /// **'QR hereda'**
+  /// In en, this message translates to:
+  /// **'inherits QR'**
   String get alleycatQrInheritInline;
 
   /// Inline QR label: requires a staff scan
   ///
-  /// In es, this message translates to:
-  /// **'requiere QR'**
+  /// In en, this message translates to:
+  /// **'requires QR'**
   String get alleycatQrRequireInline;
 
   /// Inline QR label: QR disabled
   ///
-  /// In es, this message translates to:
-  /// **'sin QR'**
+  /// In en, this message translates to:
+  /// **'no QR'**
   String get alleycatQrDisableInline;
 
   /// Staff scope option: all checkpoints
   ///
-  /// In es, this message translates to:
-  /// **'Toda la prueba'**
+  /// In en, this message translates to:
+  /// **'Whole event'**
   String get alleycatAdminScopeAll;
 
   /// Staff scope option: a single checkpoint
   ///
-  /// In es, this message translates to:
-  /// **'Estación'**
+  /// In en, this message translates to:
+  /// **'Checkpoint'**
   String get alleycatAdminScopeStation;
 
   /// Staff row showing the assigned checkpoint name
   ///
-  /// In es, this message translates to:
-  /// **'Estación: {name}'**
+  /// In en, this message translates to:
+  /// **'Checkpoint: {name}'**
   String alleycatAdminScopeStationNamed(String name);
 
   /// Snack after publishing an event
   ///
-  /// In es, this message translates to:
-  /// **'Evento publicado.'**
+  /// In en, this message translates to:
+  /// **'Event published.'**
   String get alleycatAdminEventPublished;
 
   /// Snack when publishing fails
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo publicar el evento.'**
+  /// In en, this message translates to:
+  /// **'Could not publish the event.'**
   String get alleycatAdminPublishFailed;
 
   /// Checkpoint editor title in edit mode
   ///
-  /// In es, this message translates to:
-  /// **'Editar estación'**
+  /// In en, this message translates to:
+  /// **'Edit checkpoint'**
   String get alleycatAdminEditStation;
 
   /// Checkpoint editor title in create mode
   ///
-  /// In es, this message translates to:
-  /// **'Nueva estación'**
+  /// In en, this message translates to:
+  /// **'New checkpoint'**
   String get alleycatAdminNewStation;
 
   /// Validation: checkpoint location required
   ///
-  /// In es, this message translates to:
-  /// **'Elige una ubicación para la estación.'**
+  /// In en, this message translates to:
+  /// **'Choose a location for the checkpoint.'**
   String get alleycatAdminStationLocationRequired;
 
   /// Validation: checkpoint sort order
   ///
-  /// In es, this message translates to:
-  /// **'El orden debe ser un número.'**
+  /// In en, this message translates to:
+  /// **'Order must be a number.'**
   String get alleycatAdminStationOrderInvalid;
 
   /// Snack when saving a checkpoint fails
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo guardar la estación. Revisa los datos.'**
+  /// In en, this message translates to:
+  /// **'Could not save the checkpoint. Check the data.'**
   String get alleycatAdminStationSaveFailed;
 
   /// Checkpoint radius label
   ///
-  /// In es, this message translates to:
-  /// **'Radio: {meters} m'**
+  /// In en, this message translates to:
+  /// **'Radius: {meters} m'**
   String alleycatAdminRadiusLabel(int meters);
 
   /// Checkpoint sort-order field label
   ///
-  /// In es, this message translates to:
-  /// **'Orden'**
+  /// In en, this message translates to:
+  /// **'Order'**
   String get alleycatAdminOrderLabel;
 
   /// Switch marking a checkpoint as start/finish
   ///
-  /// In es, this message translates to:
-  /// **'Es la salida / meta'**
+  /// In en, this message translates to:
+  /// **'Is the start / finish'**
   String get alleycatAdminIsStart;
 
   /// Switch marking a checkpoint as the finish (point-to-point)
   ///
-  /// In es, this message translates to:
-  /// **'Es la meta'**
+  /// In en, this message translates to:
+  /// **'Is the finish'**
   String get alleycatAdminIsFinish;
+
+  /// Label shown next to the start/finish checkpoint
+  ///
+  /// In en, this message translates to:
+  /// **'Start / Finish'**
+  String get alleycatInicioMeta;
+
+  /// Label for the start checkpoint of a point-to-point route
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get alleycatInicio;
+
+  /// Label for the finish checkpoint of a point-to-point route
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get alleycatMeta;
 
   /// Section label for the checkpoint QR override
   ///
-  /// In es, this message translates to:
-  /// **'QR en esta estación'**
+  /// In en, this message translates to:
+  /// **'QR at this checkpoint'**
   String get alleycatAdminQrOnStation;
 
   /// Save button in the checkpoint editor
   ///
-  /// In es, this message translates to:
-  /// **'Guardar estación'**
+  /// In en, this message translates to:
+  /// **'Save checkpoint'**
   String get alleycatAdminSaveStation;
 
   /// Shown when a checkpoint has no location yet
   ///
-  /// In es, this message translates to:
-  /// **'Sin ubicación'**
+  /// In en, this message translates to:
+  /// **'No location'**
   String get alleycatAdminNoLocation;
 
   /// Checkpoint QR segmented option: inherit
   ///
-  /// In es, this message translates to:
-  /// **'Hereda'**
+  /// In en, this message translates to:
+  /// **'Inherit'**
   String get alleycatQrInheritShort;
 
   /// Checkpoint QR label: required
   ///
-  /// In es, this message translates to:
-  /// **'Requiere QR'**
+  /// In en, this message translates to:
+  /// **'Requires QR'**
   String get alleycatQrRequired;
 
   /// Checkpoint QR label: disabled
   ///
-  /// In es, this message translates to:
-  /// **'Sin QR'**
+  /// In en, this message translates to:
+  /// **'No QR'**
   String get alleycatQrDisabled;
 
   /// Checkpoint picker QR label: inherited from the event
   ///
-  /// In es, this message translates to:
-  /// **'QR heredado'**
+  /// In en, this message translates to:
+  /// **'Inherited QR'**
   String get alleycatQrInherited;
 
   /// Location picker sheet title
   ///
-  /// In es, this message translates to:
-  /// **'Elegir ubicación'**
+  /// In en, this message translates to:
+  /// **'Choose location'**
   String get alleycatAdminPickLocation;
 
   /// Location picker mode: pasted link
   ///
-  /// In es, this message translates to:
-  /// **'Enlace'**
+  /// In en, this message translates to:
+  /// **'Link'**
   String get alleycatAdminLinkTab;
 
   /// Location picker mode: raw coordinates
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'lat,lng'**
   String get alleycatAdminCoordsTab;
 
   /// Location picker mode: map crosshair
   ///
-  /// In es, this message translates to:
-  /// **'Mapa'**
+  /// In en, this message translates to:
+  /// **'Map'**
   String get alleycatAdminMapTab;
 
   /// Location picker link-mode instructions
   ///
-  /// In es, this message translates to:
-  /// **'Pega un enlace de Google Maps o unas coordenadas.'**
+  /// In en, this message translates to:
+  /// **'Paste a Google Maps link or coordinates.'**
   String get alleycatAdminLinkHint;
 
   /// Location picker coordinates-mode instructions
   ///
-  /// In es, this message translates to:
-  /// **'Escribe las coordenadas separadas por coma.'**
+  /// In en, this message translates to:
+  /// **'Enter coordinates separated by a comma.'**
   String get alleycatAdminCoordsHint;
 
   /// Validation: empty location input
   ///
-  /// In es, this message translates to:
-  /// **'Pega un enlace o unas coordenadas.'**
+  /// In en, this message translates to:
+  /// **'Paste a link or coordinates.'**
   String get alleycatAdminPastePrompt;
 
   /// Validation: location input could not be parsed
   ///
-  /// In es, this message translates to:
-  /// **'No se pudieron leer las coordenadas.'**
+  /// In en, this message translates to:
+  /// **'Could not read the coordinates.'**
   String get alleycatAdminResolveFailed;
 
   /// Location picker permission denial
   ///
-  /// In es, this message translates to:
-  /// **'Permiso de ubicación denegado.'**
+  /// In en, this message translates to:
+  /// **'Location permission denied.'**
   String get alleycatAdminLocationDenied;
 
   /// Location picker GPS failure
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo obtener tu ubicación.'**
+  /// In en, this message translates to:
+  /// **'Could not get your location.'**
   String get alleycatAdminLocationUnavailable;
 
   /// Resolved coordinates preview
   ///
-  /// In es, this message translates to:
-  /// **'Coordenadas: {coords}'**
+  /// In en, this message translates to:
+  /// **'Coordinates: {coords}'**
   String alleycatAdminCoordinates(String coords);
 
   /// Location picker resolve button
   ///
-  /// In es, this message translates to:
-  /// **'Resolver'**
+  /// In en, this message translates to:
+  /// **'Resolve'**
   String get alleycatAdminResolve;
 
   /// Location picker use button
   ///
-  /// In es, this message translates to:
-  /// **'Usar'**
+  /// In en, this message translates to:
+  /// **'Use'**
   String get alleycatAdminUse;
 
   /// Location picker map-mode instructions
   ///
-  /// In es, this message translates to:
-  /// **'Centra el mapa bajo la cruz y confirma.'**
+  /// In en, this message translates to:
+  /// **'Center the map under the crosshair and confirm.'**
   String get alleycatAdminMapHint;
 
   /// Confirm the map crosshair location
   ///
-  /// In es, this message translates to:
-  /// **'Usar esta ubicación'**
+  /// In en, this message translates to:
+  /// **'Use this location'**
   String get alleycatAdminUseThisLocation;
 
   /// Snack when staff assignment fails
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo asignar al staff.'**
+  /// In en, this message translates to:
+  /// **'Could not assign the staff member.'**
   String get alleycatAdminAssignStaffFailed;
 
   /// Staff scope dialog title
   ///
-  /// In es, this message translates to:
-  /// **'Alcance para {username}'**
+  /// In en, this message translates to:
+  /// **'Scope for {username}'**
   String alleycatAdminScopeDialogTitle(String username);
 
   /// Staff scope dialog option: a single checkpoint
   ///
-  /// In es, this message translates to:
-  /// **'Una estación'**
+  /// In en, this message translates to:
+  /// **'One checkpoint'**
   String get alleycatAdminScopeOneStation;
 
   /// Assign staff confirm button
   ///
-  /// In es, this message translates to:
-  /// **'Asignar'**
+  /// In en, this message translates to:
+  /// **'Assign'**
   String get alleycatAdminAssign;
 
   /// Staff picker title
   ///
-  /// In es, this message translates to:
-  /// **'Agregar staff'**
+  /// In en, this message translates to:
+  /// **'Add staff'**
   String get alleycatAdminAddStaff;
 
   /// Staff picker search field hint
   ///
-  /// In es, this message translates to:
-  /// **'Buscar por usuario…'**
+  /// In en, this message translates to:
+  /// **'Search by user…'**
   String get alleycatAdminSearchUserHint;
 
   /// Staff picker empty state
   ///
-  /// In es, this message translates to:
-  /// **'Busca un usuario para asignarlo al evento.'**
+  /// In en, this message translates to:
+  /// **'Search for a user to assign to the event.'**
   String get alleycatAdminSearchUserPrompt;
 
   /// Camera permission rationale
   ///
-  /// In es, this message translates to:
-  /// **'Necesitamos acceso a la cámara para escanear el código QR del corredor.'**
+  /// In en, this message translates to:
+  /// **'We need camera access to scan the rider\'\'s QR code.'**
   String get alleycatScanCameraRationale;
 
   /// Camera permission settings dialog title
   ///
-  /// In es, this message translates to:
-  /// **'Permiso de cámara'**
+  /// In en, this message translates to:
+  /// **'Camera permission'**
   String get alleycatScanCameraSettingsTitle;
 
   /// Camera permission settings dialog body
   ///
-  /// In es, this message translates to:
-  /// **'La cámara está bloqueada. Ábrela en Ajustes para escanear códigos QR.'**
+  /// In en, this message translates to:
+  /// **'The camera is blocked. Open it in Settings to scan QR codes.'**
   String get alleycatScanCameraSettingsBody;
 
   /// Camera permission settings dialog action
   ///
-  /// In es, this message translates to:
-  /// **'Abrir Ajustes'**
+  /// In en, this message translates to:
+  /// **'Open Settings'**
   String get alleycatScanCameraSettingsAction;
 
   /// Scanner GPS fix failure
   ///
-  /// In es, this message translates to:
-  /// **'No se pudo obtener tu ubicación. Intenta de nuevo.'**
+  /// In en, this message translates to:
+  /// **'Could not get your location. Try again.'**
   String get alleycatScanLocationError;
 
   /// Scanner transport failure / error result
   ///
-  /// In es, this message translates to:
-  /// **'Error de conexión. Intenta de nuevo.'**
+  /// In en, this message translates to:
+  /// **'Connection error. Try again.'**
   String get alleycatScanNetworkError;
 
   /// Scanner camera unavailable panel
   ///
-  /// In es, this message translates to:
-  /// **'Cámara no disponible'**
+  /// In en, this message translates to:
+  /// **'Camera unavailable'**
   String get alleycatScanCameraUnavailable;
 
   /// Scanner camera denied panel
   ///
-  /// In es, this message translates to:
-  /// **'Permiso de cámara denegado'**
+  /// In en, this message translates to:
+  /// **'Camera permission denied'**
   String get alleycatScanCameraDenied;
 
   /// Scanner torch on tooltip
   ///
-  /// In es, this message translates to:
-  /// **'Encender linterna'**
+  /// In en, this message translates to:
+  /// **'Turn on flashlight'**
   String get alleycatScanTorchOn;
 
   /// Scanner torch off tooltip
   ///
-  /// In es, this message translates to:
-  /// **'Apagar linterna'**
+  /// In en, this message translates to:
+  /// **'Turn off flashlight'**
   String get alleycatScanTorchOff;
 
   /// Scanner overlay title when no checkpoint name is provided
   ///
-  /// In es, this message translates to:
-  /// **'Escanea el código QR'**
+  /// In en, this message translates to:
+  /// **'Scan the QR code'**
   String get alleycatScanPrompt;
 
   /// Scanner overlay hint
   ///
-  /// In es, this message translates to:
-  /// **'Apunta al código QR de la llegada del corredor.'**
+  /// In en, this message translates to:
+  /// **'Point at the rider\'\'s arrival QR code.'**
   String get alleycatScanHint;
 
   /// Scanner processing banner
   ///
-  /// In es, this message translates to:
-  /// **'Procesando…'**
+  /// In en, this message translates to:
+  /// **'Processing…'**
   String get alleycatScanProcessing;
 
   /// Confirmation shown after a staff scan / on the participant QR
   ///
-  /// In es, this message translates to:
-  /// **'Check-in confirmado'**
+  /// In en, this message translates to:
+  /// **'Check-in confirmed'**
   String get alleycatCheckInConfirmed;
 
   /// Scan result: checkpoint was already confirmed
   ///
-  /// In es, this message translates to:
-  /// **'Ya estaba confirmado'**
+  /// In en, this message translates to:
+  /// **'Already confirmed'**
   String get alleycatScanAlreadyConfirmed;
 
   /// Scan result: rider has not arrived
   ///
-  /// In es, this message translates to:
-  /// **'El corredor no ha llegado a esta estación'**
+  /// In en, this message translates to:
+  /// **'The rider has not arrived at this checkpoint'**
   String get alleycatScanNotArrived;
 
   /// Scan result: invalid QR code
   ///
-  /// In es, this message translates to:
-  /// **'Código inválido'**
+  /// In en, this message translates to:
+  /// **'Invalid code'**
   String get alleycatScanInvalidCode;
 
   /// Scan result: caller is not staff
   ///
-  /// In es, this message translates to:
-  /// **'No eres staff de este evento'**
+  /// In en, this message translates to:
+  /// **'You are not staff for this event'**
   String get alleycatScanNotStaff;
 
   /// Scan result: staff tried to confirm their own run
   ///
-  /// In es, this message translates to:
-  /// **'No puedes escanear tu propio QR'**
+  /// In en, this message translates to:
+  /// **'You cannot scan your own QR'**
   String get alleycatScanOwnRun;
 
   /// Scan result / QR state: event window closed
   ///
-  /// In es, this message translates to:
-  /// **'El evento está cerrado'**
+  /// In en, this message translates to:
+  /// **'The event is closed'**
   String get alleycatScanEventClosed;
 
   /// Scan result: code outside the ±1 window
   ///
-  /// In es, this message translates to:
-  /// **'El código está fuera de ventana'**
+  /// In en, this message translates to:
+  /// **'The code is outside the window'**
   String get alleycatScanNotInWindow;
 
   /// Staff scanner entry when the caller has no staff scope
   ///
-  /// In es, this message translates to:
-  /// **'No eres staff de este evento.'**
+  /// In en, this message translates to:
+  /// **'You are not staff for this event.'**
   String get alleycatStaffNotStaff;
 
   /// Staff entry for a non-QR event
   ///
-  /// In es, this message translates to:
-  /// **'Este evento no usa QR'**
+  /// In en, this message translates to:
+  /// **'This event does not use QR'**
   String get alleycatStaffQrDisabledTitle;
 
   /// Staff entry for a non-QR event (body)
   ///
-  /// In es, this message translates to:
-  /// **'Las estaciones se confirman por GPS, no hace falta escanear.'**
+  /// In en, this message translates to:
+  /// **'Checkpoints are confirmed by GPS; no scan is needed.'**
   String get alleycatStaffQrDisabledBody;
 
   /// Checkpoint picker empty state
   ///
-  /// In es, this message translates to:
-  /// **'No hay estaciones para escanear.'**
+  /// In en, this message translates to:
+  /// **'There are no checkpoints to scan.'**
   String get alleycatScanNoCheckpoints;
 
   /// Checkpoint summary line in the staff picker
   ///
-  /// In es, this message translates to:
-  /// **'Radio {radius} m · {qr}'**
+  /// In en, this message translates to:
+  /// **'Radius {radius} m · {qr}'**
   String alleycatCheckpointMeta(int radius, String qr);
 
   /// QR sheet: participant has not arrived yet
   ///
-  /// In es, this message translates to:
-  /// **'Debes llegar primero'**
+  /// In en, this message translates to:
+  /// **'You must arrive first'**
   String get alleycatQrMustArrive;
 
   /// QR sheet: approach the checkpoint
   ///
-  /// In es, this message translates to:
-  /// **'Acércate a {checkpoint} para generar tu código de check-in.'**
+  /// In en, this message translates to:
+  /// **'Get closer to {checkpoint} to generate your check-in code.'**
   String alleycatQrApproach(String checkpoint);
 
   /// QR sheet: event closed caption
   ///
-  /// In es, this message translates to:
-  /// **'Ya no se pueden confirmar estaciones.'**
+  /// In en, this message translates to:
+  /// **'Checkpoints can no longer be confirmed.'**
   String get alleycatQrEventClosedCaption;
 
   /// QR sheet: QR disabled for this checkpoint
   ///
-  /// In es, this message translates to:
-  /// **'Check-in QR desactivado'**
+  /// In en, this message translates to:
+  /// **'QR check-in disabled'**
   String get alleycatQrDisabledTitle;
 
   /// QR sheet: QR disabled caption
   ///
-  /// In es, this message translates to:
-  /// **'Esta estación no requiere escaneo QR.'**
+  /// In en, this message translates to:
+  /// **'This checkpoint does not require a QR scan.'**
   String get alleycatQrDisabledCaption;
 
   /// QR sheet: instructions while the rotating code is shown
   ///
-  /// In es, this message translates to:
-  /// **'Muestra este código al staff para confirmar tu llegada.'**
+  /// In en, this message translates to:
+  /// **'Show this code to staff to confirm your arrival.'**
   String get alleycatQrShowStaff;
 
   /// Label under the pulsating check-in QR glyph
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Check-in'**
   String get alleycatQrCheckIn;
 
   /// Label under the pulsating start-card QR before the rider registers (registers and checks in)
   ///
-  /// In es, this message translates to:
-  /// **'Registrarme y Check-in'**
+  /// In en, this message translates to:
+  /// **'Register and Check In'**
   String get alleycatQrRegisterCheckIn;
 
   /// QR sheet title when the rally was abandoned (no code can be shown)
   ///
-  /// In es, this message translates to:
-  /// **'Abandonado'**
+  /// In en, this message translates to:
+  /// **'Abandoned'**
   String get alleycatQrAbandonedTitle;
 
   /// QR sheet body when the rally was abandoned
   ///
-  /// In es, this message translates to:
-  /// **'Abandonaste el rally. Ya no se puede mostrar el código.'**
+  /// In en, this message translates to:
+  /// **'You abandoned the rally. The code can no longer be shown.'**
   String get alleycatQrAbandonedCaption;
 
   /// QR sheet title when the current fix is outside the checkpoint radius
   ///
-  /// In es, this message translates to:
-  /// **'Acércate a la estación'**
+  /// In en, this message translates to:
+  /// **'Move to the station'**
   String get alleycatQrOutsideRadiusTitle;
 
   /// QR sheet body when the current fix is outside the checkpoint radius
   ///
-  /// In es, this message translates to:
-  /// **'Vuelve al punto para mostrar tu código.'**
+  /// In en, this message translates to:
+  /// **'Return to the checkpoint to show your code.'**
   String get alleycatQrOutsideRadiusCaption;
 
   /// QR sheet title when the current fix is too imprecise to gate the code
   ///
-  /// In es, this message translates to:
-  /// **'Señal GPS débil'**
+  /// In en, this message translates to:
+  /// **'Weak GPS signal'**
   String get alleycatQrAccuracyLowTitle;
 
   /// QR sheet body when the current fix is too imprecise
   ///
-  /// In es, this message translates to:
-  /// **'Espera una mejor señal para mostrar el código.'**
+  /// In en, this message translates to:
+  /// **'Wait for a better signal to show the code.'**
   String get alleycatQrAccuracyLowCaption;
 
   /// Compact finish-QR button label
   ///
-  /// In es, this message translates to:
-  /// **'QR meta'**
+  /// In en, this message translates to:
+  /// **'Finish QR'**
   String get alleycatQrFinishShort;
 
   /// Finish-QR button label
   ///
-  /// In es, this message translates to:
-  /// **'Mostrar QR de meta'**
+  /// In en, this message translates to:
+  /// **'Show finish QR'**
   String get alleycatQrFinish;
 
   /// Arrival row before the arrival time is known
   ///
-  /// In es, this message translates to:
-  /// **'Check-in QR pendiente'**
+  /// In en, this message translates to:
+  /// **'QR check-in pending'**
   String get alleycatQrPending;
 
   /// Arrival row with the GPS arrival time
   ///
-  /// In es, this message translates to:
-  /// **'Llegada {time} · Check-in QR'**
+  /// In en, this message translates to:
+  /// **'Arrival {time} · QR check-in'**
   String alleycatQrArrivalWithTime(String time);
 
   /// Home header admin console tooltip
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Admin'**
   String get alleycatAdminEntry;
 
   /// Home header staff scanner tooltip
   ///
-  /// In es, this message translates to:
+  /// In en, this message translates to:
   /// **'Staff'**
   String get alleycatStaffEntry;
 
   /// Bottom sheet listing the events the user works as staff
   ///
-  /// In es, this message translates to:
-  /// **'Eventos de staff'**
+  /// In en, this message translates to:
+  /// **'Staff events'**
   String get alleycatStaffEvents;
 
   /// Fallback event name when the joined name is missing
   ///
-  /// In es, this message translates to:
-  /// **'Evento'**
+  /// In en, this message translates to:
+  /// **'Event'**
   String get alleycatEventFallback;
 
   /// Fallback display name when removing a staff member with no profile name
   ///
-  /// In es, this message translates to:
-  /// **'este usuario'**
+  /// In en, this message translates to:
+  /// **'this user'**
   String get alleycatAdminThisUser;
 
   /// Title of the read-only admin event detail screen
   ///
-  /// In es, this message translates to:
-  /// **'Detalle del evento'**
+  /// In en, this message translates to:
+  /// **'Event detail'**
   String get alleycatAdminEventDetailTitle;
 
   /// Section header for the registered players on the event detail
   ///
-  /// In es, this message translates to:
-  /// **'Inscritos'**
+  /// In en, this message translates to:
+  /// **'Registered'**
   String get alleycatAdminRegisteredSection;
 
   /// Empty registered players list on the event detail
   ///
-  /// In es, this message translates to:
-  /// **'Sin inscritos todavía.'**
+  /// In en, this message translates to:
+  /// **'No registered players yet.'**
   String get alleycatAdminNoRegistered;
 
   /// Status for a registered player who has not finished
   ///
-  /// In es, this message translates to:
-  /// **'En progreso'**
+  /// In en, this message translates to:
+  /// **'In progress'**
   String get alleycatAdminInProgress;
 
   /// Event detail meta chip when QR check-in is disabled
   ///
-  /// In es, this message translates to:
-  /// **'QR inactivo'**
+  /// In en, this message translates to:
+  /// **'QR inactive'**
   String get alleycatAdminQrInactive;
 
   /// Title of the dialog shown when leaving a create flow with unsaved input
   ///
-  /// In es, this message translates to:
-  /// **'Guardar como borrador'**
+  /// In en, this message translates to:
+  /// **'Save as draft'**
   String get alleycatAdminSaveDraftTitle;
 
   /// Message of the unsaved-create dialog
   ///
-  /// In es, this message translates to:
-  /// **'Tienes cambios sin guardar. ¿Quieres guardar el evento como borrador antes de salir?'**
+  /// In en, this message translates to:
+  /// **'You have unsaved changes. Save the event as a draft before leaving?'**
   String get alleycatAdminSaveDraftMessage;
 
   /// Confirm action that saves the in-progress event as a draft
   ///
-  /// In es, this message translates to:
-  /// **'Guardar como borrador'**
+  /// In en, this message translates to:
+  /// **'Save as draft'**
   String get alleycatAdminSaveDraftConfirm;
 
   /// Action that leaves the create flow without saving
   ///
-  /// In es, this message translates to:
-  /// **'Descartar'**
+  /// In en, this message translates to:
+  /// **'Discard'**
   String get alleycatAdminSaveDraftDiscard;
+
+  /// Title of the abandon safety guard shown before leaving an active run
+  ///
+  /// In en, this message translates to:
+  /// **'BEWARE'**
+  String get alleycatAbandonTitle;
+
+  /// Body of the abandon safety guard shown before leaving an active run
+  ///
+  /// In en, this message translates to:
+  /// **'This counts as abandoning the AlleyCat. Go at your rhythm, chill.'**
+  String get alleycatAbandonMessage;
+
+  /// Confirm action of the abandon guard; quitting abandons the active run
+  ///
+  /// In en, this message translates to:
+  /// **'Continue anyway?'**
+  String get alleycatAbandonConfirm;
+
+  /// Cancel action of the abandon guard; keeps the rider in the active run
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get alleycatAbandonStay;
+
+  /// Red, background-less carousel action that abandons an active run
+  ///
+  /// In en, this message translates to:
+  /// **'ABANDON'**
+  String get alleycatAbandonButton;
+
+  /// Red carousel status shown once the rider has abandoned the rally
+  ///
+  /// In en, this message translates to:
+  /// **'YOU ABANDONED'**
+  String get alleycatAbandoned;
+
+  /// Shown when the abandon RPC fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not abandon the race. Try again.'**
+  String get alleycatAbandonFailed;
+
+  /// Finish celebration title shown when the rider completes the rally
+  ///
+  /// In en, this message translates to:
+  /// **'Congrats on finishing!'**
+  String get alleycatFinishedTitle;
+
+  /// Finish celebration body shown when the rider completes the rally
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for participating.'**
+  String get alleycatFinishedMessage;
+
+  /// Title of the participation conditions shown on Register
+  ///
+  /// In en, this message translates to:
+  /// **'Participation conditions'**
+  String get alleycatJoinConditionsTitle;
+
+  /// Participation conditions: public ride, abandoned ride is deleted, visits kept
+  ///
+  /// In en, this message translates to:
+  /// **'Your ride will be public by default. If you quit mid-race, the ride is deleted and you are marked ABANDON. The stations you already visited are kept. Check-in locations are validated server-side for anti-cheat; participation is therefore not end-to-end encrypted.'**
+  String get alleycatJoinConditionsMessage;
+
+  /// Accept action of the participation conditions dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get alleycatJoinConditionsConfirm;
+
+  /// Title of the tracking-screen finish warning while a rally is active
+  ///
+  /// In en, this message translates to:
+  /// **'You are in an AlleyCat'**
+  String get alleycatFinishRouteTitle;
+
+  /// Body of the tracking-screen finish warning while a rally is active
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing the route here quits the race: the ride is deleted and you are marked ABANDON. Visited stations are kept.'**
+  String get alleycatFinishRouteMessage;
+
+  /// Title shown when opening AlleyCat while a plain tracking ride is recording
+  ///
+  /// In en, this message translates to:
+  /// **'Ride in progress'**
+  String get alleycatRideActiveTitle;
+
+  /// Body shown when opening AlleyCat while a plain tracking ride is recording
+  ///
+  /// In en, this message translates to:
+  /// **'You have a ride in progress. Finish, trash, or cancel it before entering an AlleyCat.'**
+  String get alleycatRideActiveMessage;
+
+  /// Admin console status for a player who abandoned the rally
+  ///
+  /// In en, this message translates to:
+  /// **'ABANDON'**
+  String get alleycatAdminStatusAbandoned;
 
   /// Feed card label when a non-public ride route cannot be rendered
   ///
-  /// In es, this message translates to:
-  /// **'Ruta oculta — visible solo para el autor'**
+  /// In en, this message translates to:
+  /// **'Route hidden — visible to the author only'**
   String get feedPrivateRoute;
 
   /// Settings label — profile visibility
   ///
-  /// In es, this message translates to:
-  /// **'Visibilidad del perfil'**
+  /// In en, this message translates to:
+  /// **'Profile visibility'**
   String get profileVisibility;
 
   /// Settings label — user handle
   ///
-  /// In es, this message translates to:
-  /// **'Nombre de usuario'**
+  /// In en, this message translates to:
+  /// **'Handle'**
   String get handleLabel;
 
   /// Settings label — cosmetic tail style
   ///
-  /// In es, this message translates to:
-  /// **'Estela'**
+  /// In en, this message translates to:
+  /// **'Trail'**
   String get trailStyleSetting;
 
   /// Tail style name — fire/ember
   ///
-  /// In es, this message translates to:
-  /// **'Ascua'**
+  /// In en, this message translates to:
+  /// **'Ember'**
   String get trailStyleFire;
 
   /// Tail style name — tron/light-saber
   ///
-  /// In es, this message translates to:
-  /// **'Sable'**
+  /// In en, this message translates to:
+  /// **'Saber'**
   String get trailStyleSaber;
 
   /// Tail style name — pulsating solid colour
   ///
-  /// In es, this message translates to:
-  /// **'Pulso'**
+  /// In en, this message translates to:
+  /// **'Pulse'**
   String get trailStylePulse;
 
   /// Settings hint — premium tail style locked
   ///
-  /// In es, this message translates to:
-  /// **'Compra el paquete cosmético para desbloquear esta estela'**
+  /// In en, this message translates to:
+  /// **'Buy the cosmetic pack to unlock this trail'**
   String get tailPackLocked;
 
   /// Button — purchase the cosmetic tail pack
   ///
-  /// In es, this message translates to:
-  /// **'Desbloquear paquete de estelas'**
+  /// In en, this message translates to:
+  /// **'Unlock trail pack'**
   String get tailPackUnlock;
 
   /// Settings value — the cosmetic pack is owned
   ///
-  /// In es, this message translates to:
-  /// **'Paquete de estelas adquirido'**
+  /// In en, this message translates to:
+  /// **'Trail pack owned'**
   String get tailPackOwned;
 
   /// Button — restore previous purchases
   ///
-  /// In es, this message translates to:
-  /// **'Restaurar compras'**
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
   String get restorePurchases;
+
+  /// Title of the AlleyCat GPS scavenger-hunt minigame
+  ///
+  /// In en, this message translates to:
+  /// **'AlleyCat'**
+  String get alleycatTitle;
+
+  /// Short explanation of the AlleyCat game
+  ///
+  /// In en, this message translates to:
+  /// **'GPS stamp hunt: visit every station and come back to the start. Fastest wins!'**
+  String get alleycatTagline;
+
+  /// Error shown when the event list fails to load
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t load the AlleyCat events.'**
+  String get alleycatLoadError;
+
+  /// Empty state when there are no AlleyCat events
+  ///
+  /// In en, this message translates to:
+  /// **'No AlleyCat events yet. Check back soon!'**
+  String get alleycatNoEvents;
+
+  /// Chip for an open AlleyCat event
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get alleycatLive;
+
+  /// Chip for a finished AlleyCat event
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get alleycatFinished;
+
+  /// Chip for a non-open (draft/cancelled) AlleyCat event
+  ///
+  /// In en, this message translates to:
+  /// **'Not open'**
+  String get alleycatNotOpen;
+
+  /// All-caps status shown in place of the CTA once an AlleyCat run is finished
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get alleycatCompleted;
+
+  /// Event card subtitle showing the number of checkpoints
+  ///
+  /// In en, this message translates to:
+  /// **'{count} stations'**
+  String alleycatStations(int count);
+
+  /// Badge on an event card while the user has an active run
+  ///
+  /// In en, this message translates to:
+  /// **'My run in progress'**
+  String get alleycatMyRunActive;
+
+  /// Badge on an event card showing the user's best finished time
+  ///
+  /// In en, this message translates to:
+  /// **'My best time: {time}'**
+  String alleycatMyRunFinished(String time);
+
+  /// Button to leave the event detail screen
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get alleycatGoHome;
+
+  /// Section header listing the event checkpoints
+  ///
+  /// In en, this message translates to:
+  /// **'Rally manifest'**
+  String get alleycatManifest;
+
+  /// Section header of the event leaderboard
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get alleycatRankTitle;
+
+  /// Primary button to join and start an AlleyCat run
+  ///
+  /// In en, this message translates to:
+  /// **'Register (I\'\'m at the start)'**
+  String get alleycatJoin;
+
+  /// Hint below the join button
+  ///
+  /// In en, this message translates to:
+  /// **'You must be physically at the start station to begin.'**
+  String get alleycatJoinHint;
+
+  /// Button to resume an active AlleyCat run
+  ///
+  /// In en, this message translates to:
+  /// **'Continue my run'**
+  String get alleycatContinue;
+
+  /// Warning when joining away from the start checkpoint
+  ///
+  /// In en, this message translates to:
+  /// **'You are {meters} km from the start. Get closer to the start area.'**
+  String alleycatNotNearStart(String meters);
+
+  /// Error when the start RPC fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t register the start: {error}'**
+  String alleycatStartFailed(String error);
+
+  /// Message when location permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Location access is required to take part in the rally.'**
+  String get alleycatLocationDenied;
+
+  /// Short label before the visited/total counter on the run screen
+  ///
+  /// In en, this message translates to:
+  /// **'Stamps:'**
+  String get alleycatStationsShort;
+
+  /// Hint when all checkpoints are visited and the user must return to start
+  ///
+  /// In en, this message translates to:
+  /// **'You stamped everything! Head back to the start to finish.'**
+  String get alleycatBackToStart;
+
+  /// Message when the finish attempt happens with remaining stations
+  ///
+  /// In en, this message translates to:
+  /// **'You still have stations to stamp.'**
+  String get alleycatRemainingStations;
+
+  /// Persistent hint at the bottom of the run screen
+  ///
+  /// In en, this message translates to:
+  /// **'The clock is running. Return to the start line when you are done.'**
+  String get alleycatBackToStartHint;
+
+  /// Snack shown after the rally ride is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Ride saved. Good rally!'**
+  String get alleycatRideSavedNote;
+
+  /// Snack shown right after registering at the start; the run happens on the event map
+  ///
+  /// In en, this message translates to:
+  /// **'Rally started! Follow the map and stamp every station.'**
+  String get alleycatRunStarted;
+
+  /// Snack shown when resuming an active rally run
+  ///
+  /// In en, this message translates to:
+  /// **'Resuming your rally. The clock is still running.'**
+  String get alleycatRunResumed;
+
+  /// Shown (PROD builds) when the anti-cheat gate blocks AlleyCat because mock location / emulator / root was detected
+  ///
+  /// In en, this message translates to:
+  /// **'Rally unavailable: mock location or an untrusted device was detected. Disable fake GPS to take part.'**
+  String get alleycatMockBlocked;
+
+  /// Celebration message when the run finishes
+  ///
+  /// In en, this message translates to:
+  /// **'Rally finished!'**
+  String get alleycatResultTitle;
+
+  /// Confirmation when a checkpoint stamp verifies
+  ///
+  /// In en, this message translates to:
+  /// **'Stamp: {name}'**
+  String alleycatStampDone(String name);
+
+  /// Message when a stamp is rejected for being too soon
+  ///
+  /// In en, this message translates to:
+  /// **'Too fast between stamps. Keep going and try again.'**
+  String get alleycatStampTooSoon;
+
+  /// Message when a stamp is rejected by the speed sanity check
+  ///
+  /// In en, this message translates to:
+  /// **'Implausible movement detected.'**
+  String get alleycatStampTooFast;
+
+  /// Message when a stamp attempt is outside the checkpoint radius
+  ///
+  /// In en, this message translates to:
+  /// **'Keep getting closer to the station.'**
+  String get alleycatStampOutside;
+
+  /// Message when GPS accuracy is too low to stamp
+  ///
+  /// In en, this message translates to:
+  /// **'Imprecise GPS signal. Get closer.'**
+  String get alleycatStampAccuracy;
+
+  /// Generic message when a stamp RPC fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t verify the stamp. Retrying…'**
+  String get alleycatStampError;
+
+  /// Leaderboard summary line
+  ///
+  /// In en, this message translates to:
+  /// **'{participants} participants · {finished} finishers'**
+  String alleycatStats(int participants, int finished);
+
+  /// Empty leaderboard message
+  ///
+  /// In en, this message translates to:
+  /// **'No finishers in this rally yet.'**
+  String get alleycatNoFinishers;
+
+  /// Stamp text shown on the visited START station card (it has no previous location to split against)
+  ///
+  /// In en, this message translates to:
+  /// **'START'**
+  String get alleycatPartida;
+
+  /// Title of the event map bottom panel listing the checkpoints
+  ///
+  /// In en, this message translates to:
+  /// **'Rally stations'**
+  String get alleycatStationsListTitle;
+
+  /// Shown when registering cannot get a GPS fix (edge case)
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t get your position. Check your GPS and try again.'**
+  String get alleycatLocationUnavailable;
+
+  /// Shown when the rider tries to leave an active run while the event is live
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'\'t leave mid-rally: finish the route or wait for the event to close.'**
+  String get alleycatCannotLeave;
+
+  /// Message when the event window closes while a run is active
+  ///
+  /// In en, this message translates to:
+  /// **'The rally has ended. Your ride no longer counts for the leaderboard, but you can save it.'**
+  String get alleycatEventEnded;
+
+  /// Button that saves the recorded ride and leaves a closed event run
+  ///
+  /// In en, this message translates to:
+  /// **'Save ride and exit'**
+  String get alleycatSaveAndExit;
 }
 
 class _AppLocalizationsDelegate

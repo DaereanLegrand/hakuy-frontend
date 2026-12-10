@@ -1147,721 +1147,509 @@ class AppLocalizationsHi extends AppLocalizations {
       'कुछ मित्र अनुरोध सर्वर त्रुटि के कारण लोड नहीं हो सके।';
 
   @override
-  String get alleycatTitle => 'AlleyCat';
-
-  @override
-  String get alleycatTagline =>
-      'Carrera de sellos GPS: visita todas las estaciones y vuelve al inicio. ¡El más rápido gana!';
-
-  @override
-  String get alleycatLoadError => 'No se pudieron cargar los eventos AlleyCat.';
-
-  @override
-  String get alleycatNoEvents => 'Aún no hay eventos AlleyCat. ¡Vuelve pronto!';
-
-  @override
-  String get alleycatLive => 'En vivo';
-
-  @override
-  String get alleycatFinished => 'Finalizado';
-
-  @override
-  String get alleycatNotOpen => 'No abierto';
-
-  @override
-  String get alleycatCompleted => 'Completado';
-
-  @override
-  String alleycatStations(int count) {
-    return '$count estaciones';
-  }
-
-  @override
-  String get alleycatMyRunActive => 'Mi carrera en curso';
-
-  @override
-  String alleycatMyRunFinished(String time) {
-    return 'Mi mejor tiempo: $time';
-  }
-
-  @override
-  String get alleycatGoHome => 'Volver';
-
-  @override
-  String get alleycatManifest => 'Manifiesto del rally';
-
-  @override
-  String get alleycatRankTitle => 'Clasificación';
-
-  @override
-  String get alleycatJoin => 'Registrarme (estoy en la salida)';
-
-  @override
-  String get alleycatJoinPrimary => 'Registrarme';
-
-  @override
-  String get alleycatJoinSecondary => '(estoy en la salida)';
-
-  @override
-  String get alleycatJoinHint =>
-      'Debes estar físicamente en la estación de salida para comenzar.';
-
-  @override
-  String get alleycatContinue => 'Continuar mi carrera';
-
-  @override
-  String alleycatNotNearStart(String meters) {
-    return 'Estás a $meters km de la salida. Acércate a la zona de salida.';
-  }
-
-  @override
-  String alleycatStartFailed(String error) {
-    return 'No se pudo registrar la salida: $error';
-  }
-
-  @override
-  String get alleycatLocationDenied =>
-      'Se necesita acceso a tu ubicación para participar en el rally.';
-
-  @override
-  String get alleycatStationsShort => 'Sellos:';
-
-  @override
-  String get alleycatBackToStart =>
-      '¡Ya sellaste todo! Vuelve al inicio para terminar.';
-
-  @override
-  String get alleycatRemainingStations => 'Te faltan estaciones por sellar.';
-
-  @override
-  String get alleycatBackToStartHint =>
-      'El reloj corre. Vuelve al punto de salida al terminar.';
-
-  @override
-  String get alleycatRideSavedNote => 'Recorrido guardado. ¡Buen rally!';
-
-  @override
-  String get alleycatRunStarted =>
-      '¡Rally iniciado! Sigue el mapa y sella todas las estaciones.';
-
-  @override
-  String get alleycatRunResumed =>
-      'Retomando tu rally. El reloj sigue corriendo.';
-
-  @override
-  String get alleycatMockBlocked =>
-      'Rally no disponible: se detectó ubicación simulada o un dispositivo no confiable. Desactiva el GPS falso para participar.';
-
-  @override
-  String get alleycatResultTitle => '¡Rally terminado!';
-
-  @override
-  String alleycatStampDone(String name) {
-    return 'Sello: $name';
-  }
-
-  @override
-  String get alleycatStampTooSoon =>
-      'Muy rápido entre sellos. Sigue y reintenta.';
-
-  @override
-  String get alleycatStampTooFast => 'Movimiento no plausible detectado.';
-
-  @override
-  String get alleycatStampOutside => 'Sigue acercándote a la estación.';
-
-  @override
-  String get alleycatStampAccuracy => 'Señal GPS imprecisa. Acércate más.';
-
-  @override
-  String get alleycatStampError =>
-      'No se pudo verificar el sello. Reintentando…';
-
-  @override
-  String alleycatStats(int participants, int finished) {
-    return '$participants participantes · $finished finalistas';
-  }
-
-  @override
-  String get alleycatNoFinishers => 'Aún no hay finalistas en este rally.';
-
-  @override
-  String get alleycatInicioMeta => 'Inicio / Meta';
-
-  @override
-  String get alleycatInicio => 'Inicio';
-
-  @override
-  String get alleycatMeta => 'Meta';
-
-  @override
-  String get alleycatPartida => 'PARTIDA';
-
-  @override
-  String get alleycatStationsListTitle => 'Estaciones del rally';
-
-  @override
-  String get alleycatLocationUnavailable =>
-      'No se pudo obtener tu posición. Verifica tu GPS e inténtalo de nuevo.';
-
-  @override
-  String get alleycatCannotLeave =>
-      'No puedes salir a mitad del rally: termina el recorrido o espera a que cierre el evento.';
-
-  @override
-  String get alleycatEventEnded =>
-      'El rally ha terminado. Tu recorrido ya no cuenta para la clasificación, pero puedes guardarlo.';
-
-  @override
-  String get alleycatSaveAndExit => 'Guardar recorrido y salir';
-
-  @override
-  String get alleycatAbandonTitle => '¡AVISO!';
-
-  @override
-  String get alleycatAbandonMessage =>
-      'Esto cuenta como abandonar el AlleyCat. Ve a tu ritmo, tranquilo.';
-
-  @override
-  String get alleycatAbandonConfirm => '¿Continuar igual?';
-
-  @override
-  String get alleycatAbandonStay => 'Quedarme';
-
-  @override
-  String get alleycatAbandonButton => 'ABANDONAR';
-
-  @override
-  String get alleycatAbandoned => 'ABANDONASTE';
-
-  @override
-  String get alleycatAbandonFailed =>
-      'No se pudo abandonar la carrera. Inténtalo de nuevo.';
-
-  @override
-  String get alleycatFinishedTitle => '¡Felicidades por terminar!';
-
-  @override
-  String get alleycatFinishedMessage => 'Gracias por participar.';
-
-  @override
-  String get alleycatJoinConditionsTitle => 'Condiciones de participación';
-
-  @override
-  String get alleycatJoinConditionsMessage =>
-      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.';
-
-  @override
-  String get alleycatJoinConditionsConfirm => 'Registrarme';
-
-  @override
-  String get alleycatFinishRouteTitle => 'Estás en un AlleyCat';
-
-  @override
-  String get alleycatFinishRouteMessage =>
-      'Finalizar la ruta aquí abandona la carrera: el recorrido se elimina y quedarás como ABANDON. Las estaciones visitadas se conservan.';
-
-  @override
-  String get alleycatRideActiveTitle => 'Ruta en curso';
-
-  @override
-  String get alleycatRideActiveMessage =>
-      'Tienes una ruta en curso. Finalízala, descártala o cancélala antes de entrar a un AlleyCat.';
-
-  @override
-  String get alleycatAdminStatusAbandoned => 'ABANDON';
-
-  @override
   String get alleycatAdminTitle => 'AlleyCat · Admin';
 
   @override
-  String get alleycatAdminCreateEvent => 'Crear evento';
+  String get alleycatAdminCreateEvent => 'Create event';
 
   @override
   String alleycatAdminEventsLoadError(String error) {
-    return 'Error al cargar los eventos.\n$error';
+    return 'Could not load events.\n$error';
   }
 
   @override
-  String get alleycatAdminNoEvents => 'Aún no hay eventos.';
+  String get alleycatAdminNoEvents => 'No events yet.';
 
   @override
-  String get alleycatAdminQrActive => 'QR activo';
+  String get alleycatAdminQrActive => 'QR on';
 
   @override
-  String get alleycatAdminStatusLive => 'EN VIVO';
+  String get alleycatAdminStatusLive => 'LIVE';
 
   @override
-  String get alleycatAdminStatusFinished => 'Finalizado';
+  String get alleycatAdminStatusFinished => 'Finished';
 
   @override
-  String get alleycatAdminStatusCancelled => 'Cancelado';
+  String get alleycatAdminStatusCancelled => 'Cancelled';
 
   @override
-  String get alleycatAdminStatusDraft => 'Borrador';
+  String get alleycatAdminStatusDraft => 'Draft';
 
   @override
-  String get alleycatAdminNameRequired => 'El nombre es obligatorio.';
+  String get alleycatAdminNameRequired => 'Name is required.';
 
   @override
-  String get alleycatAdminNameTooLong => 'El nombre supera los 80 caracteres.';
+  String get alleycatAdminNameTooLong => 'Name exceeds 80 characters.';
 
   @override
   String get alleycatAdminDescriptionTooLong =>
-      'La descripción supera los 250 caracteres.';
+      'Description exceeds 250 characters.';
 
   @override
-  String get alleycatAdminDatesRequired => 'Define la fecha de inicio y fin.';
+  String get alleycatAdminDatesRequired => 'Set a start and end date.';
 
   @override
-  String get alleycatAdminEndAfterStart =>
-      'El fin debe ser después del inicio.';
+  String get alleycatAdminEndAfterStart => 'End must be after the start.';
 
   @override
   String get alleycatAdminCreateFailed =>
-      'No se pudo crear el evento. Revisa los datos.';
+      'Could not create the event. Check the data.';
 
   @override
-  String get alleycatAdminSaveFailed => 'No se pudo guardar el evento.';
+  String get alleycatAdminSaveFailed => 'Could not save the event.';
 
   @override
-  String get alleycatAdminPublishTitle => 'Publicar evento';
+  String get alleycatAdminPublishTitle => 'Publish event';
 
   @override
   String get alleycatAdminPublishMessage =>
-      'El evento pasará a estado EN VIVO. El QR quedará bloqueado.';
+      'The event will go LIVE. QR will be locked.';
 
   @override
-  String get alleycatAdminPublish => 'Publicar';
+  String get alleycatAdminPublish => 'Publish';
 
   @override
-  String get alleycatAdminDeleteCheckpointTitle => 'Eliminar estación';
+  String get alleycatAdminDeleteCheckpointTitle => 'Delete checkpoint';
 
   @override
   String alleycatAdminDeleteCheckpointMessage(String name) {
-    return '¿Eliminar \"$name\"? Esta acción no se puede deshacer.';
+    return 'Delete \"$name\"? This action cannot be undone.';
   }
 
   @override
   String get alleycatAdminDeleteCheckpointFailed =>
-      'No se pudo eliminar la estación.';
+      'Could not delete the checkpoint.';
 
   @override
-  String get alleycatAdminRemoveStaffTitle => 'Quitar staff';
+  String get alleycatAdminRemoveStaffTitle => 'Remove staff';
 
   @override
   String alleycatAdminRemoveStaffMessage(String name) {
-    return '¿Quitar a $name del evento?';
+    return 'Remove $name from the event?';
   }
 
   @override
-  String get alleycatAdminRemove => 'Quitar';
+  String get alleycatAdminRemove => 'Remove';
 
   @override
-  String get alleycatAdminRemoveStaffFailed => 'No se pudo quitar al staff.';
+  String get alleycatAdminRemoveStaffFailed =>
+      'Could not remove the staff member.';
 
   @override
   String alleycatEventLoadError(String error) {
-    return 'Error al cargar el evento.\n$error';
+    return 'Could not load the event.\n$error';
   }
 
   @override
-  String get alleycatEventNotFound => 'Evento no encontrado.';
+  String get alleycatEventNotFound => 'Event not found.';
 
   @override
-  String get alleycatCameraRecenter => 'Centrar en mi ubicación';
+  String get alleycatCameraRecenter => 'Recenter on my location';
 
   @override
-  String get alleycatAdminNewEvent => 'Nuevo evento';
+  String get alleycatJoinPrimary => 'Register';
 
   @override
-  String get alleycatAdminEditEvent => 'Editar evento';
+  String get alleycatJoinSecondary => '(I\'m at the start)';
 
   @override
-  String get alleycatScanTitle => 'Escanear';
+  String get alleycatAdminNewEvent => 'New event';
 
   @override
-  String get alleycatAdminNameLabel => 'Nombre';
+  String get alleycatAdminEditEvent => 'Edit event';
 
   @override
-  String get alleycatAdminDescriptionLabel => 'Descripción (opcional)';
+  String get alleycatScanTitle => 'Scan';
 
   @override
-  String get alleycatAdminStartLabel => 'Inicio';
+  String get alleycatAdminNameLabel => 'Name';
 
   @override
-  String get alleycatAdminEndLabel => 'Fin';
+  String get alleycatAdminDescriptionLabel => 'Description (optional)';
 
   @override
-  String get alleycatAdminQrStaffScanHint =>
-      'Los corredores necesitan un escaneo de staff.';
+  String get alleycatAdminStartLabel => 'Start';
+
+  @override
+  String get alleycatAdminEndLabel => 'End';
+
+  @override
+  String get alleycatAdminQrStaffScanHint => 'Riders need a staff scan.';
 
   @override
   String get alleycatAdminQrLockedHint =>
-      'Bloqueado: el evento ya no es borrador.';
+      'Locked: the event is no longer a draft.';
 
   @override
   String get alleycatAdminQrLockedNote =>
-      'El QR se define al crear el evento o mientras está en borrador.';
+      'QR is set when the event is created or while it is a draft.';
 
   @override
-  String get alleycatAdminRouteType => 'Tipo de ruta';
+  String get alleycatAdminRouteType => 'Route type';
 
   @override
-  String get alleycatAdminRouteLoop => 'Circuito';
+  String get alleycatAdminRouteLoop => 'Loop';
 
   @override
-  String get alleycatAdminRoutePointToPoint => 'Punto a punto';
+  String get alleycatAdminRoutePointToPoint => 'Point-to-point';
 
   @override
   String get alleycatAdminRouteHint =>
-      'Circuito: la meta es la salida. Punto a punto: la meta es una estación distinta.';
+      'Loop: finish is the start. Point-to-point: finish is a distinct checkpoint.';
 
   @override
   String get alleycatAdminRouteLockedHint =>
-      'Bloqueado: el evento ya no es un borrador.';
+      'Locked: the event is no longer a draft.';
 
   @override
-  String get alleycatAdminSaveChanges => 'Guardar cambios';
+  String get alleycatAdminSaveChanges => 'Save changes';
 
   @override
   String get alleycatAdminSaveEventHint =>
-      'Guarda el evento para poder agregar estaciones y staff.';
+      'Save the event to add checkpoints and staff.';
 
   @override
-  String get alleycatAdminStationsSection => 'Estaciones';
+  String get alleycatAdminStationsSection => 'Checkpoints';
 
   @override
   String alleycatCheckpointsLoadError(String error) {
-    return 'Error al cargar estaciones.\n$error';
+    return 'Could not load checkpoints.\n$error';
   }
 
   @override
-  String get alleycatAdminNoStations => 'Sin estaciones todavía.';
+  String get alleycatAdminNoStations => 'No checkpoints yet.';
 
   @override
   String get alleycatAdminStaffSection => 'Staff';
 
   @override
   String alleycatAdminStaffLoadError(String error) {
-    return 'Error al cargar staff: $error';
+    return 'Could not load staff: $error';
   }
 
   @override
-  String get alleycatAdminNoStaff => 'Sin staff asignado.';
+  String get alleycatAdminNoStaff => 'No staff assigned.';
 
   @override
-  String get alleycatAdminAdd => 'Agregar';
+  String get alleycatAdminAdd => 'Add';
 
   @override
-  String get alleycatAdminNoDate => 'Sin definir';
+  String get alleycatAdminNoDate => 'Not set';
 
   @override
   String alleycatAdminCheckpointMeta(int radius, int order, String qr) {
-    return 'Radio $radius m · orden $order · $qr';
+    return 'Radius $radius m · order $order · $qr';
   }
 
   @override
-  String get alleycatQrInheritInline => 'QR hereda';
+  String get alleycatQrInheritInline => 'inherits QR';
 
   @override
-  String get alleycatQrRequireInline => 'requiere QR';
+  String get alleycatQrRequireInline => 'requires QR';
 
   @override
-  String get alleycatQrDisableInline => 'sin QR';
+  String get alleycatQrDisableInline => 'no QR';
 
   @override
-  String get alleycatAdminScopeAll => 'Toda la prueba';
+  String get alleycatAdminScopeAll => 'Whole event';
 
   @override
-  String get alleycatAdminScopeStation => 'Estación';
+  String get alleycatAdminScopeStation => 'Checkpoint';
 
   @override
   String alleycatAdminScopeStationNamed(String name) {
-    return 'Estación: $name';
+    return 'Checkpoint: $name';
   }
 
   @override
-  String get alleycatAdminEventPublished => 'Evento publicado.';
+  String get alleycatAdminEventPublished => 'Event published.';
 
   @override
-  String get alleycatAdminPublishFailed => 'No se pudo publicar el evento.';
+  String get alleycatAdminPublishFailed => 'Could not publish the event.';
 
   @override
-  String get alleycatAdminEditStation => 'Editar estación';
+  String get alleycatAdminEditStation => 'Edit checkpoint';
 
   @override
-  String get alleycatAdminNewStation => 'Nueva estación';
+  String get alleycatAdminNewStation => 'New checkpoint';
 
   @override
   String get alleycatAdminStationLocationRequired =>
-      'Elige una ubicación para la estación.';
+      'Choose a location for the checkpoint.';
 
   @override
-  String get alleycatAdminStationOrderInvalid => 'El orden debe ser un número.';
+  String get alleycatAdminStationOrderInvalid => 'Order must be a number.';
 
   @override
   String get alleycatAdminStationSaveFailed =>
-      'No se pudo guardar la estación. Revisa los datos.';
+      'Could not save the checkpoint. Check the data.';
 
   @override
   String alleycatAdminRadiusLabel(int meters) {
-    return 'Radio: $meters m';
+    return 'Radius: $meters m';
   }
 
   @override
-  String get alleycatAdminOrderLabel => 'Orden';
+  String get alleycatAdminOrderLabel => 'Order';
 
   @override
-  String get alleycatAdminIsStart => 'Es la salida / meta';
+  String get alleycatAdminIsStart => 'Is the start / finish';
 
   @override
-  String get alleycatAdminIsFinish => 'Es la meta';
+  String get alleycatAdminIsFinish => 'Is the finish';
 
   @override
-  String get alleycatAdminQrOnStation => 'QR en esta estación';
+  String get alleycatInicioMeta => 'Start / Finish';
 
   @override
-  String get alleycatAdminSaveStation => 'Guardar estación';
+  String get alleycatInicio => 'Start';
 
   @override
-  String get alleycatAdminNoLocation => 'Sin ubicación';
+  String get alleycatMeta => 'Finish';
 
   @override
-  String get alleycatQrInheritShort => 'Hereda';
+  String get alleycatAdminQrOnStation => 'QR at this checkpoint';
 
   @override
-  String get alleycatQrRequired => 'Requiere QR';
+  String get alleycatAdminSaveStation => 'Save checkpoint';
 
   @override
-  String get alleycatQrDisabled => 'Sin QR';
+  String get alleycatAdminNoLocation => 'No location';
 
   @override
-  String get alleycatQrInherited => 'QR heredado';
+  String get alleycatQrInheritShort => 'Inherit';
 
   @override
-  String get alleycatAdminPickLocation => 'Elegir ubicación';
+  String get alleycatQrRequired => 'Requires QR';
 
   @override
-  String get alleycatAdminLinkTab => 'Enlace';
+  String get alleycatQrDisabled => 'No QR';
+
+  @override
+  String get alleycatQrInherited => 'Inherited QR';
+
+  @override
+  String get alleycatAdminPickLocation => 'Choose location';
+
+  @override
+  String get alleycatAdminLinkTab => 'Link';
 
   @override
   String get alleycatAdminCoordsTab => 'lat,lng';
 
   @override
-  String get alleycatAdminMapTab => 'Mapa';
+  String get alleycatAdminMapTab => 'Map';
 
   @override
   String get alleycatAdminLinkHint =>
-      'Pega un enlace de Google Maps o unas coordenadas.';
+      'Paste a Google Maps link or coordinates.';
 
   @override
   String get alleycatAdminCoordsHint =>
-      'Escribe las coordenadas separadas por coma.';
+      'Enter coordinates separated by a comma.';
 
   @override
-  String get alleycatAdminPastePrompt => 'Pega un enlace o unas coordenadas.';
+  String get alleycatAdminPastePrompt => 'Paste a link or coordinates.';
 
   @override
-  String get alleycatAdminResolveFailed =>
-      'No se pudieron leer las coordenadas.';
+  String get alleycatAdminResolveFailed => 'Could not read the coordinates.';
 
   @override
-  String get alleycatAdminLocationDenied => 'Permiso de ubicación denegado.';
+  String get alleycatAdminLocationDenied => 'Location permission denied.';
 
   @override
-  String get alleycatAdminLocationUnavailable =>
-      'No se pudo obtener tu ubicación.';
+  String get alleycatAdminLocationUnavailable => 'Could not get your location.';
 
   @override
   String alleycatAdminCoordinates(String coords) {
-    return 'Coordenadas: $coords';
+    return 'Coordinates: $coords';
   }
 
   @override
-  String get alleycatAdminResolve => 'Resolver';
+  String get alleycatAdminResolve => 'Resolve';
 
   @override
-  String get alleycatAdminUse => 'Usar';
+  String get alleycatAdminUse => 'Use';
 
   @override
-  String get alleycatAdminMapHint => 'Centra el mapa bajo la cruz y confirma.';
+  String get alleycatAdminMapHint =>
+      'Center the map under the crosshair and confirm.';
 
   @override
-  String get alleycatAdminUseThisLocation => 'Usar esta ubicación';
+  String get alleycatAdminUseThisLocation => 'Use this location';
 
   @override
-  String get alleycatAdminAssignStaffFailed => 'No se pudo asignar al staff.';
+  String get alleycatAdminAssignStaffFailed =>
+      'Could not assign the staff member.';
 
   @override
   String alleycatAdminScopeDialogTitle(String username) {
-    return 'Alcance para $username';
+    return 'Scope for $username';
   }
 
   @override
-  String get alleycatAdminScopeOneStation => 'Una estación';
+  String get alleycatAdminScopeOneStation => 'One checkpoint';
 
   @override
-  String get alleycatAdminAssign => 'Asignar';
+  String get alleycatAdminAssign => 'Assign';
 
   @override
-  String get alleycatAdminAddStaff => 'Agregar staff';
+  String get alleycatAdminAddStaff => 'Add staff';
 
   @override
-  String get alleycatAdminSearchUserHint => 'Buscar por usuario…';
+  String get alleycatAdminSearchUserHint => 'Search by user…';
 
   @override
   String get alleycatAdminSearchUserPrompt =>
-      'Busca un usuario para asignarlo al evento.';
+      'Search for a user to assign to the event.';
 
   @override
   String get alleycatScanCameraRationale =>
-      'Necesitamos acceso a la cámara para escanear el código QR del corredor.';
+      'We need camera access to scan the rider\'s QR code.';
 
   @override
-  String get alleycatScanCameraSettingsTitle => 'Permiso de cámara';
+  String get alleycatScanCameraSettingsTitle => 'Camera permission';
 
   @override
   String get alleycatScanCameraSettingsBody =>
-      'La cámara está bloqueada. Ábrela en Ajustes para escanear códigos QR.';
+      'The camera is blocked. Open it in Settings to scan QR codes.';
 
   @override
-  String get alleycatScanCameraSettingsAction => 'Abrir Ajustes';
+  String get alleycatScanCameraSettingsAction => 'Open Settings';
 
   @override
   String get alleycatScanLocationError =>
-      'No se pudo obtener tu ubicación. Intenta de nuevo.';
+      'Could not get your location. Try again.';
 
   @override
-  String get alleycatScanNetworkError => 'Error de conexión. Intenta de nuevo.';
+  String get alleycatScanNetworkError => 'Connection error. Try again.';
 
   @override
-  String get alleycatScanCameraUnavailable => 'Cámara no disponible';
+  String get alleycatScanCameraUnavailable => 'Camera unavailable';
 
   @override
-  String get alleycatScanCameraDenied => 'Permiso de cámara denegado';
+  String get alleycatScanCameraDenied => 'Camera permission denied';
 
   @override
-  String get alleycatScanTorchOn => 'Encender linterna';
+  String get alleycatScanTorchOn => 'Turn on flashlight';
 
   @override
-  String get alleycatScanTorchOff => 'Apagar linterna';
+  String get alleycatScanTorchOff => 'Turn off flashlight';
 
   @override
-  String get alleycatScanPrompt => 'Escanea el código QR';
+  String get alleycatScanPrompt => 'Scan the QR code';
 
   @override
-  String get alleycatScanHint =>
-      'Apunta al código QR de la llegada del corredor.';
+  String get alleycatScanHint => 'Point at the rider\'s arrival QR code.';
 
   @override
-  String get alleycatScanProcessing => 'Procesando…';
+  String get alleycatScanProcessing => 'Processing…';
 
   @override
-  String get alleycatCheckInConfirmed => 'Check-in confirmado';
+  String get alleycatCheckInConfirmed => 'Check-in confirmed';
 
   @override
-  String get alleycatScanAlreadyConfirmed => 'Ya estaba confirmado';
+  String get alleycatScanAlreadyConfirmed => 'Already confirmed';
 
   @override
   String get alleycatScanNotArrived =>
-      'El corredor no ha llegado a esta estación';
+      'The rider has not arrived at this checkpoint';
 
   @override
-  String get alleycatScanInvalidCode => 'Código inválido';
+  String get alleycatScanInvalidCode => 'Invalid code';
 
   @override
-  String get alleycatScanNotStaff => 'No eres staff de este evento';
+  String get alleycatScanNotStaff => 'You are not staff for this event';
 
   @override
-  String get alleycatScanOwnRun => 'No puedes escanear tu propio QR';
+  String get alleycatScanOwnRun => 'You cannot scan your own QR';
 
   @override
-  String get alleycatScanEventClosed => 'El evento está cerrado';
+  String get alleycatScanEventClosed => 'The event is closed';
 
   @override
-  String get alleycatScanNotInWindow => 'El código está fuera de ventana';
+  String get alleycatScanNotInWindow => 'The code is outside the window';
 
   @override
-  String get alleycatStaffNotStaff => 'No eres staff de este evento.';
+  String get alleycatStaffNotStaff => 'You are not staff for this event.';
 
   @override
-  String get alleycatStaffQrDisabledTitle => 'Este evento no usa QR';
+  String get alleycatStaffQrDisabledTitle => 'This event does not use QR';
 
   @override
   String get alleycatStaffQrDisabledBody =>
-      'Las estaciones se confirman por GPS, no hace falta escanear.';
+      'Checkpoints are confirmed by GPS; no scan is needed.';
 
   @override
-  String get alleycatScanNoCheckpoints => 'No hay estaciones para escanear.';
+  String get alleycatScanNoCheckpoints => 'There are no checkpoints to scan.';
 
   @override
   String alleycatCheckpointMeta(int radius, String qr) {
-    return 'Radio $radius m · $qr';
+    return 'Radius $radius m · $qr';
   }
 
   @override
-  String get alleycatQrMustArrive => 'Debes llegar primero';
+  String get alleycatQrMustArrive => 'You must arrive first';
 
   @override
   String alleycatQrApproach(String checkpoint) {
-    return 'Acércate a $checkpoint para generar tu código de check-in.';
+    return 'Get closer to $checkpoint to generate your check-in code.';
   }
 
   @override
   String get alleycatQrEventClosedCaption =>
-      'Ya no se pueden confirmar estaciones.';
+      'Checkpoints can no longer be confirmed.';
 
   @override
-  String get alleycatQrDisabledTitle => 'Check-in QR desactivado';
+  String get alleycatQrDisabledTitle => 'QR check-in disabled';
 
   @override
   String get alleycatQrDisabledCaption =>
-      'Esta estación no requiere escaneo QR.';
+      'This checkpoint does not require a QR scan.';
 
   @override
   String get alleycatQrShowStaff =>
-      'Muestra este código al staff para confirmar tu llegada.';
+      'Show this code to staff to confirm your arrival.';
 
   @override
   String get alleycatQrCheckIn => 'Check-in';
 
   @override
-  String get alleycatQrRegisterCheckIn => 'Registrarme y Check-in';
+  String get alleycatQrRegisterCheckIn => 'Register and Check In';
 
   @override
-  String get alleycatQrAbandonedTitle => 'Abandonado';
+  String get alleycatQrAbandonedTitle => 'Abandoned';
 
   @override
   String get alleycatQrAbandonedCaption =>
-      'Abandonaste el rally. Ya no se puede mostrar el código.';
+      'You abandoned the rally. The code can no longer be shown.';
 
   @override
-  String get alleycatQrOutsideRadiusTitle => 'Acércate a la estación';
+  String get alleycatQrOutsideRadiusTitle => 'Move to the station';
 
   @override
   String get alleycatQrOutsideRadiusCaption =>
-      'Vuelve al punto para mostrar tu código.';
+      'Return to the checkpoint to show your code.';
 
   @override
-  String get alleycatQrAccuracyLowTitle => 'Señal GPS débil';
+  String get alleycatQrAccuracyLowTitle => 'Weak GPS signal';
 
   @override
   String get alleycatQrAccuracyLowCaption =>
-      'Espera una mejor señal para mostrar el código.';
+      'Wait for a better signal to show the code.';
 
   @override
-  String get alleycatQrFinishShort => 'QR meta';
+  String get alleycatQrFinishShort => 'Finish QR';
 
   @override
-  String get alleycatQrFinish => 'Mostrar QR de meta';
+  String get alleycatQrFinish => 'Show finish QR';
 
   @override
-  String get alleycatQrPending => 'Check-in QR pendiente';
+  String get alleycatQrPending => 'QR check-in pending';
 
   @override
   String alleycatQrArrivalWithTime(String time) {
-    return 'Llegada $time · Check-in QR';
+    return 'Arrival $time · QR check-in';
   }
 
   @override
@@ -1871,41 +1659,96 @@ class AppLocalizationsHi extends AppLocalizations {
   String get alleycatStaffEntry => 'Staff';
 
   @override
-  String get alleycatStaffEvents => 'Eventos de staff';
+  String get alleycatStaffEvents => 'Staff events';
 
   @override
-  String get alleycatEventFallback => 'Evento';
+  String get alleycatEventFallback => 'Event';
 
   @override
-  String get alleycatAdminThisUser => 'este usuario';
+  String get alleycatAdminThisUser => 'this user';
 
   @override
-  String get alleycatAdminEventDetailTitle => 'Detalle del evento';
+  String get alleycatAdminEventDetailTitle => 'Event detail';
 
   @override
-  String get alleycatAdminRegisteredSection => 'Inscritos';
+  String get alleycatAdminRegisteredSection => 'Registered';
 
   @override
-  String get alleycatAdminNoRegistered => 'Sin inscritos todavía.';
+  String get alleycatAdminNoRegistered => 'No registered players yet.';
 
   @override
-  String get alleycatAdminInProgress => 'En progreso';
+  String get alleycatAdminInProgress => 'In progress';
 
   @override
-  String get alleycatAdminQrInactive => 'QR inactivo';
+  String get alleycatAdminQrInactive => 'QR inactive';
 
   @override
-  String get alleycatAdminSaveDraftTitle => 'Guardar como borrador';
+  String get alleycatAdminSaveDraftTitle => 'Save as draft';
 
   @override
   String get alleycatAdminSaveDraftMessage =>
-      'Tienes cambios sin guardar. ¿Quieres guardar el evento como borrador antes de salir?';
+      'You have unsaved changes. Save the event as a draft before leaving?';
 
   @override
-  String get alleycatAdminSaveDraftConfirm => 'Guardar como borrador';
+  String get alleycatAdminSaveDraftConfirm => 'Save as draft';
 
   @override
-  String get alleycatAdminSaveDraftDiscard => 'Descartar';
+  String get alleycatAdminSaveDraftDiscard => 'Discard';
+
+  @override
+  String get alleycatAbandonTitle => 'BEWARE';
+
+  @override
+  String get alleycatAbandonMessage =>
+      'This counts as abandoning the AlleyCat. Go at your rhythm, chill.';
+
+  @override
+  String get alleycatAbandonConfirm => 'Continue anyway?';
+
+  @override
+  String get alleycatAbandonStay => 'Stay';
+
+  @override
+  String get alleycatAbandonButton => 'ABANDON';
+
+  @override
+  String get alleycatAbandoned => 'YOU ABANDONED';
+
+  @override
+  String get alleycatAbandonFailed => 'Could not abandon the race. Try again.';
+
+  @override
+  String get alleycatFinishedTitle => 'Congrats on finishing!';
+
+  @override
+  String get alleycatFinishedMessage => 'Thanks for participating.';
+
+  @override
+  String get alleycatJoinConditionsTitle => 'Participation conditions';
+
+  @override
+  String get alleycatJoinConditionsMessage =>
+      'Your ride will be public by default. If you quit mid-race, the ride is deleted and you are marked ABANDON. The stations you already visited are kept. Check-in locations are validated server-side for anti-cheat; participation is therefore not end-to-end encrypted.';
+
+  @override
+  String get alleycatJoinConditionsConfirm => 'Register';
+
+  @override
+  String get alleycatFinishRouteTitle => 'You are in an AlleyCat';
+
+  @override
+  String get alleycatFinishRouteMessage =>
+      'Finishing the route here quits the race: the ride is deleted and you are marked ABANDON. Visited stations are kept.';
+
+  @override
+  String get alleycatRideActiveTitle => 'Ride in progress';
+
+  @override
+  String get alleycatRideActiveMessage =>
+      'You have a ride in progress. Finish, trash, or cancel it before entering an AlleyCat.';
+
+  @override
+  String get alleycatAdminStatusAbandoned => 'ABANDON';
 
   @override
   String get feedPrivateRoute => 'मार्ग छिपा है — केवल लेखक के लिए दृश्य';
@@ -1939,4 +1782,157 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get restorePurchases => 'खरीदारी पुनर्स्थापित करें';
+
+  @override
+  String get alleycatTitle => 'AlleyCat';
+
+  @override
+  String get alleycatTagline =>
+      'GPS stamp hunt: visit every station and come back to the start. Fastest wins!';
+
+  @override
+  String get alleycatLoadError => 'Couldn\'t load the AlleyCat events.';
+
+  @override
+  String get alleycatNoEvents => 'No AlleyCat events yet. Check back soon!';
+
+  @override
+  String get alleycatLive => 'Live';
+
+  @override
+  String get alleycatFinished => 'Finished';
+
+  @override
+  String get alleycatNotOpen => 'Not open';
+
+  @override
+  String get alleycatCompleted => 'Completed';
+
+  @override
+  String alleycatStations(int count) {
+    return '$count stations';
+  }
+
+  @override
+  String get alleycatMyRunActive => 'My run in progress';
+
+  @override
+  String alleycatMyRunFinished(String time) {
+    return 'My best time: $time';
+  }
+
+  @override
+  String get alleycatGoHome => 'Back';
+
+  @override
+  String get alleycatManifest => 'Rally manifest';
+
+  @override
+  String get alleycatRankTitle => 'Leaderboard';
+
+  @override
+  String get alleycatJoin => 'Register (I\'m at the start)';
+
+  @override
+  String get alleycatJoinHint =>
+      'You must be physically at the start station to begin.';
+
+  @override
+  String get alleycatContinue => 'Continue my run';
+
+  @override
+  String alleycatNotNearStart(String meters) {
+    return 'You are $meters km from the start. Get closer to the start area.';
+  }
+
+  @override
+  String alleycatStartFailed(String error) {
+    return 'Couldn\'t register the start: $error';
+  }
+
+  @override
+  String get alleycatLocationDenied =>
+      'Location access is required to take part in the rally.';
+
+  @override
+  String get alleycatStationsShort => 'Stamps:';
+
+  @override
+  String get alleycatBackToStart =>
+      'You stamped everything! Head back to the start to finish.';
+
+  @override
+  String get alleycatRemainingStations => 'You still have stations to stamp.';
+
+  @override
+  String get alleycatBackToStartHint =>
+      'The clock is running. Return to the start line when you are done.';
+
+  @override
+  String get alleycatRideSavedNote => 'Ride saved. Good rally!';
+
+  @override
+  String get alleycatRunStarted =>
+      'Rally started! Follow the map and stamp every station.';
+
+  @override
+  String get alleycatRunResumed =>
+      'Resuming your rally. The clock is still running.';
+
+  @override
+  String get alleycatMockBlocked =>
+      'Rally unavailable: mock location or an untrusted device was detected. Disable fake GPS to take part.';
+
+  @override
+  String get alleycatResultTitle => 'Rally finished!';
+
+  @override
+  String alleycatStampDone(String name) {
+    return 'Stamp: $name';
+  }
+
+  @override
+  String get alleycatStampTooSoon =>
+      'Too fast between stamps. Keep going and try again.';
+
+  @override
+  String get alleycatStampTooFast => 'Implausible movement detected.';
+
+  @override
+  String get alleycatStampOutside => 'Keep getting closer to the station.';
+
+  @override
+  String get alleycatStampAccuracy => 'Imprecise GPS signal. Get closer.';
+
+  @override
+  String get alleycatStampError => 'Couldn\'t verify the stamp. Retrying…';
+
+  @override
+  String alleycatStats(int participants, int finished) {
+    return '$participants participants · $finished finishers';
+  }
+
+  @override
+  String get alleycatNoFinishers => 'No finishers in this rally yet.';
+
+  @override
+  String get alleycatPartida => 'START';
+
+  @override
+  String get alleycatStationsListTitle => 'Rally stations';
+
+  @override
+  String get alleycatLocationUnavailable =>
+      'Couldn\'t get your position. Check your GPS and try again.';
+
+  @override
+  String get alleycatCannotLeave =>
+      'You can\'t leave mid-rally: finish the route or wait for the event to close.';
+
+  @override
+  String get alleycatEventEnded =>
+      'The rally has ended. Your ride no longer counts for the leaderboard, but you can save it.';
+
+  @override
+  String get alleycatSaveAndExit => 'Save ride and exit';
 }

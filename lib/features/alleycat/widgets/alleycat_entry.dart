@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hakuy/generated/l10n/app_localizations.dart';
 
 import '../../../core/extensions/hakuy_theme_context.dart';
 import '../../../core/router/app_router.dart';
@@ -24,11 +25,23 @@ bool _opening = false;
 
 /// Opens AlleyCat on the home screen. An active run resumes straight into its
 /// rally (the home map gains the AlleyCat chrome). A non-admin, non-staff rider
-/// with exactly one cached event enters it directly. Otherwise the hub opens
-/// and fetches the events from the server lazily. The mode is presentation
-/// only — the home map/NavBar are replaced and restored, never a separate
-/// screen.
-Future<void> openEventShell(BuildContext context, WidgetRef ref) async {
+/// with exactly one event enters it directly — the lone event behaves as if its
+/// card was tapped, with no hub detour and no extra interaction. Otherwise the
+/// hub opens so the rider can pick one.
+///
+/// The events/roles/staff providers are lazy: the map warms them when it opens,
+/// but a cold tap still resolves them here (via [onResolving] feedback) instead
+/// of bouncing the rider through a one-row hub. The mode is presentation only —
+/// the home map/NavBar are replaced and restored, never a separate screen.
+///
+/// [onResolving] is invoked with `true` only when this tap has to await the
+/// network, so the caller can show a loading overlay without flashing it on the
+/// cached fast path.
+Future<void> openEventShell(
+  BuildContext context,
+  WidgetRef ref, {
+  void Function(bool resolving)? onResolving,
+}) async {
   if (_opening) return;
   _opening = true;
   try {
@@ -53,33 +66,79 @@ Future<void> openEventShell(BuildContext context, WidgetRef ref) async {
       }
     }
 
-    // [ALLC-ROLE] Direct-entry only when roles, staff and events are already
-    // cached: the hub is a pointless one-row detour for a lone event, but the
-    // tap must never block on those fetches.
-    final events = ref.read(alleycatEventsProvider).value;
-    final roles = ref.read(userRolesProvider).value;
-    final staff = ref.read(myStaffEventsProvider).value;
-    if (events != null &&
-        roles != null &&
+    // [ALLC-ROLE] Resolve the visible events (cached or awaited) so a lone
+    // event can be entered directly. A cold resolve re-fetches; the map
+    // normally keeps this warm.
+    var events = ref.read(alleycatEventsProvider).value;
+    var eventsFresh = false;
+    if (events == null) {
+      onResolving?.call(true);
+      try {
+        events = await ref.read(alleycatEventsProvider.future);
+        eventsFresh = true;
+      } catch (e) {
+        debugPrint('[EventShell] events resolve failed: $e');
+        events = null;
+      } finally {
+        onResolving?.call(false);
+      }
+    }
+
+    // A failed, empty or multi-event list still opens the hub (which surfaces
+    // the error and lets the rider pick). Only a lone event bypasses it.
+    if (events == null || events.length != 1) {
+      if (!context.mounted) return;
+      await _openHub(context, ref, eventsFresh: eventsFresh);
+      return;
+    }
+
+    final single = events.first;
+    var roles = ref.read(userRolesProvider).value;
+    var staff = ref.read(myStaffEventsProvider).value;
+    if (roles == null || staff == null) {
+      onResolving?.call(true);
+      try {
+        roles ??= await ref.read(userRolesProvider.future);
+        staff ??= await ref.read(myStaffEventsProvider.future);
+      } catch (e) {
+        debugPrint('[EventShell] roles/staff resolve failed: $e');
+        roles = null;
+        staff = null;
+      } finally {
+        onResolving?.call(false);
+      }
+    }
+
+    // [ALLC-ROLE] Admin and staff keep the hub so those entry points stay
+    // reachable; everyone else with exactly one event enters it directly — the
+    // same end-state as tapping that event's lone card.
+    if (roles != null &&
         staff != null &&
         !roles.contains(AppRole.admin) &&
-        staff.isEmpty &&
-        events.length == 1) {
-      debugPrint('[EventShell] single cached event -> direct enter '
-          '${events.first.event.id}');
-      ref.read(eventModeProvider.notifier).enter(events.first.event);
+        staff.isEmpty) {
+      debugPrint('[EventShell] single event -> direct enter ${single.event.id}');
+      ref.read(eventModeProvider.notifier).enter(single.event);
       return;
     }
 
     if (!context.mounted) return;
-    debugPrint('[EventShell] pushing event hub (lazy server fetch)');
-    // Force the hub to pull the current events: a cached-empty list must not
-    // hide a newly-created event, and nothing is fetched until this tap.
-    ref.invalidate(alleycatEventsProvider);
-    await context.push(Routes.alleycat);
+    await _openHub(context, ref, eventsFresh: eventsFresh);
   } finally {
     _opening = false;
   }
+}
+
+Future<void> _openHub(
+  BuildContext context,
+  WidgetRef ref, {
+  required bool eventsFresh,
+}) async {
+  if (!context.mounted) return;
+  debugPrint('[EventShell] pushing event hub');
+  // Force the hub to pull the current events unless this tap already fetched
+  // them: a cached-empty list must not hide a newly-created event.
+  if (!eventsFresh) ref.invalidate(alleycatEventsProvider);
+  await context.push(Routes.alleycat);
 }
 
 // [ALLC-024] EventEntryButton — round cat button that opens the AlleyCat
@@ -93,7 +152,7 @@ class EventEntryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.hakuyColors;
     return Tooltip(
-      message: 'AlleyCat',
+      message: AppLocalizations.of(context).alleycatTitle,
       child: GestureDetector(
         onTap: onTap,
         child: Container(

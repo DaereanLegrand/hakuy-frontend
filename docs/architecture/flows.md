@@ -1,6 +1,6 @@
 # Hakuy — Data Flows
 
-**Last Updated:** 2026-09-11 (AlleyCat timing/stats + no-abandoned audit)
+**Last Updated:** 2026-12-09 (AlleyCat lone-event entry + l10n fallback)
 
 ## Authentication Flow
 
@@ -553,6 +553,21 @@ RBAC (authoritative server-side):
         scope='all'  → any checkpoint in the event
         scope='checkpoint' → only the assigned checkpoint_id
   profiles.is_admin was migrated into user_roles('admin') and dropped.
+
+Entry & surface (home map, [ALLC-024]):
+  Map cat button → openEventShell (alleycat_entry.dart:39)
+    → active run in the cached event list → enter mode + go(/map)
+    → exactly one event, non-admin/non-staff → enter that event directly,
+      the same end-state as tapping its card (no hub detour)
+    → otherwise → event hub (/alleycat) with a fresh fetch
+  decision inputs load lazily: alleycatEventsProvider is keep-alive;
+  userRolesProvider/myStaffEventsProvider are autoDispose. MapScreen warms all
+  three when it opens; a cold tap awaits them behind a blocking loading overlay
+  instead of opening the hub. Admin/staff always keep the hub (their entry
+  points live there).
+  l10n: AlleyCat strings are added to app_en.arb + app_es.arb; the other 16
+  locales fall back to the English template (l10n.yaml template = app_en.arb),
+  never to Spanish.
 
 Participant GPS arrival:
   Map screen live fix → alleycat_arrive(run, checkpoint, lat, lng, acc)

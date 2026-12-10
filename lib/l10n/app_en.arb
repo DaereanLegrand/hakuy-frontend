@@ -2623,5 +2623,210 @@
   "restorePurchases": "Restore purchases",
   "@restorePurchases": {
     "description": "Button — restore previous purchases"
+  },
+  "alleycatTitle": "AlleyCat",
+  "@alleycatTitle": {
+    "description": "Title of the AlleyCat GPS scavenger-hunt minigame"
+  },
+  "alleycatTagline": "GPS stamp hunt: visit every station and come back to the start. Fastest wins!",
+  "@alleycatTagline": {
+    "description": "Short explanation of the AlleyCat game"
+  },
+  "alleycatLoadError": "Couldn''t load the AlleyCat events.",
+  "@alleycatLoadError": {
+    "description": "Error shown when the event list fails to load"
+  },
+  "alleycatNoEvents": "No AlleyCat events yet. Check back soon!",
+  "@alleycatNoEvents": {
+    "description": "Empty state when there are no AlleyCat events"
+  },
+  "alleycatLive": "Live",
+  "@alleycatLive": {
+    "description": "Chip for an open AlleyCat event"
+  },
+  "alleycatFinished": "Finished",
+  "@alleycatFinished": {
+    "description": "Chip for a finished AlleyCat event"
+  },
+  "alleycatNotOpen": "Not open",
+  "@alleycatNotOpen": {
+    "description": "Chip for a non-open (draft/cancelled) AlleyCat event"
+  },
+  "alleycatCompleted": "Completed",
+  "@alleycatCompleted": {
+    "description": "All-caps status shown in place of the CTA once an AlleyCat run is finished"
+  },
+  "alleycatStations": "{count} stations",
+  "@alleycatStations": {
+    "description": "Event card subtitle showing the number of checkpoints",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alleycatMyRunActive": "My run in progress",
+  "@alleycatMyRunActive": {
+    "description": "Badge on an event card while the user has an active run"
+  },
+  "alleycatMyRunFinished": "My best time: {time}",
+  "@alleycatMyRunFinished": {
+    "description": "Badge on an event card showing the user's best finished time",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alleycatGoHome": "Back",
+  "@alleycatGoHome": {
+    "description": "Button to leave the event detail screen"
+  },
+  "alleycatManifest": "Rally manifest",
+  "@alleycatManifest": {
+    "description": "Section header listing the event checkpoints"
+  },
+  "alleycatRankTitle": "Leaderboard",
+  "@alleycatRankTitle": {
+    "description": "Section header of the event leaderboard"
+  },
+  "alleycatJoin": "Register (I''m at the start)",
+  "@alleycatJoin": {
+    "description": "Primary button to join and start an AlleyCat run"
+  },
+  "alleycatJoinHint": "You must be physically at the start station to begin.",
+  "@alleycatJoinHint": {
+    "description": "Hint below the join button"
+  },
+  "alleycatContinue": "Continue my run",
+  "@alleycatContinue": {
+    "description": "Button to resume an active AlleyCat run"
+  },
+  "alleycatNotNearStart": "You are {meters} km from the start. Get closer to the start area.",
+  "@alleycatNotNearStart": {
+    "description": "Warning when joining away from the start checkpoint",
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "alleycatStartFailed": "Couldn''t register the start: {error}",
+  "@alleycatStartFailed": {
+    "description": "Error when the start RPC fails",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "alleycatLocationDenied": "Location access is required to take part in the rally.",
+  "@alleycatLocationDenied": {
+    "description": "Message when location permission is denied"
+  },
+  "alleycatStationsShort": "Stamps:",
+  "@alleycatStationsShort": {
+    "description": "Short label before the visited/total counter on the run screen"
+  },
+  "alleycatBackToStart": "You stamped everything! Head back to the start to finish.",
+  "@alleycatBackToStart": {
+    "description": "Hint when all checkpoints are visited and the user must return to start"
+  },
+  "alleycatRemainingStations": "You still have stations to stamp.",
+  "@alleycatRemainingStations": {
+    "description": "Message when the finish attempt happens with remaining stations"
+  },
+  "alleycatBackToStartHint": "The clock is running. Return to the start line when you are done.",
+  "@alleycatBackToStartHint": {
+    "description": "Persistent hint at the bottom of the run screen"
+  },
+  "alleycatRideSavedNote": "Ride saved. Good rally!",
+  "@alleycatRideSavedNote": {
+    "description": "Snack shown after the rally ride is saved"
+  },
+  "alleycatRunStarted": "Rally started! Follow the map and stamp every station.",
+  "@alleycatRunStarted": {
+    "description": "Snack shown right after registering at the start; the run happens on the event map"
+  },
+  "alleycatRunResumed": "Resuming your rally. The clock is still running.",
+  "@alleycatRunResumed": {
+    "description": "Snack shown when resuming an active rally run"
+  },
+  "alleycatMockBlocked": "Rally unavailable: mock location or an untrusted device was detected. Disable fake GPS to take part.",
+  "@alleycatMockBlocked": {
+    "description": "Shown (PROD builds) when the anti-cheat gate blocks AlleyCat because mock location / emulator / root was detected"
+  },
+  "alleycatResultTitle": "Rally finished!",
+  "@alleycatResultTitle": {
+    "description": "Celebration message when the run finishes"
+  },
+  "alleycatStampDone": "Stamp: {name}",
+  "@alleycatStampDone": {
+    "description": "Confirmation when a checkpoint stamp verifies",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alleycatStampTooSoon": "Too fast between stamps. Keep going and try again.",
+  "@alleycatStampTooSoon": {
+    "description": "Message when a stamp is rejected for being too soon"
+  },
+  "alleycatStampTooFast": "Implausible movement detected.",
+  "@alleycatStampTooFast": {
+    "description": "Message when a stamp is rejected by the speed sanity check"
+  },
+  "alleycatStampOutside": "Keep getting closer to the station.",
+  "@alleycatStampOutside": {
+    "description": "Message when a stamp attempt is outside the checkpoint radius"
+  },
+  "alleycatStampAccuracy": "Imprecise GPS signal. Get closer.",
+  "@alleycatStampAccuracy": {
+    "description": "Message when GPS accuracy is too low to stamp"
+  },
+  "alleycatStampError": "Couldn''t verify the stamp. Retrying…",
+  "@alleycatStampError": {
+    "description": "Generic message when a stamp RPC fails"
+  },
+  "alleycatStats": "{participants} participants · {finished} finishers",
+  "@alleycatStats": {
+    "description": "Leaderboard summary line",
+    "placeholders": {
+      "participants": {
+        "type": "int"
+      },
+      "finished": {
+        "type": "int"
+      }
+    }
+  },
+  "alleycatNoFinishers": "No finishers in this rally yet.",
+  "@alleycatNoFinishers": {
+    "description": "Empty leaderboard message"
+  },
+  "alleycatPartida": "START",
+  "@alleycatPartida": {
+    "description": "Stamp text shown on the visited START station card (it has no previous location to split against)"
+  },
+  "alleycatStationsListTitle": "Rally stations",
+  "@alleycatStationsListTitle": {
+    "description": "Title of the event map bottom panel listing the checkpoints"
+  },
+  "alleycatLocationUnavailable": "Couldn''t get your position. Check your GPS and try again.",
+  "@alleycatLocationUnavailable": {
+    "description": "Shown when registering cannot get a GPS fix (edge case)"
+  },
+  "alleycatCannotLeave": "You can''t leave mid-rally: finish the route or wait for the event to close.",
+  "@alleycatCannotLeave": {
+    "description": "Shown when the rider tries to leave an active run while the event is live"
+  },
+  "alleycatEventEnded": "The rally has ended. Your ride no longer counts for the leaderboard, but you can save it.",
+  "@alleycatEventEnded": {
+    "description": "Message when the event window closes while a run is active"
+  },
+  "alleycatSaveAndExit": "Save ride and exit",
+  "@alleycatSaveAndExit": {
+    "description": "Button that saves the recorded ride and leaves a closed event run"
   }
 }

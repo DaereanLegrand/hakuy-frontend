@@ -1152,231 +1152,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Algunas solicitudes de amistad no se cargaron por un error del servidor.';
 
   @override
-  String get alleycatTitle => 'AlleyCat';
-
-  @override
-  String get alleycatTagline =>
-      'Carrera de sellos GPS: visita todas las estaciones y vuelve al inicio. ¡El más rápido gana!';
-
-  @override
-  String get alleycatLoadError => 'No se pudieron cargar los eventos AlleyCat.';
-
-  @override
-  String get alleycatNoEvents => 'Aún no hay eventos AlleyCat. ¡Vuelve pronto!';
-
-  @override
-  String get alleycatLive => 'En vivo';
-
-  @override
-  String get alleycatFinished => 'Finalizado';
-
-  @override
-  String get alleycatNotOpen => 'No abierto';
-
-  @override
-  String get alleycatCompleted => 'Completado';
-
-  @override
-  String alleycatStations(int count) {
-    return '$count estaciones';
-  }
-
-  @override
-  String get alleycatMyRunActive => 'Mi carrera en curso';
-
-  @override
-  String alleycatMyRunFinished(String time) {
-    return 'Mi mejor tiempo: $time';
-  }
-
-  @override
-  String get alleycatGoHome => 'Volver';
-
-  @override
-  String get alleycatManifest => 'Manifiesto del rally';
-
-  @override
-  String get alleycatRankTitle => 'Clasificación';
-
-  @override
-  String get alleycatJoin => 'Registrarme (estoy en la salida)';
-
-  @override
-  String get alleycatJoinPrimary => 'Registrarme';
-
-  @override
-  String get alleycatJoinSecondary => '(estoy en la salida)';
-
-  @override
-  String get alleycatJoinHint =>
-      'Debes estar físicamente en la estación de salida para comenzar.';
-
-  @override
-  String get alleycatContinue => 'Continuar mi carrera';
-
-  @override
-  String alleycatNotNearStart(String meters) {
-    return 'Estás a $meters km de la salida. Acércate a la zona de salida.';
-  }
-
-  @override
-  String alleycatStartFailed(String error) {
-    return 'No se pudo registrar la salida: $error';
-  }
-
-  @override
-  String get alleycatLocationDenied =>
-      'Se necesita acceso a tu ubicación para participar en el rally.';
-
-  @override
-  String get alleycatStationsShort => 'Sellos:';
-
-  @override
-  String get alleycatBackToStart =>
-      '¡Ya sellaste todo! Vuelve al inicio para terminar.';
-
-  @override
-  String get alleycatRemainingStations => 'Te faltan estaciones por sellar.';
-
-  @override
-  String get alleycatBackToStartHint =>
-      'El reloj corre. Vuelve al punto de salida al terminar.';
-
-  @override
-  String get alleycatRideSavedNote => 'Recorrido guardado. ¡Buen rally!';
-
-  @override
-  String get alleycatRunStarted =>
-      '¡Rally iniciado! Sigue el mapa y sella todas las estaciones.';
-
-  @override
-  String get alleycatRunResumed =>
-      'Retomando tu rally. El reloj sigue corriendo.';
-
-  @override
-  String get alleycatMockBlocked =>
-      'Rally no disponible: se detectó ubicación simulada o un dispositivo no confiable. Desactiva el GPS falso para participar.';
-
-  @override
-  String get alleycatResultTitle => '¡Rally terminado!';
-
-  @override
-  String alleycatStampDone(String name) {
-    return 'Sello: $name';
-  }
-
-  @override
-  String get alleycatStampTooSoon =>
-      'Muy rápido entre sellos. Sigue y reintenta.';
-
-  @override
-  String get alleycatStampTooFast => 'Movimiento no plausible detectado.';
-
-  @override
-  String get alleycatStampOutside => 'Sigue acercándote a la estación.';
-
-  @override
-  String get alleycatStampAccuracy => 'Señal GPS imprecisa. Acércate más.';
-
-  @override
-  String get alleycatStampError =>
-      'No se pudo verificar el sello. Reintentando…';
-
-  @override
-  String alleycatStats(int participants, int finished) {
-    return '$participants participantes · $finished finalistas';
-  }
-
-  @override
-  String get alleycatNoFinishers => 'Aún no hay finalistas en este rally.';
-
-  @override
-  String get alleycatInicioMeta => 'Inicio / Meta';
-
-  @override
-  String get alleycatInicio => 'Inicio';
-
-  @override
-  String get alleycatMeta => 'Meta';
-
-  @override
-  String get alleycatPartida => 'PARTIDA';
-
-  @override
-  String get alleycatStationsListTitle => 'Estaciones del rally';
-
-  @override
-  String get alleycatLocationUnavailable =>
-      'No se pudo obtener tu posición. Verifica tu GPS e inténtalo de nuevo.';
-
-  @override
-  String get alleycatCannotLeave =>
-      'No puedes salir a mitad del rally: termina el recorrido o espera a que cierre el evento.';
-
-  @override
-  String get alleycatEventEnded =>
-      'El rally ha terminado. Tu recorrido ya no cuenta para la clasificación, pero puedes guardarlo.';
-
-  @override
-  String get alleycatSaveAndExit => 'Guardar recorrido y salir';
-
-  @override
-  String get alleycatAbandonTitle => '¡AVISO!';
-
-  @override
-  String get alleycatAbandonMessage =>
-      'Esto cuenta como abandonar el AlleyCat. Ve a tu ritmo, tranquilo.';
-
-  @override
-  String get alleycatAbandonConfirm => '¿Continuar igual?';
-
-  @override
-  String get alleycatAbandonStay => 'Quedarme';
-
-  @override
-  String get alleycatAbandonButton => 'ABANDONAR';
-
-  @override
-  String get alleycatAbandoned => 'ABANDONASTE';
-
-  @override
-  String get alleycatAbandonFailed =>
-      'No se pudo abandonar la carrera. Inténtalo de nuevo.';
-
-  @override
-  String get alleycatFinishedTitle => '¡Felicidades por terminar!';
-
-  @override
-  String get alleycatFinishedMessage => 'Gracias por participar.';
-
-  @override
-  String get alleycatJoinConditionsTitle => 'Condiciones de participación';
-
-  @override
-  String get alleycatJoinConditionsMessage =>
-      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.';
-
-  @override
-  String get alleycatJoinConditionsConfirm => 'Registrarme';
-
-  @override
-  String get alleycatFinishRouteTitle => 'Estás en un AlleyCat';
-
-  @override
-  String get alleycatFinishRouteMessage =>
-      'Finalizar la ruta aquí abandona la carrera: el recorrido se elimina y quedarás como ABANDON. Las estaciones visitadas se conservan.';
-
-  @override
-  String get alleycatRideActiveTitle => 'Ruta en curso';
-
-  @override
-  String get alleycatRideActiveMessage =>
-      'Tienes una ruta en curso. Finalízala, descártala o cancélala antes de entrar a un AlleyCat.';
-
-  @override
-  String get alleycatAdminStatusAbandoned => 'ABANDON';
-
-  @override
   String get alleycatAdminTitle => 'AlleyCat · Admin';
 
   @override
@@ -1475,6 +1250,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get alleycatCameraRecenter => 'Centrar en mi ubicación';
+
+  @override
+  String get alleycatJoinPrimary => 'Registrarme';
+
+  @override
+  String get alleycatJoinSecondary => '(estoy en la salida)';
 
   @override
   String get alleycatAdminNewEvent => 'Nuevo evento';
@@ -1622,6 +1403,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get alleycatAdminIsFinish => 'Es la meta';
+
+  @override
+  String get alleycatInicioMeta => 'Inicio / Meta';
+
+  @override
+  String get alleycatInicio => 'Inicio';
+
+  @override
+  String get alleycatMeta => 'Meta';
 
   @override
   String get alleycatAdminQrOnStation => 'QR en esta estación';
@@ -1913,6 +1703,62 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alleycatAdminSaveDraftDiscard => 'Descartar';
 
   @override
+  String get alleycatAbandonTitle => '¡AVISO!';
+
+  @override
+  String get alleycatAbandonMessage =>
+      'Esto cuenta como abandonar el AlleyCat. Ve a tu ritmo, tranquilo.';
+
+  @override
+  String get alleycatAbandonConfirm => '¿Continuar igual?';
+
+  @override
+  String get alleycatAbandonStay => 'Quedarme';
+
+  @override
+  String get alleycatAbandonButton => 'ABANDONAR';
+
+  @override
+  String get alleycatAbandoned => 'ABANDONASTE';
+
+  @override
+  String get alleycatAbandonFailed =>
+      'No se pudo abandonar la carrera. Inténtalo de nuevo.';
+
+  @override
+  String get alleycatFinishedTitle => '¡Felicidades por terminar!';
+
+  @override
+  String get alleycatFinishedMessage => 'Gracias por participar.';
+
+  @override
+  String get alleycatJoinConditionsTitle => 'Condiciones de participación';
+
+  @override
+  String get alleycatJoinConditionsMessage =>
+      'Tu recorrido será público por defecto. Si abandonas a mitad de carrera, el recorrido se elimina y quedarás marcado como ABANDON. Las estaciones que ya visitaste se conservan. Las ubicaciones de los puntos de control se validan en el servidor para evitar trampas; por eso la participación no está cifrada de extremo a extremo.';
+
+  @override
+  String get alleycatJoinConditionsConfirm => 'Registrarme';
+
+  @override
+  String get alleycatFinishRouteTitle => 'Estás en un AlleyCat';
+
+  @override
+  String get alleycatFinishRouteMessage =>
+      'Finalizar la ruta aquí abandona la carrera: el recorrido se elimina y quedarás como ABANDON. Las estaciones visitadas se conservan.';
+
+  @override
+  String get alleycatRideActiveTitle => 'Ruta en curso';
+
+  @override
+  String get alleycatRideActiveMessage =>
+      'Tienes una ruta en curso. Finalízala, descártala o cancélala antes de entrar a un AlleyCat.';
+
+  @override
+  String get alleycatAdminStatusAbandoned => 'ABANDON';
+
+  @override
   String get feedPrivateRoute => 'Ruta oculta — visible solo para el autor';
 
   @override
@@ -1945,4 +1791,158 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get restorePurchases => 'Restaurar compras';
+
+  @override
+  String get alleycatTitle => 'AlleyCat';
+
+  @override
+  String get alleycatTagline =>
+      'Carrera de sellos GPS: visita todas las estaciones y vuelve al inicio. ¡El más rápido gana!';
+
+  @override
+  String get alleycatLoadError => 'No se pudieron cargar los eventos AlleyCat.';
+
+  @override
+  String get alleycatNoEvents => 'Aún no hay eventos AlleyCat. ¡Vuelve pronto!';
+
+  @override
+  String get alleycatLive => 'En vivo';
+
+  @override
+  String get alleycatFinished => 'Finalizado';
+
+  @override
+  String get alleycatNotOpen => 'No abierto';
+
+  @override
+  String get alleycatCompleted => 'Completado';
+
+  @override
+  String alleycatStations(int count) {
+    return '$count estaciones';
+  }
+
+  @override
+  String get alleycatMyRunActive => 'Mi carrera en curso';
+
+  @override
+  String alleycatMyRunFinished(String time) {
+    return 'Mi mejor tiempo: $time';
+  }
+
+  @override
+  String get alleycatGoHome => 'Volver';
+
+  @override
+  String get alleycatManifest => 'Manifiesto del rally';
+
+  @override
+  String get alleycatRankTitle => 'Clasificación';
+
+  @override
+  String get alleycatJoin => 'Registrarme (estoy en la salida)';
+
+  @override
+  String get alleycatJoinHint =>
+      'Debes estar físicamente en la estación de salida para comenzar.';
+
+  @override
+  String get alleycatContinue => 'Continuar mi carrera';
+
+  @override
+  String alleycatNotNearStart(String meters) {
+    return 'Estás a $meters km de la salida. Acércate a la zona de salida.';
+  }
+
+  @override
+  String alleycatStartFailed(String error) {
+    return 'No se pudo registrar la salida: $error';
+  }
+
+  @override
+  String get alleycatLocationDenied =>
+      'Se necesita acceso a tu ubicación para participar en el rally.';
+
+  @override
+  String get alleycatStationsShort => 'Sellos:';
+
+  @override
+  String get alleycatBackToStart =>
+      '¡Ya sellaste todo! Vuelve al inicio para terminar.';
+
+  @override
+  String get alleycatRemainingStations => 'Te faltan estaciones por sellar.';
+
+  @override
+  String get alleycatBackToStartHint =>
+      'El reloj corre. Vuelve al punto de salida al terminar.';
+
+  @override
+  String get alleycatRideSavedNote => 'Recorrido guardado. ¡Buen rally!';
+
+  @override
+  String get alleycatRunStarted =>
+      '¡Rally iniciado! Sigue el mapa y sella todas las estaciones.';
+
+  @override
+  String get alleycatRunResumed =>
+      'Retomando tu rally. El reloj sigue corriendo.';
+
+  @override
+  String get alleycatMockBlocked =>
+      'Rally no disponible: se detectó ubicación simulada o un dispositivo no confiable. Desactiva el GPS falso para participar.';
+
+  @override
+  String get alleycatResultTitle => '¡Rally terminado!';
+
+  @override
+  String alleycatStampDone(String name) {
+    return 'Sello: $name';
+  }
+
+  @override
+  String get alleycatStampTooSoon =>
+      'Muy rápido entre sellos. Sigue y reintenta.';
+
+  @override
+  String get alleycatStampTooFast => 'Movimiento no plausible detectado.';
+
+  @override
+  String get alleycatStampOutside => 'Sigue acercándote a la estación.';
+
+  @override
+  String get alleycatStampAccuracy => 'Señal GPS imprecisa. Acércate más.';
+
+  @override
+  String get alleycatStampError =>
+      'No se pudo verificar el sello. Reintentando…';
+
+  @override
+  String alleycatStats(int participants, int finished) {
+    return '$participants participantes · $finished finalistas';
+  }
+
+  @override
+  String get alleycatNoFinishers => 'Aún no hay finalistas en este rally.';
+
+  @override
+  String get alleycatPartida => 'PARTIDA';
+
+  @override
+  String get alleycatStationsListTitle => 'Estaciones del rally';
+
+  @override
+  String get alleycatLocationUnavailable =>
+      'No se pudo obtener tu posición. Verifica tu GPS e inténtalo de nuevo.';
+
+  @override
+  String get alleycatCannotLeave =>
+      'No puedes salir a mitad del rally: termina el recorrido o espera a que cierre el evento.';
+
+  @override
+  String get alleycatEventEnded =>
+      'El rally ha terminado. Tu recorrido ya no cuenta para la clasificación, pero puedes guardarlo.';
+
+  @override
+  String get alleycatSaveAndExit => 'Guardar recorrido y salir';
 }

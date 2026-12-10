@@ -34,9 +34,13 @@ import '../../../core/utils/app_logger.dart';
 import '../../tracking/engine/tracking_engine.dart';
 import '../../tracking/providers/recovery_provider.dart';
 import '../../profile/providers/profile_provider.dart';
+import '../../../shared/models/app_role.dart';
 import '../../alleycat/map/alleycat_map_mode.dart';
 import '../../alleycat/providers/alleycat_mode_provider.dart';
+import '../../alleycat/providers/alleycat_providers.dart';
 import '../../alleycat/providers/alleycat_run_provider.dart';
+import '../../alleycat/providers/alleycat_staff_providers.dart';
+import '../../alleycat/providers/roles_provider.dart';
 import '../../alleycat/widgets/alleycat_entry.dart';
 import '../tail/tail_painter.dart';
 import '../tail/trail_style.dart';
@@ -55,6 +59,7 @@ import '../../../shared/utils/map_camera_animator.dart';
 import '../../../shared/widgets/premium_card.dart';
 import '../../../shared/widgets/hakuy_alert_dialog.dart';
 import '../../../shared/widgets/hakuy_bottom_sheet.dart';
+import '../../../shared/widgets/hakuy_loading_overlay.dart';
 
 final _log = AppLogger('MapScreen');
 
@@ -108,6 +113,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
   Timer? _modeEnterTimer;
   ProviderSubscription<EventModeState>? _eventModeSub;
 
+  // [ALLC-024] Entry-decision inputs. `userRolesProvider` and
+  // `myStaffEventsProvider` are autoDispose, so the map holds listeners to keep
+  // them warm — tapping the cat must not cold-fetch the count. The overlay only
+  // appears when a cold tap actually has to await.
+  ProviderSubscription<AsyncValue<Set<AppRole>>>? _rolesSub;
+  ProviderSubscription<AsyncValue<List<AlleyCatStaffEventEntry>>>? _staffSub;
+  bool _alleyCatEntryResolving = false;
+
   // [TAIL-001] Animation clock for the self-animating tail styles (pulse). The
   // elapsed time is fed to TailPainter; the free fire and saber styles are
   // static and need no ticker, so it is only started when pulse is selected.
@@ -145,6 +158,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
       ref.read(mapDataProvider.notifier).fetchCooldowns();
       ref.invalidate(profileProvider);
       _checkRecovery();
+      // [ALLC-024] Warm the AlleyCat entry decision inputs: events (keep-alive)
+      // plus roles/staff (autoDispose) so a lone event can be entered directly
+      // without a cold fetch on the tap.
+      ref.read(alleycatEventsProvider.future).ignore();
+      _rolesSub = ref.listenManual(userRolesProvider, (_, _) {});
+      _staffSub = ref.listenManual(myStaffEventsProvider, (_, _) {});
     });
   }
 
@@ -314,7 +333,15 @@ class _MapScreenState extends ConsumerState<MapScreen>
       );
       return;
     }
-    if (mounted) await openEventShell(context, ref);
+    if (!mounted) return;
+    await openEventShell(
+      context,
+      ref,
+      onResolving: (resolving) {
+        if (!mounted) return;
+        setState(() => _alleyCatEntryResolving = resolving);
+      },
+    );
   }
 
   // [MAPS-007] _checkProximity — iterates all prismas; triggers collection if within 50m and not on cooldown.
@@ -467,6 +494,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
     _log.info('MapScreen[$_mapInstanceId] dispose');
     _modeEnterTimer?.cancel();
     _eventModeSub?.close();
+    _rolesSub?.close();
+    _staffSub?.close();
     _tailTicker?.dispose();
     alleyCatDispose();
     _cameraAnimInstance?.dispose();
@@ -1160,6 +1189,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   alignment: Alignment.center,
                   child: CircularProgressIndicator(color: colors.accentForeground),
                 ),
+              ),
+            ),
+          // [ALLC-024] A cold entry tap resolves events/roles/staff before it can
+          // decide lone-event vs hub; block further taps until it settles.
+          if (_alleyCatEntryResolving)
+            const Positioned.fill(
+              child: AbsorbPointer(
+                child: HakuyLoadingOverlay(isLoading: true),
               ),
             ),
         ],
