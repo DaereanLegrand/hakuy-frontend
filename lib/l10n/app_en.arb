@@ -2588,9 +2588,9 @@
   "@profileVisibility": {
     "description": "Settings label — profile visibility"
   },
-  "handleLabel": "Handle",
+  "handleLabel": "Username",
   "@handleLabel": {
-    "description": "Settings label — user handle"
+    "description": "Onboarding and settings label — the unique username"
   },
   "trailStyleSetting": "Trail",
   "@trailStyleSetting": {

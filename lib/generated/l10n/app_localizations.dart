@@ -3340,10 +3340,10 @@ abstract class AppLocalizations {
   /// **'Profile visibility'**
   String get profileVisibility;
 
-  /// Settings label — user handle
+  /// Onboarding and settings label — the unique username
   ///
   /// In en, this message translates to:
-  /// **'Handle'**
+  /// **'Username'**
   String get handleLabel;
 
   /// Settings label — cosmetic tail style

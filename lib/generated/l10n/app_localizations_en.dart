@@ -1754,7 +1754,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileVisibility => 'Profile visibility';
 
   @override
-  String get handleLabel => 'Handle';
+  String get handleLabel => 'Username';
 
   @override
   String get trailStyleSetting => 'Trail';

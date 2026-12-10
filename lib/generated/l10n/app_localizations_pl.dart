@@ -1762,7 +1762,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get profileVisibility => 'Widoczność profilu';
 
   @override
-  String get handleLabel => 'Identyfikator';
+  String get handleLabel => 'Nazwa użytkownika';
 
   @override
   String get trailStyleSetting => 'Smuga';

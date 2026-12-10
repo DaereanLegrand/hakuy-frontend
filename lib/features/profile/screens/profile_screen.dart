@@ -151,7 +151,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final accent = colors.accent;
     final bg = colors.background;
 
-    final displayName = profile.displayName ?? user?.email?.split('@').first ?? l10n.profileDefaultName;
+    final displayName = profile.displayName ??
+        (profile.handle?.isNotEmpty == true ? profile.handle : null) ??
+        user?.email?.split('@').first ??
+        l10n.profileDefaultName;
     final avatarUrl = profile.avatarUrl;
     final prismaShards = profile.prismaShards;
     final activityType = profile.activityType;
@@ -217,6 +220,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ],
                         ),
                       ).animate().fadeIn(delay: 200.ms),
+                      if (profile.handle?.isNotEmpty == true)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text('@${profile.handle}',
+                                  style: AppTypography.labelMedium(muted))
+                              .animate()
+                              .fadeIn(delay: 250.ms),
+                        ),
                       Text(l10n.profileRank(activityLabel), style: AppTypography.labelMedium(accent))
                           .animate().fadeIn(delay: 300.ms),
                     ],

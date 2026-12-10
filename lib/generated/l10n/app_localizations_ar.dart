@@ -1748,7 +1748,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileVisibility => 'ظهور الملف الشخصي';
 
   @override
-  String get handleLabel => 'المعرّف';
+  String get handleLabel => 'اسم المستخدم';
 
   @override
   String get trailStyleSetting => 'أثر';

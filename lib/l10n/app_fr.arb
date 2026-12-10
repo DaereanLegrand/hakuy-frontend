@@ -1566,7 +1566,7 @@
   "@profileVisibility": {
     "description": "Settings label — profile visibility"
   },
-  "handleLabel": "Identifiant",
+  "handleLabel": "Nom d''utilisateur",
   "@handleLabel": {
     "description": "Settings label — user handle"
   },

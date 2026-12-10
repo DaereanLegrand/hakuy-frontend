@@ -1742,7 +1742,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileVisibility => '프로필 공개 범위';
 
   @override
-  String get handleLabel => '핸들';
+  String get handleLabel => '사용자 이름';
 
   @override
   String get trailStyleSetting => '궤적';

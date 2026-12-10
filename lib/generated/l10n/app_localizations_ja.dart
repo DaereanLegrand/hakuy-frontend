@@ -1741,7 +1741,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileVisibility => 'プロフィールの公開範囲';
 
   @override
-  String get handleLabel => 'ハンドル';
+  String get handleLabel => 'ユーザー名';
 
   @override
   String get trailStyleSetting => '軌跡';

@@ -1757,7 +1757,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profileVisibility => 'प्रोफ़ाइल दृश्यता';
 
   @override
-  String get handleLabel => 'हैंडल';
+  String get handleLabel => 'उपयोगकर्ता नाम';
 
   @override
   String get trailStyleSetting => 'पगडंडी';

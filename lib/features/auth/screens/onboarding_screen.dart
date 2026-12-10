@@ -106,6 +106,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _next() {
+    // The username step owns the keyboard; never carry it into the next step or
+    // the main screen.
+    FocusManager.instance.primaryFocus?.unfocus();
     if (_currentPage < _steps.length - 1) {
       _pageController.nextPage(
         duration: AppDurations.normal + 100.ms,
@@ -117,6 +120,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final handle = _handleController.text.trim();
     if (!_handlePattern.hasMatch(handle)) {
       _showSaveError();
@@ -128,6 +132,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     final updates = <String, dynamic>{
       SupabaseSchema.colHandle: handle.toLowerCase(),
+      // The username is the only name asked at onboarding; seed the display
+      // name from it so the profile screen shows it immediately (display_name
+      // is E2EE-encrypted by updateProfile when the profile is private).
+      SupabaseSchema.colDisplayName: handle,
       SupabaseSchema.colActivityType: activityMap[_answers[SupabaseSchema.colActivityType] ?? 0],
       SupabaseSchema.colThemePreference: themeMap[_answers[SupabaseSchema.colThemePreference] ?? 0],
       SupabaseSchema.colOnboardingComplete: true,
@@ -218,6 +226,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     selectedIndex: _answers[step.field],
                     onSelect: (idx) => _select(step.field, idx),
                     onTextChanged: () => setState(() {}),
+                    autofocus: i == 0 && _currentPage == 0,
                     colors: colors,
                     accent: accent,
                   );
@@ -259,6 +268,7 @@ class _OnboardingPage extends StatelessWidget {
   final int? selectedIndex;
   final void Function(int) onSelect;
   final VoidCallback onTextChanged;
+  final bool autofocus;
   final HakuyColorScheme colors;
   final Color accent;
 
@@ -268,6 +278,7 @@ class _OnboardingPage extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelect,
     required this.onTextChanged,
+    required this.autofocus,
     required this.colors,
     required this.accent,
   });
@@ -300,9 +311,16 @@ class _OnboardingPage extends StatelessWidget {
           if (step.isText)
             TextField(
               controller: handleController,
-              autofocus: true,
+              autofocus: autofocus,
               maxLength: 20,
               textInputAction: TextInputAction.done,
+              // A username is a literal identifier: never autocorrect, suggest,
+              // capitalize, or turn quotes/dashes into typographic characters.
+              autocorrect: false,
+              enableSuggestions: false,
+              textCapitalization: TextCapitalization.none,
+              smartDashesType: SmartDashesType.disabled,
+              smartQuotesType: SmartQuotesType.disabled,
               onChanged: (_) => onTextChanged(),
               style: AppTypography.bodyLarge(text),
               decoration: InputDecoration(

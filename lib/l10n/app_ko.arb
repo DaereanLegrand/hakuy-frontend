@@ -1808,7 +1808,7 @@
   "@profileVisibility": {
     "description": "Settings label — profile visibility"
   },
-  "handleLabel": "핸들",
+  "handleLabel": "사용자 이름",
   "@handleLabel": {
     "description": "Settings label — user handle"
   },
