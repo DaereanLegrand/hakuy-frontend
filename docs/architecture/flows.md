@@ -1,6 +1,6 @@
 # Hakuy — Data Flows
 
-**Last Updated:** 2026-12-09 (AlleyCat lone-event entry + l10n fallback)
+**Last Updated:** 2026-12-10 (AlleyCat entry/l10n + checkpoint photo URL handling)
 
 ## Authentication Flow
 
@@ -568,6 +568,14 @@ Entry & surface (home map, [ALLC-024]):
   l10n: AlleyCat strings are added to app_en.arb + app_es.arb; the other 16
   locales fall back to the English template (l10n.yaml template = app_en.arb),
   never to Spanish.
+
+Checkpoint photos (storage):
+  The seed stores hostless `/storage/v1/object/public/alleycat_checkpoints/
+  <slug>.jpg` paths in `alleycat_checkpoints.image_url`. Rendering (rally
+  carousel + admin checkpoint rows) normalizes the origin to the active backend
+  and appends the publishable anon key as `?apikey=` — Kong key-auth guards
+  `/storage/v1/` even for public buckets and `CachedNetworkImage` sends no
+  headers. Implemented by `SupabaseConfig.publicImageUrl`.
 
 Participant GPS arrival:
   Map screen live fix → alleycat_arrive(run, checkpoint, lat, lng, acc)
