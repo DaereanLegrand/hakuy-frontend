@@ -660,7 +660,7 @@ class _CheckpointTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final imageUrl = checkpoint.imageUrl == null || checkpoint.imageUrl!.isEmpty
         ? null
-        : SupabaseConfig.normalizeStorageUrl(checkpoint.imageUrl);
+        : SupabaseConfig.publicImageUrl(checkpoint.imageUrl);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: InkWell(
@@ -768,7 +768,7 @@ class _Avatar extends StatelessWidget {
     final colors = context.hakuyColors;
     final normalized = url == null || url!.isEmpty
         ? null
-        : SupabaseConfig.normalizeStorageUrl(url);
+        : SupabaseConfig.publicImageUrl(url);
     return CircleAvatar(
       radius: 18,
       backgroundColor: colors.accent.withValues(alpha: 0.15),

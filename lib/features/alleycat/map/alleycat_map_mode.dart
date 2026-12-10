@@ -1904,6 +1904,12 @@ class _StationCard extends StatelessWidget {
     final visited = isVisited;
     final muted = colors.textMuted;
     final primary = colors.primary;
+    // [ALLC-006] The seed may carry a URL from any Supabase host (local, old
+    // env, prod). Rewrite the origin to the active backend so the photo loads
+    // in this environment instead of silently 404ing.
+    final imageUrl = (cp.imageUrl?.isNotEmpty ?? false)
+        ? SupabaseConfig.publicImageUrl(cp.imageUrl)
+        : null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2),
       child: PremiumCard(
@@ -1935,19 +1941,19 @@ class _StationCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (cp.imageUrl != null)
+                    if (imageUrl != null)
                       CachedNetworkImage(
-                        imageUrl: cp.imageUrl!,
+                        imageUrl: imageUrl,
                         fit: BoxFit.cover,
                         fadeInDuration: const Duration(milliseconds: 200),
                         placeholder: (_, _) => const SizedBox.shrink(),
                         errorWidget: (_, _, _) => const SizedBox.shrink(),
                       ),
-                    if (visited && cp.imageUrl != null)
+                    if (visited && imageUrl != null)
                       Container(color: muted.withValues(alpha: 0.45)),
                     // [ALLC-QR-002] Locked preview: a slight tint so the photo
                     // never implies the station is open/reachable yet.
-                    if (qrLocked && !visited && cp.imageUrl != null)
+                    if (qrLocked && !visited && imageUrl != null)
                       Container(color: Colors.black.withValues(alpha: 0.22)),
                     if (!visited && qrRegister)
                       Center(

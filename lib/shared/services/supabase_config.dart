@@ -79,6 +79,23 @@ class SupabaseConfig {
     return '$effectiveUrl/storage/v1/$path';
   }
 
+  // [SUPA-009] Public storage URL for image widgets. Kong's key-auth guards
+  // `/storage/v1/` (even public buckets), so the publishable `apikey` must ride
+  // on the request; widgets like CachedNetworkImage send no headers. Normalizes
+  // the origin first, then adds `apikey` without dropping existing params.
+  static String publicImageUrl(String? rawUrl) {
+    final normalized = normalizeStorageUrl(rawUrl);
+    if (normalized.isEmpty || supabaseAnonKey.isEmpty) return normalized;
+    final uri = Uri.tryParse(normalized);
+    if (uri == null) return normalized;
+    return uri
+        .replace(queryParameters: {
+          ...uri.queryParameters,
+          'apikey': supabaseAnonKey,
+        })
+        .toString();
+  }
+
   /// [E2EE-WS2] Extracts the bucket-relative object path from either a stored
   /// path (`<rideId>/<file>`) or a legacy full public/signed URL. Returns the
   /// raw value unchanged when it is already a bare path.
