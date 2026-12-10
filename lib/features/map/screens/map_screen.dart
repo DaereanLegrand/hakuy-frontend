@@ -618,6 +618,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
     final alleyCatState = ref.watch(eventModeProvider);
     final alleyCatOn = alleyCatState.active;
+    // No events at all (count 0) means there is nothing to open: hide the cat
+    // entry button on the home map. Loading/error keeps it (the hub can retry).
+    final showAlleyCatEntry =
+        ref.watch(alleycatEventsProvider).value?.isNotEmpty != false;
     final alleyCatEvent = alleyCatState.event;
 
     // [ALLC-SHELL] Strictly sequential hand-off: on entry the NavBar clears
@@ -1018,7 +1022,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     duration: transitionMotion,
                     curve: transitionCurve,
                     alignment: Alignment.topRight,
-                    child: alleyCatOn
+                    child: alleyCatOn || !showAlleyCatEntry
                         ? const SizedBox.shrink()
                         : Padding(
                             padding: const EdgeInsets.only(top: AppSpacing.md),
