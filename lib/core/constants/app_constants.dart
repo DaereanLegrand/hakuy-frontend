@@ -5,7 +5,7 @@ class AppConstants {
 
   // [CONST-001] App identity
   static const String appName = 'Hakuy';
-  static const String appVersion = '1.1.1+5';
+  static const String appVersion = '1.1.3+8';
   // Tagline is now in l10n (app_localizations) — see appTagline in arb
   static const String appLocale = 'es_PE';
 

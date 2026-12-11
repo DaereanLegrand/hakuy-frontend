@@ -618,10 +618,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
     final alleyCatState = ref.watch(eventModeProvider);
     final alleyCatOn = alleyCatState.active;
-    // No events at all (count 0) means there is nothing to open: hide the cat
-    // entry button on the home map. Loading/error keeps it (the hub can retry).
+    // Resolve-only gate: keep the cat entry hidden until the event list is
+    // known. Reading `.value` alone treated the loading state as "not empty",
+    // so the button flashed for a frame on accounts with zero AlleyCats.
+    // Loading and error both stay hidden.
+    final alleyCatEvents = ref.watch(alleycatEventsProvider);
     final showAlleyCatEntry =
-        ref.watch(alleycatEventsProvider).value?.isNotEmpty != false;
+        alleyCatEvents.hasValue && (alleyCatEvents.value?.isNotEmpty ?? false);
     final alleyCatEvent = alleyCatState.event;
 
     // [ALLC-SHELL] Strictly sequential hand-off: on entry the NavBar clears

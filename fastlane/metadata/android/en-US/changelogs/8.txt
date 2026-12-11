@@ -1,0 +1,9 @@
+First open beta.
+
+- Record rides and runs with distance, duration, speed and elevation.
+- Collect prismas on the map.
+- Monthly leaderboard.
+- AlleyCat checkpoint races with QR check-in.
+- Three trail styles: Ember, Saber and Pulse.
+- Per-route visibility: only me, friends, or public. Friends and private routes are end-to-end encrypted.
+- On-device privacy zones.

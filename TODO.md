@@ -14,6 +14,9 @@
       changelogs, `review_information/` scaffold, README with limits.
 - [ ] Store graphics: Play icon 512², feature graphic 1024×500, phone
       screenshots; App Store 6.9" + 13" per locale (needs a device run).
+- [x] iOS launch screen: replaced the 1×1 placeholder with the branded launch
+      image (1x/2x/3x, icon-derived) and matched the storyboard background
+      (2026-12-10). Addresses the App Store "default placeholder" warning.
 - [ ] `review_information/*` — owner fills contact + demo account.
 - [ ] Bump `pubspec.yaml` `version:` and `AppConstants.appVersion` together, and
       add a matching `fastlane/metadata/android/<loc>/changelogs/<build>.txt`.
