@@ -214,20 +214,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(displayName, style: AppTypography.headlineLarge(text)),
+                            Text('@$displayName', style: AppTypography.headlineLarge(text)),
                             const SizedBox(width: AppSpacing.xs + 2),
                             Icon(Icons.edit, size: AppIconSizes.sm, color: muted),
                           ],
                         ),
                       ).animate().fadeIn(delay: 200.ms),
-                      if (profile.handle?.isNotEmpty == true)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text('@${profile.handle}',
-                                  style: AppTypography.labelMedium(muted))
-                              .animate()
-                              .fadeIn(delay: 250.ms),
-                        ),
                       Text(l10n.profileRank(activityLabel), style: AppTypography.labelMedium(accent))
                           .animate().fadeIn(delay: 300.ms),
                     ],
